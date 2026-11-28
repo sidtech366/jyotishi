@@ -83,6 +83,21 @@
 .ev .ag{font-family:Poppins;font-weight:700;color:var(--mar);font-size:13px;line-height:1.3}.ev .ag small{display:block;font-family:'Noto Sans Devanagari';font-weight:500;color:var(--mut);font-size:11.5px}
 .ev.g{border-left:4px solid var(--ok)}.ev.b{border-left:4px solid var(--bad)}.ev.m{border-left:4px solid var(--mid)}
 .ev.now{background:#fff4e6}
+.xrw{display:none;margin-top:10px;background:#1b0b06;border-radius:16px;padding:8px}.xrw.on{display:block}
+#xr{width:100%;height:auto;border-radius:10px;display:block}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lg span{font-size:12px;color:#fff;padding:2px 9px;border-radius:999px;font-weight:600}.lg span.no{opacity:.45;text-decoration:line-through}
+.qm{display:flex;align-items:center;gap:8px;margin:6px 0}.qm .bar{flex:1}.qm b{font-family:Poppins;color:var(--mar)}
+.lc .auto{display:inline-block;font-size:11px;background:#e9f6ee;color:var(--ok);border-radius:999px;padding:0 8px;margin-left:6px;font-weight:700;vertical-align:middle;font-family:'Noto Sans Devanagari'}
+.lc .nf{display:inline-block;font-size:11px;background:#fff4dc;color:#8a5a00;border-radius:999px;padding:0 8px;margin-left:6px;font-weight:700;vertical-align:middle;font-family:'Noto Sans Devanagari'}
+.mm{font-size:12.5px;color:#5a3d2b;background:#f3efe9;border-radius:8px;padding:4px 9px;margin:-2px 0 8px;display:inline-block}
+.yg{border-radius:12px;padding:9px 12px;margin:7px 0;font-size:14px;background:#fff;border:1px solid var(--line)}
+.yg.g{border-left:4px solid var(--ok)}.yg.b{border-left:4px solid var(--bad)}.yg.m{border-left:4px solid var(--mid)}.yg b{color:var(--mar)}
+.cr2{display:grid;grid-template-columns:28px 1fr 46px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #efdcb6;font-size:14px}.cr2:last-child{border:0}
+.cr2 i{font-style:normal;font-family:Poppins;font-weight:700;color:#fff;background:var(--saf);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:13px}
+.cr2 small{display:block;color:var(--mut);font-size:12px}.cr2 b.p{font-family:Poppins;color:var(--mar);text-align:right}
+.mt2{width:100%;border-collapse:collapse;font-size:13px}.mt2 td,.mt2 th{padding:6px 4px;border-bottom:1px dashed #efdcb6;text-align:left}.mt2 th{color:var(--mar);font-size:12.5px}
+.mt2 .dt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.live .cd{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:700 96px Poppins,sans-serif;color:#fff;text-shadow:0 4px 24px #000;pointer-events:none}
 .src{font-size:12.5px;color:var(--mut);line-height:1.7}
 .nav2{display:flex;gap:8px;margin-top:6px}.nav2 .btn{flex:1}
 .live{position:fixed;inset:0;z-index:90;background:#000;display:none}
@@ -126,10 +141,11 @@
       <label class="b2" for="file"><i>🖼️</i>फोटो से स्कैन<small>फोटो खींचें या गैलरी से चुनें</small></label>
     </div>
     <input type="file" id="file" accept="image/*" hidden>
-    <div class="tips"><div>💡 अच्छी रोशनी में, बिना फ़्लैश की छाया</div><div>🖐️ पूरी हथेली फ्रेम में, उंगलियाँ हल्की खुली</div><div>📐 कैमरा हथेली के ठीक सामने</div><div>🔒 फोटो आपके फ़ोन में ही रहती है, कहीं अपलोड नहीं होती</div></div>
+    <div class="tips"><div>💡 दिन के उजाले में, हथेली पर सीधी धूप नहीं</div><div>🖐️ पूरी हथेली फ्रेम में, उंगलियाँ हल्की खुली</div><div>📐 कैमरा हथेली के ठीक सामने</div><div>🔒 फोटो आपके फ़ोन में ही रहती है, कहीं अपलोड नहीं होती</div></div>
     <div class="stage" id="stage"><canvas id="cv"></canvas><div class="scan" id="scan"><p id="scanT">स्कैन हो रहा है…</p></div></div>
+    <div class="xrw" id="xrw"><canvas id="xr"></canvas><div class="lg" id="lg"></div><div class="note" style="color:#f6e3c8;margin:6px 2px 0">🩻 एक्स-रे: हथेली को सीधा करके सिर्फ़ गहरी सिलवटें दिखाई गई हैं — रंगीन रेखाएं स्कैन ने खुद खोजी हैं।</div></div>
     <div class="tog noprint" id="tog" style="display:none">
-      <span class="chip on" data-k="pts">• बिंदु</span><span class="chip on" data-k="mnt">⛰️ पर्वत</span><span class="chip on" data-k="gd">〰️ रेखाओं का स्थान</span><span class="chip" data-k="enh">🔍 रेखाएं उभारें</span>
+      <span class="chip on" data-k="pts">• बिंदु</span><span class="chip on" data-k="mnt">⛰️ पर्वत</span><span class="chip on" data-k="gd">〰️ रेखाओं का स्थान</span><span class="chip" data-k="enh">🔍 रेखाएं उभारें</span><span class="chip" data-k="xr">🩻 एक्स-रे</span>
     </div>
     <div id="smsg"></div>
   </div>
@@ -173,7 +189,8 @@
   <video id="vid" playsinline muted autoplay></video>
   <svg class="gd" id="gd" viewBox="0 0 100 132"></svg>
   <div class="tp" id="ltp">हथेली को आकृति में रखें<small>उंगलियाँ ऊपर, हल्की खुली</small></div>
-  <div class="bt"><button class="sm" id="lx" title="बंद करें">✕</button><button class="cap" id="lc" title="स्कैन करें"></button><button class="sm" id="lf" title="कैमरा बदलें">🔄</button></div>
+  <div class="cd" id="cd"></div>
+  <div class="bt"><button class="sm" id="lx" title="बंद करें">✕</button><button class="sm" id="lt" title="टॉर्च" hidden>🔦</button><button class="cap" id="lc" title="स्कैन करें"></button><button class="sm" id="lf" title="कैमरा बदलें">🔄</button></div>
 </div>
 <div class="zoom" id="zoom"><img id="zi" alt=""><button class="btn sm ln" id="zx">✕ बंद</button></div>
 
@@ -181,11 +198,12 @@
 <script src="lib/places.js"></script>
 <script src="lib/astro.js"></script>
 <script src="lib/ui.js"></script>
+<script src="lib/palm-cv.js"></script>
 <script>
 const { $, esc, store, toast, share } = AVUI;
 const KEY = 'av_hast';
-const S = Object.assign({ name: '', age: '', hand: 'R', q: {}, auto: {}, l: {}, lp: {}, m: {}, sg: [] }, store.get(KEY, {}));
-S.lp = S.lp || {};
+const S = Object.assign({ name: '', age: '', hand: 'R', q: {}, auto: {}, l: {}, lp: {}, la: {}, cv: null, m: {}, sg: [] }, store.get(KEY, {}));
+S.lp = S.lp || {}; S.la = S.la || {};
 const POP = location.hash === '#live' && !!window.opener;   // लाइव कैमरा के लिए खुली नई विंडो
 const save = () => store.set(KEY, S);
 
@@ -306,7 +324,7 @@ const SCALE = {
 const TIME = {
   'jeevan.tooti': { pos: ['जीवन में बड़ा परिवर्तन — स्थान, नौकरी, स्वास्थ्य या सोच में', 'b'] },
   'jeevan.upar': { pos: ['उन्नति — प्रयास सफल, पद-प्रतिष्ठा में वृद्धि', 'g'] },
-  'jeevan.chhoti': { fix: [[46, 60, 'ऊर्जा घटने का समय — स्वास्थ्य व दिनचर्या पर विशेष ध्यान', 'b']] },
+  'jeevan.chhoti': { fix: [[46, 60, 'ऊर्जा घटने का समय — स्वास्थ्य व दिनचर्या पर विशेष ध्यान', 'b']], cv: m => m.endAge ? [[m.endAge - 2, m.endAge + 5, 'ऊर्जा घटने का समय — जीवन रेखा यहाँ हल्की पड़ती है; स्वास्थ्य पर विशेष ध्यान', 'b']] : null },
   'jeevan.chandra': { fix: [[50, 70, 'जन्मस्थान से दूर बसना / बड़ा स्थान परिवर्तन', 'm']] },
   'mastishk.tooti': { pos: ['सोच या कार्यक्षेत्र में अचानक बदलाव; मानसिक तनाव से सावधानी', 'b'] },
   'mastishk.judi': { fix: [[1, 22, 'परिवार पर निर्भरता — निर्णय बड़ों की सलाह से', 'm']] },
@@ -321,7 +339,7 @@ const TIME = {
   'bhagya.tooti': { pos: ['करियर या व्यवसाय में परिवर्तन', 'm'] },
   'bhagya.hriday': { fix: [[48, 52, 'करियर में ठहराव — भावनात्मक निर्णयों से बचें', 'b']] },
   'bhagya.guru': { fix: [[42, 60, 'उच्च पद, अधिकार और सम्मान', 'g']] },
-  'surya.spasht': { fix: [[35, 55, 'यश, प्रतिष्ठा और धन का उत्तम समय', 'g']] },
+  'surya.spasht': { fix: [[35, 55, 'यश, प्रतिष्ठा और धन का उत्तम समय', 'g']], cv: m => m.startAge ? [[m.startAge, m.startAge + 15, 'यश, प्रतिष्ठा और धन का उत्तम समय — सूर्य रेखा यहाँ से आरंभ', 'g']] : null },
   'surya.chhoti': { fix: [[50, 70, 'मान-सम्मान और जीवन से संतोष', 'g']] },
   'vivah.ek': { pos: ['विवाह / जीवन का स्थायी संबंध', 'g'] },
   'vivah.do': { pos: ['पहला गहरा संबंध / विवाह', 'm'], next: ['दूसरा महत्वपूर्ण संबंध या बड़ा मोड़', 'm'] },
@@ -335,12 +353,27 @@ const TIME = {
   'm.ketu.u': { fix: [[1, 14, 'सुख-सुविधा वाला बचपन', 'g']] },
   'm.ketu.d': { fix: [[1, 14, 'बचपन में संघर्ष', 'b']] }
 };
+const fateCV = m => {
+  if (!m.startAge) return null; const sa = m.startAge, E = [], o = m.opt;
+  if (sa >= 18) E.push([Math.max(1, sa - 12), sa - 1, 'संघर्ष और दिशा की खोज — भाग्य रेखा अभी शुरू नहीं हुई थी', 'm']);
+  E.push([sa, sa + 3, o === 'chandra' ? 'भाग्योदय — जनता, विदेश या दूसरों के सहयोग से' : o === 'jeevan' ? 'भाग्योदय — अपने परिश्रम व परिवार के सहयोग से' : 'भाग्योदय — स्थायी उन्नति की शुरुआत', 'g']);
+  if (o === 'hriday' && m.endAge) E.push([m.endAge - 1, m.endAge + 2, 'करियर में ठहराव — भाग्य रेखा यहाँ रुकती है; भावनात्मक निर्णयों से बचें', 'b']);
+  else if (o === 'guru') E.push([Math.max(sa + 6, 40), Math.max(sa + 6, 40) + 15, 'उच्च पद, अधिकार और सम्मान', 'g']);
+  else if (m.endAge && m.endAge >= sa + 10) E.push([sa + 4, m.endAge, 'स्थिर करियर और लगातार उन्नति', 'g']);
+  return E;
+};
+['spasht', 'chandra', 'jeevan', 'madhya', 'hriday', 'guru'].forEach(o => { TIME['bhagya.' + o] = Object.assign({}, TIME['bhagya.' + o], { cv: fateCV }); });
 function events() {
-  const E = [];
+  const E = [], cvm = (S.cv && S.cv.m) || {};
   LINES.forEach(L => {
     const v = S.l[L.id], t = v && TIME[L.id + '.' + v]; if (!t) return;
-    (t.fix || []).forEach(f => E.push({ a: f[0], b: f[1], t: f[2], k: f[3], src: L.n }));
-    if (t.pos && SCALE[L.id] && S.lp[L.id] != null) {
+    const cm = cvm[L.id], cvE = t.cv && cm && cm.opt === v ? t.cv(cm) : null;
+    if (cvE) cvE.forEach(f => E.push({ a: Math.max(1, f[0]), b: f[1], t: f[2], k: f[3], src: L.n + ' • 📏 स्कैन माप' }));
+    else (t.fix || []).forEach(f => E.push({ a: f[0], b: f[1], t: f[2], k: f[3], src: L.n }));
+    if (t.pos && S.la[L.id] != null) {
+      const a = S.la[L.id]; E.push({ a: Math.max(1, a - 2), b: a + 2, t: t.pos[0], k: t.pos[1], src: L.n + ' • 📏 स्कैन माप (≈' + a + ' वर्ष)' });
+      if (t.next) E.push({ a: a + 5, b: a + 12, t: t.next[0], k: t.next[1], src: L.n });
+    } else if (t.pos && SCALE[L.id] && S.lp[L.id] != null) {
       const P = SCALE[L.id].p[S.lp[L.id]]; E.push({ a: P[1], b: P[2], t: t.pos[0], k: t.pos[1], src: L.n });
       if (t.next) E.push({ a: P[2] + 3, b: P[2] + 10, t: t.next[0], k: t.next[1], src: L.n });
     }
@@ -348,7 +381,7 @@ function events() {
   MOUNTS.forEach(M => { const t = TIME['m.' + M.id + '.' + S.m[M.id]]; if (t) t.fix.forEach(f => E.push({ a: f[0], b: f[1], t: f[2], k: f[3], src: M.n })); });
   return E.sort((x, y) => x.a - y.a || x.b - y.b);
 }
-const needPos = () => LINES.filter(L => { const t = TIME[L.id + '.' + S.l[L.id]]; return t && t.pos && S.lp[L.id] == null; }).map(L => L.n);
+const needPos = () => LINES.filter(L => { const t = TIME[L.id + '.' + S.l[L.id]]; return t && t.pos && S.lp[L.id] == null && S.la[L.id] == null; }).map(L => L.n);
 
 /* ============ पर्वत ============ */
 const GR = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
@@ -435,19 +468,30 @@ renderQ();
 /* ============ चरण 2: रेखाएं ============ */
 function posHtml(L) {
   const t = TIME[L.id + '.' + S.l[L.id]]; if (!t || !t.pos) return '';
+  if (S.la[L.id] != null) return `<b>📏 स्कैन माप: यह स्थिति लगभग <span style="color:var(--saf)">${S.la[L.id]} वर्ष</span> की आयु पर है</b><div class="note">गलत लगे तो नीचे से भाग बदलें।</div><div class="chips">${SCALE[L.id].p.map((p, i) => `<span class="chip" data-p="${i}">${p[0]} • ${p[1]}–${p[2]} वर्ष</span>`).join('')}</div>`;
   return `<b>⏳ ${SCALE[L.id].q} <span class="note">(इसी से आयु निकलेगी)</span></b><div class="chips">${SCALE[L.id].p.map((p, i) => `<span class="chip${S.lp[L.id] === i ? ' on' : ''}" data-p="${i}">${p[0]} • ${p[1]}–${p[2]} वर्ष</span>`).join('')}</div>`;
+}
+const LCOL = { jeevan: '#ef4444', mastishk: '#3b82f6', hriday: '#ec4899', bhagya: '#a855f7', surya: '#f59e0b', budh: '#22c55e' };
+const LSH = { jeevan: 'जीवन', mastishk: 'मस्तिष्क', hriday: 'हृदय', bhagya: 'भाग्य', surya: 'सूर्य', budh: 'बुध' };
+const cvOf = id => S.cv && S.cv.m && S.cv.m[id];
+function badge(id) { const a = S.auto['l_' + id], c = cvOf(id); return a ? `<span class="auto">✓ स्कैन ${a}%</span>` : c && !c.opt ? '<span class="nf">स्कैन में साफ़ नहीं — चित्र से मिलाएँ</span>' : ''; }
+function mmLine(id) {
+  const c = cvOf(id); if (!c || !c.opt || c.opt === 'nahi') return '';
+  const a = []; if (c.len != null) a.push('लंबाई ' + c.len + '%'); if (c.depth != null) a.push('गहराई ' + c.depth + '%'); if (c.ang != null) a.push('झुकाव ' + c.ang + '°'); if (c.arc != null) a.push('घेरा ' + c.arc + '%'); if (c.startAge) a.push('आरंभ ≈' + c.startAge + ' वर्ष');
+  return `<div class="mm">📏 ${a.join(' • ')}</div>`;
 }
 function renderLines() {
   $('lines').innerHTML = LINES.map(L => {
     const v = S.l[L.id], o = L.o.find(x => x[0] === v);
-    return `<div class="av-card lc" data-l="${L.id}"><h3>${L.n} <small>/ ${L.en}</small></h3><div class="wh">${L.wh}</div><div class="opts">${L.o.map(x => `<button class="op${x[0] === v ? ' on' : ''}" data-v="${x[0]}">${palm(ln(x[2]), L.ctx)}${x[1]}</button>`).join('')}</div><div class="f">${o ? '<b>फल:</b> ' + esc(o[3]) : ''}</div><div class="pos">${posHtml(L)}</div></div>`;
+    return `<div class="av-card lc" data-l="${L.id}"><h3>${L.n} <small>/ ${L.en}</small>${badge(L.id)}</h3><div class="wh">${L.wh}</div>${mmLine(L.id)}<div class="opts">${L.o.map(x => `<button class="op${x[0] === v ? ' on' : ''}" data-v="${x[0]}">${palm(ln(x[2]), L.ctx)}${x[1]}</button>`).join('')}</div><div class="f">${o ? '<b>फल:</b> ' + esc(o[3]) : ''}</div><div class="pos">${posHtml(L)}</div></div>`;
   }).join('');
 }
 $('lines').onclick = e => {
   const pc = e.target.closest('.pos .chip');
-  if (pc) { const card = pc.closest('.lc'), id = card.dataset.l, i = +pc.dataset.p; S.lp[id] = S.lp[id] === i ? undefined : i; if (S.lp[id] == null) delete S.lp[id]; save(); card.querySelector('.pos').innerHTML = posHtml(LINES.find(x => x.id === id)); return; }
+  if (pc) { const card = pc.closest('.lc'), id = card.dataset.l, i = +pc.dataset.p; delete S.la[id]; S.lp[id] = S.lp[id] === i ? undefined : i; if (S.lp[id] == null) delete S.lp[id]; save(); card.querySelector('.pos').innerHTML = posHtml(LINES.find(x => x.id === id)); return; }
   const b = e.target.closest('.op'); if (!b) return; const card = b.closest('.lc'), id = card.dataset.l, L = LINES.find(x => x.id === id);
-  S.l[id] = S.l[id] === b.dataset.v ? undefined : b.dataset.v; if (!S.l[id]) delete S.l[id]; save();
+  S.l[id] = S.l[id] === b.dataset.v ? undefined : b.dataset.v; if (!S.l[id]) delete S.l[id];
+  if (S.auto['l_' + id]) { delete S.auto['l_' + id]; delete S.la[id]; const h = card.querySelector('h3 .auto'); if (h) h.remove(); } save();
   [...card.querySelectorAll('.op')].forEach(x => x.classList.toggle('on', x.dataset.v === S.l[id]));
   const o = L.o.find(x => x[0] === S.l[id]); card.querySelector('.f').innerHTML = o ? '<b>फल:</b> ' + esc(o[3]) : ''; card.querySelector('.pos').innerHTML = posHtml(L); markDone();
 };
@@ -527,9 +571,9 @@ function zones(P) {
 
 /* ============ फोटो, कैनवास व परतें ============ */
 const cv = $('cv'), cx = cv.getContext('2d');
-let IMG = null, ENH = null, LM = null, TG = { pts: 1, mnt: 1, gd: 1, enh: 0 };
-function loadImg(src) {
-  const w0 = src.videoWidth || src.naturalWidth || src.width, h0 = src.videoHeight || src.naturalHeight || src.height, k = Math.min(1, 1100 / Math.max(w0, h0));
+let IMG = null, IMGF = null, ENH = null, LM = null, CVR = null, TG = { pts: 0, mnt: 1, gd: 1, enh: 0, xr: 0 };
+function loadImg(src, max) {
+  const w0 = src.videoWidth || src.naturalWidth || src.width, h0 = src.videoHeight || src.naturalHeight || src.height, k = Math.min(1, (max || 1100) / Math.max(w0, h0));
   const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c;
 }
@@ -553,7 +597,8 @@ function draw() {
   cx.drawImage(TG.enh ? (ENH || (ENH = enhance(IMG))) : IMG, 0, 0);
   if (!LM) return; const s = Math.max(IMG.width, IMG.height) / 500, P = LM.map(p => ({ x: p.x * IMG.width, y: p.y * IMG.height })), Z = zones(P);
   cx.lineCap = 'round'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  if (TG.gd) for (const [n, g] of Object.entries(Z.gl)) {
+  if (TG.gd && CVR) drawTraced(s);
+  else if (TG.gd) for (const [n, g] of Object.entries(Z.gl)) {
     cx.setLineDash([7 * s, 5 * s]); cx.lineWidth = 3 * s; cx.strokeStyle = '#ffe29acc'; cx.beginPath(); cx.moveTo(g.a.x, g.a.y); cx.quadraticCurveTo(g.c.x, g.c.y, g.b.x, g.b.y); cx.stroke(); cx.setLineDash([]);
     const t = { 'भाग्य': 0.3, 'जीवन': 0.4, 'मस्तिष्क': 0.9, 'हृदय': 0.55 }[n], u = 1 - t, m = { x: u * u * g.a.x + 2 * u * t * g.c.x + t * t * g.b.x, y: u * u * g.a.y + 2 * u * t * g.c.y + t * t * g.b.y }; tag(n, m, s, '#6b1418');
   }
@@ -563,30 +608,79 @@ function draw() {
   }
   if (TG.mnt) for (const [n, p] of Object.entries(Z.pt)) { cx.fillStyle = '#ee6f1640'; cx.beginPath(); cx.arc(p.x, p.y, 11 * s, 0, 7); cx.fill(); tag(n.trim(), p, s, '#c2410c'); }
 }
+/* स्कैन से मिली असली रेखाएं — फोटो पर रंगीन */
+function drawTraced(s) {
+  const k = IMG.width / IMGF.width, P = (u, v) => { const q = CVR.fwd(u, v); return [q[0] * k, q[1] * k]; };
+  const path = (pts, a, b) => { cx.beginPath(); for (let i = a; i <= b; i += 2) { const q = P(pts[i][0], pts[i][1]); i === a ? cx.moveTo(q[0], q[1]) : cx.lineTo(q[0], q[1]); } cx.stroke(); };
+  for (const id in CVR.lines) {
+    const r = CVR.lines[id]; if (!r.opt || r.opt === 'nahi' || !r.runs.length) continue;
+    cx.setLineDash([]); cx.lineCap = 'round'; cx.lineJoin = 'round';
+    const segs = [[r.pts, r.runs]]; if (r.sisPts) segs.push([r.sisPts, r.sisRuns]);
+    segs.forEach(([pts, runs]) => runs.forEach(([a, b]) => { cx.strokeStyle = '#ffffffcc'; cx.lineWidth = 6 * s; path(pts, a, b); cx.strokeStyle = LCOL[id]; cx.lineWidth = 3.4 * s; path(pts, a, b); }));
+    let best = r.runs[0]; r.runs.forEach(x => { if (x[1] - x[0] > best[1] - best[0]) best = x; });
+    const m = r.pts[Math.round((best[0] + best[1]) / 2)], q = P(m[0], m[1]); tag(LSH[id], { x: q[0], y: q[1] - 12 * s }, s, LCOL[id]);
+  }
+}
+function drawXray() {
+  if (!CVR) return; const c = $('xr'), g = c.getContext('2d'), X = CVR.xray; c.width = X.w; c.height = X.h;
+  g.putImageData(new ImageData(new Uint8ClampedArray(X.data), X.w, X.h), 0, 0); g.lineCap = 'round';
+  for (const id in CVR.lines) {
+    const r = CVR.lines[id]; if (!r.opt || r.opt === 'nahi') continue;
+    const segs = [[r.pts, r.runs]]; if (r.sisPts) segs.push([r.sisPts, r.sisRuns]);
+    segs.forEach(([pts, runs]) => runs.forEach(([a, b]) => { g.strokeStyle = LCOL[id]; g.lineWidth = 3; g.beginPath(); for (let i = a; i <= b; i++) { const q = CVR.toCanon(pts[i][0], pts[i][1]); i === a ? g.moveTo(q[0], q[1]) : g.lineTo(q[0], q[1]); } g.stroke(); }));
+  }
+  $('lg').innerHTML = Object.keys(LSH).map(id => { const r = CVR.lines[id], ok = r.opt && r.opt !== 'nahi'; return `<span class="${ok ? '' : 'no'}" style="background:${LCOL[id]}">${LSH[id]} ${ok ? Math.round(r.conf * 100) + '%' : '—'}</span>`; }).join('');
+}
+function runCV() {
+  CVR = null; if (!window.PalmCV || !IMGF || !LM) return;
+  const d = IMGF.getContext('2d').getImageData(0, 0, IMGF.width, IMGF.height);
+  CVR = PalmCV.analyze(d, LM);
+  S.cv = { q: CVR.quality, m: {}, at: Date.now() }; S.la = {};
+  Object.keys(S.auto).forEach(k => { if (k.startsWith('l_')) delete S.auto[k]; });
+  for (const id in CVR.lines) {
+    const r = CVR.lines[id];
+    S.cv.m[id] = Object.assign({}, r.m, { opt: r.opt, conf: Math.round(r.conf * 100), startAge: r.startAge || null, endAge: r.endAge || null, breakAge: r.breakAge || null });
+    if (r.opt && r.conf >= 0.55) { S.l[id] = r.opt; S.auto['l_' + id] = Math.round(r.conf * 100); delete S.lp[id]; if (r.breakAge) S.la[id] = r.breakAge; }
+  }
+  save();
+}
 function tag(t, p, s, bg) {
   cx.font = `700 ${Math.round(9.5 * s)}px 'Noto Sans Devanagari',sans-serif`; const w = cx.measureText(t).width + 8 * s, h = 14 * s;
   cx.fillStyle = bg; cx.beginPath(); cx.roundRect ? cx.roundRect(p.x - w / 2, p.y - h / 2, w, h, 6 * s) : cx.rect(p.x - w / 2, p.y - h / 2, w, h); cx.fill(); cx.fillStyle = '#fff'; cx.fillText(t, p.x, p.y + s);
 }
-$('tog').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; TG[c.dataset.k] ^= 1; c.classList.toggle('on', !!TG[c.dataset.k]); if (c.dataset.k === 'enh' && TG.enh && !ENH) { toast('रेखाएं उभार रहे हैं…'); setTimeout(draw, 30); } else draw(); thumb(); };
+$('tog').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; TG[c.dataset.k] ^= 1; c.classList.toggle('on', !!TG[c.dataset.k]);
+  if (c.dataset.k === 'xr') { if (TG.xr && !CVR) { TG.xr = 0; c.classList.remove('on'); return toast('पहले हाथ स्कैन करें'); } $('xrw').classList.toggle('on', !!TG.xr); if (TG.xr) { drawXray(); $('xrw').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } return; }
+  if (c.dataset.k === 'enh' && TG.enh && !ENH) { toast('रेखाएं उभार रहे हैं…'); setTimeout(draw, 30); } else draw(); thumb(); };
 function thumb() { if (!IMG) return; const u = (TG.enh ? (ENH || (ENH = enhance(IMG))) : IMG).toDataURL('image/jpeg', 0.85); $('pvi').src = u; $('zi').src = u; $('pv').classList.add('on'); }
 $('pv').onclick = () => $('zoom').classList.add('on'); $('zx').onclick = $('zoom').onclick = e => { if (e.target.id !== 'zi') $('zoom').classList.remove('on'); };
 const msg = (t, k) => $('smsg').innerHTML = `<div class="msg ${k}">${t}</div>`;
 
-const STEPS = ['हाथ खोज रहे हैं…', '21 बिंदु माप रहे हैं…', 'उंगलियों का अनुपात निकाल रहे हैं…', 'ग्रह पर्वत पहचान रहे हैं…', 'रेखाओं का क्षेत्र बना रहे हैं…'];
+const STEPS = ['हाथ खोज रहे हैं…', '21 बिंदु माप रहे हैं…', 'हथेली को सीधा कर रहे हैं…', 'गहरी सिलवटें खोज रहे हैं…', 'रेखाएं ट्रेस कर रहे हैं…', 'टूट, मोड़ और आयु माप रहे हैं…'];
 function applyScan(lm) {
   LM = lm; const M = measure(LM.map(p => ({ x: p.x * IMG.width, y: p.y * IMG.height })));
   const xs = LM.map(p => p.x), ys = LM.map(p => p.y), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
   const set = { palm: M.palm, fing: M.fing, gr: M.gr, kan: M.kan, ang: M.ang_, kon: M.kon };
   for (const k in set) { S.q[k] = set[k]; S.auto[k] = 1; }
   S.meas = { R: +M.R.toFixed(2), F: +M.F.toFixed(2), RI: +M.RI.toFixed(2), T: +M.T.toFixed(2), ang: Math.round(M.ang), at: Date.now() }; save(); renderQ(); markDone();
-  $('stage').classList.add('on'); $('tog').style.display = ''; draw(); thumb();
+  try { runCV(); } catch (err) { CVR = null; console.warn(err); }
+  if (CVR) { TG.mnt = 0; TG.gd = 1; [...$('tog').children].forEach(c => c.classList.toggle('on', !!TG[c.dataset.k])); }
+  $('stage').classList.add('on'); $('tog').style.display = ''; draw(); thumb(); if (TG.xr) drawXray();
   const e = EL[S.q.palm + '-' + S.q.fing];
-  msg(`✅ स्कैन पूरा — <b>${e[1]} ${e[2]}</b>। हथेली लंबाई/चौड़ाई ${M.R.toFixed(2)}, मध्यमा/हथेली ${M.F.toFixed(2)}, अंगूठे का कोण ${Math.round(M.ang)}°।${size < 0.35 ? '<br>⚠️ हाथ फोटो में छोटा है — पास से फोटो लें तो माप और सटीक होगा।' : ''}<br>फोटो पर पर्वत व रेखाओं के अनुमानित स्थान दिखाए गए हैं। <b>“रेखाएं उभारें”</b> दबाकर अपनी रेखाएं साफ़ देखें, फिर अगले चरण में मिलान करें।`, 'ok');
+  let h = `✅ स्कैन पूरा — <b>${e[1]} ${e[2]}</b>। हथेली लंबाई/चौड़ाई ${M.R.toFixed(2)}, मध्यमा/हथेली ${M.F.toFixed(2)}, अंगूठे का कोण ${Math.round(M.ang)}°।`;
+  if (CVR) {
+    const q = CVR.quality, got = Object.keys(LSH).filter(id => CVR.lines[id].opt && CVR.lines[id].opt !== 'nahi');
+    h += `<div class="qm">📏 स्कैन स्पष्टता <div class="bar"><i style="width:${q.score}%"></i></div><b>${q.score}</b></div>`;
+    h += `🖐️ स्कैन ने ${got.length} रेखाएं खुद खोजकर नापीं: ${got.map(id => `<b style="color:${LCOL[id]}">${LSH[id]}</b>`).join(', ') || '—'}। अगले चरण में ये अपने आप चुनी हुई मिलेंगी (✓ स्कैन)।`;
+    if (Object.keys(S.la).length) h += `<br>⏳ रेखाओं के टूट/मोड़ से आयु निकाली गई: ${Object.entries(S.la).map(([k, a]) => `${LSH[k]} ≈${a} वर्ष`).join(', ')}।`;
+    if (q.issues.length) h += `<div class="msg er" style="margin-top:8px">⚠️ ${q.issues.join('<br>⚠️ ')}${q.score < 60 ? '<br><b>बेहतर परिणाम के लिए दोबारा स्कैन करें।</b>' : ''}</div>`;
+    h += '<br><b>🩻 एक्स-रे</b> दबाकर देखें कि स्कैन ने कौन सी रेखा कहाँ पाई।';
+  } else if (size < 0.35) h += '<br>⚠️ हाथ फोटो में छोटा है — पास से फोटो लें।';
+  msg(h, CVR && CVR.quality.score < 60 ? 'in' : 'ok');
 }
 /* नई विंडो (लाइव कैमरा) से स्कैन पिछली विंडो में भेजें और यह विंडो बंद करें */
 function sendBack() {
   if (!POP) return;
-  try { window.opener.postMessage({ t: 'av-hast', img: IMG.toDataURL('image/jpeg', 0.85), lm: LM.map(p => ({ x: p.x, y: p.y, z: p.z })) }, location.origin); } catch (e) { return; }
+  try { window.opener.postMessage({ t: 'av-hast', img: (IMGF || IMG).toDataURL('image/jpeg', 0.92), lm: LM.map(p => ({ x: p.x, y: p.y, z: p.z })) }, location.origin); } catch (e) { return; }
   $('smsg').insertAdjacentHTML('beforeend', '<div class="msg in">↩️ स्कैन पिछली विंडो में भेज दिया — यह विंडो अपने आप बंद हो रही है…</div>');
   setTimeout(() => { window.close(); setTimeout(() => $('smsg').insertAdjacentHTML('beforeend', '<div class="msg in">यह टैब बंद करके पिछली विंडो पर लौटें — वहाँ स्कैन आ चुका है।</div>'), 700); }, 1800);
 }
@@ -595,7 +689,7 @@ window.addEventListener('message', e => {
   const im = new Image();
   im.onload = () => {
     Object.assign(S, store.get(KEY, {})); S.lp = S.lp || {};
-    IMG = loadImg(im); ENH = null; TG.enh = 0; [...$('tog').children].forEach(c => c.classList.toggle('on', !!TG[c.dataset.k]));
+    IMGF = loadImg(im, 2400); IMG = loadImg(IMGF, 1100); ENH = null; CVR = null; TG.enh = 0; [...$('tog').children].forEach(c => c.classList.toggle('on', !!TG[c.dataset.k]));
     if (!$('p1').classList.contains('on')) go(1);
     applyScan(e.data.lm); try { window.focus(); } catch (x) { }
     setTimeout(() => $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); toast('✅ स्कैन यहाँ आ गया');
@@ -603,14 +697,15 @@ window.addEventListener('message', e => {
   im.src = e.data.img;
 });
 async function process(src) {
-  IMG = loadImg(src); ENH = null; LM = null; TG.enh = 0; [...$('tog').children].forEach(c => c.classList.toggle('on', !!TG[c.dataset.k]));
+  IMGF = loadImg(src, 2400); IMG = loadImg(IMGF, 1100); ENH = null; LM = null; CVR = null; TG.enh = 0; $('xrw').classList.remove('on'); TG.xr = 0; [...$('tog').children].forEach(c => c.classList.toggle('on', !!TG[c.dataset.k]));
   $('stage').classList.add('on'); $('scan').classList.add('on'); $('smsg').innerHTML = ''; draw();
   $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
   let i = 0; const iv = setInterval(() => { $('scanT').innerHTML = STEPS[Math.min(i, STEPS.length - 1)] + (HL ? '' : '<small>पहली बार स्कैन इंजन लोड हो रहा है (लगभग 10 MB)</small>'); i++; }, 650);
   const t0 = Date.now();
   try {
     const hl = await engine(), r = hl.detect(IMG);
-    await new Promise(r2 => setTimeout(r2, Math.max(0, 3000 - (Date.now() - t0))));
+    await new Promise(r2 => setTimeout(r2, Math.max(0, 3200 - (Date.now() - t0))));
+    clearInterval(iv); $('scanT').innerHTML = 'रेखाएं ट्रेस कर रहे हैं…<small>हथेली की हर सिलवट नापी जा रही है</small>'; await new Promise(r2 => setTimeout(r2, 60));
     if (!r.landmarks || !r.landmarks.length) { msg('🙏 हथेली साफ़ नहीं दिखी। अच्छी रोशनी में, पूरी हथेली फ्रेम में रखकर दोबारा फोटो लें — या नीचे खुद चुनें।', 'er'); }
     else {
       applyScan(r.landmarks[0]); sendBack();
@@ -655,9 +750,10 @@ async function openLive() {
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return camHelp(INAPP ? 'inapp' : IN_FRAME ? 'frame' : 'none');
   try {
-    STRM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: FACE, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    STRM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: FACE, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
     const v = $('vid'); v.srcObject = STRM; v.classList.toggle('mir', FACE === 'user'); await v.play().catch(() => { });
-    $('live').classList.add('on'); document.body.style.overflow = 'hidden'; hits = 0; liveLoop(); $('smsg').innerHTML = '';
+    $('live').classList.add('on'); document.body.style.overflow = 'hidden'; hits = 0; good = 0; prevC = null; liveLoop(); $('smsg').innerHTML = '';
+    try { const tr = STRM.getVideoTracks()[0], cp = tr.getCapabilities ? tr.getCapabilities() : {}; $('lt').hidden = !cp.torch; TORCH = false; } catch (x) { $('lt').hidden = true; }
   } catch (e) {
     const n = e && e.name;
     if (n === 'NotFoundError' || n === 'OverconstrainedError') return camHelp('none');
@@ -665,16 +761,42 @@ async function openLive() {
     camHelp(IN_FRAME ? 'frame' : INAPP ? 'inapp' : 'denied');
   }
 }
-function closeLive() { clearTimeout(LIVET); if (STRM) STRM.getTracks().forEach(t => t.stop()); STRM = null; $('live').classList.remove('on'); document.body.style.overflow = ''; $('gd').classList.remove('ok'); $('lc').classList.remove('ok'); }
+function closeLive() { clearTimeout(LIVET); $('cd').textContent = ''; if (STRM) STRM.getTracks().forEach(t => t.stop()); STRM = null; $('live').classList.remove('on'); document.body.style.overflow = ''; $('gd').classList.remove('ok'); $('lc').classList.remove('ok'); }
+let good = 0, prevC = null, TORCH = false, BUSY = false;
+const bc = document.createElement('canvas'); bc.width = bc.height = 32;
+function brightOf(v) { const g = bc.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; return s / 1024; }
+/* HD फोटो: ImageCapture (पूरा कैमरा रेज़ोल्यूशन), नहीं तो वीडियो फ्रेम */
+async function grab() {
+  const v = $('vid');
+  try {
+    if (window.ImageCapture && STRM) {
+      const ic = new ImageCapture(STRM.getVideoTracks()[0]);
+      const blob = await Promise.race([ic.takePhoto(), new Promise((_, j) => setTimeout(() => j('t'), 3500))]);
+      const bmp = await createImageBitmap(blob); if (bmp.width >= v.videoWidth) return bmp;
+    }
+  } catch (e) { }
+  return loadImg(v, 2400);
+}
+async function capture() { if (BUSY || !$('vid').videoWidth) return; BUSY = true; $('ltp').innerHTML = '📸 HD फोटो ले रहे हैं…<small>हाथ स्थिर रखें</small>'; const c = await grab(); BUSY = false; closeLive(); process(c); }
 function liveLoop() {
   clearTimeout(LIVET); if (!STRM) return;
   LIVET = setTimeout(() => {
     const v = $('vid');
-    if (HL && v.videoWidth) {
+    if (HL && v.videoWidth && !BUSY) {
       try {
         const r = HL.detect(v), ok = r.landmarks && r.landmarks.length; hits = ok ? hits + 1 : 0;
-        $('gd').classList.toggle('ok', hits >= 2); $('lc').classList.toggle('ok', hits >= 2);
-        $('ltp').innerHTML = hits >= 2 ? '✓ हाथ मिल गया<small>अब बीच वाला बटन दबाएँ</small>' : 'हथेली को आकृति में रखें<small>उंगलियाँ ऊपर, हल्की खुली</small>';
+        let tip = '', sub = 'उंगलियाँ ऊपर, हल्की खुली';
+        if (ok) {
+          const lm = r.landmarks[0], xs = lm.map(p => p.x * v.videoWidth), ys = lm.map(p => p.y * v.videoHeight);
+          const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / Math.min(v.videoWidth, v.videoHeight);
+          const c = { x: lm[9].x, y: lm[9].y }, mv = prevC ? Math.hypot(c.x - prevC.x, c.y - prevC.y) : 1; prevC = c; const br = brightOf(v);
+          if (size < 0.55) tip = '🔍 हाथ थोड़ा पास लाएँ'; else if (size > 1.02) tip = '↔️ थोड़ा दूर करें'; else if (br < 55) tip = '💡 रोशनी कम है' + ($('lt').hidden ? '' : ' — 🔦 टॉर्च चालू करें'); else if (br > 225) tip = '☀️ रोशनी बहुत तेज़ है'; else if (mv > 0.02) tip = '✋ हाथ स्थिर रखें';
+          if (tip) { good = 0; $('cd').textContent = ''; } else good++;
+        } else { good = 0; $('cd').textContent = ''; prevC = null; }
+        $('gd').classList.toggle('ok', ok && !tip); $('lc').classList.toggle('ok', ok && !tip);
+        if (!ok) $('ltp').innerHTML = 'हथेली को आकृति में रखें<small>' + sub + '</small>';
+        else if (tip) $('ltp').innerHTML = tip + '<small>सही होते ही अपने आप फोटो खिंचेगी</small>';
+        else { const n = 4 - good; $('ltp').innerHTML = '✓ बढ़िया — हाथ स्थिर रखें<small>अपने आप HD फोटो खिंच रही है</small>'; $('cd').textContent = n > 0 && n <= 3 ? n : ''; if (n <= 0) { $('cd').textContent = ''; capture(); return; } }
       } catch (e) { }
     } else if (!HL) $('ltp').innerHTML = 'हथेली को आकृति में रखें<small>स्कैन इंजन तैयार हो रहा है…</small>';
     liveLoop();
@@ -683,7 +805,8 @@ function liveLoop() {
 $('bLive').onclick = openLive;
 if (location.hash === '#live' && !IN_FRAME) { history.replaceState(null, '', location.pathname + location.search); setTimeout(openLive, 300); } $('lx').onclick = closeLive;
 $('lf').onclick = () => { FACE = FACE === 'user' ? 'environment' : 'user'; closeLive(); openLive(); };
-$('lc').onclick = () => { const v = $('vid'); if (!v.videoWidth) return; const c = loadImg(v); closeLive(); process(c); };
+$('lc').onclick = capture;
+$('lt').onclick = async () => { try { TORCH = !TORCH; await STRM.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: TORCH }] }); $('lt').style.background = TORCH ? '#ffd54a' : ''; } catch (e) { toast('टॉर्च चालू नहीं हो पाई'); } };
 
 /* ============ चरण 4: फलादेश ============ */
 function report() {
@@ -691,7 +814,10 @@ function report() {
   const items = { q: [], l: [], m: [], s: [] };
   const e = EL[(S.q.palm || '') + '-' + (S.q.fing || '')]; if (e) add(e[4]);
   Q.forEach(q => { const o = q.o.find(x => x[0] === S.q[q.id]); if (o && o[2]) { add(o[3]); items.q.push([q.t, o[1], o[2]]); } });
-  LINES.forEach(L => { const o = L.o.find(x => x[0] === S.l[L.id]); if (o) { add(o[4]); items.l.push([L.n, o[1], o[3], tone(o[4])]); } });
+  LINES.forEach(L => { const o = L.o.find(x => x[0] === S.l[L.id]); if (o) { add(o[4]); const mt = lineMetric(L.id); items.l.push([L.n, o[1], o[3] + (mt ? ' ' + mt : ''), tone(o[4]), mt]); } });
+  // स्कैन की गहराई से अंकों में व्यक्तिगत अंतर
+  const cvm = (S.cv && S.cv.m) || {}, dep = id => cvm[id] && cvm[id].opt && cvm[id].opt !== 'nahi' ? (cvm[id].depth - 65) / 35 : 0;
+  sc.sw += dep('jeevan') * 6; sc.bu += dep('mastishk') * 6; sc.pr += dep('hriday') * 6; sc.dh += dep('bhagya') * 5; sc.ka += dep('surya') * 5 + dep('bhagya') * 3;
   const weak = new Set(), strong = [];
   MOUNTS.forEach(M => { const v = S.m[M.id]; if (!v) return; add(M[v][1]); items.m.push([M.n, (M.lb || ['उभरा', 'सामान्य', 'दबा'])['usd'.indexOf(v)], M[v][0], v === 'u' ? 'g' : v === 'd' ? 'b' : 'm']); if (v === 'd') weak.add(M.g); if (v === 'u') strong.push(M.n); });
   SIGNS.forEach(s => { if (S.sg.includes(s[0])) { add(s[5]); items.s.push([s[1] + ' — ' + s[2], s[3], s[4]]); } });
@@ -712,8 +838,11 @@ function report() {
   $('rep').innerHTML = `
   <div class="hero"><div class="e">${e ? e[1] : '🖐️'}</div><div class="nm">${esc(nm)} • ${hand} हाथ • ${dt}</div><h2>${e ? e[2] : 'हस्त रेखा फलादेश'}</h2><p>${sar}</p></div>
   ${timeline()}
+  ${yogaCard()}
+  ${careerCard()}
   <div class="av-card"><h3>📊 जीवन के पक्ष</h3>${ord.map(k => `<div class="sc"><span>${CAT[k][1]} ${CAT[k][0]}</span><div class="bar"><i style="width:${sc[k]}%"></i></div><b>${sc[k]}</b></div>`).join('')}<div class="note">${ord.map(k => CAT[k][0] + ': ' + lab(sc[k])).join(' • ')}</div></div>
   ${e ? `<div class="av-card"><h3>${e[1]} हस्त प्रकार व स्वभाव</h3><p>${e[3]}</p></div>` : ''}
+  ${scanCard()}
   ${items.q.length ? `<div class="av-card"><h3>☝️ उंगलियाँ, अंगूठा व हथेली</h3>${li(items.q, x => `<li><b>${x[0]}:</b> ${x[1]}<br>${x[2]}</li>`)}</div>` : ''}
   ${items.l.length ? `<div class="av-card"><h3>〰️ रेखाओं का फल</h3>${li(items.l, x => `<li><b>${x[0]}</b> — ${x[1]} ${tg(x[3])}<br>${x[2]}</li>`)}</div>` : ''}
   ${items.m.length ? `<div class="av-card"><h3>⛰️ पर्वतों का फल</h3>${li(items.m, x => `<li><b>${x[0]}</b> — ${x[1]} ${tg(x[3])}<br>${x[2]}</li>`)}</div>` : ''}
@@ -730,13 +859,90 @@ function report() {
     if (items.s.length) t += '\n✨ *चिह्न*\n' + items.s.map(x => `• ${x[0]}: ${x[1]}`).join('\n') + '\n';
     const ag = parseInt(S.age, 10), EV = events();
     if (ag > 0 && EV.length) { const f = (L, a) => a.length ? `\n${L}\n` + a.map(x => `• ${x.a}–${x.b} वर्ष: ${x.t}`).join('\n') + '\n' : ''; t += '\n⏳ *भूत • वर्तमान • भविष्य* (आयु ' + ag + ')' + f('🕰️ भूतकाल', EV.filter(x => x.b < ag)) + f('📍 वर्तमान', EV.filter(x => x.a <= ag && x.b >= ag)) + f('🔭 भविष्य', EV.filter(x => x.a > ag)); }
+    const Y = yogas(); if (Y.length) t += '\n🔮 *विशेष योग*\n' + Y.map(y => `• ${y[1]}: ${y[2]}`).join('\n') + '\n';
     if (weak.size) t += '\n🪔 *उपाय*\n' + [...weak].slice(0, 4).map(g => `• ${GR[g]}: ${UPAY[g][0]} — ${UPAY[g][1]}`).join('\n') + '\n';
     share(t.trim());
   };
   $('prt').onclick = () => window.print();
   if ($('ageGo')) $('ageGo').onclick = () => { const v = $('age2').value; if (!(+v > 0)) return toast('आयु लिखें'); S.age = v; $('age').value = v; save(); report(); };
-  $('other').onclick = () => { setHand(S.hand === 'L' ? 'R' : 'L'); S.l = {}; S.lp = {}; S.m = {}; S.sg = []; ['palm', 'fing', 'gr', 'kan', 'ang', 'kon'].forEach(k => { delete S.q[k]; delete S.auto[k]; }); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); toast('अब दूसरा हाथ स्कैन करें'); };
-  $('rst').onclick = () => { if (!confirm('सारे चुनाव साफ़ करें?')) return; Object.assign(S, { q: {}, auto: {}, l: {}, lp: {}, m: {}, sg: [], meas: null }); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); };
+  $('other').onclick = () => { setHand(S.hand === 'L' ? 'R' : 'L'); S.l = {}; S.lp = {}; S.la = {}; S.cv = null; S.m = {}; S.sg = []; Object.keys(S.auto).forEach(k => { if (k.startsWith('l_')) delete S.auto[k]; }); CVR = IMGF = null; $('xrw').classList.remove('on'); ['palm', 'fing', 'gr', 'kan', 'ang', 'kon'].forEach(k => { delete S.q[k]; delete S.auto[k]; }); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); toast('अब दूसरा हाथ स्कैन करें'); };
+  $('rst').onclick = () => { if (!confirm('सारे चुनाव साफ़ करें?')) return; Object.assign(S, { q: {}, auto: {}, l: {}, lp: {}, la: {}, cv: null, m: {}, sg: [], meas: null }); CVR = IMGF = null; $('xrw').classList.remove('on'); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); };
+}
+/* ---------- स्कैन माप से व्यक्तिगत वाक्य ---------- */
+const dW = d => d >= 85 ? 'बहुत गहरी' : d >= 65 ? 'गहरी' : d >= 45 ? 'मध्यम' : 'हल्की';
+function lineMetric(id) {
+  const c = cvOf(id); if (!c || !c.opt) return '';
+  if (c.opt === 'nahi') return `📏 स्कैन में यह रेखा नहीं मिली।`;
+  const d = c.depth;
+  if (id === 'jeevan') return `📏 आपकी जीवन रेखा ${dW(d)} (गहराई ${d}%), लंबाई ${c.len}% और घेरा ${c.arc}% — ${d >= 65 ? 'जीवनशक्ति प्रबल है' : 'ऊर्जा का संतुलित उपयोग करें'}।`;
+  if (id === 'mastishk') return `📏 मस्तिष्क रेखा ${dW(d)}, लंबाई ${c.len}%, झुकाव ${c.ang}° — ${c.ang > 20 ? 'कल्पना-प्रधान' : c.ang > 8 ? 'तर्क और कल्पना का संतुलन' : 'शुद्ध तार्किक'} सोच।`;
+  if (id === 'hriday') return `📏 हृदय रेखा ${dW(d)}, लंबाई ${c.len}% — ${d >= 65 ? 'भावनाएँ गहरी और स्थिर' : 'भावनाएँ संयमित'}।`;
+  if (id === 'bhagya') return `📏 भाग्य रेखा ${dW(d)}${c.startAge ? `, आरंभ ≈${c.startAge} वर्ष पर` : ''}${c.endAge ? `, ≈${c.endAge} वर्ष तक प्रभावी` : ''}।`;
+  if (id === 'surya') return `📏 सूर्य रेखा ${dW(d)}${c.startAge ? `, आरंभ ≈${c.startAge} वर्ष पर` : ''}।`;
+  if (id === 'budh') return `📏 स्वास्थ्य रेखा ${dW(d)}।`;
+  return '';
+}
+function scanCard() {
+  if (!S.cv || !S.cv.m) return ''; const q = S.cv.q || {};
+  const row = id => { const c = S.cv.m[id], L = LINES.find(x => x.id === id); if (!c) return ''; const o = c.opt && L.o.find(x => x[0] === c.opt);
+    const ok = c.opt && c.opt !== 'nahi'; const ex = []; if (ok && c.ang != null) ex.push(c.ang + '°'); if (ok && c.arc != null) ex.push('घेरा ' + c.arc + '%'); if (ok && c.startAge) ex.push('आरंभ ' + c.startAge + 'व'); if (ok && c.breakAge) ex.push('टूट ' + c.breakAge + 'व');
+    return `<tr><td><span class="dt" style="background:${LCOL[id]}"></span>${LSH[id]}</td><td>${o ? o[1] : '<span class="note">साफ़ नहीं</span>'}</td><td>${ok ? c.len + '%' : '—'}</td><td>${ok ? c.depth + '%' : '—'}</td><td>${ex.join(', ') || '—'}</td></tr>`; };
+  return `<div class="av-card"><h3>📏 आपकी हथेली का स्कैन माप</h3><div class="qm">स्कैन स्पष्टता <div class="bar"><i style="width:${q.score || 0}%"></i></div><b>${q.score || 0}</b></div>
+  <table class="mt2"><tr><th>रेखा</th><th>स्कैन ने पाया</th><th>लंबाई</th><th>गहराई</th><th>विशेष</th></tr>${Object.keys(LSH).map(row).join('')}</table>
+  <div class="note">हर हथेली के ये माप अलग होते हैं — इन्हीं से आपका फलादेश बना है। ‘व’ = वर्ष की आयु।</div></div>`;
+}
+/* ---------- विशेष योग (रेखाओं-पर्वतों का संयोग) ---------- */
+const has = (id, v) => [].concat(v).includes(S.l[id]), mt = (id, v) => S.m[id] === v, qq = (id, v) => S.q[id] === v, sgn = id => S.sg.includes(id), ek = () => (S.q.palm || '') + '-' + (S.q.fing || '');
+const YOGA = [
+  [() => has('bhagya', ['spasht', 'guru']) && has('surya', 'spasht'), 'राज-यश योग', 'भाग्य और सूर्य दोनों रेखाएं प्रबल — करियर में ऊँचा पद और समाज में प्रतिष्ठा, दोनों का योग।', 'g'],
+  [() => has('bhagya', 'chandra') && has('surya', ['spasht', 'chhoti']), 'जन-प्रसिद्धि योग', 'भाग्य रेखा चंद्र पर्वत से और साथ में सूर्य रेखा — जनता, मंच, मीडिया या राजनीति से प्रसिद्धि।', 'g'],
+  [() => has('bhagya', 'guru') || (sgn('trishul') && mt('guru', 'u')), 'उच्च-पद योग', 'भाग्य रेखा गुरु की ओर या गुरु पर त्रिशूल — अधिकार, सम्मान और ऊँचा पद।', 'g'],
+  [() => has('mastishk', ['doshakha', 'jhuki']) && qq('kan', 'lo'), 'वाणी-लेखन योग', 'रचनात्मक मस्तिष्क रेखा और लंबी कनिष्ठा — लेखक, वक्ता, शिक्षक या सलाहकार के रूप में सफलता।', 'g'],
+  [() => has('mastishk', 'seedhi') && (qq('kan', 'lo') || mt('budh', 'u')), 'व्यापार-बुद्धि योग', 'सीधी मस्तिष्क रेखा और प्रबल बुध — हिसाब-किताब, व्यापार और प्रबंधन में तेज़।', 'g'],
+  [() => mt('guru', 'u') && (qq('gr', 'gu') || qq('ang', 'lo')), 'नेतृत्व योग', 'उभरा गुरु पर्वत और प्रबल तर्जनी/अंगूठा — प्रशासन, प्रबंधन और नेतृत्व में सफलता।', 'g'],
+  [() => has('hriday', ['guru', 'beech']) && has('vivah', 'ek'), 'सुखी दांपत्य योग', 'संतुलित हृदय रेखा और एक स्पष्ट विवाह रेखा — स्थिर, प्रेमपूर्ण वैवाहिक जीवन।', 'g'],
+  [() => has('vivah', 'surya') || (has('vivah', 'ek') && has('surya', 'spasht')), 'प्रतिष्ठित-विवाह योग', 'विवाह रेखा सूर्य से जुड़ी — प्रतिष्ठित परिवार में विवाह और विवाह के बाद उन्नति।', 'g'],
+  [() => has('hriday', ['tooti', 'janjir']) && has('vivah', ['neeche', 'kanta', 'do']), 'दांपत्य-सावधानी योग', 'हृदय और विवाह रेखा दोनों में बाधा-संकेत — संबंधों में धैर्य, संवाद और सम्मान रखें; शुक्र के उपाय लाभ देंगे।', 'b'],
+  [() => has('jeevan', 'dohri') || (mt('mangal1', 'u') && has('jeevan', ['lambi', 'chauda'])), 'रक्षा योग', 'दोहरी जीवन रेखा या प्रबल मंगल — संकट में बचाव और रोग से तेज़ रिकवरी।', 'g'],
+  [() => [has('jeevan', 'chandra'), has('bhagya', 'chandra'), mt('chandra', 'u'), sgn('matsya')].filter(Boolean).length >= 2, 'विदेश-यात्रा योग', 'चंद्र क्षेत्र से जुड़े कई संकेत — विदेश, दूर की यात्रा या जन्मस्थान से दूर उन्नति।', 'g'],
+  [() => (mt('shani', 'u') && has('mastishk', 'jhuki')) || sgn('rahasya'), 'गूढ़-विद्या योग', 'ज्योतिष, अध्यात्म, मंत्र और शोध में स्वाभाविक रुचि व सिद्धि।', 'g'],
+  [() => has('surya', 'spasht') && qq('gr', 'su'), 'कला-यश योग', 'स्पष्ट सूर्य रेखा और बड़ी अनामिका — कला, मनोरंजन, डिज़ाइन में नाम।', 'g'],
+  [() => has('hriday', 'ek'), 'एकाग्र-संकल्प योग', 'हृदय-मस्तिष्क एक रेखा — जो ठान लें वही करते हैं; असाधारण एकाग्रता।', 'm'],
+  [() => ek() === 'lg-sh' && (mt('mangal2', 'u') || mt('mangal1', 'u')), 'पराक्रम योग', 'अग्नि हस्त और प्रबल मंगल — खेल, सेना, पुलिस या साहसिक कार्य में सफलता।', 'g'],
+  [() => ek() === 'lg-lo' && (mt('chandra', 'u') || mt('shukra', 'u')), 'कलाकार-सेवा योग', 'जल हस्त और प्रबल चंद्र/शुक्र — कला, संगीत, चिकित्सा या सेवा-क्षेत्र में विशेष प्रतिभा।', 'g'],
+  [() => has('mani', 'teen') && has('jeevan', ['lambi', 'dohri', 'chauda']), 'दीर्घ-सुख योग', 'तीन मणिबंध और प्रबल जीवन रेखा — लंबा, स्वस्थ और सुखी जीवन।', 'g'],
+  [() => has('bhagya', 'nahi') && (qq('ang', 'lo') || mt('guru', 'u')), 'स्व-निर्मित भाग्य योग', 'भाग्य रेखा न होकर भी प्रबल इच्छाशक्ति — अपने दम पर, अपने व्यवसाय से सफलता।', 'g'],
+  [() => qq('gap', 'ha') && (mt('rahu', 'd') || qq('kon', 'wd')), 'धन-रिसाव योग', 'उंगलियों में छिद्र और खुला हाथ — धन आता है पर टिकता कम; बचत योजना और गुरु के उपाय आवश्यक।', 'b'],
+  [() => has('jeevan', ['tooti', 'janjir']) && has('budh', ['tooti', 'lahar']), 'स्वास्थ्य-सावधानी योग', 'जीवन और स्वास्थ्य रेखा दोनों में कमज़ोरी — दिनचर्या, खान-पान और नियमित जाँच पर ध्यान दें।', 'b']
+];
+const yogas = () => YOGA.filter(y => { try { return y[0](); } catch (e) { return false; } });
+function yogaCard() {
+  const Y = yogas(); if (!Y.length) return '';
+  return `<div class="av-card"><h3>🔮 आपकी हथेली के विशेष योग</h3>${Y.map(y => `<div class="yg ${y[3]}"><b>${y[3] === 'b' ? '⚠️' : '✨'} ${y[1]}</b><br>${y[2]}</div>`).join('')}<div class="note">योग कई रेखाओं-पर्वतों के एक साथ मिलने से बनते हैं — यही हर हाथ को अलग बनाते हैं।</div></div>`;
+}
+/* ---------- करियर क्षेत्र (हर संकेत का भार जोड़कर) ---------- */
+const FIELDS = { vyapar: 'व्यापार / अपना बिज़नेस', sarkari: 'सरकारी सेवा / प्रशासन', shikshan: 'शिक्षण / परामर्श', chikitsa: 'चिकित्सा / हीलिंग', tech: 'इंजीनियरिंग / तकनीक / IT', kala: 'कला / मीडिया / डिज़ाइन', kanoon: 'कानून / न्याय', rajneeti: 'राजनीति / समाज-सेवा', suraksha: 'सेना / पुलिस / खेल', adhyatm: 'ज्योतिष / अध्यात्म / शोध', videsh: 'विदेश / यात्रा / आयात-निर्यात', lekhan: 'लेखन / पत्रकारिता' };
+const CW_ = [
+  [() => ek() === 'sq-sh', 'पृथ्वी हस्त', { vyapar: 1, tech: 2, suraksha: 1 }], [() => ek() === 'sq-lo', 'वायु हस्त', { shikshan: 2, lekhan: 2, tech: 1, kala: 1 }],
+  [() => ek() === 'lg-sh', 'अग्नि हस्त', { vyapar: 2, rajneeti: 2, suraksha: 2 }], [() => ek() === 'lg-lo', 'जल हस्त', { kala: 2, chikitsa: 2, adhyatm: 2 }],
+  [() => qq('gr', 'gu'), 'बड़ी तर्जनी', { sarkari: 2, rajneeti: 1, shikshan: 1 }], [() => qq('gr', 'su'), 'बड़ी अनामिका', { kala: 2, vyapar: 1 }],
+  [() => qq('kan', 'lo'), 'लंबी कनिष्ठा', { vyapar: 2, lekhan: 1, kanoon: 1 }], [() => qq('ang', 'lo'), 'लंबा अंगूठा', { sarkari: 1, rajneeti: 1, kanoon: 1 }],
+  [() => has('mastishk', 'seedhi'), 'सीधी मस्तिष्क रेखा', { tech: 2, vyapar: 1, kanoon: 1 }], [() => has('mastishk', 'jhuki'), 'झुकी मस्तिष्क रेखा', { kala: 2, lekhan: 2 }],
+  [() => has('mastishk', 'doshakha'), 'लेखक का कांटा', { lekhan: 2, kanoon: 2, shikshan: 1 }], [() => has('mastishk', 'alag'), 'स्वतंत्र मस्तिष्क रेखा', { rajneeti: 1, vyapar: 1 }],
+  [() => has('hriday', 'guru'), 'गुरु तक हृदय रेखा', { shikshan: 1, chikitsa: 1 }], [() => has('bhagya', 'chandra'), 'चंद्र से भाग्य रेखा', { rajneeti: 2, videsh: 1, kala: 1 }],
+  [() => has('bhagya', 'guru'), 'गुरु की ओर भाग्य रेखा', { sarkari: 2 }], [() => has('bhagya', 'spasht'), 'स्पष्ट भाग्य रेखा', { sarkari: 1, tech: 1 }], [() => has('bhagya', 'nahi'), 'भाग्य रेखा नहीं', { vyapar: 1 }],
+  [() => has('surya', 'spasht'), 'स्पष्ट सूर्य रेखा', { kala: 1, rajneeti: 1, sarkari: 1 }], [() => has('jeevan', 'chandra'), 'चंद्र की ओर जीवन रेखा', { videsh: 2 }],
+  [() => mt('guru', 'u'), 'उभरा गुरु पर्वत', { sarkari: 2, shikshan: 1 }], [() => mt('shani', 'u'), 'उभरा शनि पर्वत', { adhyatm: 2, tech: 1 }], [() => mt('surya', 'u'), 'उभरा सूर्य पर्वत', { kala: 2, sarkari: 1 }],
+  [() => mt('budh', 'u'), 'उभरा बुध पर्वत', { vyapar: 2, chikitsa: 1 }], [() => mt('shukra', 'u'), 'उभरा शुक्र पर्वत', { kala: 2 }], [() => mt('chandra', 'u'), 'उभरा चंद्र पर्वत', { kala: 1, videsh: 2, lekhan: 1 }],
+  [() => mt('mangal1', 'u'), 'प्रबल मंगल', { suraksha: 2 }], [() => mt('mangal2', 'u'), 'धैर्यवान मंगल', { suraksha: 1, kanoon: 1 }],
+  [() => sgn('trishul'), 'त्रिशूल', { sarkari: 1, adhyatm: 1 }], [() => sgn('matsya'), 'मत्स्य', { videsh: 1, vyapar: 1 }], [() => sgn('rahasya'), 'रहस्यमयी क्रॉस', { adhyatm: 2 }], [() => sgn('trikon'), 'बड़ा त्रिकोण', { tech: 1, adhyatm: 1 }]
+];
+function careerCard() {
+  const sc = {}, why = {};
+  CW_.forEach(([f, n, w]) => { let ok = false; try { ok = f(); } catch (e) { } if (!ok) return; for (const k in w) { sc[k] = (sc[k] || 0) + w[k]; (why[k] = why[k] || []).push(n); } });
+  const top = Object.keys(sc).sort((a, b) => sc[b] - sc[a]).slice(0, 3); if (!top.length) return '';
+  const mx = sc[top[0]];
+  return `<div class="av-card"><h3>🎯 आपके लिए सर्वोत्तम करियर क्षेत्र</h3>${top.map((k, i) => `<div class="cr2"><i>${i + 1}</i><div><b>${FIELDS[k]}</b><small>कारण: ${why[k].join(', ')}</small></div><b class="p">${Math.round(sc[k] / mx * 100)}%</b></div>`).join('')}</div>`;
 }
 function timeline() {
   const age = parseInt(S.age, 10), E = events(), np = needPos();
