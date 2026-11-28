@@ -22,21 +22,26 @@
 .kr{display:grid;grid-template-columns:86px 1fr 46px;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px dashed #f2d6de;font-size:13.5px}.kr:last-child{border:0}
 .kr b{color:#7a1532}.kr .bar{height:8px;background:#f6e3e8;border-radius:6px;overflow:hidden}.kr .bar i{display:block;height:100%;background:linear-gradient(90deg,#e4708a,#a3264d);border-radius:6px}
 .kr em{font:700 12.5px Poppins,sans-serif;font-style:normal;text-align:right;color:#7a1532}.kr p{grid-column:1/-1;margin:2px 0 0;color:#6b4a52;font-size:12.8px;line-height:1.5}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#f8e1e8;border-radius:16px;padding:4px;margin-bottom:12px}
+.mt button{border:0;border-radius:12px;padding:9px 4px;font:700 14px 'Noto Sans Devanagari',sans-serif;color:#7a1532;background:transparent;cursor:pointer;line-height:1.25}.mt button small{display:block;font-weight:500;font-size:11px;color:#9a6a76}
+.mt button.on{background:#fff;box-shadow:0 4px 12px -6px #7a153288}.mt button.on small{color:#c2335c}
+.fun{font-size:14.5px;line-height:1.6;background:#fff;border:1px solid #f0cfd8;border-radius:16px;padding:10px 14px;margin-bottom:12px;color:#5a2a36}
 .nt{background:#fff6f8;border-left:4px solid #c2335c;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px;line-height:1.55}
 </style>
 </head>
 <body>
-<header class="av-head"><div class="ic">💞</div><h1>प्रेम योग मिलान</h1><p>दो नामों की नाम-राशि से अष्टकूट गुण मिलान — प्रेम, स्वभाव और साथ का ज्योतिषीय मेल</p></header>
+<header class="av-head"><div class="ic">💞</div><h1>प्रेम योग मिलान</h1><p>प्रेम प्रतिशत व नाम-राशि से अष्टकूट गुण मिलान — प्रेम, स्वभाव और साथ का मेल</p></header>
 <div id="avModeBar" hidden></div>
 <main class="av-wrap">
 <div class="av-card">
+  <div class="mt" id="mt"><button data-m="fun">💘 प्रेम प्रतिशत<small>नामों के अक्षर से</small></button><button data-m="ashta">🔱 अष्टकूट गुण<small>नाम-राशि से ज्योतिषीय</small></button></div>
   <div class="pair">
     <div><label class="l" style="margin-top:0">👦 पहला नाम</label><input class="in" id="a" placeholder="जैसे: Rahul / राहुल" autocomplete="off"></div>
     <div class="hrt">💞</div>
     <div><label class="l" style="margin-top:0">👧 दूसरा नाम</label><input class="in" id="b" placeholder="जैसे: Priya / प्रिया" autocomplete="off"></div>
   </div>
   <div class="pair" style="align-items:start"><div class="nk" id="ak"></div><div></div><div class="nk" id="bk"></div></div>
-  <div class="note" style="margin-top:6px">नाम लिखते ही परिणाम — नाम के पहले अक्षर (नामाक्षर) से नक्षत्र व राशि निकलती है। जन्म विवरण से पूरा मिलान ‘कुंडली मिलान’ टूल में।</div>
+  <div class="note" id="hint" style="margin-top:6px"></div>
 </div>
 <div id="out"></div>
 </main>
@@ -94,8 +99,33 @@ function who(id) { const v = $(id).value.trim(), r = v ? AVAkshar.fromName(v) : 
   el.innerHTML = `“${r.s}” ➜ <b>${N.NAK[r.n]}</b>, <b>${N.SIGN[r.sign]}</b>`;
   return { name: v, moon: r.n * (360 / 27) + (r.p + 0.5) * (360 / 108), nak: r.n, pada: r.p, sign: r.sign, manglik: null }; }
 function ring(p) { const R = 64, C = 2 * Math.PI * R; return `<div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="${R}" stroke="#ffffff33" stroke-width="12" fill="none"/><circle cx="75" cy="75" r="${R}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p / 100)}"/></svg><b>${p}%<small></small></b></div>`; }
+/* 💘 प्रेम प्रतिशत — पुराना तरीका: दोनों नामों के अक्षरों की गिनती घटाते-जोड़ते दो अंक */
+function funPct(n1, n2) {
+  n1 = n1.toUpperCase().replace(/\s+/g, ''); n2 = n2.toUpperCase().replace(/\s+/g, '');
+  const u = [...new Set((n1 + n2).split(''))], com = [], unc = [];
+  u.forEach(ch => { const c1 = n1.split(ch).length - 1, c2 = n2.split(ch).length - 1; (c1 > 0 && c2 > 0 ? com : unc).push(c1 + c2); });
+  let q = com.concat(unc);
+  while (q.length > 2) { const t = []; let l = 0, r = q.length - 1; while (l <= r) { t.push(l === r ? q[l] : q[l] + q[r]); l++; r--; } q = []; t.forEach(n => String(n).split('').forEach(c => q.push(+c))); }
+  const v = parseInt(q.join(''), 10); return isNaN(v) ? 0 : v;
+}
+let MODE = store.get('av_prem_m', 'fun');
+function mDraw() { $('mt').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE));
+  $('hint').innerHTML = MODE === 'fun' ? 'दोनों नाम लिखते ही परिणाम — नामों के अक्षरों के मेल से प्रेम प्रतिशत।' : 'नाम के पहले अक्षर (नामाक्षर) से नक्षत्र व राशि ➜ 36 गुण का अष्टकूट मिलान। जन्म विवरण से पूरा मिलान ‘कुंडली मिलान’ टूल में।';
+  $('ak').style.display = $('bk').style.display = MODE === 'fun' ? 'none' : ''; }
+$('mt').onclick = e => { const b = e.target.closest('button'); if (!b) return; MODE = b.dataset.m; store.set('av_prem_m', MODE); mDraw(); run(); };
+function runFun() {
+  const a = $('a').value.trim(), b = $('b').value.trim(); if (!a || !b) { $('out').innerHTML = ''; return; }
+  const p = funPct(a, b), V = p >= 80 ? 'जन्म-जन्म का साथ' : p >= 60 ? 'गहरा प्रेम' : p >= 40 ? 'अच्छी दोस्ती, बढ़ता प्रेम' : p >= 20 ? 'थोड़ा और समय दें' : 'मित्रता ही अच्छी';
+  $('out').innerHTML = `<div class="res">${ring(p)}<div class="v">${V}</div><div class="s">${esc(a)} 💞 ${esc(b)}</div></div>
+    <div class="fun">💡 ज्योतिषीय मेल भी देखना हो तो ऊपर <b>🔱 अष्टकूट गुण</b> दबाएँ — नाम-राशि से 36 गुण का मिलान।</div>
+    <button class="btn ok blk" id="sh">💬 WhatsApp पर भेजें</button>`;
+  $('sh').onclick = () => share(`💘 *प्रेम प्रतिशत*\n${a} 💞 ${b}\n\n*${p}%* — ${V}`);
+  const el = $('out').querySelector('.ring b'); let c = 0; const t = setInterval(() => { c = Math.min(p, c + Math.max(1, Math.ceil(p / 25))); el.firstChild.nodeValue = c + '%'; if (c >= p) clearInterval(t); }, 18);
+}
 function run() {
-  const B = who('a'), G = who('b'); store.set('av_prem', { a: $('a').value, b: $('b').value });
+  store.set('av_prem', { a: $('a').value, b: $('b').value });
+  if (MODE === 'fun') return runFun();
+  const B = who('a'), G = who('b');
   if (!B || !G) { $('out').innerHTML = ''; return; }
   const M = milan(B, G), tot = M.tot, pct = Math.round(tot / 36 * 100);
   const get = n => M.k.find(x => x[0] === n), love = (get('ग्रह मैत्री')[2] / 5 + get('योनि')[2] / 4 + get('भकूट')[2] / 7 + get('वश्य')[2] / 2) / 4;
@@ -114,7 +144,7 @@ function run() {
   $('sh').onclick = () => share(`💞 *प्रेम योग मिलान*\n${B.name} 💞 ${G.name}\n\n*${V}* — ${tot}/36 गुण (${pct}%)\n❤️ प्रेम-आकर्षण ${Math.round(love * 100)}% • ${bond}\n\n${M.k.map(x => `${x[0]}: ${x[2]}/${x[1]}`).join(' • ')}`);
 }
 let T0; ['a', 'b'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(T0); T0 = setTimeout(run, 120); }));
-const s0 = store.get('av_prem', {}); $('a').value = s0.a || ''; $('b').value = s0.b || ''; run();
+const s0 = store.get('av_prem', {}); $('a').value = s0.a || ''; $('b').value = s0.b || ''; mDraw(); who('a'); who('b'); run();
 </script>
 </body>
 </html>
