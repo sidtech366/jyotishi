@@ -1,254 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>प्रेम % | Astro Vikass</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>प्रेम योग मिलान | Astro Vikass</title>
+<meta name="theme-color" content="#8a1c3a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
-
-  /* Reset & Body */
-  body, html {
-    margin: 0; padding: 0;
-    width: 100%; height: 100%;
-    font-family: 'Poppins', sans-serif;
-    background: #0f2027;
-    background: linear-gradient(to right, #203a43, #2c5364, #0f2027);
-    overflow: auto;
-  }
-
-  /* Preloader Animation */
-  #preloader {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: #0f2027; z-index: 9999;
-    display: flex; justify-content: center; align-items: center;
-    transition: opacity 0.5s ease;
-  }
-  .heart-loader {
-    width: 50px; height: 50px; background: #ff4b5c;
-    position: relative; transform: rotate(45deg);
-    animation: heartbeat 1.2s infinite;
-  }
-  .heart-loader:before, .heart-loader:after {
-    content: ""; position: absolute; width: 50px; height: 50px;
-    background: #ff4b5c; border-radius: 50%;
-  }
-  .heart-loader:before { top: -25px; left: 0; }
-  .heart-loader:after { top: 0; left: -25px; }
-
-  @keyframes heartbeat {
-    0% { transform: rotate(45deg) scale(0.8); }
-    5% { transform: rotate(45deg) scale(0.9); }
-    10% { transform: rotate(45deg) scale(0.8); }
-    15% { transform: rotate(45deg) scale(1); }
-    50% { transform: rotate(45deg) scale(0.8); }
-    100% { transform: rotate(45deg) scale(0.8); }
-  }
-
-  /* Full Screen Modal */
-  #love-modal {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    display: none; justify-content: center; align-items: center;
-    z-index: 999; opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-
-  /* Glassmorphic Card */
-  .glass-card {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    border-radius: 20px;
-    padding: 40px 30px; width: 90%; max-width: 400px;
-    text-align: center; color: #fff;
-    transform: translateY(20px); transition: transform 0.5s ease;
-  }
-  #love-modal.active { opacity: 1; display: flex; }
-  #love-modal.active .glass-card { transform: translateY(0); }
-
-  h2 { margin-top: 0; font-weight: 600; letter-spacing: 1px; color: #ffeb3b; }
-  
-  .input-group { display: flex; flex-direction: column; gap: 15px; margin: 25px 0; }
-  
-  input {
-    padding: 12px 15px; border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.05);
-    color: #fff; font-size: 16px; outline: none;
-    text-align: center; font-family: 'Poppins', sans-serif;
-  }
-  input::placeholder { color: #ccc; }
-  input:focus { background: rgba(255, 255, 255, 0.15); border-color: #ffeb3b; }
-
-  button {
-    background: linear-gradient(45deg, #ff416c, #ff4b2b);
-    border: none; padding: 12px 25px; border-radius: 25px;
-    color: white; font-size: 16px; font-weight: 600;
-    cursor: pointer; width: 100%; box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  button:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(255, 75, 43, 0.6); }
-
-  /* Results Display */
-  #result-area { margin-top: 25px; display: none; min-height: 80px; }
-  
-  /* Calculating Effect */
-  .calculating-text {
-    font-size: 16px; color: #ffeb3b; letter-spacing: 2px;
-    animation: pulse 1s infinite;
-    display: none;
-  }
-  @keyframes pulse {
-    0% { opacity: 0.5; }
-    50% { opacity: 1; }
-    100% { opacity: 0.5; }
-  }
-
-  .final-percentage {
-    font-size: 50px; font-weight: 600; color: #00e676;
-    margin-top: 5px; text-shadow: 0 0 15px rgba(0, 230, 118, 0.6);
-    display: none;
-  }
+.av-head{background:linear-gradient(135deg,#5c0f24,#a3264d 55%,#d4556f)}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}.pair .hrt{font-size:26px;padding-bottom:10px;animation:bt 1.4s infinite}
+@keyframes bt{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+.nk{font-size:12.5px;color:#7a3a4a;min-height:18px;margin-top:3px}
+.res{border-radius:24px;padding:18px 14px;color:#fff;text-align:center;background:linear-gradient(135deg,#7a1532,#c2335c 60%,#e4708a);box-shadow:0 16px 34px -20px #7a1532;margin-bottom:12px;position:relative;overflow:hidden}
+.ring{width:150px;height:150px;margin:4px auto 6px;position:relative}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 38px Poppins,sans-serif}.ring b small{display:block;font-size:13px;font-weight:600;margin-top:-30px}
+.res .v{font-family:'Yatra One',serif;font-size:24px;margin:2px 0}.res .s{font-size:14px;opacity:.95}
+.cp{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}.cp span{background:#ffffff26;border-radius:999px;padding:4px 12px;font-size:12.5px}
+.kt{background:#fff;border:1px solid #f0cfd8;border-radius:18px;overflow:hidden;margin-bottom:12px}
+.kt h3{margin:0;padding:10px 14px;font-family:'Yatra One',serif;font-weight:400;font-size:19px;color:#fff;background:linear-gradient(90deg,#7a1532,#c2335c)}
+.kr{display:grid;grid-template-columns:86px 1fr 46px;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px dashed #f2d6de;font-size:13.5px}.kr:last-child{border:0}
+.kr b{color:#7a1532}.kr .bar{height:8px;background:#f6e3e8;border-radius:6px;overflow:hidden}.kr .bar i{display:block;height:100%;background:linear-gradient(90deg,#e4708a,#a3264d);border-radius:6px}
+.kr em{font:700 12.5px Poppins,sans-serif;font-style:normal;text-align:right;color:#7a1532}.kr p{grid-column:1/-1;margin:2px 0 0;color:#6b4a52;font-size:12.8px;line-height:1.5}
+.nt{background:#fff6f8;border-left:4px solid #c2335c;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px;line-height:1.55}
 </style>
 </head>
 <body>
-
-<!-- Preloader -->
-<div id="preloader">
-  <div class="heart-loader"></div>
-</div>
-
-<!-- Modal UI (No Close Button) -->
-<div id="love-modal">
-  <div class="glass-card">
-    <h2>Love Calculator ❤️</h2>
-    <p style="font-size: 13px; color: #ddd; margin-bottom: 20px;">Enter names to check compatibility</p>
-    
-    <div class="input-group">
-      <input type="text" id="name1" placeholder="First Name" autocomplete="off" />
-      <input type="text" id="name2" placeholder="Second Name" autocomplete="off" onkeydown="if(event.key==='Enter')calculateLove()" />
-    </div>
-    
-    <button onclick="calculateLove()">Calculate</button>
-    
-    <div id="result-area">
-      <div class="calculating-text" id="calc-effect">Scanning Connection...</div>
-      <div class="final-percentage" id="final-score"></div>
-    </div>
+<header class="av-head"><div class="ic">💞</div><h1>प्रेम योग मिलान</h1><p>दो नामों की नाम-राशि से अष्टकूट गुण मिलान — प्रेम, स्वभाव और साथ का ज्योतिषीय मेल</p></header>
+<div id="avModeBar" hidden></div>
+<main class="av-wrap">
+<div class="av-card">
+  <div class="pair">
+    <div><label class="l" style="margin-top:0">👦 पहला नाम</label><input class="in" id="a" placeholder="जैसे: Rahul / राहुल" autocomplete="off"></div>
+    <div class="hrt">💞</div>
+    <div><label class="l" style="margin-top:0">👧 दूसरा नाम</label><input class="in" id="b" placeholder="जैसे: Priya / प्रिया" autocomplete="off"></div>
   </div>
+  <div class="pair" style="align-items:start"><div class="nk" id="ak"></div><div></div><div class="nk" id="bk"></div></div>
+  <div class="note" style="margin-top:6px">नाम लिखते ही परिणाम — नाम के पहले अक्षर (नामाक्षर) से नक्षत्र व राशि निकलती है। जन्म विवरण से पूरा मिलान ‘कुंडली मिलान’ टूल में।</div>
 </div>
-
+<div id="out"></div>
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
+<script src="lib/astro.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/akshar.js"></script>
 <script>
-  window.onload = () => {
-    setTimeout(() => {
-      document.getElementById('preloader').style.opacity = '0';
-      setTimeout(() => {
-        document.getElementById('preloader').style.display = 'none';
-        let modal = document.getElementById('love-modal');
-        modal.style.display = 'flex';
-        setTimeout(() => modal.classList.add('active'), 50);
-      }, 500);
-    }, 1500);
+const { $, esc, store, share } = AVUI, A = AVAstro, N = A.N;
+const VARNA_OF = s => [1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0][s];
+function vashyaOf(lon) { const s = Math.floor(lon / 30), d = lon % 30; if ([0, 1].includes(s)) return 0; if (s === 8) return d < 15 ? 1 : 0; if (s === 9) return d < 15 ? 0 : 2; if ([2, 5, 6, 10].includes(s)) return 1; if ([3, 11].includes(s)) return 2; if (s === 4) return 3; return 4; }
+const VASHYA_T = [[2, 1, 1, 0.5, 1], [1, 2, 0.5, 0, 1], [1, 0.5, 2, 1, 1], [0, 0, 0, 2, 0], [1, 1, 1, 0, 2]];
+const YONI = [0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11, 13, 0, 13, 7, 1];
+const YONI_T = [[4, 2, 2, 3, 2, 2, 2, 1, 0, 1, 3, 3, 2, 1], [2, 4, 3, 3, 2, 2, 2, 2, 3, 1, 2, 3, 2, 0], [2, 3, 4, 2, 1, 2, 1, 3, 3, 1, 2, 0, 3, 1], [3, 3, 2, 4, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2], [2, 2, 1, 2, 4, 2, 1, 2, 2, 1, 0, 2, 1, 1], [2, 2, 2, 1, 2, 4, 0, 2, 2, 1, 3, 3, 2, 1], [2, 2, 1, 1, 1, 0, 4, 2, 2, 2, 2, 2, 1, 2], [1, 2, 3, 1, 2, 2, 2, 4, 3, 0, 3, 2, 2, 1], [0, 3, 3, 1, 2, 2, 2, 3, 4, 1, 2, 2, 2, 1], [1, 1, 1, 2, 1, 1, 2, 0, 1, 4, 1, 1, 2, 1], [3, 2, 2, 2, 0, 3, 2, 3, 2, 1, 4, 2, 2, 1], [3, 3, 0, 2, 2, 3, 2, 2, 2, 1, 2, 4, 3, 2], [2, 2, 3, 0, 1, 2, 1, 2, 2, 2, 2, 3, 4, 2], [1, 0, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 4]];
+const FR = { Sun: { f: ['Moon', 'Mars', 'Jupiter'], e: ['Venus', 'Saturn'] }, Moon: { f: ['Sun', 'Mercury'], e: [] }, Mars: { f: ['Sun', 'Moon', 'Jupiter'], e: ['Mercury'] }, Mercury: { f: ['Sun', 'Venus'], e: ['Moon'] }, Jupiter: { f: ['Sun', 'Moon', 'Mars'], e: ['Mercury', 'Venus'] }, Venus: { f: ['Mercury', 'Saturn'], e: ['Sun', 'Moon'] }, Saturn: { f: ['Mercury', 'Venus'], e: ['Sun', 'Moon', 'Mars'] } };
+const rel = (a, b) => a === b ? 2 : FR[a].f.includes(b) ? 2 : FR[a].e.includes(b) ? 0 : 1;
+function maitri(a, b) { if (a === b) return 5; const x = rel(a, b), y = rel(b, a), s = x + y; if (s === 4) return 5; if (s === 3) return 4; if (s === 2) return x === 1 ? 3 : 1; if (s === 1) return 0.5; return 0; }
+const GANA = [0, 1, 2, 1, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 0, 2, 0, 2, 2, 1, 1, 0, 2, 2, 1, 1, 0], GANA_T = [[6, 6, 1], [5, 6, 0], [1, 0, 6]];
+const nadiOf = n => [0, 1, 2, 2, 1, 0][n % 6];
+function tara(f, t) { const r = (((t - f + 27) % 27) + 1) % 9; return ![3, 5, 7].includes(r); }
+function milan(B, G) {
+  const bL = N.LORD[B.sign], gL = N.LORD[G.sign], k = [];
+  k.push(['वर्ण', 1, VARNA_OF(B.sign) <= VARNA_OF(G.sign) ? 1 : 0]);
+  k.push(['वश्य', 2, VASHYA_T[vashyaOf(B.moon)][vashyaOf(G.moon)]]);
+  const t1 = tara(G.nak, B.nak), t2 = tara(B.nak, G.nak); k.push(['तारा', 3, t1 && t2 ? 3 : t1 || t2 ? 1.5 : 0]);
+  k.push(['योनि', 4, YONI_T[YONI[B.nak]][YONI[G.nak]]]);
+  k.push(['ग्रह मैत्री', 5, maitri(bL, gL)]);
+  k.push(['गण', 6, GANA_T[GANA[B.nak]][GANA[G.nak]]]);
+  const d1 = ((B.sign - G.sign + 12) % 12) + 1, bk = [2, 12, 5, 9, 6, 8].includes(d1) ? 0 : 7; k.push(['भकूट', 7, bk]);
+  const nd = nadiOf(B.nak) === nadiOf(G.nak) ? 0 : 8; k.push(['नाड़ी', 8, nd]);
+  const tot = k.reduce((a, x) => a + x[2], 0), notes = [];
+  if (nd === 0) notes.push(B.nak !== G.nak && B.sign === G.sign ? '✅ नाड़ी दोष — राशि एक, नक्षत्र भिन्न होने से परिहार' : '⚠️ नाड़ी दोष — महामृत्युंजय जप व नाड़ी दोष शांति कराएँ');
+  if (bk === 0) notes.push(bL === gL || (rel(bL, gL) === 2 && rel(gL, bL) === 2) ? '✅ भकूट दोष — राशि स्वामी एक/मित्र होने से परिहार' : '⚠️ भकूट दोष — राशि स्वामियों की शांति कराएँ');
+  if (B.manglik != null && G.manglik != null) notes.push((B.manglik > 0) === (G.manglik > 0) ? (B.manglik ? '✅ दोनों मांगलिक — दोष परस्पर कट जाता है' : '✅ मांगलिक दोष नहीं') : '⚠️ एक पक्ष मांगलिक — मंगल शांति / कुंभ विवाह आदि परिहार विचारें');
+  return { k, tot, notes };
+}
+function kutaEff(n, got, max, B, G) {
+  const full = got >= max, zero = got === 0, d1 = ((B.sign - G.sign + 12) % 12) + 1;
+  const E = {
+    'वर्ण': full ? 'स्वभाव व कार्य-रुचि में मेल — एक-दूसरे का सम्मान बना रहेगा।' : 'वर्ण भिन्नता — सोच व कार्यशैली में अंतर; अहं के टकराव से बचें, एक-दूसरे की राय का आदर करें।',
+    'वश्य': full ? 'आपसी आकर्षण अच्छा — एक-दूसरे की बात मानेंगे।' : zero ? 'वश्य दोष — एक-दूसरे पर नियंत्रण/दबाव की भावना, बात न मानने से मनमुटाव; धैर्य व संवाद ज़रूरी।' : 'आकर्षण सामान्य — छोटी-छोटी बातों में खिंचाव हो सकता है।',
+    'तारा': full ? 'तारा शुभ — भाग्य, स्वास्थ्य और एक-दूसरे के लिए शुभ फल।' : zero ? 'तारा दोष — स्वास्थ्य व भाग्य में रुकावटें, विवाह के बाद कामों में देरी; नवग्रह/तारा शांति शुभ।' : 'तारा आंशिक — कभी-कभी स्वास्थ्य/भाग्य में उतार-चढ़ाव।',
+    'योनि': got >= 3 ? 'योनि मेल अच्छा — शारीरिक व स्वभावगत अनुकूलता, आपसी स्नेह।' : zero ? 'योनि वैर — स्वभाव व दांपत्य सुख में असंतोष, झगड़े की प्रवृत्ति; धैर्य, संयम व शिव-पार्वती पूजन।' : 'योनि सामान्य — दांपत्य सुख में कभी-कभी असंतोष।',
+    'ग्रह मैत्री': got >= 4 ? 'राशि स्वामी मित्र — विचार मिलेंगे, मानसिक मेल व मित्रता अच्छी।' : got <= 1 ? 'ग्रह मैत्री दोष — विचारों में भिन्नता, बातचीत में कटुता, निर्णयों पर असहमति; दोनों राशि स्वामियों की पूजा करें।' : 'मैत्री सामान्य — कुछ विषयों पर मतभेद रहेंगे।',
+    'गण': got >= 5 ? 'गण मेल — स्वभाव समान, घर में शांति।' : zero ? 'गण दोष — स्वभाव में बड़ा अंतर (देव/राक्षस), क्रोध व ज़िद से कलह; एक को झुकना और समझदारी रखनी होगी।' : 'गण आंशिक — स्वभाव में अंतर, कभी-कभी तनाव।',
+    'भकूट': full ? 'भकूट शुभ — प्रेम, धन-वृद्धि और परिवार में समृद्धि।' : (d1 === 6 || d1 === 8 ? 'षडाष्टक भकूट दोष — आपसी कलह, स्वास्थ्य व आयु पर चिंता, बिछड़ने का भय; राशि स्वामियों की शांति आवश्यक।' : d1 === 2 || d1 === 12 ? 'द्विर्द्वादश भकूट दोष — धन-हानि, खर्च अधिक, आर्थिक तंगी; लक्ष्मी-नारायण पूजन व दान शुभ।' : 'नवपंचम भकूट दोष — संतान सुख में बाधा/देरी, विचारों में दूरी; संतान गोपाल/गणेश पूजन शुभ।'),
+    'नाड़ी': full ? 'नाड़ी भिन्न — संतान व स्वास्थ्य के लिए शुभ।' : 'नाड़ी दोष (सबसे बड़ा दोष) — संतान प्राप्ति में बाधा, संतान/जीवनसाथी के स्वास्थ्य की चिंता; महामृत्युंजय जप, नाड़ी दोष निवारण व स्वर्ण/गौ दान।'
   };
+  return E[n] || '';
+}
 
-  function calculateLove() {
-    let name1 = document.getElementById('name1').value.toUpperCase().replace(/\s+/g, '');
-    let name2 = document.getElementById('name2').value.toUpperCase().replace(/\s+/g, '');
-    
-    if(!name1 || !name2) {
-      let r = document.getElementById('result-area'); r.style.display = 'block';
-      document.getElementById('final-score').style.display = 'none';
-      let c = document.getElementById('calc-effect'); c.style.display = 'block'; c.textContent = 'Please enter both names!';
-      return;
-    }
-
-    // Hide result elements initially to reset
-    let resArea = document.getElementById('result-area');
-    let calcEffect = document.getElementById('calc-effect');
-    let finalScoreEl = document.getElementById('final-score');
-    
-    resArea.style.display = 'block';
-    calcEffect.style.display = 'block'; calcEffect.textContent = 'Scanning Connection...';
-    finalScoreEl.style.display = 'none';
-
-    // Step 1: Logic Execution (Running in background)
-    let combinedStr = name1 + name2;
-    let uniqueChars = [...new Set(combinedStr.split(''))];
-    
-    let commonCounts = [];
-    let uncommonCounts = [];
-
-    uniqueChars.forEach(char => {
-      let count1 = name1.split(char).length - 1;
-      let count2 = name2.split(char).length - 1;
-      let total = count1 + count2;
-
-      if(count1 > 0 && count2 > 0) {
-        commonCounts.push(total);
-      } else {
-        uncommonCounts.push(total);
-      }
-    });
-
-    let sequence = [...commonCounts, ...uncommonCounts];
-    
-    // Array reduction logic (Hidden from UI)
-    while (sequence.length > 2) {
-      let tempSeq = [];
-      let left = 0;
-      let right = sequence.length - 1;
-
-      while (left <= right) {
-        if (left === right) {
-          tempSeq.push(sequence[left]);
-        } else {
-          tempSeq.push(sequence[left] + sequence[right]);
-        }
-        left++;
-        right--;
-      }
-
-      let splitSeq = [];
-      tempSeq.forEach(num => {
-        let strNum = num.toString();
-        for(let ch of strNum) {
-          splitSeq.push(parseInt(ch));
-        }
-      });
-      sequence = splitSeq;
-    }
-
-    let percentage = sequence.join('');
-
-    // Wait for 1.5 seconds to show "Calculating..." effect
-    setTimeout(() => {
-      calcEffect.style.display = 'none';
-      finalScoreEl.style.display = 'block';
-      finalScoreEl.innerHTML = `0%`;
-      
-      // Percentage Counter Animation
-      let count = 0;
-      let target = parseInt(percentage);
-      
-      // Safe fallback if target is somehow NaN
-      if(isNaN(target)) target = 0;
-
-      let interval = setInterval(() => {
-        if(count >= target) {
-          clearInterval(interval);
-          finalScoreEl.innerHTML = `${target}%`;
-        } else {
-          count++;
-          finalScoreEl.innerHTML = `${count}%`;
-        }
-      }, 25); // Speed of the counter
-
-    }, 1500); // 1.5s Fake calculation delay
-  }
+const VNAME = ['ब्राह्मण', 'क्षत्रिय', 'वैश्य', 'शूद्र'], GNAME = ['देव', 'मनुष्य', 'राक्षस'], NNAME = ['आदि', 'मध्य', 'अंत्य'];
+function who(id) { const v = $(id).value.trim(), r = v ? AVAkshar.fromName(v) : null, el = $(id + 'k');
+  if (!v) { el.textContent = ''; return null; } if (!r) { el.textContent = 'पहला अक्षर पहचाना नहीं गया'; return null; }
+  el.innerHTML = `“${r.s}” ➜ <b>${N.NAK[r.n]}</b>, <b>${N.SIGN[r.sign]}</b>`;
+  return { name: v, moon: r.n * (360 / 27) + (r.p + 0.5) * (360 / 108), nak: r.n, pada: r.p, sign: r.sign, manglik: null }; }
+function ring(p) { const R = 64, C = 2 * Math.PI * R; return `<div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="${R}" stroke="#ffffff33" stroke-width="12" fill="none"/><circle cx="75" cy="75" r="${R}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p / 100)}"/></svg><b>${p}%<small></small></b></div>`; }
+function run() {
+  const B = who('a'), G = who('b'); store.set('av_prem', { a: $('a').value, b: $('b').value });
+  if (!B || !G) { $('out').innerHTML = ''; return; }
+  const M = milan(B, G), tot = M.tot, pct = Math.round(tot / 36 * 100);
+  const get = n => M.k.find(x => x[0] === n), love = (get('ग्रह मैत्री')[2] / 5 + get('योनि')[2] / 4 + get('भकूट')[2] / 7 + get('वश्य')[2] / 2) / 4;
+  const V = tot >= 28 ? 'उत्तम प्रेम योग' : tot >= 21 ? 'अच्छा मेल' : tot >= 18 ? 'सामान्य — समझदारी से निभेगा' : 'कठिन मेल — धैर्य व उपाय आवश्यक';
+  const d1 = ((B.sign - G.sign + 12) % 12) + 1;
+  const bond = d1 === 1 ? 'एक ही राशि — सोच मिलती है' : [5, 9].includes(d1) ? 'नवपंचम — गहरा प्रेम व भाग्य-वृद्धि' : [3, 11].includes(d1) ? 'त्रि-एकादश — मित्रता जैसा साथ' : d1 === 7 ? 'सम-सप्तक — आकर्षण प्रबल' : [6, 8].includes(d1) ? 'षडाष्टक — नोकझोंक, धैर्य रखें' : [2, 12].includes(d1) ? 'द्विर्द्वादश — खर्च व दूरी की प्रवृत्ति' : 'चतुर्थ-दशम — कर्तव्य से जुड़ा साथ';
+  $('out').innerHTML = `<div class="res">${ring(pct)}<div class="v">${V}</div><div class="s">${tot} / 36 गुण • ${esc(B.name)} 💞 ${esc(G.name)}</div>
+    <div class="cp"><span>❤️ प्रेम-आकर्षण ${Math.round(love * 100)}%</span><span>🔗 ${bond}</span></div></div>
+    <div class="kt"><h3>🔱 अष्टकूट — नाम राशि से</h3>${M.k.map(x => `<div class="kr"><b>${x[0]}</b><div class="bar"><i style="width:${x[2] / x[1] * 100}%"></i></div><em>${x[2]}/${x[1]}</em><p>${kutaEff(x[0], x[2], x[1], B, G)}</p></div>`).join('')}</div>
+    <div class="kt"><h3>🌙 दोनों की नाम राशि</h3><div style="padding:8px 14px 12px;font-size:13.5px;line-height:1.8">
+      <b>${esc(B.name)}</b>: ${N.NAK[B.nak]} • ${N.SIGN[B.sign]} • गण ${GNAME[GANA[B.nak]]} • नाड़ी ${NNAME[nadiOf(B.nak)]} • वर्ण ${VNAME[VARNA_OF(B.sign)]}<br>
+      <b>${esc(G.name)}</b>: ${N.NAK[G.nak]} • ${N.SIGN[G.sign]} • गण ${GNAME[GANA[G.nak]]} • नाड़ी ${NNAME[nadiOf(G.nak)]} • वर्ण ${VNAME[VARNA_OF(G.sign)]}
+      ${M.notes.map(t => `<div class="nt">${t}</div>`).join('')}
+      <div class="nt">🙏 <b>प्रेम बढ़ाने हेतु:</b> शुक्रवार को माँ लक्ष्मी/राधा-कृष्ण की पूजा, “ॐ शुं शुक्राय नमः” 108 बार; ${tot < 18 ? 'गौरी-शंकर रुद्राक्ष धारण व उमा-महेश्वर पूजन शुभ।' : 'एक-दूसरे के जन्मदिन पर साथ में दान करें।'}</div></div></div>
+    <button class="btn ok blk" id="sh">💬 WhatsApp पर भेजें</button>`;
+  $('sh').onclick = () => share(`💞 *प्रेम योग मिलान*\n${B.name} 💞 ${G.name}\n\n*${V}* — ${tot}/36 गुण (${pct}%)\n❤️ प्रेम-आकर्षण ${Math.round(love * 100)}% • ${bond}\n\n${M.k.map(x => `${x[0]}: ${x[2]}/${x[1]}`).join(' • ')}`);
+}
+let T0; ['a', 'b'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(T0); T0 = setTimeout(run, 120); }));
+const s0 = store.get('av_prem', {}); $('a').value = s0.a || ''; $('b').value = s0.b || ''; run();
 </script>
-
 </body>
 </html>
