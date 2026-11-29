@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>एस्ट्रो विकास ज्योतिष | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+.ppl{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.ppl::-webkit-scrollbar{display:none}
+.ppl button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:7px 11px;font:600 13px 'Noto Sans Devanagari';color:var(--mar);cursor:pointer;text-align:left;line-height:1.3}
+.ppl button small{display:block;color:var(--mut);font-weight:500;font-size:11.5px}.ppl button.on{background:var(--mar);color:#fff;border-color:var(--mar)}.ppl button.on small{color:#ffe2b8}
+.ppl .x{margin-left:6px;opacity:.6}
+.hero{border-radius:22px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,#5b1192,#8b2fd3);box-shadow:0 14px 30px -18px #000a;margin-bottom:12px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;background:#ffffff14}
+.hero h2{font-family:'Yatra One',serif;font-weight:400;font-size:23px;margin:0}.hero p{margin:3px 0 0;font-size:13.5px;opacity:.92}
+.hero .pill{display:inline-block;margin-top:9px;background:#ffffff26;border:1px solid #ffffff55;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--cream);padding:8px 0;margin:0 0 8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs .chip{flex:0 0 auto;font-size:13.5px;padding:7px 12px}
+.ct{display:flex;gap:6px;margin:0 0 6px;flex-wrap:wrap}.ct .chip{font-size:13px;padding:6px 11px}
+.chartw{max-width:340px;margin:4px auto}.chartw svg{width:100%;height:auto}.chartw .sn{font:600 13px Poppins,sans-serif;fill:#b5451b;text-anchor:middle}.chartw .pl{font:700 16px 'Noto Sans Devanagari';text-anchor:middle}.chartw .pl.sm{font-size:13.5px}
+.cnote{text-align:center;font-size:12.5px;color:var(--mut);margin:2px 0 4px}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vg>div{background:#fff7e9;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;font-size:12.5px;color:var(--mut)}
+.vg b{display:block;color:var(--mar);font-size:15.5px;margin-top:2px}.vg .w{grid-column:1/-1}.vg .y b{color:#b91c1c}.vg .g b{color:#15803d}
+.pc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px;margin-bottom:10px;box-shadow:0 6px 16px -14px #6b1418aa}
+.pc .hd{display:flex;align-items:center;gap:8px;margin-bottom:5px}.pc .hd b{color:#b5451b;font-size:14.5px}.pc .hd small{color:var(--mut);font-size:12px}
+.pc .hd .sv{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut)}
+.pc p{margin:0;font-size:14.5px;line-height:1.6}
+.pc .u{margin-top:8px;background:#fff8e8;border-left:4px solid #ee6f16;border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.55}
+.lock{margin-top:8px;border:1.5px dashed #c9a55a;border-radius:12px;padding:9px 11px;font-size:13px;color:#7a5a12;background:#fffbef;display:flex;align-items:center;gap:8px;cursor:pointer}
+.lock b{color:var(--mar)}.lock .go{margin-left:auto;background:var(--mar);color:#fff;border-radius:999px;padding:4px 11px;font-weight:700;white-space:nowrap}
+.dst{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.dst::-webkit-scrollbar{display:none}
+.dst button{flex:0 0 auto;border:1.5px solid var(--line);background:#fffdf5;border-radius:14px;padding:7px 12px;cursor:pointer;font:700 14px 'Noto Sans Devanagari';color:var(--mar);line-height:1.35}
+.dst button small{display:block;font:500 11.5px Poppins,sans-serif;color:var(--mut)}.dst button.cur{background:#ffd84d;border-color:#e0b100}.dst button.on{outline:3px solid #8b2fd3}
+.dst button.pa{opacity:.6}
+.yr{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px}.yr b{font-size:16px;color:var(--mar);text-align:center;line-height:1.3}.yr b small{display:block;font:500 12px Poppins;color:var(--mut)}
+.yr button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;color:var(--mar);cursor:pointer}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}.tbl th{background:#fbefd9;color:var(--mar);padding:6px 5px;text-align:left;position:sticky;top:0}.tbl td{padding:6px 5px;border-bottom:1px solid #f3e4c6}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px}.tag.s{background:#e8f7ee;color:#14663b}.tag.a{background:#fff0ed;color:#a3261a}
+.sech{font-family:'Yatra One',serif;color:var(--mar);font-size:19px;margin:6px 0 8px}
+.prm{border-radius:18px;padding:14px;background:linear-gradient(135deg,#fff8e1,#ffeccc);border:1.5px solid #f0c77a;margin-bottom:12px;text-align:center}
+.prm b{font-size:16px;color:var(--mar)}.prm p{font-size:13.5px;margin:4px 0 10px;color:#6b4a12}
+.ok1{background:#effaf3;border:1px solid #a9dcbb;color:#14532d;border-radius:12px;padding:8px 12px;font-size:13.5px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="av-head"><div class="ic">📕</div><h1>एस्ट्रो विकास ज्योतिष</h1><p>लाल किताब कुंडली • वर्षफल • 35 साला दशा • ऋण • उपाय</p></header>
+<main class="av-wrap">
+<div class="av-card">
+  <div class="ppl" id="ppl"></div>
+  <div id="bf"></div>
+  <button class="btn blk" id="go">📕 कुंडली बनाएँ</button>
+</div>
+<div id="out"></div>
+</main>
+<div id="foot"></div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/lalkitab.js"></script>
+<script>
+const { $, esc, store, toast } = AVUI, K = AVLK, HN = K.HN, PL = K.PL;
+$('foot').innerHTML = AVUI.foot();
+const PC = { Sun: '#c2410c', Moon: '#2563eb', Mars: '#b91c1c', Mercury: '#15803d', Jupiter: '#a16207', Venus: '#be185d', Saturn: '#1e293b', Rahu: '#4b5563', Kethu: '#6b21a8', Ketu: '#6b21a8' };
+const bf = AVUI.birthForm($('bf'), 'av_lk', '');
+let O = null, B = null, KEY = '', TAB = 'k', CT = 'cha', DSEL = null, VY = null, TP = 'job';
+let PREM = false, INAPP = false, CR = null, UNL = false, ASK = 0;
+
+/* ---- सहेजे लोग ---- */
+const people = () => store.get('av_lk_people', []);
+function drawPeople() {
+  const L = people(); $('ppl').innerHTML = L.length ? L.map((p, i) => `<button data-i="${i}" class="${p.key === KEY ? 'on' : ''}">${esc(p.name || 'बिना नाम')}<small>${esc(p.date.split('-').reverse().join('-'))} • ${esc(p.time)}</small></button>`).join('') + '<button data-n="1">➕ नई</button>' : '';
+}
+$('ppl').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.n) { ['av_lkdt', 'av_lktm', 'av_lknm'].forEach(id => { if ($(id)) $(id).value = ''; }); $('av_lknm') && $('av_lknm').focus(); return; }
+  const p = people()[+b.dataset.i]; if (!p) return; store.set('av_lk', { name: p.name, date: p.date, time: p.time }); store.set('av_lk_loc', p.L);
+  $('bf').innerHTML = ''; const f = AVUI.birthForm($('bf'), 'av_lk', ''); BFF = f; go(); };
+let BFF = bf;
+function hashKey(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 'lk' + (h >>> 0).toString(36); }
+
+/* ---- चार्ट (उत्तर भारतीय) ---- */
+function chartSvg(H, ls, extra) {
+  const HP = [null, [200, 100], [100, 40], [40, 100], [100, 200], [40, 300], [100, 360], [200, 300], [300, 360], [360, 300], [300, 200], [360, 100], [300, 40]];
+  const SP = [null, [200, 184], [100, 90], [88, 104], [184, 204], [88, 304], [100, 320], [200, 226], [300, 320], [312, 304], [216, 204], [312, 104], [300, 90]];
+  let t = '';
+  for (let h = 1; h <= 12; h++) { const s = (ls + h - 2) % 12 + 1, [x, y] = HP[h], [sx, sy] = SP[h]; t += `<text x="${sx}" y="${sy + 4}" class="sn">${s}</text>`;
+    const L = PL.filter(p => H[p] === h); const big = [1, 4, 7, 10].includes(h), per = big ? 3 : 2, rows = []; for (let i = 0; i < L.length; i += per) rows.push(L.slice(i, i + per));
+    const lh = big ? 20 : 16, y0 = y - (rows.length - 1) * lh / 2; rows.forEach((r, i) => t += `<text x="${x}" y="${y0 + i * lh + 5}" class="pl${big ? '' : ' sm'}">${r.map(p => `<tspan style="fill:${PC[p]}">${K.SH[p]}</tspan>`).join(' ')}</text>`); }
+  return `<div class="chartw"><svg viewBox="0 0 400 400"><rect x="2" y="2" width="396" height="396" rx="14" fill="#fffaf1" stroke="#b5451b" stroke-width="3"/><path d="M2 2L398 398M398 2L2 398M200 2L398 200L200 398L2 200Z" fill="none" stroke="#d98a4a" stroke-width="2"/>${t}</svg></div>${extra ? `<div class="cnote">${extra}</div>` : ''}`;
+}
+/* ---- फल कार्ड ---- */
+function gauge(t) { const a = t > 0 ? -150 : t < 0 ? -30 : -90; return `<svg width="46" height="26" viewBox="0 0 46 26"><path d="M4 24A19 19 0 0 1 11 9" stroke="#22c55e" stroke-width="6" fill="none"/><path d="M12 8A19 19 0 0 1 34 8" stroke="#facc15" stroke-width="6" fill="none"/><path d="M35 9A19 19 0 0 1 42 24" stroke="#ef4444" stroke-width="6" fill="none"/><line x1="23" y1="24" x2="${23 + 15 * Math.cos(a * Math.PI / 180)}" y2="${24 + 15 * Math.sin(a * Math.PI / 180)}" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>`; }
+const lockBox = (what) => `<div class="lock" data-un="1">🔒 <span>${what || '<b>उपाय</b> प्रीमियम कुंडली में'}</span><span class="go">खोलें</span></div>`;
+function pcard(p, h, opt) {
+  opt = opt || {}; const [t, ph, up] = K.PH[p][h - 1];
+  return `<div class="pc"><div class="hd"><b style="color:${PC[p]}">${HN[p]}</b><small>खाना ${h} • ${K.HOUSE[h - 1]}</small><span class="sv">${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gauge(t)}</span></div>
+    <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${opt.noUp ? '' : PREM ? `<div class="u">🪔 <b>उपाय:</b> ${esc(up)}</div>` : lockBox()}</div>`;
+}
+/* ---- गणना ---- */
+function go() {
+  const b = BFF.get(); if (!b) return;
+  const [y, m, d] = b.date.split('-').map(Number); B = { jd: b.jd, L: b.L, y, m, d, name: b.name || '', date: b.date, time: b.time };
+  O = K.chart(B); KEY = hashKey([B.name.trim().toLowerCase(), b.date, b.time, b.L.lat.toFixed(2), b.L.lon.toFixed(2)].join('|'));
+  const L = people().filter(p => p.key !== KEY); L.unshift({ key: KEY, name: B.name, date: b.date, time: b.time, L: b.L }); store.set('av_lk_people', L.slice(0, 30));
+  const run = K.ageOn(B, new Date()) + 1; VY = run; DSEL = null; PREM = UNL; drawPeople(); askState(); render();
+  setTimeout(() => $('out').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+$('go').onclick = go;
+const fmtD = dt => dt.getDate() + ' ' + ['जन', 'फर', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'][dt.getMonth()] + ' ' + dt.getFullYear();
+
+function render() {
+  if (!O) return; const run = K.ageOn(B, new Date()) + 1, ds = K.dashas(O, 110), cur = ds.find(x => run - 1 >= x.from && run - 1 < x.to);
+  const tabs = [['k', '🪐 कुंडली'], ['v', '📋 विवरण'], ['d', '⏳ दशा'], ['y', '📅 वर्षफल'], ['t', '🎯 विषय'], ['u', '🪔 ऋण-उपाय'], ['p', '🔢 KP']];
+  let h = `<div class="hero"><h2>${esc(B.name || 'जातक')}</h2><p>${fmtD(new Date(B.y, B.m - 1, B.d))} • ${esc(B.time)} • ${esc(B.L.name || '')} • आयु ${run - 1} वर्ष (चालू ${run}वाँ साल)</p>
+    <span class="pill">⭐ किस्मत का ग्रह: ${HN[O.kismat.p]}</span> <span class="pill">⏳ दशा: ${HN[cur.p]} (${K.bday(B, cur.from).getFullYear()}–${K.bday(B, cur.to).getFullYear()})</span></div>`;
+  h += premBar();
+  h += `<div class="tabs" id="tabs">${tabs.map(([k, t]) => `<span class="chip${TAB === k ? ' on' : ''}" data-t="${k}">${t}</span>`).join('')}</div><div id="tb">${tabBody(run, ds, cur)}</div>`;
+  h += `<div class="bar" style="display:flex;gap:8px;justify-content:center;margin-top:6px"><button class="btn sm ln" id="shr">📤 सारांश WhatsApp</button></div>`;
+  $('out').innerHTML = h;
+}
+function premBar() {
+  if (PREM) return `<div class="ok1">👑 <b>प्रीमियम कुंडली खुली है</b> — पूरा फलादेश, सभी साल, उपाय और ऋण देखें।${CR != null && !UNL ? ' • शेष क्रेडिट: <b>' + CR + '</b>' : ''}</div>`;
+  return `<div class="prm"><b>👑 पूरी प्रीमियम कुंडली</b><p>सभी दशाओं व सालों का फलादेश • हर फल के उपाय • ऋण व सोए ग्रह • विषय-वार (नौकरी, विवाह, संतान, धन…)</p><button class="btn mar sm" data-un="1">🔓 प्रीमियम कुंडली खोलें${INAPP && CR != null ? ' (1 क्रेडिट • शेष ' + CR + ')' : ''}</button></div>`;
+}
+function tabBody(run, ds, cur) {
+  const H = O.cha;
+  if (TAB === 'k') {
+    let H2 = H, note = 'खानों पर लिखे अंक = राशि • ग्रह = KP भाव-चलित (एस्ट्रो विकास पद्धति)';
+    if (CT === 'lag') { H2 = O.lag; note = 'लग्न कुंडली (राशि अनुसार) • दृक्, लाहिड़ी'; }
+    if (CT === 'vf') { H2 = K.varsh(O, run); note = `वर्षफल — चालू ${run}वाँ साल (${fmtD(K.bday(B, run - 1))} – ${fmtD(new Date(K.bday(B, run).getTime() - 864e5))})`; }
+    if (CT === 'go') { const P = AVAstro.planets(AVAstro.jdFromDate ? AVAstro.jdFromDate(new Date()) : (Date.now() / 864e5 + 2440587.5)); H2 = {}; PL.forEach(p => H2[p] = ((Math.floor(P[p] / 30) + 1 - O.ls + 12) % 12) + 1); note = 'गोचर — आज के ग्रह, जन्म लग्न से'; }
+    return `<div class="av-card" style="padding:12px"><div class="ct">${[['cha', 'एस्ट्रो विकास'], ['lag', 'लग्न'], ['vf', 'वर्षफल'], ['go', 'गोचर']].map(([k, t]) => `<span class="chip${CT === k ? ' on' : ''}" data-c="${k}">${t}</span>`).join('')}</div>${chartSvg(H2, O.ls, note)}</div>
+      <div class="sech">जन्म कुंडली का फल</div>${PL.map((p, i) => i < 3 || PREM ? pcard(p, H[p], { noUp: !PREM && i > 0 }) : '').join('')}${PREM ? '' : lockBox('<b>बाकी 6 ग्रहों का फल और उपाय</b> प्रीमियम में')}`;
+  }
+  if (TAB === 'v') {
+    const dz = K.doshas(O), sa = K.shubh(O), rn = K.rin(O);
+    const c = (t, v, cl) => `<div class="${cl || ''}">${t}<b>${v}</b></div>`;
+    return `<div class="av-card" style="padding:12px"><div class="note" style="margin-bottom:8px">जन्म राशि: लग्न कुंडली से <b>${K.RASHI[O.mr]}</b>, एस्ट्रो विकास कुंडली से <b>${K.RASHI[O.chMr]}</b></div><div class="vg">
+      ${c('शुभ ग्रह', sa.s.map(p => HN[p]).join(', '), 'g')}${c('अशुभ ग्रह', sa.a.map(p => HN[p]).join(', ') || '—', 'y')}
+      ${c('जन्म लग्न', K.RASHI[O.ls - 1])}${c('जन्म राशि', K.RASHI[O.mr])}${c('नक्षत्र', K.NAK[O.nk])}${c('किस्मत का ग्रह', HN[O.kismat.p])}
+      ${c('कुंडली की ताकत', HN[O.kismat.p])}${c('मांगलिक दोष', dz.manglik ? 'हाँ' : 'नहीं', dz.manglik ? 'y' : 'g')}
+      ${c('कालसर्प दोष', dz.kalsarp ? 'हाँ' : 'नहीं', dz.kalsarp ? 'y' : 'g')}${c('पितृ ऋण', rn.some(r => r.nm === 'पितृ ऋण') ? 'हाँ' : 'नहीं')}
+      ${c('गण', K.GAN[O.nk])}${c('योनि', K.YONI[O.nk])}${c('वर्ण', K.VARNA[O.mr])}${c('टेवा', K.nabalig(O) ? 'नाबालिग' : 'बालिग')}
+      ${c('ऋण', rn.length ? (PREM ? rn.map(r => r.nm).join(', ') : rn.length + ' ऋण • 🔒') : 'कोई नहीं', 'w')}</div></div>`;
+  }
+  if (TAB === 'd') {
+    const sel = DSEL || cur, curI = ds.indexOf(cur);
+    let h = `<div class="dst" id="dst">${ds.map((x, i) => `<button data-d="${i}" class="${x === cur ? 'cur' : ''}${x === sel ? ' on' : ''}${i < curI ? ' pa' : ''}">${x === cur ? '' : PREM ? '' : '🔒'}${HN[x.p]}<small>${fmtD(K.bday(B, x.from))} – ${fmtD(new Date(K.bday(B, x.to).getTime() - 864e5))}</small></button>`).join('')}</div>`;
+    if (sel !== cur && !PREM) return h + `<div class="av-card">${lockBox('<b>' + HN[sel.p] + ' दशा</b> का फलादेश प्रीमियम में — मुफ़्त में चालू दशा देखें')}</div>`;
+    h += `<div class="sech">${HN[sel.p]} दशा (आयु ${sel.from}–${sel.to})</div>` + pcard(sel.p, H[sel.p], { pre: `इस दशा में ${HN[sel.p]} (खाना ${H[sel.p]}) का फल:` });
+    h += `<div class="sech" style="font-size:16px">इस दशा के साल-दर-साल</div>`;
+    for (let a = sel.from; a < sel.to; a++) { const vh = K.varsh(O, a + 1)[sel.p]; h += `<div class="pc"><div class="hd"><b>${fmtD(K.bday(B, a))} – ${fmtD(new Date(K.bday(B, a + 1).getTime() - 864e5))}</b><small>${a + 1}वाँ साल</small></div><p>वर्षफल में ${HN[sel.p]} खाना ${vh} में: ${esc(K.PH[sel.p][vh - 1][1])}</p>${PREM ? `<div class="u">🪔 ${esc(K.PH[sel.p][vh - 1][2])}</div>` : ''}</div>`; if (!PREM && a - sel.from >= 0 && a + 1 !== run) { } }
+    return h;
+  }
+  if (TAB === 'y') {
+    const v = K.varsh(O, VY), uk = K.upKhana(O, VY), inUk = PL.filter(p => v[p] === uk), free = VY === run;
+    let h = `<div class="yr"><button id="yp">‹</button><b>${VY}वाँ साल<small>${fmtD(K.bday(B, VY - 1))} – ${fmtD(new Date(K.bday(B, VY).getTime() - 864e5))}</small></b><button id="yn">›</button></div>`;
+    if (!free && !PREM) return h + `<div class="av-card">${lockBox('<b>' + VY + 'वें साल</b> का वर्षफल प्रीमियम में — चालू साल मुफ़्त')}</div>`;
+    h += `<div class="av-card" style="padding:12px">${chartSvg(v, O.ls, 'लाल किताब 120 साला तालिका से')}</div>`;
+    h += `<div class="pc" style="border-color:#f0c77a"><div class="hd"><b>🎯 इस साल उपाय योग्य खाना: ${uk}</b></div><p>${inUk.length ? 'इस खाने में ' + inUk.map(p => '<b>' + HN[p] + '</b>').join(', ') + ' — इस साल इन्हीं के उपाय सबसे ज़्यादा असर करेंगे।' : 'इस साल यह खाना खाली है — इसके स्वामी ' + HN[K.HLORD[uk - 1]] + ' का उपाय करें।'}</p>${PREM ? (inUk.length ? inUk : [K.HLORD[uk - 1]]).map(p => `<div class="u">🪔 <b>${HN[p]}:</b> ${esc(K.PH[p][v[p] ? v[p] - 1 : uk - 1][2])}</div>`).join('') : lockBox()}</div>`;
+    h += PL.map((p, i) => PREM || i < 3 ? pcard(p, v[p], { pre: 'इस साल', noUp: !PREM }) : '').join('') + (PREM ? '' : lockBox('<b>बाकी ग्रहों का इस साल का फल</b> प्रीमियम में'));
+    return h;
+  }
+  if (TAB === 't') {
+    const T = K.TOPIC[TP]; let h = `<div class="ct">${Object.keys(K.TOPIC).map(k => `<span class="chip${TP === k ? ' on' : ''}" data-tp="${k}">${K.TOPIC[k].t}</span>`).join('')}</div>`;
+    if (!PREM) return h + `<div class="av-card">${lockBox('<b>' + T.t + '</b> का पूरा विश्लेषण प्रीमियम में')}</div>`;
+    const seen = new Set(); h += `<div class="sech">${T.t}</div>`;
+    T.h.forEach(x => { const ps = PL.filter(p => H[p] === x); if (!ps.length) { const lo = K.HLORD[x - 1]; h += `<div class="pc"><div class="hd"><b>खाना ${x} खाली</b><small>${K.HOUSE[x - 1]}</small></div><p>खाली खाने का फल उसके स्वामी <b>${HN[lo]}</b> से — ${HN[lo]} खाना ${H[lo]} में: ${esc(K.PH[lo][H[lo] - 1][1])}</p></div>`; }
+      ps.forEach(p => { if (!seen.has(p)) { seen.add(p); h += pcard(p, x); } }); });
+    T.k.forEach(p => { if (!seen.has(p)) { seen.add(p); h += pcard(p, H[p], { pre: `(कारक ${HN[p]})` }); } });
+    const v = K.varsh(O, run); h += `<div class="sech" style="font-size:16px">इस साल (${run}वाँ)</div>` + T.k.map(p => pcard(p, v[p], { pre: 'इस साल' })).join('');
+    return h;
+  }
+  if (TAB === 'u') {
+    if (!PREM) return `<div class="av-card">${lockBox('<b>ऋण, सोए ग्रह और सभी उपाय</b> प्रीमियम में')}</div>`;
+    const rn = K.rin(O), sy = K.soye(O), sa = K.shubh(O);
+    const AW = { Sun: 'गुड़, ताँबा', Moon: 'चाँदी, चावल, दूध', Mars: 'शहद, मसूर, सौंफ', Mercury: 'हरी मूँग, फिटकरी', Jupiter: 'केसर, चने की दाल, हल्दी', Venus: 'दही, कपूर, घी', Saturn: 'सरसों तेल, उड़द, लोहा', Rahu: 'जौ, नारियल, नीला कपड़ा', Ketu: 'तिल, कंबल, कुत्ते की सेवा' };
+    return `<div class="sech">📜 ऋण (पिछले कर्मों का कर्ज़)</div>${rn.length ? rn.map(r => `<div class="pc"><div class="hd"><b>${r.nm}</b><small>${r.by.map(p => HN[p] + ' खाना ' + O.cha[p]).join(', ')}</small></div><div class="u">🪔 ${esc(r.u)}</div></div>`).join('') : '<div class="ok1">✅ कोई ऋण नहीं</div>'}
+      <div class="sech">😴 सोए ग्रह / सोए घर</div><div class="pc"><p>${sy.p.length ? 'सोए ग्रह: ' + sy.p.map(p => '<b>' + HN[p] + '</b>').join(', ') + ' — इनका फल पूरा नहीं मिलता। जगाने हेतु इनकी वस्तुएँ (' + sy.p.map(p => HN[p] + ': ' + AW[p]).join('; ') + ') का सही प्रयोग/दान करें।' : 'कोई ग्रह सोया नहीं।'}</p><p style="margin-top:6px">${sy.h.length ? 'सोए घर: खाना ' + sy.h.join(', ') + ' — इन खानों से जुड़े काम देर से फलते हैं।' : ''}</p></div>
+      <div class="sech">⚠️ अशुभ ग्रहों के उपाय</div>${sa.a.length ? sa.a.map(p => pcard(p, O.cha[p])).join('') : '<div class="ok1">कोई ग्रह विशेष अशुभ नहीं</div>'}
+      <div class="note">लाल किताब नियम: उपाय दिन में (सूर्योदय–सूर्यास्त) करें, एक समय में एक ग्रह का, 40-43 दिन लगातार; बीच में टूटे तो फिर से शुरू करें।</div>`;
+  }
+  if (TAB === 'p') {
+    const off = 0.094, dg = x => K.RASHI[Math.floor(x / 30)] + ' ' + K.dms(x);
+    return `<div class="sech">ग्रह — KP</div><div class="tw"><table class="tbl"><tr><th>ग्रह</th><th>अंश</th><th>RL-NL-SL-SSL</th><th>भाव</th></tr>${PL.map(p => { const x = (O.P[p] + off) % 360; return `<tr><td style="color:${PC[p]};font-weight:700">${HN[p]}</td><td>${dg(x)}</td><td>${K.kpLords(x).map(q => HN[q]).join('-')}</td><td>${O.cha[p]}</td></tr>`; }).join('')}</table></div>
+      <div class="sech">भाव-संधि (प्लेसिडस)</div><div class="tw"><table class="tbl"><tr><th>भाव</th><th>अंश</th><th>RL-NL-SL-SSL</th><th>ग्रह</th></tr>${O.C.map((c, i) => { const x = (c + off) % 360; return `<tr><td><b>${i + 1}</b></td><td>${dg(x)}</td><td>${K.kpLords(x).map(q => HN[q]).join('-')}</td><td>${PL.filter(p => O.cha[p] === i + 1).map(p => HN[p]).join(', ') || '—'}</td></tr>`; }).join('')}</table></div><div class="note">KP (न्यू) अयनांश • ग्रह दृक् गणना</div>`;
+  }
+  return '';
+}
+/* ---- क्लिक ---- */
+$('out').addEventListener('click', e => {
+  const t = e.target.closest('[data-t],[data-c],[data-d],[data-tp],[data-un],#yp,#yn,#shr'); if (!t) return;
+  if (t.dataset.t) { TAB = t.dataset.t; render(); $('tabs').scrollIntoView({ block: 'start' }); return; }
+  if (t.dataset.c) { CT = t.dataset.c; render(); return; }
+  if (t.dataset.tp) { TP = t.dataset.tp; render(); return; }
+  if (t.dataset.d) { DSEL = K.dashas(O, 110)[+t.dataset.d]; render(); return; }
+  if (t.dataset.un) { unlock(); return; }
+  if (t.id === 'yp' && VY > 1) { VY--; render(); return; }
+  if (t.id === 'yn' && VY < 120) { VY++; render(); return; }
+  if (t.id === 'shr') {
+    const run = K.ageOn(B, new Date()) + 1, cur = K.dashas(O, 110).find(x => run - 1 >= x.from && run - 1 < x.to), dz = K.doshas(O);
+    AVUI.share(`📕 *एस्ट्रो विकास ज्योतिष — ${B.name || 'जातक'}*\n${B.date.split('-').reverse().join('-')} • ${B.time} • ${B.L.name || ''}\n\n⭐ किस्मत का ग्रह: ${HN[O.kismat.p]}\n⏳ दशा: ${HN[cur.p]} (${K.bday(B, cur.from).getFullYear()}–${K.bday(B, cur.to).getFullYear()})\n🌙 राशि: ${K.RASHI[O.mr]} • नक्षत्र: ${K.NAK[O.nk]}\n🔥 मांगलिक: ${dz.manglik ? 'हाँ' : 'नहीं'} • कालसर्प: ${dz.kalsarp ? 'हाँ' : 'नहीं'}\n\nदशा फल: ${K.PH[cur.p][O.cha[cur.p] - 1][1]}`);
+  }
+});
+/* ---- प्रीमियम: मुख्य ऐप से क्रेडिट ---- */
+function askState() { if (window.parent === window || !KEY) return; ASK = 1; try { window.parent.postMessage({ avLK: { q: 'state', key: KEY } }, '*'); } catch (e) { } }
+function unlock() {
+  if (PREM) return;
+  if (!INAPP) {
+    toast('प्रीमियम कुंडली Astro Vikass ऐप में लॉगिन करके खुलती है • ☎ 7069492135');
+    if (window.parent === window) setTimeout(() => { if (confirm('प्रीमियम कुंडली के लिए Astro Vikass से संपर्क करें?\n☎ 7069492135 (WhatsApp)')) window.open(AVUI.waUrl('🙏 मुझे एस्ट्रो विकास ज्योतिष की प्रीमियम कुंडली चाहिए — ' + (B.name || '') + ' ' + B.date + ' ' + B.time, '7069492135'), '_blank'); }, 300);
+    else askState();
+    return;
+  }
+  const lb = (B.name || 'जातक') + ' • ' + B.date.split('-').reverse().join('-') + ' ' + B.time;
+  if (!UNL && !confirm(`🔓 "${lb}" की प्रीमियम कुंडली खोलें?\n1 क्रेडिट लगेगा${CR != null ? ' (शेष ' + CR + ')' : ''} — यही कुंडली दोबारा खोलने पर फिर नहीं कटेगा।`)) return;
+  window.parent.postMessage({ avLK: { q: 'use', key: KEY, label: lb } }, '*');
+}
+window.addEventListener('message', e => {
+  const r = e.data && e.data.avLKR; if (!r) return;
+  INAPP = true; if (r.key && r.key !== KEY) return;
+  CR = r.credits != null ? r.credits : CR; UNL = !!r.unl;
+  if (r.unlocked || UNL) { if (!PREM) { PREM = true; if (r.used) toast('👑 प्रीमियम कुंडली खुल गई'); render(); } }
+  else render();
+});
+drawPeople();
+if (store.get('av_lk', {}).date && store.get('av_lk_loc', null)) setTimeout(go, 30);
+</script>
+</body>
+</html>
