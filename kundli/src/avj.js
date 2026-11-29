@@ -519,7 +519,7 @@ async function avPdf() {
     const els = [r.querySelector('.r-hero'), ...r.querySelectorAll('.sec')].filter(Boolean), cv = [];
     /* SVG (चार्ट/मीटर) को पक्का आकार — वरना PDF में चार्ट कटकर बाहर निकलता है */
     const svgs = [...r.querySelectorAll('svg')].filter(s => parseFloat(getComputedStyle(s).marginLeft) > 0.5); svgs.forEach(s => { s.style.margin = '0'; s.style.maxWidth = 'none'; if (s.classList.contains('chart')) { s.style.width = '100%'; s.style.height = 'auto'; } });   /* html2canvas margin:auto वाले SVG को खिसका कर काट देता है — margin हटाएँ */
-    try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); const c = await html2canvas(els[i], { scale: 1.15, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth }); c._br = brkOf(els[i], c.height / els[i].getBoundingClientRect().height); cv.push(c); } }
+    try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); const c = await html2canvas(els[i], { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth }); c._br = brkOf(els[i], c.height / els[i].getBoundingClientRect().height); cv.push(c); } }
     finally { svgs.forEach(s => { s.style.margin = s.style.maxWidth = s.style.width = s.style.height = ''; }); r.style.width = ow; r.classList.remove('pdfmode'); if (tabbed) { r.classList.add('tabbed'); if (cur && cur.k) kTab(cur.k, false); } }
     set('पन्ने सजाए जा रहे हैं…');
     const CW = Math.max(...cv.map(c => c.width)), Z = (CW + 68) / 1208, M = Math.round(34 * Z), PW = CW + 2 * M, PH = Math.round(PW * 1.41421), HH = Math.round(104 * Z), FH = Math.round(64 * Z), top = HH + 18, bot = PH - FH - 12, pages = [];
@@ -544,10 +544,10 @@ async function avPdf() {
       x.textAlign = 'right'; x.fillStyle = '#6b1418'; x.font = 'bold ' + Math.round(18 * Z) + 'px Poppins, sans-serif'; x.fillText('पृष्ठ ' + (i + 1) + ' / ' + N, PW - M, PH - FH + Math.round(26 * Z)); x.textAlign = 'left'; });
     set('PDF फ़ाइल बन रही है…');
     /* 1 MB से कम: पन्ने को सीमित रंगों (पैलेट) में — अक्षर साफ़, फ़ाइल छोटी; फिर भी बड़ी हो तो रंग/आकार घटाएँ */
-    const LIM = 990 * 1024; let blob = null;
-    const tries = window.CompressionStream ? [[16, 1], [16, 0.9], [16, 0.82], [12, 0.82], [10, 0.74]] : [];
+    const LIM = 1950 * 1024;   /* साफ़ अक्षरों हेतु 2 MB तक */ let blob = null;
+    const tries = window.CompressionStream ? [[64, 1], [40, 1], [24, 1], [16, 1], [16, 0.88], [16, 0.78], [12, 0.7]] : [];
     for (const [nc, sc] of tries) { set('PDF छोटी की जा रही है…'); const pg2 = sc < 1 ? pages.map(p => shrink(p, sc)) : pages; blob = await pdfOf(await Promise.all(pg2.map(p => palEnc(p, nc)))); if (blob.size <= LIM) break; }
-    if (!blob || blob.size > LIM) for (const [q, sc] of [[0.5, 0.86], [0.4, 0.74], [0.33, 0.64]]) { const pg2 = pages.map(p => shrink(p, sc)); blob = await pdfOf(await Promise.all(pg2.map(p => jpgEnc(p, q)))); if (blob.size <= LIM) break; }
+    if (!blob || blob.size > LIM) for (const [q, sc] of [[0.7, 0.8], [0.6, 0.7], [0.5, 0.6]]) { const pg2 = pages.map(p => shrink(p, sc)); blob = await pdfOf(await Promise.all(pg2.map(p => jpgEnc(p, q)))); if (blob.size <= LIM) break; }
     const f = new File([blob], ('कुंडली-' + (u.name || '')).replace(/[\\/:*?"<>|\s]+/g, '-') + '.pdf', { type: 'application/pdf' });
     prog.remove();
     if (appDirect() || APPTOP) { const v = await kModal({ ic: '📄', t: 'PDF तैयार — ' + N + ' पृष्ठ', html: `<b>${esc(f.name)}</b> • ${Math.round(f.size / 1024)} KB`, okTxt: '📤 शेयर', cancel: '⬇️ फ़ोन में सेव' }); await appFile(f, v ? 'share' : 'save'); return; }
@@ -579,10 +579,10 @@ async function palEnc(c, N) {   // पन्ना ➜ N रंगों का 
     bins.forEach(b => { let m = 0, bd = 1e9; for (let j = 0; j < pal.length; j++) { const p = pal[j], dd = (p[0] - b.c[0]) ** 2 + (p[1] - b.c[1]) ** 2 + (p[2] - b.c[2]) ** 2; if (dd < bd) { bd = dd; m = j; } } const t = s[m]; t[0] += b.c[0] * b.w; t[1] += b.c[1] * b.w; t[2] += b.c[2] * b.w; t[3] += b.w; });
     s.forEach((t, j) => { if (t[3]) pal[j] = [Math.round(t[0] / t[3]), Math.round(t[1] / t[3]), Math.round(t[2] / t[3])]; }); }
   { let wi = 0, wb = -1; pal.forEach((p, j) => { const l = p[0] + p[1] + p[2]; if (l > wb) { wb = l; wi = j; } }); if (wb > 720) pal[wi] = [255, 255, 255]; }
-  const map = new Int16Array(32768).fill(-1), rb = Math.ceil(W / 2), out = new Uint8Array(rb * H);
+  const B8 = pal.length > 16, map = new Int16Array(32768).fill(-1), rb = B8 ? W : Math.ceil(W / 2), out = new Uint8Array(rb * H);
   for (let i = 0; i < n; i++) { const k = key[i]; let m = map[k]; if (m < 0) { const c3 = rgb(k); let bd = 1e9; for (let j = 0; j < pal.length; j++) { const p = pal[j], dd = (p[0] - c3[0]) ** 2 + (p[1] - c3[1]) ** 2 + (p[2] - c3[2]) ** 2; if (dd < bd) { bd = dd; m = j; } } map[k] = m; }
-    const x = i % W, y = (i / W) | 0; out[y * rb + (x >> 1)] |= (x & 1) ? m : (m << 4); }
-  return { w: W, h: H, d: await deflate(out), t: 'pal', pal };
+    if (B8) out[i] = m; else { const x = i % W, y = (i / W) | 0; out[y * rb + (x >> 1)] |= (x & 1) ? m : (m << 4); } }
+  return { w: W, h: H, d: await deflate(out), t: 'pal', pal, bpc: B8 ? 8 : 4 };
 }
 async function pdfOf(imgs) {
   const W = 595.28, H = 841.89, enc = new TextEncoder(), parts = [], offs = []; let len = 0;
@@ -594,7 +594,7 @@ async function pdfOf(imgs) {
   imgs.forEach((p, i) => { const po = 3 + i * 3, cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
     obj(po, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${po + 2} 0 R >> >> /Contents ${po + 1} 0 R >>`));
     obj(po + 1, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
-    obj(po + 2, () => { put(p.t === 'pal' ? `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace [/Indexed /DeviceRGB ${p.pal.length - 1} <${p.pal.map(c => c.map(hx).join('')).join('')}>] /BitsPerComponent 4 /Filter /FlateDecode /Length ${p.d.length} >>\nstream\n`
+    obj(po + 2, () => { put(p.t === 'pal' ? `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace [/Indexed /DeviceRGB ${p.pal.length - 1} <${p.pal.map(c => c.map(hx).join('')).join('')}>] /BitsPerComponent ${p.bpc || 4} /Filter /FlateDecode /Length ${p.d.length} >>\nstream\n`
       : `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.d.length} >>\nstream\n`); put(p.d); put('\nendstream'); }); });
   const tot = 3 + n * 3, xo = len; put(`xref\n0 ${tot}\n0000000000 65535 f \n`); for (let i = 1; i < tot; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
   put(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`);
