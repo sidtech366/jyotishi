@@ -419,6 +419,10 @@ html.embed #report:not(.pdfmode) .r-name{font-size:25px;margin:0}html.embed #rep
 #report.pdfmode .charts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px}#report.pdfmode .charts.one{grid-template-columns:1fr!important;max-width:360px}#report.pdfmode .chart{width:100%;max-width:340px;height:auto;margin:0 auto;display:block}
 #report.pdfmode .qa-all{display:block!important}.qa-all{display:none}.qa-all .qa-a{margin:8px 0}
 html.embed footer,html.embed .foot{display:none!important}
+.gsel{margin:2px 0 12px}.gsel label{display:block;font-size:13px;font-weight:700;margin:0 0 6px 4px}.gopts{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px}
+.gopts button{border:1.5px solid var(--line,#e6cf9f);background:transparent;color:inherit;border-radius:14px;padding:10px 4px;font:600 14px 'Noto Sans Devanagari',sans-serif;cursor:pointer;transition:.15s}
+.gopts button.on{background:linear-gradient(135deg,#ee6f16,#93301f);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px #93301f}.gsel.err .gopts button{border-color:#dc2626;animation:gsh .3s}
+@keyframes gsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.embed .gsel label{color:#6b1418}html.embed .gopts button{background:#fff;border-color:#e6cf9f;color:#3b2418}html.embed .gopts button.on{color:#fff;background:linear-gradient(135deg,#ee6f16,#93301f)}
 </style>
 </head>
 <body>
@@ -444,6 +448,7 @@ html.embed footer,html.embed .foot{display:none!important}
         <div class="fc-ic">ॐ</div><div><h2>कुंडली बनाएं</h2><p class="s">सही जन्म समय से सबसे सटीक फल</p></div></div>
       <form id="kForm" autocomplete="off">
         <div class="fld"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><div class="in"><label for="name">पूरा नाम *</label><input id="name" placeholder="जैसे: विकास मिश्र" required></div></div>
+        <div class="gsel" id="gsel"><label>लिंग *</label><input type="hidden" id="gender"><div class="gopts"><button type="button" data-g="M">👨 पुरुष</button><button type="button" data-g="F">👩 स्त्री</button><button type="button" data-g="O">⚧️ ट्रांसजेंडर</button></div></div>
         <div class="g2">
           <div class="fld"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 9 5l5 14M5.8 14h6.4"/><path d="M15 9h5M17.5 9v10"/></svg><div class="in"><label for="ename">English नाम</label><input id="ename" placeholder="Vikas Mishra"></div></div>
           <div class="fld"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><div class="in"><label for="mobile">मोबाइल</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="वैकल्पिक"></div></div>

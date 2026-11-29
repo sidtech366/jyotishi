@@ -26,6 +26,8 @@ if (EMBED) Object.entries({ Sun: '#c25e00', Moon: '#2f6fc9', Mars: '#c8102e', Me
 /* ---------- फॉर्म + जन्म स्थान खोज ---------- */
 const norm = s => s.toLowerCase().replace(/[^a-zऀ-ॿ]/g, '');
 let sugItems = [], sugIdx = -1, geoTimer = null, geoSeq = 0;
+function gPaint() { const v = $('#gender').value; document.querySelectorAll('#gsel [data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === v)); }
+function gInit() { const w = $('#gsel'); if (!w || w.dataset.ok) return; w.dataset.ok = 1; w.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; $('#gender').value = b.dataset.g; w.classList.remove('err'); gPaint(); }); gPaint(); }
 function initForm() {
   const inp = $('#place');
   inp.addEventListener('input', () => {
@@ -47,6 +49,7 @@ function initForm() {
     if (s) for (const k in s) if ($('#' + k)) $('#' + k).value = s[k];
     if (s && s.lat) $('#placeHint').textContent = `✓ ${s.place}`;
   } catch (e) { }
+  gInit();
   $('#kForm').addEventListener('submit', onSubmit);
   /* मुख्य ऐप की "मेरी कुंडलियाँ" से खुलने पर: #kd=<विवरण> ➜ वही कुंडली फिर से बनाकर दिखाएँ */
   try {
@@ -54,7 +57,7 @@ function initForm() {
     if (m) {
       const s = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
       for (const k in s) if ($('#' + k)) $('#' + k).value = s[k];
-      if (s.lat) $('#placeHint').textContent = `✓ ${s.place}`;
+      if (s.lat) $('#placeHint').textContent = `✓ ${s.place}`; gPaint();
       history.replaceState(null, '', location.pathname + location.search);
       REPLAY = true; setTimeout(() => $('#kForm').requestSubmit ? $('#kForm').requestSubmit() : onSubmit({ preventDefault() { } }), 200);
     }
@@ -115,20 +118,21 @@ async function onSubmit(e) {
   e.preventDefault();
   const name = $('#name').value.trim(), dob = $('#dob').value, tob = $('#tob').value;
   if (!name || !dob || !tob) return toast('कृपया नाम, जन्म तिथि और जन्म समय भरें');
+  if (!$('#gender').value) { $('#gsel').classList.add('err'); $('#gsel').scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast('कृपया लिंग चुनें — पुरुष, स्त्री या ट्रांसजेंडर'); }
   if (!$('#lat').value) {
     const m = localMatches($('#place').value);
     if (m.length) { sugItems = m; pickSug(0); }
     else { $('#manualBox').classList.add('open'); $('#place').focus(); return toast('कृपया सूची से जन्म स्थान चुनें, या अक्षांश/देशांतर भरें'); }
   }
-  const save = {}; ['name', 'ename', 'dob', 'tob', 'place', 'lat', 'lon', 'tz', 'mobile'].forEach(k => save[k] = $('#' + k).value);
+  const save = {}; ['name', 'ename', 'gender', 'dob', 'tob', 'place', 'lat', 'lon', 'tz', 'mobile'].forEach(k => save[k] = $('#' + k).value);
   try { localStorage.setItem('astrovikass_last', JSON.stringify(save)); } catch (e) { }
   const [y, m, d] = dob.split('-').map(Number), [hh, mm] = tob.split(':').map(Number);
   const inp = { y, m, d, hh, mm, lat: +$('#lat').value, lon: +$('#lon').value, tz: +$('#tz').value };
   $('#loader').classList.add('show');
   setTimeout(() => {
     const k = Astro.kundli(inp);
-    const uu = { name, ename: $('#ename').value.trim(), dob, tob, place: $('#place').value || `${inp.lat}, ${inp.lon}`, inp };
-    avPrep(k, { name, dob, tob, lat: inp.lat, lon: inp.lon }); AVK.args = [k, uu];
+    const uu = { name, g: $('#gender').value, ename: $('#ename').value.trim(), dob, tob, place: $('#place').value || `${inp.lat}, ${inp.lon}`, inp };
+    avPrep(k, { name, g: $('#gender').value, dob, tob, lat: inp.lat, lon: inp.lon }); AVK.args = [k, uu];
     const html = buildReport(k, uu);
     $('#report').innerHTML = html; $('#report').classList.add('show'); kTab('info', false);
     $('#loader').classList.remove('show');
@@ -159,7 +163,7 @@ function kSummary(k, inp) {
     yog: (() => { try { return findYogas(k).Y.map(y => ({ n: y.n, how: y.how, f: y.f })); } catch (e) { return []; } })(),
     dl: k.dasha.list.map(d => ({ l: K.P[d.lord].hi, a: d.start.getFullYear(), b: d.end.getFullYear() })),
     /* एस्ट्रो विकास — सिद्धांत के सीधे उत्तर (नौकरी/विवाह/संतान… कब) */
-    qa: AVK ? AVK.qa.map(x => ({ id: x.id, q: x.t, s: x.s, a: x.a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() })) : [], kismat: AVK ? K.P[AVK.o.kismat.p].hi : '' };
+    g: AVK ? AVK.u.g : '', qa: AVK ? AVK.qa.map(x => ({ id: x.id, q: x.t, s: x.s, a: x.a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() })) : [], kismat: AVK ? K.P[AVK.o.kismat.p].hi : '' };
 }
 async function saveLead(s) {
   if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return;
@@ -288,7 +292,7 @@ function buildReport(k, u) {
   const rid = 'AV-' + (Math.abs([...(u.name + u.dob + u.tob)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 2176782336).toString(36).toUpperCase().padStart(6, '0');
   const today = fmt(now);
   let h = `<div class="r-hero"><div class="om">ॐ</div><div class="r-lh"><div class="r-logo"><div class="mark"><span>✦</span></div><div><b>ASTRO VIKASS</b><small>लाल किताब • वैदिक ज्योतिष • अंक ज्योतिष</small></div></div><div class="r-id"><span>रिपोर्ट नं. <b>${rid}</b></span><span>दिनांक: ${today}</span><span>☎ 7069492135</span></div></div><div class="r-rule"><i></i><span>✦ ॐ ✦</span><i></i></div><div class="r-kicker">लाल किताब संपूर्ण विश्लेषण</div><h1 class="r-name">${esc(u.name)}</h1>
-  <div class="r-meta">जन्म: ${fmt(new Date(dy, dm - 1, dd))} | समय: ${u.tob} | ${esc(u.place)}</div>
+  <div class="r-meta">${{ M: '👨 पुरुष', F: '👩 स्त्री', O: '⚧️ ट्रांसजेंडर' }[u.g] || ''}${u.g ? ' | ' : ''}जन्म: ${fmt(new Date(dy, dm - 1, dd))} | समय: ${u.tob} | ${esc(u.place)}</div>
   <div class="chips"><span class="chip c1">${K.SIGN_ICON[ln]} ${K.SIGN[ln]} लग्न</span><span class="chip c2">🌙 ${K.SIGN[ms]} राशि</span><span class="chip c3">✨ ${nak[0]} नक्षत्र</span><span class="chip c4">🪐 ${K.P[curMaha.lord].hi} महादशा</span></div></div>`;
   h += `<div class="ktoc" id="ktoc"><div class="ktoc-h"><b>📑 रिपोर्ट के खंड</b><small>जो देखना हो उस पर टैप करें</small></div><div class="ktoc-g">${TOC.map(([kk, ic, t], i) => `<button type="button" data-k="${kk}"${i ? '' : ' class="on"'} onclick="kTab('${kk}')"><i>${ic}</i><span>${t}</span></button>`).join('')}</div></div>`;
 
