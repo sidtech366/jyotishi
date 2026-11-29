@@ -3,7 +3,7 @@
 - हर फ्री टूल इस फ़ोल्डर में एक HTML फ़ाइल है, जैसे `tools/panchang.html`।
 - होमपेज पर कार्ड `cards.json` से बनता है:
 ```json
-{ "id": "panchang", "title": "आज का पंचांग", "icon": "📅", "desc": "तिथि, नक्षत्र, शुभ समय", "path": "tools/panchang.html", "order": 25 }
+{ "id": "panchang", "title": "आज का पंचांग", "icon": "🌞", "desc": "तिथि, नक्षत्र, शुभ समय", "path": "tools/panchang.html", "order": 25 }
 ```
 - `order` से क्रम तय होता है। main site (Admin Dashboard) के कार्ड्स का SortOrder (10, 20, 30…) भी इसी क्रम में मिलता है।
 - `"active": false` लिखने से कार्ड छिप जाता है।
