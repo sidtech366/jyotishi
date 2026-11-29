@@ -424,6 +424,7 @@ html.embed footer,html.embed .foot{display:none!important}
 .gopts button{border:1.5px solid var(--line,#e6cf9f);background:transparent;color:inherit;border-radius:14px;padding:10px 4px;font:600 14px 'Noto Sans Devanagari',sans-serif;cursor:pointer;transition:.15s}
 .gopts button.on{background:linear-gradient(135deg,#ee6f16,#93301f);color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px #93301f}.gsel.err .gopts button{border-color:#dc2626;animation:gsh .3s}
 @keyframes gsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.embed .gsel label{color:#6b1418}html.embed .gopts button{background:#fff;border-color:#e6cf9f;color:#3b2418}html.embed .gopts button.on{color:#fff;background:linear-gradient(135deg,#ee6f16,#93301f)}
+.info .nmak{display:block;font-size:12.5px;font-weight:600;opacity:.85;margin-top:3px;line-height:1.45}.info .nmak.j{opacity:1}.info .nmak b{font-size:14px;color:#ee6f16}
 </style>
 </head>
 <body>
@@ -1930,6 +1931,9 @@ function chartSVG(k, mode) {
 function sec(no, en, title, sub, icon, body, hue) {
   return `<section class="sec" data-k="s${no}" style="--h:${hue}"><div class="sec-head"><div><div class="sec-no">${isNaN(no) ? '✦ ASTRO VIKASS' : 'SECTION ' + String(no).padStart(2, '0')} — ${en}</div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="sec-ic">${icon}</div></div>${body}</section>`;
 }
+/* अवकहड़ा चक्र — नक्षत्र-चरण के नामाक्षर; हर राशि में 9 चरण */
+const NAMAK = [['चू','चे','चो','ला'],['ली','लू','ले','लो'],['अ','ई','उ','ए'],['ओ','वा','वी','वू'],['वे','वो','का','की'],['कू','घ','ङ','छ'],['के','को','हा','ही'],['हू','हे','हो','डा'],['डी','डू','डे','डो'],['मा','मी','मू','मे'],['मो','टा','टी','टू'],['टे','टो','पा','पी'],['पू','ष','ण','ठ'],['पे','पो','रा','री'],['रू','रे','रो','ता'],['ती','तू','ते','तो'],['ना','नी','नू','ने'],['नो','या','यी','यू'],['ये','यो','भा','भी'],['भू','धा','फा','ढा'],['भे','भो','जा','जी'],['खी','खू','खे','खो'],['गा','गी','गू','गे'],['गो','सा','सी','सू'],['से','सो','दा','दी'],['दू','थ','झ','ञ'],['दे','दो','चा','ची']];
+const rashiAk = s => { const o = []; for (let i = s * 9; i < s * 9 + 9; i++) o.push(NAMAK[Math.floor(i / 4)][i % 4]); return o; };
 function buildReport(k, u) {
   const q = k.planets, ln = k.lagnaSign, ms = q.Moon.sign, now = new Date();
   const lagnaLord = Astro.SIGN_LORD[ln], rashiLord = Astro.SIGN_LORD[ms];
@@ -1962,7 +1966,7 @@ function buildReport(k, u) {
   const cell = (a, b, c) => `<div class="info" style="--c:${c}"><small>${a}</small><b>${b}</b></div>`;
   h += `<section class="sec" data-k="info" style="--h:40"><h3 class="ct">📋 जन्म विवरण एवं ग्रह स्थिति</h3><div class="grid-info">
   ${cell('लग्न', `${K.SIGN[ln]} (${K.SIGN_EN[ln]}) ${Math.floor(k.lagnaDeg)}°`, '#ff9a3c')}${cell('लग्न स्वामी', K.P[lagnaLord].em + ' ' + K.P[lagnaLord].hi, '#ff6a3c')}
-  ${cell('जन्म राशि', `${K.SIGN[ms]} (${K.SIGN_EN[ms]})`, '#4fc3ff')}${cell('राशि स्वामी', K.P[rashiLord].em + ' ' + K.P[rashiLord].hi, '#4f8bff')}
+  ${cell('जन्म राशि • नामाक्षर', `${K.SIGN[ms]} (${K.SIGN_EN[ms]})<span class="nmak">${rashiAk(ms).join(', ')}</span><span class="nmak j">जन्म अक्षर: <b>${NAMAK[q.Moon.nak][q.Moon.pada - 1]}</b></span>`, '#4fc3ff')}${cell('राशि स्वामी', K.P[rashiLord].em + ' ' + K.P[rashiLord].hi, '#4f8bff')}
   ${cell('जन्म नक्षत्र', `${nak[0]} – चरण ${q.Moon.pada}`, '#c06bff')}${cell('नक्षत्र स्वामी', K.P[nak[1]].em + ' ' + K.P[nak[1]].hi, '#9b6bff')}
   ${cell('वर्तमान महादशा', `${K.P[curMaha.lord].hi} (${yr(curMaha.start)}–${yr(curMaha.end)})`, '#ff4fa3')}${cell('अंतर्दशा', `${K.P[curAntar.lord].hi} (${fmt(curAntar.end)} तक)`, '#ff4f78')}
   ${cell('मूलांक / भाग्यांक', `${mulank} / ${bhagyank}`, '#ffc400')}${cell('शुभ अंक', ML.lucky, '#ffb000')}
