@@ -279,5 +279,52 @@
     for (const k in L) { const t = L[k].t; pub[k] = Object.assign({}, L[k], { pts: t.pts, runs: t.R, cov: t.cov, str: t.str }); delete pub[k].t; if (L[k].sis) pub[k].sisPts = L[k].sis.pts, pub[k].sisRuns = L[k].sis.R; delete pub[k].sis; }
     return { lines: pub, quality: { score, clarity: +clarity.toFixed(1), bright: Math.round(bright), srcPx: Math.round(srcPx), issues }, xray: { w: CW, h: CH, data: xr }, canon: { w: CW, h: CH, data: rgb }, fwd: A.fwd, toCanon: (u, v) => [px(u), py(v)], poly };
   }
-  G.PalmCV = { analyze, CW, CH };
+
+  /* ================= हस्त-आकार माप (सीधे फोटो से, हस्त-शास्त्र की विधि) =================
+     हथेली लंबाई = कलाई की पहली रेखा → मध्यमा की जड़ की रेखा;  चौड़ाई = त्वचा का एक किनारा → दूसरा किनारा;
+     मध्यमा = जड़ की रेखा → उंगली का सिरा।  (MediaPipe बिंदु हड्डी के जोड़ों पर होते हैं, इसलिए सीधे उनसे नहीं) */
+  function shape(img, lm) {
+    const W = img.width, H = img.height, D = img.data, P = lm.map(p => [p.x * W, p.y * H]);
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const pix = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+    const d09 = dist(P[0], P[9]), kw = dist(P[5], P[17]);
+    // त्वचा का संदर्भ रंग: हथेली के बीच से
+    const C = [(P[0][0] + P[5][0] + P[9][0] + P[17][0]) / 4, (P[0][1] + P[5][1] + P[9][1] + P[17][1]) / 4], rs = [], gs = [], bs = [];
+    for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const c = pix(C[0] + i * kw * 0.05, C[1] + j * kw * 0.05); if (c) { const t = c[0] + c[1] + c[2] + 1; rs.push(c[0] / t); gs.push(c[1] / t); bs.push(t / 3); } }
+    const med = a => a.sort((x, y) => x - y)[a.length >> 1] || 0, r0 = med(rs), g0 = med(gs), b0 = med(bs) || 1;
+    const skin = c => { if (!c) return 0; const t = c[0] + c[1] + c[2] + 1, dr = (c[0] / t - r0) / 0.05, dg = (c[1] / t - g0) / 0.04, db = t / 3 / b0; return dr * dr + dg * dg < 1 && db > 0.4 && db < 1.8 ? 1 : 0; };
+    const gray = c => c ? 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] : null;
+    // धुरी: कलाई के नीचे → कलाई → मध्यमा MCP → PIP → DIP → सिरा → सिरे के आगे
+    const poly = [lerp(P[0], P[9], -0.32), P[0], P[9], P[10], P[11], P[12], lerp(P[11], P[12], 1.9)], cum = [0];
+    for (let i = 1; i < poly.length; i++) cum.push(cum[i - 1] + dist(poly[i - 1], poly[i]));
+    const step = Math.max(1, d09 / 260), n = Math.floor(cum[cum.length - 1] / step), G = new Float32Array(n), SK = new Float32Array(n);
+    const at = s => { let k = 1; while (k < cum.length - 1 && cum[k] < s) k++; const a = poly[k - 1], b = poly[k], t = (s - cum[k - 1]) / (cum[k] - cum[k - 1] || 1); return { q: lerp(a, b, t), dx: (b[0] - a[0]) / (cum[k] - cum[k - 1] || 1), dy: (b[1] - a[1]) / (cum[k] - cum[k - 1] || 1) }; };
+    for (let i = 0; i < n; i++) {
+      const { q, dx, dy } = at(i * step), inFinger = i * step > cum[2], hw = (inFinger ? 0.07 : 0.12) * kw; let gsum = 0, gc = 0;
+      for (let k = -4; k <= 4; k++) { const c = pix(q[0] - dy * hw * k / 4, q[1] + dx * hw * k / 4), v = gray(c); if (v != null) { gsum += v; gc++; } }
+      G[i] = gc ? gsum / gc : 0; SK[i] = skin(pix(q[0], q[1]));
+    }
+    const idx = s => Math.round(s / step), s0 = cum[1], s9 = cum[2], s10 = cum[3], s11 = cum[4], s12 = cum[5];
+    // घाटी (crease) — स्थानीय आधार से गहराई
+    const win = Math.max(3, Math.round(0.05 * d09 / step)), V = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -win; k <= win; k++) { const j = i + k; if (j >= 0 && j < n && Math.abs(k) > 2) { s += G[j]; c++; } } let g = 0, gc = 0; for (let k = -1; k <= 1; k++) { const j = i + k; if (j >= 0 && j < n) { g += G[j]; gc++; } } V[i] = c ? s / c - g / gc : 0; }
+    const absV = Array.from(V).map(Math.abs).sort((a, b) => a - b), noise = absV[absV.length >> 1] + 0.5;
+    const peak = (a, b) => { a = Math.max(0, idx(a)); b = Math.min(n - 1, idx(b)); let bi = -1, bv = -1e9; for (let i = a; i <= b; i++) if (V[i] > bv && SK[i]) { bv = V[i]; bi = i; } return { i: bi, z: bv / noise }; };
+    const base = peak(s9 - 0.04 * d09, s9 + 0.6 * (s10 - s9));          // मध्यमा की जड़ की रेखा
+    const wr = peak(s0 - 0.24 * d09, s0 + 0.12 * d09);                  // कलाई की पहली रेखा
+    let tip = -1; for (let i = idx(s12 - 0.25 * (s12 - s11)); i < n - 3; i++) if (!SK[i] && !SK[i + 1] && !SK[i + 2]) { tip = i; break; }
+    const seg = s12 - s11, tq = tip > 0 ? at(tip * step).q : null, edge = tq && (tq[0] < 3 || tq[1] < 3 || tq[0] > W - 4 || tq[1] > H - 4);
+    const tipOk = tip > 0 && !edge && tip * step < s12 + 0.7 * seg && tip * step > s12 - 0.3 * seg;
+    const sBase = base.i >= 0 && base.z > 2.2 ? base.i * step : s9 + 0.30 * (s10 - s9);
+    const sWr = wr.i >= 0 && wr.z > 2.0 ? wr.i * step : s0 - 0.04 * d09;
+    const sTip = tipOk ? tip * step : s12 + 0.10 * seg;
+    // चौड़ाई: जड़ की रेखा से 20% नीचे, धुरी के लंबवत त्वचा के किनारे
+    const L = sBase - sWr, aw = at(sBase - 0.20 * L), side = sg => { let miss = 0; for (let k = 1; k < 1.5 * kw; k++) { if (!skin(pix(aw.q[0] - aw.dy * k * sg, aw.q[1] + aw.dx * k * sg))) { if (++miss >= 4) return k - 4; } else miss = 0; } return -1; };
+    const a1 = side(1), a2 = side(-1), wOk = a1 > 0 && a2 > 0 && a1 + a2 > 0.95 * kw && a1 + a2 < 2.0 * kw, Wd = wOk ? a1 + a2 : kw * 1.30;
+    const F = sTip - sBase, ok = { base: base.z > 2.2, wrist: wr.z > 2.0, tip: tipOk, width: wOk, cut: !!edge };
+    const score = (ok.base ? 0.35 : 0) + (ok.wrist ? 0.2 : 0) + (ok.tip ? 0.2 : 0) + (ok.width ? 0.25 : 0);
+    const toN = q => ({ x: q[0] / W, y: q[1] / H });
+    return { L, W: Wd, F, LW: L / Wd, FL: F / L, ok, conf: +score.toFixed(2), marks: { wrist: toN(at(sWr).q), base: toN(at(sBase).q), tip: toN(at(sTip).q), w1: toN([aw.q[0] - aw.dy * a1, aw.q[1] + aw.dx * a1]), w2: toN([aw.q[0] + aw.dy * a2, aw.q[1] - aw.dx * a2]) } };
+  }
+  G.PalmCV = { analyze, shape, CW, CH };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -145,7 +145,7 @@
     <div class="stage" id="stage"><canvas id="cv"></canvas><div class="scan" id="scan"><p id="scanT">स्कैन हो रहा है…</p></div></div>
     <div class="xrw" id="xrw"><canvas id="xr"></canvas><div class="lg" id="lg"></div><div class="note" style="color:#f6e3c8;margin:6px 2px 0">🩻 एक्स-रे: हथेली को सीधा करके सिर्फ़ गहरी सिलवटें दिखाई गई हैं — रंगीन रेखाएं स्कैन ने खुद खोजी हैं।</div></div>
     <div class="tog noprint" id="tog" style="display:none">
-      <span class="chip on" data-k="pts">• बिंदु</span><span class="chip on" data-k="mnt">⛰️ पर्वत</span><span class="chip on" data-k="gd">〰️ रेखाओं का स्थान</span><span class="chip" data-k="enh">🔍 रेखाएं उभारें</span><span class="chip" data-k="xr">🩻 एक्स-रे</span>
+      <span class="chip on" data-k="pts">📐 माप</span><span class="chip on" data-k="mnt">⛰️ पर्वत</span><span class="chip on" data-k="gd">〰️ रेखाओं का स्थान</span><span class="chip" data-k="enh">🔍 रेखाएं उभारें</span><span class="chip" data-k="xr">🩻 एक्स-रे</span>
     </div>
     <div id="smsg"></div>
   </div>
@@ -602,6 +602,10 @@ function draw() {
     cx.setLineDash([7 * s, 5 * s]); cx.lineWidth = 3 * s; cx.strokeStyle = '#ffe29acc'; cx.beginPath(); cx.moveTo(g.a.x, g.a.y); cx.quadraticCurveTo(g.c.x, g.c.y, g.b.x, g.b.y); cx.stroke(); cx.setLineDash([]);
     const t = { 'भाग्य': 0.3, 'जीवन': 0.4, 'मस्तिष्क': 0.9, 'हृदय': 0.55 }[n], u = 1 - t, m = { x: u * u * g.a.x + 2 * u * t * g.c.x + t * t * g.b.x, y: u * u * g.a.y + 2 * u * t * g.c.y + t * t * g.b.y }; tag(n, m, s, '#6b1418');
   }
+  if (TG.pts && CVR && CVR.shape) {
+    const m = CVR.shape.marks, Q = p => [p.x * IMG.width, p.y * IMG.height], ln2 = (a, b, c, lbl) => { const A = Q(a), B = Q(b); cx.setLineDash([6 * s, 4 * s]); cx.lineWidth = 2.6 * s; cx.strokeStyle = c; cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.stroke(); cx.setLineDash([]); [A, B].forEach(P2 => { cx.fillStyle = c; cx.beginPath(); cx.arc(P2[0], P2[1], 4.5 * s, 0, 7); cx.fill(); }); tag(lbl, { x: (A[0] + B[0]) / 2 + 22 * s, y: (A[1] + B[1]) / 2 }, s, '#1b0b06'); };
+    ln2(m.wrist, m.base, '#ffffff', 'हथेली लंबाई'); ln2(m.base, m.tip, '#ffd54a', 'मध्यमा'); ln2(m.w1, m.w2, '#38bdf8', 'चौड़ाई');
+  }
   if (TG.pts) {
     cx.strokeStyle = '#ffffffb0'; cx.lineWidth = 2 * s; CONN.forEach(([a, b]) => { cx.beginPath(); cx.moveTo(P[a].x, P[a].y); cx.lineTo(P[b].x, P[b].y); cx.stroke(); });
     P.forEach(p => { cx.fillStyle = '#ee6f16'; cx.beginPath(); cx.arc(p.x, p.y, 3.2 * s, 0, 7); cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 1.5 * s; cx.stroke(); });
@@ -635,6 +639,18 @@ function runCV() {
   CVR = null; if (!window.PalmCV || !IMGF || !LM) return;
   const d = IMGF.getContext('2d').getImageData(0, 0, IMGF.width, IMGF.height);
   CVR = PalmCV.analyze(d, LM);
+  // हस्त-तत्व: सीधे फोटो से (कलाई-रेखा → मध्यमा जड़-रेखा, त्वचा-किनारे से चौड़ाई, जड़ → सिरा)
+  // सीमाएं = मानव-शरीर माप (anthropometry) की औसत: लंबाई/चौड़ाई ≈1.29, मध्यमा/हथेली ≈0.745
+  try {
+    const sh = PalmCV.shape(d, LM); CVR.shape = sh;
+    const good = sh.ok.base && sh.ok.width, pk = sh.LW < 1.29 ? 'sq' : 'lg', fk = sh.FL < 0.745 ? 'sh' : 'lo';
+    S.shape = { LW: +sh.LW.toFixed(2), FL: +sh.FL.toFixed(2), conf: sh.conf, ok: sh.ok, good };
+    if (good) {
+      S.q.palm = pk; S.auto.palm = 1; S.q.fing = fk; S.auto.fing = 1;
+      const mp = Math.abs(sh.LW - 1.29) < 0.035, mf = Math.abs(sh.FL - 0.745) < 0.025;   // सीमा पर → मिश्रित
+      S.shape.mix = mp || mf ? ((mp ? (pk === 'sq' ? 'lg' : 'sq') : pk) + '-' + (mf ? (fk === 'sh' ? 'lo' : 'sh') : fk)) : null;
+    } else { delete S.q.palm; delete S.q.fing; delete S.auto.palm; delete S.auto.fing; }
+  } catch (x) { S.shape = null; }
   S.cv = { q: CVR.quality, m: {}, at: Date.now() }; S.la = {};
   Object.keys(S.auto).forEach(k => { if (k.startsWith('l_')) delete S.auto[k]; });
   for (const id in CVR.lines) {
@@ -659,14 +675,17 @@ const STEPS = ['हाथ खोज रहे हैं…', '21 बिंदु
 function applyScan(lm) {
   LM = lm; const M = measure(LM.map(p => ({ x: p.x * IMG.width, y: p.y * IMG.height })));
   const xs = LM.map(p => p.x), ys = LM.map(p => p.y), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-  const set = { palm: M.palm, fing: M.fing, gr: M.gr, kan: M.kan, ang: M.ang_, kon: M.kon };
+  const set = { gr: M.gr, kan: M.kan, ang: M.ang_, kon: M.kon };
   for (const k in set) { S.q[k] = set[k]; S.auto[k] = 1; }
   S.meas = { R: +M.R.toFixed(2), F: +M.F.toFixed(2), RI: +M.RI.toFixed(2), T: +M.T.toFixed(2), ang: Math.round(M.ang), at: Date.now() }; save(); renderQ(); markDone();
   try { runCV(); } catch (err) { CVR = null; console.warn(err); }
-  if (CVR) { TG.mnt = 0; TG.gd = 1; [...$('tog').children].forEach(c => c.classList.toggle('on', !!TG[c.dataset.k])); }
+  if (CVR) { TG.mnt = 0; TG.gd = 1; TG.pts = 1; [...$('tog').children].forEach(c => c.classList.toggle('on', !!TG[c.dataset.k])); }
   $('stage').classList.add('on'); $('tog').style.display = ''; draw(); thumb(); if (TG.xr) drawXray();
-  const e = EL[S.q.palm + '-' + S.q.fing];
-  let h = `✅ स्कैन पूरा — <b>${e[1]} ${e[2]}</b>। हथेली लंबाई/चौड़ाई ${M.R.toFixed(2)}, मध्यमा/हथेली ${M.F.toFixed(2)}, अंगूठे का कोण ${Math.round(M.ang)}°।`;
+  renderQ(); const e = EL[(S.q.palm || '') + '-' + (S.q.fing || '')], sh = S.shape;
+  let h = e ? `✅ स्कैन पूरा — <b>${e[1]} ${e[2]}</b>${sh && sh.mix && EL[sh.mix] ? ` <span class="note">(सीमा पर — ${EL[sh.mix][0]} तत्व का भी प्रभाव)</span>` : ''}` : '✅ स्कैन पूरा';
+  if (sh && sh.good) h += `<br>📐 हस्त-माप: हथेली लंबाई÷चौड़ाई <b>${sh.LW}</b> (${sh.LW < 1.29 ? 'चौकोर' : 'लंबी'}; औसत 1.29) • मध्यमा÷हथेली <b>${sh.FL}</b> (${sh.FL < 0.745 ? 'छोटी' : 'लंबी'} उंगलियाँ; औसत 0.75) • अंगूठे का कोण ${Math.round(M.ang)}°`;
+  else h += `<br>⚠️ हथेली की लंबाई-चौड़ाई साफ़ नहीं नापी जा सकी — नीचे “हथेली का आकार” व “उंगलियों की लंबाई” खुद चुनें या कलाई सहित पूरा हाथ फ्रेम में लेकर दोबारा स्कैन करें।`;
+  if (sh && sh.ok && sh.ok.cut) h += `<br>⚠️ उंगलियों के सिरे फ्रेम से बाहर थे — पूरा हाथ (उंगलियों से कलाई तक) फ्रेम में रखें।`;
   if (CVR) {
     const q = CVR.quality, got = Object.keys(LSH).filter(id => CVR.lines[id].opt && CVR.lines[id].opt !== 'nahi');
     h += `<div class="qm">📏 स्कैन स्पष्टता <div class="bar"><i style="width:${q.score}%"></i></div><b>${q.score}</b></div>`;
@@ -790,7 +809,8 @@ function liveLoop() {
           const lm = r.landmarks[0], xs = lm.map(p => p.x * v.videoWidth), ys = lm.map(p => p.y * v.videoHeight);
           const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / Math.min(v.videoWidth, v.videoHeight);
           const c = { x: lm[9].x, y: lm[9].y }, mv = prevC ? Math.hypot(c.x - prevC.x, c.y - prevC.y) : 1; prevC = c; const br = brightOf(v);
-          if (size < 0.55) tip = '🔍 हाथ थोड़ा पास लाएँ'; else if (size > 1.02) tip = '↔️ थोड़ा दूर करें'; else if (br < 55) tip = '💡 रोशनी कम है' + ($('lt').hidden ? '' : ' — 🔦 टॉर्च चालू करें'); else if (br > 225) tip = '☀️ रोशनी बहुत तेज़ है'; else if (mv > 0.02) tip = '✋ हाथ स्थिर रखें';
+          const cut = [4, 8, 12, 16, 20, 0].some(k => lm[k].x < 0.02 || lm[k].x > 0.98 || lm[k].y < 0.02 || lm[k].y > 0.98);
+          if (cut) tip = '🖐️ उंगलियों से कलाई तक पूरा हाथ फ्रेम में रखें'; else if (size < 0.55) tip = '🔍 हाथ थोड़ा पास लाएँ'; else if (size > 1.02) tip = '↔️ थोड़ा दूर करें'; else if (br < 55) tip = '💡 रोशनी कम है' + ($('lt').hidden ? '' : ' — 🔦 टॉर्च चालू करें'); else if (br > 225) tip = '☀️ रोशनी बहुत तेज़ है'; else if (mv > 0.02) tip = '✋ हाथ स्थिर रखें';
           if (tip) { good = 0; $('cd').textContent = ''; } else good++;
         } else { good = 0; $('cd').textContent = ''; prevC = null; }
         $('gd').classList.toggle('ok', ok && !tip); $('lc').classList.toggle('ok', ok && !tip);
@@ -841,7 +861,7 @@ function report() {
   ${yogaCard()}
   ${careerCard()}
   <div class="av-card"><h3>📊 जीवन के पक्ष</h3>${ord.map(k => `<div class="sc"><span>${CAT[k][1]} ${CAT[k][0]}</span><div class="bar"><i style="width:${sc[k]}%"></i></div><b>${sc[k]}</b></div>`).join('')}<div class="note">${ord.map(k => CAT[k][0] + ': ' + lab(sc[k])).join(' • ')}</div></div>
-  ${e ? `<div class="av-card"><h3>${e[1]} हस्त प्रकार व स्वभाव</h3><p>${e[3]}</p></div>` : ''}
+  ${e ? `<div class="av-card"><h3>${e[1]} हस्त प्रकार व स्वभाव</h3><p>${e[3]}</p>${S.shape && S.shape.mix && EL[S.shape.mix] && S.auto.palm ? `<div class="up"><b>${EL[S.shape.mix][1]} मिश्रित प्रभाव — ${EL[S.shape.mix][0]} तत्व</b><br>आपका हाथ दो प्रकारों की सीमा पर है, इसलिए ${EL[S.shape.mix][0]} तत्व के गुण भी मिलते हैं: ${EL[S.shape.mix][3].split('।')[0]}।</div>` : ''}${S.shape && S.shape.good && S.auto.palm ? `<div class="note">📐 माप: हथेली लंबाई÷चौड़ाई ${S.shape.LW} (औसत 1.29), मध्यमा÷हथेली ${S.shape.FL} (औसत 0.75)।</div>` : ''}</div>` : ''}
   ${scanCard()}
   ${items.q.length ? `<div class="av-card"><h3>☝️ उंगलियाँ, अंगूठा व हथेली</h3>${li(items.q, x => `<li><b>${x[0]}:</b> ${x[1]}<br>${x[2]}</li>`)}</div>` : ''}
   ${items.l.length ? `<div class="av-card"><h3>〰️ रेखाओं का फल</h3>${li(items.l, x => `<li><b>${x[0]}</b> — ${x[1]} ${tg(x[3])}<br>${x[2]}</li>`)}</div>` : ''}
@@ -865,8 +885,8 @@ function report() {
   };
   $('prt').onclick = () => window.print();
   if ($('ageGo')) $('ageGo').onclick = () => { const v = $('age2').value; if (!(+v > 0)) return toast('आयु लिखें'); S.age = v; $('age').value = v; save(); report(); };
-  $('other').onclick = () => { setHand(S.hand === 'L' ? 'R' : 'L'); S.l = {}; S.lp = {}; S.la = {}; S.cv = null; S.m = {}; S.sg = []; Object.keys(S.auto).forEach(k => { if (k.startsWith('l_')) delete S.auto[k]; }); CVR = IMGF = null; $('xrw').classList.remove('on'); ['palm', 'fing', 'gr', 'kan', 'ang', 'kon'].forEach(k => { delete S.q[k]; delete S.auto[k]; }); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); toast('अब दूसरा हाथ स्कैन करें'); };
-  $('rst').onclick = () => { if (!confirm('सारे चुनाव साफ़ करें?')) return; Object.assign(S, { q: {}, auto: {}, l: {}, lp: {}, la: {}, cv: null, m: {}, sg: [], meas: null }); CVR = IMGF = null; $('xrw').classList.remove('on'); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); };
+  $('other').onclick = () => { setHand(S.hand === 'L' ? 'R' : 'L'); S.l = {}; S.lp = {}; S.la = {}; S.cv = null; S.shape = null; S.m = {}; S.sg = []; Object.keys(S.auto).forEach(k => { if (k.startsWith('l_')) delete S.auto[k]; }); CVR = IMGF = null; $('xrw').classList.remove('on'); ['palm', 'fing', 'gr', 'kan', 'ang', 'kon'].forEach(k => { delete S.q[k]; delete S.auto[k]; }); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); toast('अब दूसरा हाथ स्कैन करें'); };
+  $('rst').onclick = () => { if (!confirm('सारे चुनाव साफ़ करें?')) return; Object.assign(S, { q: {}, auto: {}, l: {}, lp: {}, la: {}, cv: null, shape: null, m: {}, sg: [], meas: null }); CVR = IMGF = null; $('xrw').classList.remove('on'); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); };
 }
 /* ---------- स्कैन माप से व्यक्तिगत वाक्य ---------- */
 const dW = d => d >= 85 ? 'बहुत गहरी' : d >= 65 ? 'गहरी' : d >= 45 ? 'मध्यम' : 'हल्की';
