@@ -2635,7 +2635,7 @@ async function avPdf() {
     try { await document.fonts.ready; } catch (e) { }
     const tabbed = r.classList.contains('tabbed'), cur = (r.querySelector('#ktoc button.on') || {}).dataset;
     r.classList.remove('tabbed'); r.classList.add('pdfmode'); const ow = r.style.width; r.style.width = '860px';
-    const els = [r.querySelector('.r-hero'), ...r.querySelectorAll('.sec')].filter(Boolean), cv = [];
+    const els = [r.querySelector('.r-hero'), ...r.querySelectorAll('.sec')].filter(e => e && e.dataset.k !== 'sQ'),   /* सिद्धांत (प्रश्न-उत्तर) PDF में नहीं */ cv = [];
     /* SVG (चार्ट/मीटर) को पक्का आकार — वरना PDF में चार्ट कटकर बाहर निकलता है */
     const svgs = [...r.querySelectorAll('svg')].filter(s => parseFloat(getComputedStyle(s).marginLeft) > 0.5); svgs.forEach(s => { s.style.margin = '0'; s.style.maxWidth = 'none'; if (s.classList.contains('chart')) { s.style.width = '100%'; s.style.height = 'auto'; } });   /* html2canvas margin:auto वाले SVG को खिसका कर काट देता है — margin हटाएँ */
     try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); const c = await html2canvas(els[i], { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth }); c._br = brkOf(els[i], c.height / els[i].getBoundingClientRect().height); cv.push(c); } }
@@ -2648,7 +2648,7 @@ async function avPdf() {
     cv.forEach(c => { let y0 = 0; if (c.height <= bot - top && c.height > bot - cy && cy > top && (bot - cy) < (bot - top) * 0.28) np();
       while (y0 < c.height) { let av = bot - cy; if (av < 90) { np(); av = bot - cy; } if (c.height - y0 < 40) break;   /* खंड का केवल खाली निचला किनारा बचा — नया पन्ना नहीं */
         let take = Math.min(c.height - y0, av);
-        if (take < c.height - y0) { const ok = (c._br || []).filter(b => b > y0 + av * 0.3 && b <= y0 + av); if (ok.length) take = ok[ok.length - 1] - y0; else if (cy > top) { np(); continue; } }   /* पंक्ति/कार्ड के बीच से नहीं — उनके बीच की खाली जगह से पन्ना बदलें */
+        if (take < c.height - y0) { const cut = safeCut(c, y0, av); if (cut > 0) take = cut - y0; else if (cy > top) { np(); continue; } }   /* अक्षर/कार्ड के बीच से कभी नहीं — खाली पट्टी पर ही पन्ना बदले */
         pg.getContext('2d').drawImage(c, 0, y0, c.width, take, M + (CW - c.width) / 2, cy, c.width, take); y0 += take; cy += take + 16; if (c.height - y0 >= 40) np(); } });
     if (pages.length > 1 && cy <= top) pages.pop();
     const u = AVK.u, N = pages.length, rid = 'AV-' + AVK.key.slice(2, 9).toUpperCase();
@@ -2675,11 +2675,21 @@ async function avPdf() {
 }
 window.doPrint = avPdf;
 /* सुरक्षित पन्ना-विराम: किसी अनुच्छेद, पंक्ति, कार्ड या चार्ट के बीच से न कटे */
+/* पिक्सेल से जाँच: जिस पंक्ति (row) पर काटें, उसके ऊपर-नीचे 4px तक कुछ भी (अक्षर/रेखा) न बदले — html2canvas की थोड़ी खिसकन से भी अक्षर नहीं कटेगा */
+function safeCut(c, y0, av) {
+  const lo = Math.round(y0 + av * 0.18), hi = Math.round(y0 + av), R = 4, f = Math.max(0, lo - R), h = Math.min(c.height, hi + R + 1) - f; if (h <= 2 * R) return 0;
+  const W = c.width, d = c.getContext('2d').getImageData(0, f, W, h).data, same = (r1, r2) => { let n = 0; const a = r1 * W * 4, b = r2 * W * 4; for (let x = 0; x < W * 4; x += 4) { if (Math.abs(d[a + x] - d[b + x]) + Math.abs(d[a + x + 1] - d[b + x + 1]) + Math.abs(d[a + x + 2] - d[b + x + 2]) > 30 && ++n > 3) return false; } return true; };
+  const ok = r => { const i = r - f; if (i - R < 0 || i + R >= h) return false; for (let k = 1; k <= R; k++) if (!same(i, i - k) || !same(i, i + k)) return false; return true; };
+  const dom = (c._br || []).filter(y => y >= lo && y <= hi).reverse();
+  for (const y of dom) for (let t = 0; t <= 6; t++) { if (ok(y - t)) return y - t; if (ok(y + t) && y + t <= hi) return y + t; }   /* पहले: तत्वों के बीच की जगह */
+  for (let y = hi; y >= lo; y--) if (ok(y)) return y;   /* फिर: कोई भी पूरी खाली पट्टी */
+  return 0;
+}
 function brkOf(el, k) {
   const T = el.getBoundingClientRect().top, ATOM = 'p,li,tr,h1,h2,h3,h4,svg,img,blockquote,small,b,span,i,td,th,label,button,.avg-c,.info,.num,.mantra,.qa-meter,.avp-h,.df-h,.chip,.tl,.an,.qa-q,.sec-head,.avyr,.avds,.r-name,.r-meta,.pills,.gau';
   const CARD = '.ds-c,.dc,.rf-c,.yc,.tl,.quote,.hc,.pc,.yc,.dc,.lkc,.avp,.dflag,.qa-a,.finding,.an,.tl,.mantra,.num,.avg-c,.info,.cards>div,.two>div,.charts>div,.rt-c,.quote,.tbl tr';
   const at = [...el.querySelectorAll(ATOM), ...[...el.querySelectorAll(CARD)].filter(e => e.getBoundingClientRect().height < 520)].map(e => { const b = e.getBoundingClientRect(); return [b.top - T, b.bottom - T]; }).filter(a => a[1] - a[0] > 1).sort((a, b) => a[0] - b[0]);
-  el.querySelectorAll('h3,h4,.ct,.sech').forEach(h => { const n = h.nextElementSibling; if (!n) return; const a = h.getBoundingClientRect(), b = n.getBoundingClientRect(); at.push([a.top - T, Math.min(b.bottom, b.top + 90) - T]); });   /* शीर्षक पन्ने के नीचे अकेला न रहे */
+  el.querySelectorAll('h3,h4,.ct,.sech,.avyr,.qa-q').forEach(h => { const n = h.nextElementSibling; if (!n) return; const a = h.getBoundingClientRect(), b = n.getBoundingClientRect(); at.push([a.top - T, Math.min(b.bottom, b.top + 140) - T]); });   /* शीर्षक पन्ने के नीचे अकेला न रहे */
   const cand = new Set(); el.querySelectorAll('*').forEach(e => { const b = e.getBoundingClientRect(); if (b.height > 0) { cand.add(Math.round(b.bottom - T + 3)); cand.add(Math.round(b.top - T - 3)); } });
   return [...cand].filter(y => y > 6 && !at.some(([a, b]) => y > a && y < b)).sort((a, b) => a - b).map(y => Math.round(y * k));
 }
