@@ -2089,7 +2089,7 @@ function showForm() {
   $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#form"]'); if (a && document.querySelector('.hero.formhidden')) { e.preventDefault(); showForm(); } });
-const TOC = [['info', '📋', 'जन्म विवरण'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['chart', '🪔', 'कुंडली चार्ट'], ['sA', '📕', 'एस्ट्रो विकास'], ['sV', '📅', 'वर्षफल-दशा'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग-दोष, भाव'], ['dosh', '🛡️', 'सम्पूर्ण दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'लाल किताब उपाय'], ['s8', '⏳', 'विंशोत्तरी दशा'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
+const TOC = [['info', '📋', 'जन्म विवरण'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['chart', '🪔', 'कुंडली चार्ट'], ['sA', '📕', 'एस्ट्रो विकास'], ['sV', '🔄', 'वर्षफल-दशा'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग-दोष, भाव'], ['dosh', '🛡️', 'सम्पूर्ण दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'लाल किताब उपाय'], ['s8', '⏳', 'विंशोत्तरी दशा'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
 function kTab(key, scroll) {
   const r = document.getElementById('report'); if (!r) return;
   r.classList.add('tabbed');
@@ -2552,14 +2552,14 @@ function avVBody() {
   else { b += `<div class="finding"><b>${PHN(sel.p)} दशा (आयु ${sel.from}–${sel.to})</b><p>${PHN(sel.p)} खाना ${H[sel.p]} में — ${esc(LKX.PH[sel.p][H[sel.p] - 1][1])}</p></div>`;
     for (let a = sel.from; a < sel.to; a++) { const vh = LKX.varsh(o, a + 1)[sel.p], t = LKX.PH[sel.p][vh - 1]; b += `<div class="avp" style="--c:${K.P[sel.p].c}"><div class="avp-h"><b>${dMY(LKX.bday(B, a))} – ${end(a + 1)}</b><small>${a + 1}वाँ साल • वर्षफल में खाना ${vh}</small><span>${gaugeSv(t[0])}</span></div><p>${esc(t[1])}</p>${on && DEEP_LK[sel.p] && DEEP_LK[sel.p][vh] ? `<p class="avdeep">🔴 ${esc(DEEP_LK[sel.p][vh])}</p>` : ''}${on ? `<div class="avu">🪔 ${esc(t[2])}</div>` : ''}</div>`; } }
   const vy = AVD.vy || run, v = LKX.varsh(o, vy), uk = LKX.upKhana(o, vy), inUk = P.filter(p => v[p] === uk);
-  b += `<h4>📅 लाल किताब वर्षफल (120 साला तालिका)</h4><div class="avyr"><button type="button" onclick="avVy(-1)">‹</button><b>${vy}वाँ साल<small>${dMY(LKX.bday(B, vy - 1))} – ${end(vy)}</small></b><button type="button" onclick="avVy(1)">›</button></div>`;
+  b += `<h4>🔄 लाल किताब वर्षफल (120 साला तालिका)</h4><div class="avyr"><button type="button" onclick="avVy(-1)">‹</button><b>${vy}वाँ साल<small>${dMY(LKX.bday(B, vy - 1))} – ${end(vy)}</small></b><button type="button" onclick="avVy(1)">›</button></div>`;
   if (vy !== run && !on) return b + lockAV(vy + 'वें साल का वर्षफल', 'चालू साल मुफ़्त • सभी 120 साल सुप्रीम में');
   b += `<div class="charts one">${avChart(v, AVK.k, false, 'वर्षफल कुंडली — ' + vy + 'वाँ साल')}</div>`;
   b += `<div class="finding"><b>🎯 इस साल उपाय योग्य खाना: ${uk}</b><p>${inUk.length ? 'इस खाने में ' + inUk.map(p => '<b>' + PHN(p) + '</b>').join(', ') + ' — इस साल इन्हीं के उपाय सबसे असरदार।' : 'यह खाना खाली — इसके स्वामी ' + PHN(LKX.HLORD[uk - 1]) + ' का उपाय करें।'}</p>${on ? (inUk.length ? inUk : [LKX.HLORD[uk - 1]]).map(p => `<div class="avu">🪔 <b>${PHN(p)}:</b> ${esc(LKX.PH[p][(v[p] || uk) - 1][2])}</div>`).join('') : ''}</div>`;
   b += P.map((p, i) => on || i < 3 ? phCard(p, v[p], { pre: 'इस साल', noUp: !on }) : '').join('') + (on ? '' : lockAV('इस साल के बाकी ग्रहों का फल व उपाय'));
   return b;
 }
-function avSecV() { return sec('V', 'VARSHPHAL & DASHA', 'वर्षफल एवं एस्ट्रो विकास दशा', 'लाल किताब 120 साला वर्षफल • 35 साला दशा — साल-दर-साल', '📅', `<div id="avV">${avVBody()}</div>`, 275); }
+function avSecV() { return sec('V', 'VARSHPHAL & DASHA', 'वर्षफल एवं एस्ट्रो विकास दशा', 'लाल किताब 120 साला वर्षफल • 35 साला दशा — साल-दर-साल', '🔄', `<div id="avV">${avVBody()}</div>`, 275); }
 window.avDs = i => { AVD.dsel = i; const e = document.getElementById('avV'); if (e) e.innerHTML = avVBody(); };
 window.avVy = d => { const run = LKX.ageOn(AVK.B, new Date()) + 1; AVD.vy = Math.max(1, Math.min(120, (AVD.vy || run) + d)); const e = document.getElementById('avV'); if (e) e.innerHTML = avVBody(); };
 function avSecQ() {
@@ -2577,7 +2577,7 @@ function avSecG() {
   b += F.length ? F.map(f => { const pr = periodsOf(k, f.pls, 12), l35 = lk35(f.pls);
     return `<div class="dflag s${f.sev}"><div class="df-h"><i>${f.ic}</i><b>${f.t}</b><span>${f.sev >= 3 ? 'अति गंभीर' : f.sev === 2 ? 'गंभीर' : 'सामान्य'}</span></div><p>${f.txt}</p>${pr.length ? `<p class="df-t">⏰ <b>सक्रिय काल:</b> ${pr.map(x => `${mY(x.s)} – ${mY(x.e)} <small>(${x.t})</small>`).join(' • ')}</p>` : '<p class="df-t">⏰ अगले 12 वर्षों में इसकी दशा नहीं — योग सुप्त रहेगा।</p>'}${l35 ? `<p class="df-t">📕 एस्ट्रो विकास दशा: ${l35}</p>` : ''}<div class="avu">🪔 <b>उपाय:</b> ${f.u}</div></div>`; }).join('') : '<p class="ok">✅ कोई गंभीर योग नहीं मिला।</p>';
   const rows = []; for (let r = run; r < run + 8 && r <= 120; r++) { const v = LKX.varsh(AVK.o, r), bad = P.filter(p => DEEP_LK[p] && DEEP_LK[p][v[p]] && LKX.PH[p][v[p] - 1][0] < 0); if (bad.length) rows.push(`<tr><td><b>${LKX.bday(AVK.B, r - 1).getFullYear()}–${String(LKX.bday(AVK.B, r).getFullYear()).slice(2)}</b><br><small>${r}वाँ साल</small></td><td>${bad.map(p => `<b style="color:${K.P[p].c}">${PHN(p)} खाना ${v[p]}</b> — ${esc(DEEP_LK[p][v[p]])}`).join('<br>')}</td></tr>`); }
-  if (rows.length) b += `<h4>📅 आने वाले वर्षों के कष्ट-योग (लाल किताब वर्षफल)</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>वर्ष</th><th>कष्टकारी ग्रह-स्थिति</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  if (rows.length) b += `<h4>🔄 आने वाले वर्षों के कष्ट-योग (लाल किताब वर्षफल)</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>वर्ष</th><th>कष्टकारी ग्रह-स्थिति</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   return sec('G', 'DEEP ANALYSIS', 'गहन फलादेश', 'केवल ज्योतिषी (सुप्रीम) हेतु — बिना नरमी, समय सहित', '🔴', b, 0);
 }
 /* विवाह-संतान खंड में जोड़ — विवाह की दिशा, समय, संतान विचार */

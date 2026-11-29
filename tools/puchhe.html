@@ -243,7 +243,7 @@ function kFacts(q) {
     const hit = RX.find(([id, re]) => T(re) && QA(id));
     if (hit) { const x = QA(hit[0]); return `🔮 <b>${esc(KD.n)} — ${esc(x.q)}</b>\n${esc(x.a)}`; }
   }
-  if (T(/जन्म ?(तिथि|तारीख|दिनांक|दिन)|जन्मदिन|डेट|तारीख|\bdob\b|d\.o\.b|birth ?(date|day)|birthday|date ?of ?birth|janm?a?m? ?(tithi|tarikh|date|din)|janamdin|\bdate\b|tarikh/i)) out.push(`📅 <b>जन्म तिथि:</b> ${esc(KD.d)}`.replace('📅', '🎂'));
+  if (T(/जन्म ?(तिथि|तारीख|दिनांक|दिन)|जन्मदिन|डेट|तारीख|\bdob\b|d\.o\.b|birth ?(date|day)|birthday|date ?of ?birth|janm?a?m? ?(tithi|tarikh|date|din)|janamdin|\bdate\b|tarikh/i)) out.push(`🎂 <b>जन्म तिथि:</b> ${esc(KD.d)}`.replace('🔄', '🎂'));
   if (T(/(जन्म|janm|janam|birth|paida).{0,14}(समय|टाइम|time|samay|baje|बजे)|\btime\b|टाइम|\btob\b|kitne ?baje|कितने ?बजे|^(.{0,25})(समय|samay)\b/i) && !T(/समय कैसा|samay kaisa|अच्छा समय|शुभ समय|shubh samay|acha samay|accha samay/i)) out.push(`⏰ <b>जन्म समय:</b> ${esc(KD.t)}`);
   if (T(/जन्म ?(स्थान|स्थल)|स्थान|जगह|शहर|place|sthan|jagah|city|kahan ?(paida|janm)|कहाँ ?(पैदा|जन्म)/i)) out.push(`📍 <b>जन्म स्थान:</b> ${esc(KD.p || '—')}`);
   if (T(/(किसकी|किसका|नाम क्या|kiski|kiska|naam kya|name)\b/i) && !T(/अक्षर|akshar|letter/i)) out.push(`👤 <b>नाम:</b> ${esc(KD.n)}`);
