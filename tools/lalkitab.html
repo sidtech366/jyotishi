@@ -143,7 +143,7 @@ function tabBody(run, ds, cur) {
       ${c('जन्म लग्न', K.RASHI[O.ls - 1])}${c('जन्म राशि', K.RASHI[O.mr])}${c('नक्षत्र', K.NAK[O.nk])}${c('किस्मत का ग्रह', HN[O.kismat.p])}
       ${c('कुंडली की ताकत', HN[O.kismat.p])}${c('मांगलिक दोष', dz.manglik ? 'हाँ' : 'नहीं', dz.manglik ? 'y' : 'g')}
       ${c('कालसर्प दोष', dz.kalsarp ? 'हाँ' : 'नहीं', dz.kalsarp ? 'y' : 'g')}${c('पितृ ऋण', rn.some(r => r.nm === 'पितृ ऋण') ? 'हाँ' : 'नहीं')}
-      ${c('गण', K.GAN[O.nk])}${c('योनि', K.YONI[O.nk])}${c('वर्ण', K.VARNA[O.mr])}${c('टेवा', K.nabalig(O) ? 'नाबालिग' : 'बालिग')}
+      ${c('गण', K.GAN[O.nk])}${c('योनि', K.YONI[O.nk])}${c('वर्ण', K.VARNA[O.mr])}${c('टेवा (कुंडली)', K.nabalig(O) ? 'नाबालिग' : 'बालिग')}
       ${c('ऋण', rn.length ? (PREM ? rn.map(r => r.nm).join(', ') : rn.length + ' ऋण • 🔒') : 'कोई नहीं', 'w')}</div></div>`;
   }
   if (TAB === 'd') {
@@ -167,11 +167,29 @@ function tabBody(run, ds, cur) {
   if (TAB === 't') {
     const T = K.TOPIC[TP]; let h = `<div class="ct">${Object.keys(K.TOPIC).map(k => `<span class="chip${TP === k ? ' on' : ''}" data-tp="${k}">${K.TOPIC[k].t}</span>`).join('')}</div>`;
     if (!PREM) return h + `<div class="av-card">${lockBox('<b>' + T.t + '</b> का पूरा विश्लेषण प्रीमियम में')}</div>`;
-    const seen = new Set(); h += `<div class="sech">${T.t}</div>`;
-    T.h.forEach(x => { const ps = PL.filter(p => H[p] === x); if (!ps.length) { const lo = K.HLORD[x - 1]; h += `<div class="pc"><div class="hd"><b>खाना ${x} खाली</b><small>${K.HOUSE[x - 1]}</small></div><p>खाली खाने का फल उसके स्वामी <b>${HN[lo]}</b> से — ${HN[lo]} खाना ${H[lo]} में: ${esc(K.PH[lo][H[lo] - 1][1])}</p></div>`; }
-      ps.forEach(p => { if (!seen.has(p)) { seen.add(p); h += pcard(p, x); } }); });
-    T.k.forEach(p => { if (!seen.has(p)) { seen.add(p); h += pcard(p, H[p], { pre: `(कारक ${HN[p]})` }); } });
-    const v = K.varsh(O, run); h += `<div class="sech" style="font-size:16px">इस साल (${run}वाँ)</div>` + T.k.map(p => pcard(p, v[p], { pre: 'इस साल' })).join('');
+    /* इस विषय से जुड़े ग्रह: विषय के खानों में बैठे + कारक; खाली खाने ➜ स्वामी */
+    const items = [], seen = new Set();
+    const put = (p, why) => { const ex = items.find(i => i.p === p); if (ex) { ex.why += ' • ' + why; return; } items.push({ p, h: H[p], why }); };
+    T.h.forEach(x => { const ps = PL.filter(p => H[p] === x); if (!ps.length) { const lo = K.HLORD[x - 1]; put(lo, `खाना ${x} (${K.HOUSE[x - 1].split(',')[0]}) खाली, स्वामी ${HN[lo]} खाना ${H[lo]} में`); }
+      ps.forEach(p => put(p, `${HN[p]} खाना ${x} में`)); });
+    T.k.forEach(p => { if (!items.some(i => i.p === p)) put(p, `कारक ${HN[p]} खाना ${H[p]} में`); });
+    items.forEach(it => it.l = K.lvl(O, it.p, it.h));
+    const avg = items.reduce((a, it) => a + it.l, 0) / items.length, ov = avg > 0.25 ? 1 : avg < -0.25 ? -1 : 0;
+    h += `<div class="pc" style="border-color:#f0c77a;background:#fffbef"><div class="hd"><b style="font-size:16px">${T.t} — कुल स्थिति</b><span class="sv">${ov > 0 ? 'मज़बूत' : ov < 0 ? 'कमज़ोर' : 'सामान्य'} ${gauge(ov)}</span></div></div>`;
+    h += items.map(it => { const up = K.PH[it.p][it.h - 1][2];
+      return `<div class="pc"><div class="hd"><b style="color:${PC[it.p]}">${HN[it.p]}</b><small>${esc(it.why)}</small><span class="sv">${it.l > 0 ? 'शुभ' : it.l < 0 ? 'कष्ट' : 'मिश्रित'} ${gauge(it.l)}</span></div><p>${esc(K.topicLine(TP, it.p, it.l))}</p>${it.l < 1 ? `<div class="u">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`; }).join('');
+    /* साल-दर-साल: आगे के 15 साल */
+    const ys = []; for (let r = run; r < run + 15 && r <= 120; r++) ys.push({ r, sc: K.topicYear(O, TP, r) });
+    const yl = y => K.bday(B, y.r - 1).getFullYear() + '–' + String(K.bday(B, y.r).getFullYear()).slice(2);
+    const good = ys.filter(y => y.sc >= 1.5), bad = ys.filter(y => y.sc <= -1.5);
+    h += `<div class="sech" style="font-size:16px">📆 ${T.t} — आने वाले साल</div><div class="pc">`
+      + `<p>✅ <b>शुभ साल:</b> ${good.length ? good.map(y => `<span class="tag s">${yl(y)}</span>`).join(' ') : 'अगले 15 साल में कोई विशेष नहीं — सामान्य फल'}</p>`
+      + `<p style="margin-top:6px">⚠️ <b>सावधानी वाले साल:</b> ${bad.length ? bad.map(y => `<span class="tag a">${yl(y)}</span>`).join(' ') : 'कोई विशेष नहीं'}</p>`
+      + `<p style="margin-top:6px;font-size:12.5px;color:var(--mut)">साल जन्मदिन से जन्मदिन • लाल किताब वर्षफल तालिका से</p></div>`;
+    /* इस साल */
+    const v = K.varsh(O, run), cy = ys[0], tl = T.k.concat(PL.filter(p => T.h.includes(v[p]) && !T.k.includes(p)));
+    h += `<div class="sech" style="font-size:16px">इस साल (${run}वाँ) — ${cy.sc >= 1.5 ? 'शुभ' : cy.sc <= -1.5 ? 'सावधानी' : 'सामान्य'}</div>`
+      + tl.map(p => { const l = K.PH[p][v[p] - 1][0]; return `<div class="pc"><div class="hd"><b style="color:${PC[p]}">${HN[p]}</b><small>वर्षफल में खाना ${v[p]}${T.h.includes(v[p]) ? ' • विषय का खाना' : ''}</small><span class="sv">${gauge(l)}</span></div><p>इस साल ${esc(K.topicLine(TP, p, l))}</p></div>`; }).join('');
     return h;
   }
   if (TAB === 'u') {
