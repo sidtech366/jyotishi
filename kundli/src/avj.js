@@ -415,7 +415,7 @@ function phCard(p, h, opt) {
 function avSecA() {
   const { k, o } = AVK, H = o.cha, dz = LKX.doshas(o), sa = LKX.shubh(o), rn = LKX.rin(o), sy = LKX.soye(o), on = avOn();
   const c = (t, v, cl) => `<div class="avg-c ${cl || ''}"><small>${t}</small><b>${v}</b></div>`;
-  let b = `<div id="avbar"></div><div class="charts"><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(H, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div><div><h3 class="ct">🪔 लग्न कुंडली</h3>${avChart(Object.fromEntries(P.map(p => [p, k.planets[p].house])), k, true, 'राशि अनुसार भाव')}</div></div>`;
+  let b = `<div id="avbar"></div><p class="dim">📕 एस्ट्रो विकास कुंडली (KP भाव-चलित) व लग्न कुंडली — “🪔 कुंडली चार्ट” खंड में साथ-साथ।</p>`;
   b += `<h4>📋 कुंडली विवरण (एस्ट्रो विकास)</h4><p class="dim">जन्म राशि: लग्न कुंडली से <b>${LKX.RASHI[o.mr]}</b>, एस्ट्रो विकास कुंडली से <b>${LKX.RASHI[o.chMr]}</b></p><div class="avg">
    ${c('शुभ ग्रह', sa.s.map(PHN).join(', ') || '—', 'g')}${c('अशुभ ग्रह', sa.a.map(PHN).join(', ') || '—', 'r')}
    ${c('किस्मत का ग्रह', '⭐ ' + PHN(o.kismat.p))}${c('कुंडली की ताकत', PHN(o.kismat.p))}
@@ -517,15 +517,21 @@ async function avPdf() {
     const tabbed = r.classList.contains('tabbed'), cur = (r.querySelector('#ktoc button.on') || {}).dataset;
     r.classList.remove('tabbed'); r.classList.add('pdfmode'); const ow = r.style.width; r.style.width = '860px';
     const els = [r.querySelector('.r-hero'), ...r.querySelectorAll('.sec')].filter(Boolean), cv = [];
-    try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); cv.push(await html2canvas(els[i], { scale: 1.15, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth })); } }
-    finally { r.style.width = ow; r.classList.remove('pdfmode'); if (tabbed) { r.classList.add('tabbed'); if (cur && cur.k) kTab(cur.k, false); } }
+    /* SVG (चार्ट/मीटर) को पक्का आकार — वरना PDF में चार्ट कटकर बाहर निकलता है */
+    const svgs = [...r.querySelectorAll('svg')].filter(s => parseFloat(getComputedStyle(s).marginLeft) > 0.5); svgs.forEach(s => { s.style.margin = '0'; s.style.maxWidth = 'none'; if (s.classList.contains('chart')) { s.style.width = '100%'; s.style.height = 'auto'; } });   /* html2canvas margin:auto वाले SVG को खिसका कर काट देता है — margin हटाएँ */
+    try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); const c = await html2canvas(els[i], { scale: 1.15, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth }); c._br = brkOf(els[i], c.height / els[i].getBoundingClientRect().height); cv.push(c); } }
+    finally { svgs.forEach(s => { s.style.margin = s.style.maxWidth = s.style.width = s.style.height = ''; }); r.style.width = ow; r.classList.remove('pdfmode'); if (tabbed) { r.classList.add('tabbed'); if (cur && cur.k) kTab(cur.k, false); } }
     set('पन्ने सजाए जा रहे हैं…');
     const CW = Math.max(...cv.map(c => c.width)), Z = (CW + 68) / 1208, M = Math.round(34 * Z), PW = CW + 2 * M, PH = Math.round(PW * 1.41421), HH = Math.round(104 * Z), FH = Math.round(64 * Z), top = HH + 18, bot = PH - FH - 12, pages = [];
     let pg = null, cy = 0;
     const np = () => { pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const x = pg.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, PW, PH); pages.push(pg); cy = top; };
     np();
     cv.forEach(c => { let y0 = 0; if (c.height <= bot - top && c.height > bot - cy && cy > top && (bot - cy) < (bot - top) * 0.28) np();
-      while (y0 < c.height) { let av = bot - cy; if (av < 90) { np(); av = bot - cy; } const take = Math.min(c.height - y0, av); pg.getContext('2d').drawImage(c, 0, y0, c.width, take, M + (CW - c.width) / 2, cy, c.width, take); y0 += take; cy += take + 16; if (y0 < c.height) np(); } });
+      while (y0 < c.height) { let av = bot - cy; if (av < 90) { np(); av = bot - cy; } if (c.height - y0 < 40) break;   /* खंड का केवल खाली निचला किनारा बचा — नया पन्ना नहीं */
+        let take = Math.min(c.height - y0, av);
+        if (take < c.height - y0) { const ok = (c._br || []).filter(b => b > y0 + av * 0.3 && b <= y0 + av); if (ok.length) take = ok[ok.length - 1] - y0; else if (cy > top) { np(); continue; } }   /* पंक्ति/कार्ड के बीच से नहीं — उनके बीच की खाली जगह से पन्ना बदलें */
+        pg.getContext('2d').drawImage(c, 0, y0, c.width, take, M + (CW - c.width) / 2, cy, c.width, take); y0 += take; cy += take + 16; if (c.height - y0 >= 40) np(); } });
+    if (pages.length > 1 && cy <= top) pages.pop();
     const u = AVK.u, N = pages.length, rid = 'AV-' + AVK.key.slice(2, 9).toUpperCase();
     pages.forEach((p, i) => { const x = p.getContext('2d'), g = x.createLinearGradient(0, 0, PW, HH); g.addColorStop(0, '#5b0f12'); g.addColorStop(0.6, '#93301f'); g.addColorStop(1, '#ee6f16');
       x.fillStyle = g; x.fillRect(0, 0, PW, HH); x.fillStyle = '#f3d27a'; x.fillRect(0, HH, PW, Math.max(2, Math.round(4 * Z)));
@@ -549,6 +555,15 @@ async function avPdf() {
   } catch (e) { prog.remove(); kModal({ ic: '⚠️', t: 'PDF नहीं बन सकी', html: esc(e.message || 'दोबारा प्रयास करें'), cancel: false }); }
 }
 window.doPrint = avPdf;
+/* सुरक्षित पन्ना-विराम: किसी अनुच्छेद, पंक्ति, कार्ड या चार्ट के बीच से न कटे */
+function brkOf(el, k) {
+  const T = el.getBoundingClientRect().top, ATOM = 'p,li,tr,h1,h2,h3,h4,svg,img,blockquote,small,b,span,i,td,th,label,button,.avg-c,.info,.num,.mantra,.qa-meter,.avp-h,.df-h,.chip,.tl,.an,.qa-q,.sec-head,.avyr,.avds,.r-name,.r-meta,.pills,.gau';
+  const CARD = '.ds-c,.dc,.rf-c,.yc,.tl,.quote,.hc,.pc,.yc,.dc,.lkc,.avp,.dflag,.qa-a,.finding,.an,.tl,.mantra,.num,.avg-c,.info,.cards>div,.two>div,.charts>div,.rt-c,.quote,.tbl tr';
+  const at = [...el.querySelectorAll(ATOM), ...[...el.querySelectorAll(CARD)].filter(e => e.getBoundingClientRect().height < 520)].map(e => { const b = e.getBoundingClientRect(); return [b.top - T, b.bottom - T]; }).filter(a => a[1] - a[0] > 1).sort((a, b) => a[0] - b[0]);
+  el.querySelectorAll('h3,h4,.ct,.sech').forEach(h => { const n = h.nextElementSibling; if (!n) return; const a = h.getBoundingClientRect(), b = n.getBoundingClientRect(); at.push([a.top - T, Math.min(b.bottom, b.top + 90) - T]); });   /* शीर्षक पन्ने के नीचे अकेला न रहे */
+  const cand = new Set(); el.querySelectorAll('*').forEach(e => { const b = e.getBoundingClientRect(); if (b.height > 0) { cand.add(Math.round(b.bottom - T + 3)); cand.add(Math.round(b.top - T - 3)); } });
+  return [...cand].filter(y => y > 6 && !at.some(([a, b]) => y > a && y < b)).sort((a, b) => a - b).map(y => Math.round(y * k));
+}
 function shrink(p, f) { const c = document.createElement('canvas'); c.width = Math.round(p.width * f); c.height = Math.round(p.height * f); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, c.width, c.height); return c; }
 async function jpgEnc(c, q) { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); return { w: c.width, h: c.height, d: new Uint8Array(await b.arrayBuffer()), t: 'jpg' }; }
 async function deflate(u8) { const cs = new CompressionStream('deflate'), w = cs.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }

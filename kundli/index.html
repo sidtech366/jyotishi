@@ -414,9 +414,10 @@ html.embed .fc-tr{color:#9a7b5e}
 html.embed #report:not(.pdfmode) .r-lh,html.embed #report:not(.pdfmode) .r-rule,html.embed #report:not(.pdfmode) .r-kicker,html.embed #report:not(.pdfmode) .om{display:none!important}
 html.embed #report:not(.pdfmode) .r-hero{padding:16px 16px 14px;text-align:left;border-radius:20px}
 html.embed #report:not(.pdfmode) .r-name{font-size:25px;margin:0}html.embed #report:not(.pdfmode) .r-hero .chips{justify-content:flex-start}
-#report.pdfmode .ktoc,#report.pdfmode .kpager,#report.pdfmode .actions,#report.pdfmode .avlock,#report.pdfmode .qa-g{display:none!important}
+#report.pdfmode .ktoc,#report.pdfmode .kpager,#report.pdfmode .actions,#report.pdfmode .avlock,#report.pdfmode .qa-g,#report.pdfmode #avbar,#report.pdfmode .avds button.pa{display:none!important}
 #report.pdfmode .sec{display:block!important;animation:none!important}
 #report.pdfmode .charts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px}#report.pdfmode .charts.one{grid-template-columns:1fr!important;max-width:360px}#report.pdfmode .chart{width:100%;max-width:340px;height:auto;margin:0 auto;display:block}
+#report.pdfmode .charts>*{min-width:0}#report.pdfmode .avds{flex-wrap:wrap!important;overflow:visible!important}#report.pdfmode .tbl-wrap{overflow:visible!important}#report.pdfmode .avyr button{visibility:hidden}
 #report.pdfmode .qa-all{display:block!important}.qa-all{display:none}.qa-all .qa-a{margin:8px 0}
 html.embed footer,html.embed .foot{display:none!important}
 .gsel{margin:2px 0 12px}.gsel label{display:block;font-size:13px;font-weight:700;margin:0 0 6px 4px}.gopts{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px}
@@ -773,15 +774,16 @@ html.embed footer,html.embed .foot{display:none!important}
     return { manglik: mars, kalsarp: ks };
   }
   /* ऋण (लाल किताब) — चलित चार्ट से */
-  const RIN = [
-    ['पितृ ऋण', H => ['Venus', 'Mercury', 'Rahu'].filter(p => H[p] === 9), 'परिवार के हर सदस्य से बराबर पैसे इकट्ठे करके एक ही दिन किसी धर्मस्थल पर दान करें; पीपल को जल दें।'],
+  const RIN = [   // लाल किताब (1952) — ऋण अध्याय
+    ['पितृ ऋण', H => ['Venus', 'Mercury', 'Rahu'].filter(p => [2, 5, 9, 12].includes(H[p])), 'परिवार के हर सदस्य से बराबर पैसे इकट्ठे करके एक ही दिन किसी धर्मस्थल पर दान करें; पीपल को जल दें।'],
     ['स्वयं ऋण', H => ['Venus', 'Saturn', 'Rahu', 'Ketu'].filter(p => H[p] === 5), 'परिवार से बराबर पैसे लेकर यज्ञ/हवन कराएँ; झूठ और वचन-भंग से बचें।'],
     ['मातृ ऋण', H => H.Ketu === 4 ? ['Ketu'] : [], 'परिवार से बराबर चाँदी इकट्ठी कर एक ही दिन बहते पानी में प्रवाहित करें; माता की सेवा।'],
-    ['स्त्री ऋण', H => ['Sun', 'Moon', 'Rahu'].filter(p => H[p] === 2 || H[p] === 7), 'परिवार से बराबर धन लेकर 100 गायों (या जितनी संभव हों) को एक ही दिन चारा खिलाएँ।'],
-    ['संबंधी ऋण', H => ['Mercury', 'Ketu'].filter(p => H[p] === 1 || H[p] === 8), 'परिवार से बराबर पैसे इकट्ठे कर किसी के इलाज या जन्मदिन-कर्म में मदद करें।'],
-    ['बहन/बेटी ऋण', H => H.Moon === 3 || H.Moon === 6 ? ['Moon'] : [], 'परिवार से बराबर पीले कौड़ी/चीज़ें लेकर जलाकर राख बहते पानी में; कन्याओं को भोजन।'],
-    ['ज़ुल्म का ऋण', H => ['Sun', 'Moon', 'Mars'].filter(p => H[p] === 10 || H[p] === 11), 'मज़दूरों/कारीगरों को भोजन कराएँ; एक ही दिन 100 लोगों को भोजन (सबके बराबर पैसे से)।'],
-    ['अजन्मे का ऋण', H => ['Sun', 'Venus', 'Mars'].filter(p => H[p] === 12), 'परिवार के हर सदस्य से एक-एक नारियल लेकर एक ही दिन बहते पानी में प्रवाहित करें।']
+    ['स्त्री ऋण', H => ['Sun', 'Rahu', 'Ketu'].filter(p => H[p] === 2 || H[p] === 7), 'परिवार से बराबर धन लेकर एक ही दिन 100 गायों (या जितनी संभव हों) को चारा खिलाएँ।'],
+    ['संबंधी ऋण', H => ['Mercury', 'Ketu'].filter(p => H[p] === 1 || H[p] === 8), 'परिवार से बराबर पैसे इकट्ठे कर किसी के इलाज या शुभ कार्य में मदद करें।'],
+    ['बहन/बेटी ऋण', H => H.Moon === 3 || H.Moon === 6 ? ['Moon'] : [], 'परिवार से बराबर पीली कौड़ियाँ लेकर जलाएँ, राख बहते पानी में; कन्याओं को भोजन।'],
+    ['ज़ुल्म का ऋण', H => ['Sun', 'Moon', 'Mars'].filter(p => H[p] === 10 || H[p] === 11), 'मज़दूरों/कारीगरों को भोजन; एक ही दिन 100 लोगों को भोजन (सबके बराबर पैसे से)।'],
+    ['अजन्मे का ऋण', H => ['Sun', 'Venus', 'Mars'].filter(p => H[p] === 12), 'परिवार के हर सदस्य से एक-एक नारियल लेकर एक ही दिन बहते पानी में प्रवाहित करें।'],
+    ['दैविक ऋण', H => ['Moon', 'Mars'].filter(p => H[p] === 6), 'परिवार से बराबर पैसे लेकर कुत्तों, कौवों, गायों को एक ही दिन भोजन।']
   ];
   function rin(o) { return RIN.map(([nm, f, u]) => { const by = f(o.cha); return by.length ? { nm, by, u } : null; }).filter(Boolean); }
   /* सोए ग्रह / सोए घर — लाल किताब दृष्टि: 1→7, 2→6, 3→9,11, 4→10, 5→9, 6→12, 8→2 */
@@ -1558,8 +1560,9 @@ function doshAll(k, inp) {
   const pret = (same('Moon', 'Rahu') && [1, 8].includes(q.Moon.house)) || (same('Moon', 'Saturn') && same('Moon', 'Rahu'));
   add(G, { n: 'प्रेत बाधा योग / पिशाच योग', st: pret ? 'mild' : 'no', how: pret ? 'चंद्र राहु (व शनि) से पीड़ित, लग्न/अष्टम में' : 'चंद्र लग्न-अष्टम में राहु से पीड़ित नहीं', f: 'भय, बुरे स्वप्न, अनजाना डर (मानसिक कष्ट हो तो डॉक्टर से भी परामर्श लें)।', u: 'हनुमान चालीसा, सुंदरकांड, महामृत्युंजय जप, घर में गंगाजल छिड़काव।', pr: ['पिशाच/प्रेत योग — ' + DOSH_PR.phal] });
 
-  /* ---------- 3. लाल किताब ऋण (कुंडली भाव = लाल किताब भाव, लग्न = पहला घर) ---------- */
-  const inH = (ps, hs) => ps.filter(p => hs.includes(q[p].house));
+  /* ---------- 3. लाल किताब ऋण — एस्ट्रो विकास (KP भाव-चलित) कुंडली के खानों से, ताकि पूरी रिपोर्ट में एक ही उत्तर ---------- */
+  const LH = p => (typeof AVK !== 'undefined' && AVK && AVK.o) ? AVK.o.cha[p] : q[p].house;
+  const inH = (ps, hs) => ps.filter(p => hs.includes(LH(p)));
   const RIN = [
     ['पितृ ऋण', ['Venus', 'Mercury', 'Rahu'], [2, 5, 9, 12], 'पूर्वजों/पिता की सेवा में कमी, कुल पुरोहित या पीपल का अपमान', 'परिवार के सभी सदस्यों से बराबर पैसा लेकर एक ही दिन दान करें; पीपल की पूजा, गुरुवार केसर तिलक।'],
     ['स्वयं (आत्म) ऋण', ['Venus', 'Saturn', 'Rahu', 'Ketu'], [5], 'अपने धर्म/परंपरा का त्याग, नास्तिकता', 'परिवार से बराबर पैसा लेकर यज्ञ/हवन कराएँ; सूर्य को जल।'],
@@ -1571,7 +1574,7 @@ function doshAll(k, inp) {
     ['अजन्मा ऋण', ['Sun', 'Venus', 'Mars'], [12], 'किसी के परिवार/संबंधी के साथ धोखा, बिना कारण झगड़ा', 'परिवार के हर सदस्य से एक-एक नारियल लेकर एक ही दिन बहते जल में प्रवाहित करें।'],
     ['दैविक (कुदरती) ऋण', ['Moon', 'Mars'], [6], 'पशु-पक्षियों या कुत्ते को कष्ट देना', 'परिवार से पैसा लेकर एक ही दिन 100 कुत्तों को भोजन; मछलियों को आटे की गोलियाँ।'],
   ];
-  RIN.forEach(([nm, ps, hs, cause, up]) => { const hit = inH(ps, hs); add(L, { n: nm, st: hit.length ? 'yes' : 'no', how: hit.length ? hit.map(p => `${hi(p)} ${ov(q[p].house)} घर में`).join(', ') : `${ps.map(hi).join('/')} घर ${hs.join(', ')} में नहीं`, f: 'पूर्व कर्म का संकेत: ' + cause + '।', u: up, pr: [DOSH_PR.lk] }); });
+  RIN.forEach(([nm, ps, hs, cause, up]) => { const hit = inH(ps, hs); add(L, { n: nm, st: hit.length ? 'yes' : 'no', how: hit.length ? hit.map(p => `${hi(p)} ${ov(LH(p))} घर में`).join(', ') : `${ps.map(hi).join('/')} घर ${hs.join(', ')} में नहीं`, f: 'पूर्व कर्म का संकेत: ' + cause + '।', u: up, pr: [DOSH_PR.lk] }); });
 
   /* ---------- 4. परिवार की जानकारी से जाँचें ---------- */
   F.push({ n: 'त्रिक प्रसव दोष / त्रिखल दोष / तेरखा / त्रीतर दोष', st: 'ask', how: 'तीन पुत्रों के बाद पुत्री, या तीन पुत्रियों के बाद पुत्र का जन्म', f: 'पुत्री (तीन पुत्रों के बाद) हो तो माता को, पुत्र (तीन पुत्रियों के बाद) हो तो पिता को कष्ट की आशंका कही गई है।', u: 'त्रिक प्रसव / त्रिखल शान्ति — ब्रह्मा, विष्णु, महेश, इंद्र की स्वर्ण प्रतिमा पूजन, नवग्रह होम, कलश अभिषेक।', sh: 'जन्म के 11वें या 12वें दिन', pr: [DOSH_PR.ds + ' (त्रिकप्रसवशान्ति)'] });
@@ -2527,7 +2530,7 @@ function phCard(p, h, opt) {
 function avSecA() {
   const { k, o } = AVK, H = o.cha, dz = LKX.doshas(o), sa = LKX.shubh(o), rn = LKX.rin(o), sy = LKX.soye(o), on = avOn();
   const c = (t, v, cl) => `<div class="avg-c ${cl || ''}"><small>${t}</small><b>${v}</b></div>`;
-  let b = `<div id="avbar"></div><div class="charts"><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(H, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div><div><h3 class="ct">🪔 लग्न कुंडली</h3>${avChart(Object.fromEntries(P.map(p => [p, k.planets[p].house])), k, true, 'राशि अनुसार भाव')}</div></div>`;
+  let b = `<div id="avbar"></div><p class="dim">📕 एस्ट्रो विकास कुंडली (KP भाव-चलित) व लग्न कुंडली — “🪔 कुंडली चार्ट” खंड में साथ-साथ।</p>`;
   b += `<h4>📋 कुंडली विवरण (एस्ट्रो विकास)</h4><p class="dim">जन्म राशि: लग्न कुंडली से <b>${LKX.RASHI[o.mr]}</b>, एस्ट्रो विकास कुंडली से <b>${LKX.RASHI[o.chMr]}</b></p><div class="avg">
    ${c('शुभ ग्रह', sa.s.map(PHN).join(', ') || '—', 'g')}${c('अशुभ ग्रह', sa.a.map(PHN).join(', ') || '—', 'r')}
    ${c('किस्मत का ग्रह', '⭐ ' + PHN(o.kismat.p))}${c('कुंडली की ताकत', PHN(o.kismat.p))}
@@ -2629,15 +2632,21 @@ async function avPdf() {
     const tabbed = r.classList.contains('tabbed'), cur = (r.querySelector('#ktoc button.on') || {}).dataset;
     r.classList.remove('tabbed'); r.classList.add('pdfmode'); const ow = r.style.width; r.style.width = '860px';
     const els = [r.querySelector('.r-hero'), ...r.querySelectorAll('.sec')].filter(Boolean), cv = [];
-    try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); cv.push(await html2canvas(els[i], { scale: 1.15, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth })); } }
-    finally { r.style.width = ow; r.classList.remove('pdfmode'); if (tabbed) { r.classList.add('tabbed'); if (cur && cur.k) kTab(cur.k, false); } }
+    /* SVG (चार्ट/मीटर) को पक्का आकार — वरना PDF में चार्ट कटकर बाहर निकलता है */
+    const svgs = [...r.querySelectorAll('svg')].filter(s => parseFloat(getComputedStyle(s).marginLeft) > 0.5); svgs.forEach(s => { s.style.margin = '0'; s.style.maxWidth = 'none'; if (s.classList.contains('chart')) { s.style.width = '100%'; s.style.height = 'auto'; } });   /* html2canvas margin:auto वाले SVG को खिसका कर काट देता है — margin हटाएँ */
+    try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); const c = await html2canvas(els[i], { scale: 1.15, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth }); c._br = brkOf(els[i], c.height / els[i].getBoundingClientRect().height); cv.push(c); } }
+    finally { svgs.forEach(s => { s.style.margin = s.style.maxWidth = s.style.width = s.style.height = ''; }); r.style.width = ow; r.classList.remove('pdfmode'); if (tabbed) { r.classList.add('tabbed'); if (cur && cur.k) kTab(cur.k, false); } }
     set('पन्ने सजाए जा रहे हैं…');
     const CW = Math.max(...cv.map(c => c.width)), Z = (CW + 68) / 1208, M = Math.round(34 * Z), PW = CW + 2 * M, PH = Math.round(PW * 1.41421), HH = Math.round(104 * Z), FH = Math.round(64 * Z), top = HH + 18, bot = PH - FH - 12, pages = [];
     let pg = null, cy = 0;
     const np = () => { pg = document.createElement('canvas'); pg.width = PW; pg.height = PH; const x = pg.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, PW, PH); pages.push(pg); cy = top; };
     np();
     cv.forEach(c => { let y0 = 0; if (c.height <= bot - top && c.height > bot - cy && cy > top && (bot - cy) < (bot - top) * 0.28) np();
-      while (y0 < c.height) { let av = bot - cy; if (av < 90) { np(); av = bot - cy; } const take = Math.min(c.height - y0, av); pg.getContext('2d').drawImage(c, 0, y0, c.width, take, M + (CW - c.width) / 2, cy, c.width, take); y0 += take; cy += take + 16; if (y0 < c.height) np(); } });
+      while (y0 < c.height) { let av = bot - cy; if (av < 90) { np(); av = bot - cy; } if (c.height - y0 < 40) break;   /* खंड का केवल खाली निचला किनारा बचा — नया पन्ना नहीं */
+        let take = Math.min(c.height - y0, av);
+        if (take < c.height - y0) { const ok = (c._br || []).filter(b => b > y0 + av * 0.3 && b <= y0 + av); if (ok.length) take = ok[ok.length - 1] - y0; else if (cy > top) { np(); continue; } }   /* पंक्ति/कार्ड के बीच से नहीं — उनके बीच की खाली जगह से पन्ना बदलें */
+        pg.getContext('2d').drawImage(c, 0, y0, c.width, take, M + (CW - c.width) / 2, cy, c.width, take); y0 += take; cy += take + 16; if (c.height - y0 >= 40) np(); } });
+    if (pages.length > 1 && cy <= top) pages.pop();
     const u = AVK.u, N = pages.length, rid = 'AV-' + AVK.key.slice(2, 9).toUpperCase();
     pages.forEach((p, i) => { const x = p.getContext('2d'), g = x.createLinearGradient(0, 0, PW, HH); g.addColorStop(0, '#5b0f12'); g.addColorStop(0.6, '#93301f'); g.addColorStop(1, '#ee6f16');
       x.fillStyle = g; x.fillRect(0, 0, PW, HH); x.fillStyle = '#f3d27a'; x.fillRect(0, HH, PW, Math.max(2, Math.round(4 * Z)));
@@ -2661,6 +2670,15 @@ async function avPdf() {
   } catch (e) { prog.remove(); kModal({ ic: '⚠️', t: 'PDF नहीं बन सकी', html: esc(e.message || 'दोबारा प्रयास करें'), cancel: false }); }
 }
 window.doPrint = avPdf;
+/* सुरक्षित पन्ना-विराम: किसी अनुच्छेद, पंक्ति, कार्ड या चार्ट के बीच से न कटे */
+function brkOf(el, k) {
+  const T = el.getBoundingClientRect().top, ATOM = 'p,li,tr,h1,h2,h3,h4,svg,img,blockquote,small,b,span,i,td,th,label,button,.avg-c,.info,.num,.mantra,.qa-meter,.avp-h,.df-h,.chip,.tl,.an,.qa-q,.sec-head,.avyr,.avds,.r-name,.r-meta,.pills,.gau';
+  const CARD = '.ds-c,.dc,.rf-c,.yc,.tl,.quote,.hc,.pc,.yc,.dc,.lkc,.avp,.dflag,.qa-a,.finding,.an,.tl,.mantra,.num,.avg-c,.info,.cards>div,.two>div,.charts>div,.rt-c,.quote,.tbl tr';
+  const at = [...el.querySelectorAll(ATOM), ...[...el.querySelectorAll(CARD)].filter(e => e.getBoundingClientRect().height < 520)].map(e => { const b = e.getBoundingClientRect(); return [b.top - T, b.bottom - T]; }).filter(a => a[1] - a[0] > 1).sort((a, b) => a[0] - b[0]);
+  el.querySelectorAll('h3,h4,.ct,.sech').forEach(h => { const n = h.nextElementSibling; if (!n) return; const a = h.getBoundingClientRect(), b = n.getBoundingClientRect(); at.push([a.top - T, Math.min(b.bottom, b.top + 90) - T]); });   /* शीर्षक पन्ने के नीचे अकेला न रहे */
+  const cand = new Set(); el.querySelectorAll('*').forEach(e => { const b = e.getBoundingClientRect(); if (b.height > 0) { cand.add(Math.round(b.bottom - T + 3)); cand.add(Math.round(b.top - T - 3)); } });
+  return [...cand].filter(y => y > 6 && !at.some(([a, b]) => y > a && y < b)).sort((a, b) => a - b).map(y => Math.round(y * k));
+}
 function shrink(p, f) { const c = document.createElement('canvas'); c.width = Math.round(p.width * f); c.height = Math.round(p.height * f); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, c.width, c.height); return c; }
 async function jpgEnc(c, q) { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); return { w: c.width, h: c.height, d: new Uint8Array(await b.arrayBuffer()), t: 'jpg' }; }
 async function deflate(u8) { const cs = new CompressionStream('deflate'), w = cs.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
