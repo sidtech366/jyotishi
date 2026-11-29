@@ -114,6 +114,7 @@
 .live .sm{width:48px;height:48px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:21px;cursor:pointer}
 @media print{.stp,.btn,.noprint,.pv,header .brand{display:none!important}.pane{display:none!important}#p4{display:block!important}body,html{background:#fff}.av-card{box-shadow:none;break-inside:avoid}}
 </style>
+<script src="lib/popup.js"></script>
 </head>
 <body>
 <header class="av-head"><div class="ic">🖐️</div><h1>हस्त रेखा स्कैन</h1><p>हाथ स्कैन करें — हस्त प्रकार, रेखाएं, पर्वत और चिह्न से संपूर्ण फलादेश</p><span class="brand">ASTRO VIKASS</span></header>
@@ -886,7 +887,7 @@ function report() {
   $('prt').onclick = () => window.print();
   if ($('ageGo')) $('ageGo').onclick = () => { const v = $('age2').value; if (!(+v > 0)) return toast('आयु लिखें'); S.age = v; $('age').value = v; save(); report(); };
   $('other').onclick = () => { setHand(S.hand === 'L' ? 'R' : 'L'); S.l = {}; S.lp = {}; S.la = {}; S.cv = null; S.shape = null; S.m = {}; S.sg = []; Object.keys(S.auto).forEach(k => { if (k.startsWith('l_')) delete S.auto[k]; }); CVR = IMGF = null; $('xrw').classList.remove('on'); ['palm', 'fing', 'gr', 'kan', 'ang', 'kon'].forEach(k => { delete S.q[k]; delete S.auto[k]; }); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); toast('अब दूसरा हाथ स्कैन करें'); };
-  $('rst').onclick = () => { if (!confirm('सारे चुनाव साफ़ करें?')) return; Object.assign(S, { q: {}, auto: {}, l: {}, lp: {}, la: {}, cv: null, shape: null, m: {}, sg: [], meas: null }); CVR = IMGF = null; $('xrw').classList.remove('on'); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); };
+  $('rst').onclick = async () => { if (!await AVPop.confirm('सारे चुनाव साफ़ करें?')) return; Object.assign(S, { q: {}, auto: {}, l: {}, lp: {}, la: {}, cv: null, shape: null, m: {}, sg: [], meas: null }); CVR = IMGF = null; $('xrw').classList.remove('on'); save(); IMG = LM = ENH = null; $('stage').classList.remove('on'); $('tog').style.display = 'none'; $('pv').classList.remove('on'); $('smsg').innerHTML = ''; renderQ(); go(1); };
 }
 /* ---------- स्कैन माप से व्यक्तिगत वाक्य ---------- */
 const dW = d => d >= 85 ? 'बहुत गहरी' : d >= 65 ? 'गहरी' : d >= 45 ? 'मध्यम' : 'हल्की';

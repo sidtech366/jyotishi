@@ -281,6 +281,7 @@
     button{padding:6px 9px;font-size:.78rem;}
   }
 </style>
+<script src="lib/popup.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -410,9 +411,9 @@
         close.className = 'close-tab';
         close.textContent = '✕';
         close.title = 'शीट हटाएँ';
-        close.onclick = (e)=>{
+        close.onclick = async (e)=>{
           e.stopPropagation();
-          if(confirm('क्या इस पूरी शीट "'+ (sheet.name||'शीट') +'" को हटाना है?')){
+          if(await AVPop.confirm('क्या इस पूरी शीट "'+ (sheet.name||'शीट') +'" को हटाना है?')){
             state.sheets = state.sheets.filter(s=>s.id!==sheet.id);
             if(activeSheetId===sheet.id){
               activeSheetId = state.sheets[0].id;
@@ -512,8 +513,8 @@
         rm.textContent = '✕';
         rm.title = 'यह दिनांक कॉलम हटाएँ';
         rm.style.cssText='position:absolute;top:2px;right:4px;font-size:.65rem;cursor:pointer;opacity:.7;';
-        rm.onclick = ()=>{
-          if(confirm('यह दिनांक कॉलम हटाना है?')){
+        rm.onclick = async ()=>{
+          if(await AVPop.confirm('यह दिनांक कॉलम हटाना है?')){
             sheet.dateCols = sheet.dateCols.filter(d=>d!==dc);
             delete sheet.dateLabels[dc];
             sheet.rows.forEach(r=> delete sheet.values[r.id+':'+dc]);
@@ -583,8 +584,8 @@
       // row delete on long-press / right area — add small delete via double click on S.No
       thSn.title = 'हटाने के लिए डबल-क्लिक करें';
       thSn.style.cursor='pointer';
-      thSn.ondblclick = ()=>{
-        if(confirm('इस पंडित की पंक्ति हटानी है?')){
+      thSn.ondblclick = async ()=>{
+        if(await AVPop.confirm('इस पंडित की पंक्ति हटानी है?')){
           sheet.rows = sheet.rows.filter(r=>r.id!==row.id);
           sheet.dateCols.forEach(dc=> delete sheet.values[row.id+':'+dc]);
           scheduleSave();
@@ -665,8 +666,8 @@
 
   document.getElementById('btnSave').onclick = ()=> persist(true);
 
-  document.getElementById('btnClearSheet').onclick = ()=>{
-    if(confirm('इस शीट का सारा डेटा (नाम, तिथियाँ, संख्या) हटाना है? यह वापस नहीं होगा।')){
+  document.getElementById('btnClearSheet').onclick = async ()=>{
+    if(await AVPop.confirm('इस शीट का सारा डेटा (नाम, तिथियाँ, संख्या) हटाना है? यह वापस नहीं होगा।')){
       const sheet = getActiveSheet();
       const fresh = defaultSheet(sheet.name);
       fresh.id = sheet.id;
@@ -717,10 +718,10 @@
           renderAll();
           flashStatus('बैकअप लोड हो गया ✓');
         } else {
-          alert('फ़ाइल सही प्रारूप में नहीं है।');
+          AVPop.alert('फ़ाइल सही प्रारूप में नहीं है।');
         }
       }catch(err){
-        alert('फ़ाइल पढ़ने में त्रुटि हुई।');
+        AVPop.alert('फ़ाइल पढ़ने में त्रुटि हुई।');
       }
     };
     reader.readAsText(file);

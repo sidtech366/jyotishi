@@ -20,6 +20,7 @@
 .stats .box{text-align:center}.stats b{font-family:'Poppins',sans-serif;font-size:22px}
 .ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .hist div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}</style>
+<script src="lib/popup.js"></script>
 </head>
 <body>
 <header class="av-head"><div class="ic">📿</div><h1>डिजिटल जप माला</h1><p>टैप करें, गिनती अपने आप — 108 पर माला पूरी, कंपन व ध्वनि के साथ</p><span class="brand">ASTRO VIKASS</span></header>
@@ -64,9 +65,9 @@ $('undo').onclick = () => { if (S.c > 0) { S.c--; S.hist[today] = Math.max(0, S.
 $('snd').onclick = () => { S.snd = !S.snd; save(); draw(); };
 $('vib').onclick = () => { S.vib = !S.vib; save(); draw(); };
 $('rst').onclick = () => { S.c = 0; S.malas = 0; save(); draw(); toast('नई शुरुआत 🙏'); };
-$('tgt').onclick = () => { const v = parseInt(prompt('कितनी माला का लक्ष्य?', S.tgt), 10); if (v > 0) { S.tgt = v; save(); draw(); } };
+$('tgt').onclick = async () => { const v = parseInt(await AVPop.prompt('कितनी माला का लक्ष्य?', S.tgt), 10); if (v > 0) { S.tgt = v; save(); draw(); } };
 $('mt').onchange = () => { S.m = +$('mt').value; save(); draw(); };
-$('add').onclick = () => { const v = (prompt('अपना मंत्र लिखें') || '').trim(); if (v) { S.custom = (S.custom || []).concat(v); S.m = all().length - 1; save(); fillSel(); draw(); } };
+$('add').onclick = async () => { const v = ((await AVPop.prompt('अपना मंत्र लिखें', '')) || '').trim(); if (v) { S.custom = (S.custom || []).concat(v); S.m = all().length - 1; save(); fillSel(); draw(); } };
 try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { }
 fillSel(); draw();
 </script>

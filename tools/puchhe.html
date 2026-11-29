@@ -225,6 +225,24 @@ function kFacts(q) {
   const S = KD.s || {}, qq = q + ' ' + (q.toLowerCase().match(/[a-z]+/g) || []).map(fixW).join(' '), T = re => re.test(qq), out = [];
   const ni = S.nakIdx != null ? S.nakIdx : kIdx(A.N.NAK, S.nak), mi = S.moonIdx != null ? S.moonIdx : kIdx(A.N.SIGN, S.rashi), li = S.lagnaIdx != null ? S.lagnaIdx : kIdx(A.N.SIGN, S.lagna);
   const need2 = '— इसके लिए कुंडली एक बार दोबारा बनाएँ (कुंडली बनाएं ➜ बनाएं), फिर पूछें।';
+  /* एस्ट्रो विकास ज्योतिष — "कब" वाले सीधे उत्तर (कुंडली टूल ने दशा + गोचर + वर्षफल से निकाले) */
+  if (S.qa && S.qa.length) {
+    const QA = id => S.qa.find(x => x.id === id), RX = [
+      ['disha', /(विवाह|शादी|shadi|vivah|byah|ब्याह).{0,25}(दिशा|disha|direction|किधर|kidhar|किस ओर)/i],
+      ['love', /(प्रेम|लव|love|prem).{0,25}(विवाह|शादी|marriage|shadi)|अरेंज|arrange/i],
+      ['jobbiz', /(नौकरी|job|naukri|सर्विस|service).{0,30}(व्यवसाय|व्यापार|बिज़नेस|बिजनेस|business|vyapar|dhandha|धंधा)|(व्यवसाय|व्यापार|बिज़नेस|बिजनेस|business|vyapar|धंधा|dhandha).{0,30}(नौकरी|job|naukri)/i],
+      ['govt', /सरकारी|sarkari|government|govt/i],
+      ['job', /नौकरी|job|naukri|रोज़गार|रोजगार|rozgar|employment/i],
+      ['marriage', /विवाह|शादी|shadi|vivah|marriage|ब्याह|byah/i],
+      ['child', /संतान|बच्च|बेटा|बेटी|पुत्र|पुत्री|santan|bachch|child|beta\b|beti\b|औलाद|aulad/i],
+      ['foreign', /विदेश|videsh|abroad|foreign|परदेस|pardes/i],
+      ['home', /मकान|makan|घर कब|ghar kab|गाड़ी|gaadi|वाहन|vahan|property|प्रॉपर्टी/i],
+      ['money', /(धन|पैसा|paisa|dhan|money|पैसे|paise).{0,25}(कब|लाभ|labh|kab|आएगा|ayega)/i],
+      ['health', /स्वास्थ्य|सेहत|बीमार|health|sehat|bimar|रोग\b/i],
+      ['now', /अभी का समय|abhi ka samay|समय कैसा|samay kaisa|time kaisa|अभी कैसा/i]];
+    const hit = RX.find(([id, re]) => T(re) && QA(id));
+    if (hit) { const x = QA(hit[0]); return `🔮 <b>${esc(KD.n)} — ${esc(x.q)}</b>\n${esc(x.a)}`; }
+  }
   if (T(/जन्म ?(तिथि|तारीख|दिनांक|दिन)|जन्मदिन|डेट|तारीख|\bdob\b|d\.o\.b|birth ?(date|day)|birthday|date ?of ?birth|janm?a?m? ?(tithi|tarikh|date|din)|janamdin|\bdate\b|tarikh/i)) out.push(`📅 <b>जन्म तिथि:</b> ${esc(KD.d)}`.replace('📅', '🎂'));
   if (T(/(जन्म|janm|janam|birth|paida).{0,14}(समय|टाइम|time|samay|baje|बजे)|\btime\b|टाइम|\btob\b|kitne ?baje|कितने ?बजे|^(.{0,25})(समय|samay)\b/i) && !T(/समय कैसा|samay kaisa|अच्छा समय|शुभ समय|shubh samay|acha samay|accha samay/i)) out.push(`⏰ <b>जन्म समय:</b> ${esc(KD.t)}`);
   if (T(/जन्म ?(स्थान|स्थल)|स्थान|जगह|शहर|place|sthan|jagah|city|kahan ?(paida|janm)|कहाँ ?(पैदा|जन्म)/i)) out.push(`📍 <b>जन्म स्थान:</b> ${esc(KD.p || '—')}`);
