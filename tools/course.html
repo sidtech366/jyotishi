@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ज्योतिष कोर्स | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+body{-webkit-user-select:none;user-select:none}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px 16px 16px;color:#fff;background:radial-gradient(130% 120% at 85% 0,#ffb04a 0,#d9551a 30%,#8a1f1c 62%,#3d0a0d 100%);box-shadow:0 18px 34px -22px #3d0a0d;margin-bottom:14px}
+.hero.img{background-size:cover;background-position:center}
+.hero:after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><g fill='none' stroke='%23ffe29a' stroke-opacity='.13'><circle cx='80' cy='80' r='70'/><circle cx='80' cy='80' r='48'/><path d='M80 10v140M10 80h140M30 30l100 100M130 30L30 130'/></g></svg>") right -30px top -30px/200px no-repeat;pointer-events:none}
+.hero .tag{display:inline-block;font-size:11.5px;letter-spacing:1px;color:#ffe29a;border:1px solid #ffe29a66;border-radius:99px;padding:1px 10px}
+.hero h1{font-family:'Yatra One','Noto Sans Devanagari',serif;font-weight:400;font-size:27px;line-height:1.3;margin:8px 0 4px;text-shadow:0 2px 12px #0006}
+.hero p{font-size:14px;opacity:.93;max-width:520px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 4px;position:relative;z-index:1}
+.stats div{background:#ffffff1c;border:1px solid #ffffff2b;border-radius:12px;padding:7px 4px;text-align:center}
+.stats b{display:block;font-family:Poppins,sans-serif;font-size:18px;color:#ffe29a;line-height:1.2}.stats small{font-size:11.5px;opacity:.9}
+.stbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.stbar .pill{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pill.tr{background:#fff1dc;color:#93301f;border:1px solid #f1d3a4}.pill.ac{background:var(--okbg);color:var(--ok);border:1px solid #a9dcbc}.pill.ex{background:var(--badbg);color:var(--bad);border:1px solid #f0b8ae}
+.stbar .pr2{flex:1}.stbar .pr2 small{display:block;color:var(--mut);font-size:12.5px;margin-bottom:4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}.acts .btn{padding:12px 8px;font-size:15px}
+.mod{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.mod>summary{list-style:none;display:flex;gap:11px;align-items:center;padding:12px 13px;cursor:pointer}
+.mod>summary::-webkit-details-marker{display:none}
+.mod .mi{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#fff3dc,#ffe0b3)}
+.mod .mt{flex:1;min-width:0}.mod .mt b{display:block;color:var(--mar);font-size:15.5px;line-height:1.35}.mod .mt small{color:var(--mut);font-size:12.5px}
+.mod .mp{font-size:12px;font-weight:700;color:var(--mar3);white-space:nowrap}
+.ch{display:flex;gap:10px;align-items:center;padding:10px 13px;border-top:1px solid #f4e7cc;cursor:pointer}
+.ch:active{background:#fff8ec}
+.ch .cn{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:#f6e9cf;color:var(--mar)}
+.ch.dn .cn{background:var(--ok);color:#fff}
+.ch .ct{flex:1;min-width:0;font-size:14.5px;line-height:1.4}.ch .ct small{display:block;color:var(--mut);font-size:12px}
+.ch .cs{font-size:12px;font-weight:700;white-space:nowrap}.ch .cs.fr{color:#93301f}.ch .cs.lk{color:#a08670}
+.rd{position:relative}
+.rd .rh{background:linear-gradient(135deg,var(--mar3),var(--mar2));color:#fff;border-radius:18px;padding:14px 14px 12px;margin-bottom:12px}
+.rd .rh small{color:#ffd9a0;font-size:12.5px}.rd .rh h2{font-family:'Yatra One','Noto Sans Devanagari',serif;font-weight:400;font-size:22px;line-height:1.35;margin-top:2px}
+.rd .rh .meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12.5px;color:#ffe7c4}
+.rd .rh .fsb button{border:1px solid #ffffff55;background:#ffffff1a;color:#fff;border-radius:8px;padding:1px 9px;margin-left:4px;font-weight:700;cursor:pointer}
+.cbody{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 15px;font-size:calc(16px * var(--fs));line-height:1.75;overflow:hidden}
+.cbody>*{position:relative;z-index:1}
+.cbody h4{color:var(--mar3);font-size:calc(17px * var(--fs));margin:18px 0 7px;padding-left:9px;border-left:4px solid var(--saf)}
+.cbody p{margin:8px 0}.cbody ul,.cbody ol{margin:6px 0 8px 22px}.cbody li{margin:4px 0}
+.cbody .lead{font-size:calc(16.5px * var(--fs));color:#3d2416;background:#fff;border-radius:12px;padding:10px 12px;border:1px dashed #e9c98a}
+.cbody .sl{font-family:'Yatra One','Noto Sans Devanagari',serif;text-align:center;color:#6b1418;background:linear-gradient(180deg,#fff7e8,#ffefd2);border-radius:14px;padding:12px 10px;margin:10px 0;line-height:2;font-size:calc(16.5px * var(--fs))}
+.cbody .pr{background:#f7efe2;border-left:4px solid #8a5a2b;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:calc(14px * var(--fs));color:#4a2f1c}
+.cbody .yad{background:var(--okbg);border:1px solid #a9dcbc;border-radius:12px;padding:10px 12px;margin:14px 0 6px;color:#124d2e;font-size:calc(15px * var(--fs))}
+.cbody .ex{background:#eef5ff;border:1px solid #c9dcf7;border-radius:12px;padding:10px 12px;margin:10px 0;color:#1d3557;font-size:calc(15px * var(--fs))}
+.cbody .tip{background:#fff4dc;border:1px solid #ecd08a;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:calc(14.5px * var(--fs))}
+.cbody .warn{background:var(--badbg);border:1px solid #f0b8ae;border-radius:12px;padding:10px 12px;margin:10px 0;color:#7d1f16;font-size:calc(14.5px * var(--fs))}
+.cbody .fx{font-family:Poppins,'Noto Sans Devanagari',sans-serif;background:#2e1a12;color:#ffe29a;border-radius:12px;padding:11px 12px;margin:10px 0;text-align:center;font-size:calc(15px * var(--fs))}
+.cbody .fx small{display:block;color:#e6c38a;font-family:'Noto Sans Devanagari';font-size:12px}
+.cbody .big{text-align:center;font-weight:700;color:var(--mar)}
+.cbody .note{font-size:calc(13.5px * var(--fs))}
+.cbody .steps p{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:6px 0}
+.cbody .tbl-wrap{margin:8px 0}.cbody .tbl{font-size:calc(13.5px * var(--fs))}
+.cbody svg.chart{display:block;width:100%;max-width:330px;margin:12px auto;background:#fffdf7;border-radius:14px;border:1px solid var(--line)}
+.wm{position:absolute;inset:0;z-index:0!important;pointer-events:none;overflow:hidden;opacity:.075;font-weight:700;color:#6b1418;font-size:15px;line-height:70px;white-space:nowrap;transform:rotate(-24deg);transform-origin:center;width:200%;left:-50%;top:-20%;height:150%;word-spacing:30px}
+.quiz{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.quiz h3{font-family:'Yatra One','Noto Sans Devanagari',serif;font-weight:400;color:var(--mar);font-size:20px}
+.qq{margin-top:12px}.qq>b{display:block;font-size:15px;color:#2e1a12;margin-bottom:6px}
+.qo{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fffaf1;border-radius:12px;padding:9px 11px;margin:5px 0;font-size:14.5px;cursor:pointer}
+.qo.sel{border-color:var(--saf);background:#fff1dc}.qo.ok{border-color:#1f8f50;background:var(--okbg);color:#124d2e;font-weight:700}.qo.no{border-color:#e08a7d;background:var(--badbg);color:#7d1f16}
+.qx{font-size:13.5px;color:#3d2416;background:#f7efe2;border-radius:10px;padding:7px 10px;margin-top:4px;display:none}.qx.on{display:block}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.lockbox{text-align:center;padding:28px 16px;background:#fff;border:1.5px dashed #e9c98a;border-radius:18px}
+.lockbox .i{font-size:44px}.lockbox h3{color:var(--mar);font-family:'Yatra One',serif;font-weight:400;font-size:21px;margin:6px 0}
+.ov{position:fixed;inset:0;background:#2e1a12a8;display:flex;align-items:flex-end;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .18s}
+.ov.on{opacity:1;pointer-events:auto}
+.sh{width:100%;max-width:520px;background:var(--paper);border-radius:22px 22px 0 0;padding:18px 16px 22px;transform:translateY(30px);transition:transform .2s;max-height:88vh;overflow:auto}
+.ov.on .sh{transform:none}
+.sh .ic{font-size:38px;text-align:center}.sh h3{text-align:center;color:var(--mar);font-family:'Yatra One',serif;font-weight:400;font-size:21px;margin:4px 0 6px}
+.sh p{text-align:center;color:#4a2f1c;font-size:14.5px}
+.plan{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 13px;margin-top:9px;cursor:pointer}
+.plan.on{border-color:var(--saf);box-shadow:0 0 0 4px #ee6f161c}
+.plan b{color:var(--mar)}.plan small{color:var(--mut);display:block;font-size:12.5px}.plan .rs{font-family:Poppins,sans-serif;font-size:19px;color:var(--mar)}
+.feat{margin:12px 0 2px;font-size:14px}.feat li{list-style:none;margin:4px 0}
+.cert{margin-top:12px}.cert canvas{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.done-b{display:inline-block;background:var(--okbg);color:var(--ok);border-radius:99px;padding:2px 10px;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<main class="av-wrap" id="app" style="padding-top:12px"><div class="av-card" style="text-align:center">🙏 कोर्स खुल रहा है…</div></main>
+<div class="ov" id="ov"><div class="sh" id="sh"></div></div>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>यह सामग्री केवल पंजीकृत छात्र के लिए है — कॉपी या आगे भेजना मना है</div>
+<script src="lib/ui.js"></script>
+<script>
+const { $, esc, store, toast } = AVUI;
+const CID = (new URLSearchParams(location.search).get('c') || 'jyotish').replace(/[^a-z0-9_-]/gi, '');
+const INFRAME = window.parent !== window;
+let C = null, KEY = null, ACC = { active: false, exp: '', plans: [], name: '', mob: '', inApp: false }, CUR = null;
+const PK = 'av_crs_p_' + CID, KK = 'av_crs_k_' + CID;
+const P = Object.assign({ done: {}, last: 0, fs: 1 }, store.get(PK, {}));
+const saveP = () => store.set(PK, P);
+document.documentElement.style.setProperty('--fs', P.fs || 1);
+const toApp = m => { if (INFRAME) try { window.parent.postMessage(m, '*'); } catch (e) { } };
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ---------- चाबी (AES-GCM) ---------- */
+async function impKey(k) { return crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']); }
+async function dec(k, iv, e, ad) { const p = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(iv), additionalData: new TextEncoder().encode(ad) }, k, b64(e)); return new TextDecoder().decode(p); }
+async function tryKey(k) { try { const ck = await impKey(k); return (await dec(ck, C.chk.iv, C.chk.e, 'av-course:' + CID + ':chk')) === 'ok' ? ck : null; } catch (e) { return null; } }
+async function setKey(k, exp, src) {
+  const ck = await tryKey(k); if (!ck) return false;
+  KEY = ck; ACC.active = true; ACC.exp = exp || ACC.exp; store.set(KK, { k, exp: ACC.exp, src }); return true;
+}
+function dropKey() { KEY = null; ACC.active = false; try { localStorage.removeItem(KK); } catch (e) { } }
+
+/* ---------- मुख्य ऐप से संपर्क ---------- */
+window.addEventListener('message', async e => {
+  const d = e.data || {};
+  if (d.avWhoR) { ACC.inApp = true; ACC.name = d.avWhoR.name || ACC.name; ACC.mob = String(d.avWhoR.mob || ACC.mob || '').replace(/\D/g, '').slice(-10); wmark(); return; }
+  const r = d.avCourseR; if (!r || (r.id && r.id !== CID)) return;
+  ACC.inApp = true; ACC.bridge = true; ACC.plans = r.plans || ACC.plans; ACC.price = r.price || ACC.price;
+  if (r.name) ACC.name = r.name; if (r.mob) ACC.mob = String(r.mob).replace(/\D/g, '').slice(-10);
+  const was = ACC.active;
+  if (r.active && r.key) await setKey(r.key, r.exp, 'app');
+  else if (r.active === false) { const s = store.get(KK, null); if (!s || s.src !== 'owner') dropKey(); ACC.exp = r.exp || ''; ACC.expired = !!r.expired; }
+  if (r.paid) toast('🎉 कोर्स खुल गया — शुभकामनाएँ!');
+  if (was !== ACC.active || r.paid) rerender(); else if (!CUR) home();
+});
+
+/* ---------- चित्र: उत्तर भारतीय कुंडली व भचक्र ---------- */
+const NUMP = { 1: [150, 128], 2: [75, 60], 3: [60, 75], 4: [128, 150], 5: [60, 225], 6: [75, 240], 7: [150, 172], 8: [225, 240], 9: [240, 225], 10: [172, 150], 11: [240, 75], 12: [225, 60] };
+const LBP = { 1: [150, 72], 2: [75, 28], 3: [27, 80], 4: [75, 150], 5: [27, 222], 6: [75, 275], 7: [150, 226], 8: [225, 275], 9: [273, 222], 10: [225, 150], 11: [273, 80], 12: [225, 28] };
+function kundliSVG(arg) {
+  const parts = arg.split('|'), L = +parts[0] || 1, lab = {};
+  parts.slice(1).forEach(x => { const i = x.indexOf(':'); if (i > 0) lab[+x.slice(0, i)] = x.slice(i + 1); });
+  let s = `<svg class="chart" viewBox="-4 -4 308 308" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#93301f" stroke-width="1.6"><rect x="0" y="0" width="300" height="300" rx="4"/><path d="M0 0L300 300M300 0L0 300M150 0L300 150L150 300L0 150Z"/></g>`;
+  for (let h = 1; h <= 12; h++) {
+    const sg = ((L - 1 + h - 1) % 12) + 1, [nx, ny] = NUMP[h], [lx, ly] = LBP[h];
+    s += `<text x="${nx}" y="${ny + 4}" text-anchor="middle" font-size="11" fill="#c2410c" font-family="Poppins,sans-serif" font-weight="700">${sg}</text>`;
+    if (lab[h]) { const w = lab[h].split(' '), tri = [1, 4, 7, 10].indexOf(h) < 0, fz = tri ? 10.5 : 12.5, lines = [];
+      for (let i = 0; i < w.length; i += tri ? 2 : 3) lines.push(w.slice(i, i + (tri ? 2 : 3)).join(' '));
+      lines.forEach((t, i) => { s += `<text x="${lx}" y="${ly + (i - (lines.length - 1) / 2) * (fz + 2) + 4}" text-anchor="middle" font-size="${fz}" font-weight="700" fill="#3d0a0d">${esc(t)}</text>`; }); }
+  }
+  return s + '</svg>';
+}
+function chakraSVG() {
+  const R = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+  const cx = 160, cy = 160, P = (r, a) => [cx + r * Math.cos((a - 90) * Math.PI / 180), cy + r * Math.sin((a - 90) * Math.PI / 180)];
+  let s = `<svg class="chart" viewBox="0 0 320 338" xmlns="http://www.w3.org/2000/svg" style="max-width:340px"><circle cx="160" cy="160" r="152" fill="#fff4e0" stroke="#93301f" stroke-width="1.6"/><circle cx="160" cy="160" r="112" fill="#fffdf7" stroke="#93301f" stroke-width="1.2"/><circle cx="160" cy="160" r="84" fill="#fff4e0" stroke="#c99a2e"/><circle cx="160" cy="160" r="40" fill="#6b1418"/><text x="160" y="156" text-anchor="middle" font-size="12" fill="#ffe29a" font-weight="700">भचक्र</text><text x="160" y="172" text-anchor="middle" font-size="11" fill="#ffe29a" font-family="Poppins">360°</text>`;
+  for (let i = 0; i < 12; i++) { const [x1, y1] = P(112, i * 30), [x2, y2] = P(152, i * 30), [tx, ty] = P(132, i * 30 + 15), [dx, dy] = P(104, i * 30);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#93301f" stroke-width="1.2"/><text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6b1418">${R[i]}</text><text x="${dx}" y="${dy + 3}" text-anchor="middle" font-size="8" fill="#93301f" font-family="Poppins">${i * 30}°</text>`; }
+  for (let j = 0; j < 27; j++) { const a = j * 360 / 27, [x1, y1] = P(84, a), [x2, y2] = P(96, a), [tx, ty] = P(62, a + 360 / 54);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c99a2e"/><text x="${tx}" y="${ty + 3}" text-anchor="middle" font-size="8.5" fill="#6b1418" font-family="Poppins">${j + 1}</text>`; }
+  return s + '<text x="160" y="330" text-anchor="middle" font-size="10" fill="#86664f">बाहर: 12 राशियाँ (30° प्रत्येक) • भीतर: 27 नक्षत्र (13°20′)</text></svg>';
+}
+const renderH = h => h.replace(/\{\{kundli:([^}]+)\}\}/g, (_, a) => kundliSVG(a)).replace(/\{\{chakra\}\}/g, () => chakraSVG());
+
+/* ---------- सहायक ---------- */
+const all = () => C.mods.flatMap(m => m.ch.map(c => Object.assign({ m }, c)));
+const byN = n => all().find(c => c.n === n);
+const open = c => c.free || ACC.active;
+const daysLeft = () => { if (!ACC.exp) return null; const d = Math.ceil((new Date(ACC.exp + 'T23:59:59') - new Date()) / 864e5); return d; };
+const fmtD = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return +d + ' ' + ['जन', 'फ़र', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'][+m - 1] + ' ' + y; };
+function sheet(html) { $('sh').innerHTML = html; $('ov').classList.add('on'); }
+function closeSheet() { $('ov').classList.remove('on'); }
+$('ov').addEventListener('click', e => { if (e.target.id === 'ov' || e.target.closest('[data-x]')) closeSheet(); });
+function wmark() { document.querySelectorAll('.wm').forEach(w => { w.textContent = wmText().repeat(40); }); }
+const wmText = () => ((ACC.name || 'Astro Vikass') + ' • ' + (ACC.mob ? ACC.mob.slice(0, 2) + 'xxxxxx' + ACC.mob.slice(-2) : 'छात्र प्रति') + '      ');
+
+/* ---------- होम ---------- */
+function home() {
+  CUR = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  const A = all(), dn = A.filter(c => P.done[c.n]).length, pc = Math.round(dn / A.length * 100), dl = daysLeft();
+  const st = ACC.active ? `<span class="pill ac">✅ सक्रिय${dl != null && dl < 4000 ? ' • ' + dl + ' दिन शेष' : ''}</span>` : ACC.expired ? '<span class="pill ex">⌛ वैधता समाप्त</span>' : `<span class="pill tr">🎁 ट्रायल: अध्याय ${C.free.join(', ')}</span>`;
+  const nx = A.find(c => !P.done[c.n] && open(c)) || A.find(c => !P.done[c.n]) || A[0];
+  const allDone = dn === A.length;
+  $('app').innerHTML = `
+  <section class="hero" id="hero"${C.cover ? ` style="background:linear-gradient(180deg,#3d0a0d55,#3d0a0de6),url('${esc(C.cover)}') center/cover"` : ''}><span class="tag" data-own>${esc(C.by.toUpperCase())} • ज्योतिष पाठशाला</span><h1>${esc(C.title)}</h1><p>${esc(C.sub)}</p>
+   <div class="stats"><div><b>${C.mods.length}</b><small>मॉड्यूल</small></div><div><b>${A.length}</b><small>अध्याय</small></div><div><b>${Math.round(C.minutes / 60)}+</b><small>घंटे</small></div><div><b>${A.reduce((s, c) => s + c.nq, 0)}</b><small>प्रश्न</small></div></div></section>
+  <div class="stbar">${st}<div class="pr2"><small>आपकी प्रगति: ${dn}/${A.length} अध्याय (${pc}%)</small><div class="bar"><i style="width:${pc}%"></i></div></div></div>
+  <div class="acts"><button class="btn" id="goNext">${dn ? '▶ जारी रखें' : '▶ पढ़ना शुरू करें'}</button>${ACC.active ? `<button class="btn ln" id="goCert">${allDone ? '🎓 प्रमाण-पत्र' : '🎓 प्रमाण-पत्र (' + pc + '%)'}</button>` : `<button class="btn mar" id="goBuy">🔓 पूरा कोर्स खोलें</button>`}</div>
+  ${C.mods.map((m, i) => { const d = m.ch.filter(c => P.done[c.n]).length; return `<details class="mod"${i === 0 || m.ch.some(c => c.n === (P.last || 1)) ? ' open' : ''}><summary><span class="mi">${m.icon}</span><span class="mt"><b>मॉड्यूल ${i + 1}: ${esc(m.t)}</b><small>${esc(m.d)}</small></span><span class="mp">${d}/${m.ch.length}</span></summary>
+   ${m.ch.map(c => `<div class="ch${P.done[c.n] ? ' dn' : ''}" data-n="${c.n}"><span class="cn">${P.done[c.n] ? '✓' : c.n}</span><span class="ct">${esc(c.t)}<small>⏱ ${c.min} मिनट • ${c.nq} प्रश्न${P.done[c.n] && P.done[c.n].s != null ? ' • स्कोर ' + P.done[c.n].s + '/' + c.nq : ''}</small></span>${c.free ? '<span class="cs fr">🎁 ट्रायल</span>' : open(c) ? '' : '<span class="cs lk">🔒</span>'}</div>`).join('')}</details>`; }).join('')}
+  <div class="av-card"><h3>📖 इस कोर्स में क्या मिलेगा</h3><ul class="feat"><li>📜 हर नियम के साथ ग्रंथ का प्रमाण — बृहत्पाराशर, बृहज्जातक, फलदीपिका, मुहूर्त चिंतामणि, लाल किताब</li><li>🧿 एक असली उदाहरण कुंडली पर शुरू से अंत तक फलादेश</li><li>🪔 विवाह, गृह-प्रवेश, संस्कार, वाहन, व्यापार — सब मुहूर्त निकालना</li><li>✍️ हर अध्याय के बाद क्विज़, और अंत में Astro Vikass प्रमाण-पत्र</li><li>🛠️ साथ में अभ्यास के लिए Astro Vikass के सभी ज्योतिष टूल</li></ul></div>`;
+  $('goNext').onclick = () => openCh(P.last && !P.done[P.last] ? P.last : nx.n);
+  if ($('goBuy')) $('goBuy').onclick = () => buySheet();
+  if ($('goCert')) $('goCert').onclick = () => cert();
+  $('app').querySelectorAll('.ch').forEach(el => el.onclick = () => openCh(+el.dataset.n));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- अध्याय ---------- */
+async function openCh(n) {
+  const c = byN(n); if (!c) return home();
+  if (!open(c)) return buySheet(c);
+  let p = c.p;
+  if (!p) { try { p = JSON.parse(await dec(KEY, c.iv, c.e, 'av-course:' + CID + ':' + c.n)); } catch (e) { dropKey(); toast('🔒 कोर्स की वैधता जाँचनी होगी'); return buySheet(c); } }
+  CUR = n; P.last = n; saveP();
+  if (location.hash !== '#c' + n) history.pushState(null, '', '#c' + n);
+  const A = all(), i = A.findIndex(x => x.n === n), prev = A[i - 1], next = A[i + 1], dn = P.done[n];
+  $('app').innerHTML = `<div class="rd"><div class="rh"><small data-own>मॉड्यूल ${C.mods.indexOf(c.m) + 1} • ${esc(c.m.t)}</small><h2>अध्याय ${n}: ${esc(c.t)}</h2><div class="meta"><span>⏱ ${c.min} मिनट${dn ? ' • <span class="done-b">✓ पूरा</span>' : ''}</span><span class="fsb"><button id="fm">अ−</button><button id="fp">अ+</button></span></div></div>
+   <article class="cbody" id="cb"><div class="wm"></div>${renderH(p.h)}</article>
+   ${p.q.length ? `<div class="quiz"><h3>✍️ अभ्यास प्रश्न</h3><div id="qz">${p.q.map((q, k) => `<div class="qq" data-k="${k}"><b>${k + 1}. ${esc(q[0])}</b>${q[1].map((o, j) => `<button class="qo" data-j="${j}">${esc(o)}</button>`).join('')}<div class="qx">💡 ${esc(q[3])}</div></div>`).join('')}</div><button class="btn blk" id="qsub">✅ उत्तर जाँचें</button><div id="qres"></div></div>` : ''}
+   <div class="nav2"><button class="btn ln" id="pv"${prev ? '' : ' disabled style="opacity:.4"'}>← ${prev ? 'पिछला' : ''}</button><button class="btn ${next && !open(next) ? 'mar' : ''}" id="nx">${next ? (open(next) ? 'अगला अध्याय →' : '🔒 अगला (कोर्स खोलें)') : '🏠 कोर्स सूची'}</button></div>
+   <button class="btn ln blk" id="bk">📚 सभी अध्याय</button></div>`;
+  wmark();
+  $('fm').onclick = () => fs(-.08); $('fp').onclick = () => fs(.08);
+  $('pv').onclick = () => prev && openCh(prev.n);
+  $('nx').onclick = () => next ? openCh(next.n) : home();
+  $('bk').onclick = () => home();
+  const ans = {};
+  $('app').querySelectorAll('.qq').forEach(el => el.addEventListener('click', e => { const b = e.target.closest('.qo'); if (!b || el.dataset.lock) return; el.querySelectorAll('.qo').forEach(x => x.classList.toggle('sel', x === b)); ans[el.dataset.k] = +b.dataset.j; }));
+  if ($('qsub')) $('qsub').onclick = () => {
+    if (Object.keys(ans).length < p.q.length) { toast('सभी ' + p.q.length + ' प्रश्नों के उत्तर चुनें'); return; }
+    let s = 0;
+    $('app').querySelectorAll('.qq').forEach(el => { const k = +el.dataset.k, q = p.q[k]; el.dataset.lock = 1;
+      el.querySelectorAll('.qo').forEach(x => { const j = +x.dataset.j; if (j === q[2]) x.classList.add('ok'); else if (j === ans[k]) x.classList.add('no'); });
+      if (ans[k] === q[2]) s++; el.querySelector('.qx').classList.add('on'); });
+    P.done[n] = { s, d: today() }; saveP();
+    $('qres').innerHTML = `<div class="box ${s / p.q.length >= .6 ? 'good' : 'mid'}" style="margin-top:10px;text-align:center"><b>${s}/${p.q.length} सही</b><small>${s / p.q.length >= .6 ? '🎉 बहुत अच्छे! अध्याय पूरा हुआ।' : 'अध्याय पूरा माना गया — एक बार दोबारा पढ़ लें तो और पक्का होगा।'}</small></div>`;
+    $('qsub').style.display = 'none';
+  };
+  window.scrollTo(0, 0);
+}
+function fs(d) { P.fs = Math.max(.85, Math.min(1.45, +(P.fs || 1) + d)); document.documentElement.style.setProperty('--fs', P.fs); saveP(); }
+
+/* ---------- खरीद ---------- */
+function buySheet(c) {
+  const plans = ACC.plans || [];
+  let pick = 0;
+  const draw = () => sheet(`<div class="ic">${c ? '🔒' : '📚'}</div><h3>${c ? 'यह अध्याय पूरे कोर्स में है' : 'पूरा ज्योतिष कोर्स खोलें'}</h3>
+   <p>${c ? '“' + esc(c.t) + '” और बाकी सभी ' + (all().length - C.free.length) + ' अध्याय कोर्स सब्सक्रिप्शन लेते ही खुल जाएँगे।' : 'सभी ' + all().length + ' अध्याय, ' + all().reduce((s, x) => s + x.nq, 0) + ' अभ्यास प्रश्न और प्रमाण-पत्र।'}</p>
+   ${plans.length ? plans.map((p, i) => `<div class="plan${i === pick ? ' on' : ''}" data-i="${i}"><div><b>${esc(p.name || p.Plan)}</b><small>वैधता: ${+(p.days || p.Days) ? (p.days || p.Days) + ' दिन' : 'आजीवन'}</small></div><span class="rs">₹${esc(p.price || p.Price)}</span></div>`).join('') : ''}
+   <ul class="feat"><li>✅ खरीदते ही सभी अध्याय खुलेंगे</li><li>⏳ वैधता खत्म होने पर अध्याय फिर बंद होंगे — आपकी प्रगति सुरक्षित रहेगी, रिन्यू करते ही वहीं से आगे</li></ul>
+   <button class="btn blk" id="buyGo">${ACC.bridge ? '💳 अभी खरीदें' : '💬 WhatsApp पर जानकारी लें'}</button><button class="btn ln blk" data-x style="margin-top:8px">बाद में</button>`);
+  draw();
+  $('sh').onclick = e => { const p = e.target.closest('.plan'); if (p) { pick = +p.dataset.i; draw(); bind(); } };
+  const bind = () => { $('buyGo').onclick = () => {
+    if (ACC.bridge) { const p = plans[pick]; toApp({ avCourse: { q: 'buy', id: CID, plan: p ? (p.Plan || p.name) : '' } }); closeSheet(); toast('💳 भुगतान पेज खुल रहा है…'); return; }
+    window.open('https://api.whatsapp.com/send?phone=917069492135&text=' + encodeURIComponent('🙏 मुझे Astro Vikass का "' + C.title + '" लेना है। कृपया जानकारी दें।'), '_blank'); closeSheet(); }; };
+  bind();
+}
+
+/* ---------- प्रमाण-पत्र ---------- */
+function cert() {
+  const A = all(), dn = A.filter(c => P.done[c.n]), sc = dn.reduce((s, c) => s + (P.done[c.n].s || 0), 0), tot = dn.reduce((s, c) => s + c.nq, 0);
+  if (dn.length < A.length) { sheet(`<div class="ic">🎓</div><h3>प्रमाण-पत्र</h3><p>सभी ${A.length} अध्याय और उनके क्विज़ पूरे करने पर Astro Vikass प्रमाण-पत्र मिलेगा।<br><br>अभी: <b>${dn.length}/${A.length}</b> अध्याय पूरे।</p><button class="btn blk" data-x>ठीक है</button>`); return; }
+  const pc = tot ? Math.round(sc / tot * 100) : 0;
+  sheet(`<div class="ic">🎓</div><h3>आपका प्रमाण-पत्र</h3><label class="l">प्रमाण-पत्र पर नाम</label><input class="in" id="cn" value="${esc(ACC.name || store.get('av_crs_nm', ''))}" placeholder="पूरा नाम लिखें"><div class="cert"><canvas id="cv" width="1400" height="990"></canvas></div><button class="btn blk" id="cdl">⬇️ प्रमाण-पत्र सेव करें</button><button class="btn ln blk" data-x style="margin-top:8px">बंद करें</button>`);
+  const draw = () => { const nm = $('cn').value.trim() || 'छात्र'; store.set('av_crs_nm', nm); const x = $('cv').getContext('2d'), W = 1400, H = 990;
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffaf1'); g.addColorStop(1, '#fdeccc'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#6b1418'; x.lineWidth = 18; x.strokeRect(24, 24, W - 48, H - 48); x.strokeStyle = '#c99a2e'; x.lineWidth = 4; x.strokeRect(54, 54, W - 108, H - 108);
+    x.textAlign = 'center'; x.fillStyle = '#c2410c'; x.font = '700 30px Poppins, sans-serif'; x.fillText('ASTRO VIKASS', W / 2, 140);
+    x.fillStyle = '#6b1418'; x.font = '72px "Yatra One", "Noto Sans Devanagari", serif'; x.fillText('प्रमाण-पत्र', W / 2, 240);
+    x.fillStyle = '#4a2f1c'; x.font = '32px "Noto Sans Devanagari", sans-serif'; x.fillText('यह प्रमाणित किया जाता है कि', W / 2, 330);
+    x.fillStyle = '#3d0a0d'; x.font = '700 64px "Noto Sans Devanagari", sans-serif'; x.fillText(nm, W / 2, 430);
+    x.strokeStyle = '#c99a2e'; x.lineWidth = 2; x.beginPath(); x.moveTo(380, 455); x.lineTo(W - 380, 455); x.stroke();
+    x.fillStyle = '#4a2f1c'; x.font = '32px "Noto Sans Devanagari", sans-serif'; x.fillText('ने “' + C.title + '” (' + A.length + ' अध्याय) सफलतापूर्वक पूर्ण किया है।', W / 2, 525);
+    x.fillText('अभ्यास प्रश्नों में प्राप्तांक: ' + sc + '/' + tot + ' (' + pc + '%)', W / 2, 585);
+    x.font = '28px "Noto Sans Devanagari", sans-serif'; x.fillStyle = '#86664f'; x.fillText('पंचांग • कुंडली निर्माण • फलादेश • मुहूर्त • लाल किताब • उपाय', W / 2, 650);
+    x.textAlign = 'left'; x.fillStyle = '#4a2f1c'; x.font = '26px "Noto Sans Devanagari", sans-serif'; x.fillText('दिनांक: ' + fmtD(today()), 150, 820);
+    x.textAlign = 'right'; x.font = '700 30px "Noto Sans Devanagari", sans-serif'; x.fillStyle = '#6b1418'; x.fillText('Astro Vikass', W - 150, 800); x.font = '24px "Noto Sans Devanagari", sans-serif'; x.fillStyle = '#86664f'; x.fillText('☎ 7069492135', W - 150, 838);
+    x.textAlign = 'center'; x.beginPath(); x.arc(W / 2, 800, 62, 0, 7); x.fillStyle = '#6b1418'; x.fill(); x.fillStyle = '#ffe29a'; x.font = '54px serif'; x.fillText('ॐ', W / 2, 818); };
+  draw(); $('cn').oninput = draw;
+  $('cdl').onclick = () => $('cv').toBlob(async b => { const f = new File([b], 'AstroVikass-Praman-Patra.png', { type: 'image/png' });
+    if (AVUI.hasApp() && await AVUI.appFile(f, 'save')) { toast('✅ प्रमाण-पत्र सेव हो गया'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('✅ प्रमाण-पत्र डाउनलोड हो रहा है'); }, 'image/png');
+}
+
+/* ---------- मालिक (एडमिन) पूर्वावलोकन: ब्रांड पर 5 बार टैप ➜ चाबी डालें ---------- */
+let taps = 0, tt = 0;
+document.addEventListener('click', e => { if (!e.target.closest('[data-own]')) return; clearTimeout(tt); tt = setTimeout(() => taps = 0, 1500); if (++taps < 5) return; taps = 0;
+  sheet(`<div class="ic">🔑</div><h3>एडमिन पूर्वावलोकन</h3><p>Google Sheet के <b>CourseKeys</b> टैब से इस कोर्स की चाबी डालें। यह केवल इसी फ़ोन में कोर्स खोलेगी।</p><input class="in" id="ok" placeholder="चाबी" autocomplete="off"><button class="btn blk" id="okb">🔓 खोलें</button><button class="btn ln blk" data-x style="margin-top:8px">रद्द करें</button>`);
+  $('okb').onclick = async () => { if (await setKey($('ok').value.trim(), '2099-12-31', 'owner')) { closeSheet(); toast('🔓 एडमिन पूर्वावलोकन चालू'); rerender(); } else toast('❌ चाबी सही नहीं है'); };
+});
+
+/* ---------- शुरू ---------- */
+function rerender() { if (CUR) openCh(CUR); else home(); }
+window.addEventListener('popstate', () => { const m = location.hash.match(/^#c(\d+)$/); if (m) openCh(+m[1]); else home(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest('.cbody')) e.preventDefault(); });
+document.addEventListener('copy', e => { if (e.target.closest && e.target.closest('.cbody')) e.preventDefault(); });
+(async function () {
+  try { C = await (await fetch('course/' + CID + '.json', { cache: 'no-cache' })).json(); }
+  catch (e) { $('app').innerHTML = '<div class="lockbox"><div class="i">📶</div><h3>कोर्स लोड नहीं हुआ</h3><p>इंटरनेट जाँचकर पेज फिर खोलें।</p></div>'; return; }
+  document.title = C.title + ' | Astro Vikass';
+  const s = store.get(KK, null);
+  if (s && s.k && (!s.exp || s.exp >= today())) { await setKey(s.k, s.exp, s.src); } else if (s) { dropKey(); ACC.expired = true; }
+  toApp({ avWho: 1 }); toApp({ avCourse: { q: 'state', id: CID } });
+  const m = location.hash.match(/^#c(\d+)$/); if (m) openCh(+m[1]); else home();
+})();
+</script>
+</body>
+</html>

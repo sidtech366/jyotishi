@@ -27,3 +27,11 @@
 
 - साझा लाइब्रेरी: `lib/astro.js` (ग्रह/पंचांग गणना), `lib/calendar.js` (मास, व्रत-त्योहार), `lib/akshar.js` (नामाक्षर), `lib/ui.js` + `lib/ui.css` (डिज़ाइन)
 - नया टूल बनाने का तरीका: फ्रैगमेंट लिखकर `python3 tools/_wrap.py <fragment>` — पेज अपने आप बनता है।
+
+## 📚 कोर्स सिस्टम (`tools/course.html?c=<id>`)
+- सामग्री `tools/course/<id>.json` में। ट्रायल अध्याय (अभी 1–2) खुले; बाकी हर अध्याय AES-256-GCM से बंद।
+- चाबी GitHub में नहीं — निजी Google Sheet के **CourseKeys** टैब में। मुख्य साइट (Apps Script) सक्रिय सब्सक्रिप्शन वाले यूज़र को ही चाबी भेजती है।
+- संपर्क-पुल: टूल ➜ ऐप `{avCourse:{q:'state'|'buy', id, plan}}`; ऐप ➜ टूल `{avCourseR:{id, active, exp, key, plans:[{Plan,Days,Price}], name, mob, paid, expired}}`।
+- संपादन: `python3 tools/course/build.py dump <id> <key> /tmp/src` ➜ m*.txt बदलें ➜ `python3 tools/course/build.py build /tmp/src <id> <key>`।
+- एडमिन पूर्वावलोकन: कोर्स पेज पर ऊपर “ASTRO VIKASS • ज्योतिष पाठशाला” पट्टी पर 5 बार टैप ➜ CourseKeys वाली चाबी।
+- नया कोर्स: `build.py` के `META` में जोड़ें, नई चाबी (`build.py newkey`) CourseKeys में डालें, Modules शीट में `tools/course.html?c=<id>` वाला कार्ड।
