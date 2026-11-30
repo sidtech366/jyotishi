@@ -96,21 +96,21 @@ function klFill(x) {
 }
 function klPick(id) {
   klClose(); OWNSET = false;
-  if (id === 'setown') { avClear(); OWNSET = true; showForm(); toast('⭐ अपना सही जन्म विवरण भरें — यह खाते में हमेशा के लिए सेव होगा'); return; }
+  if (id === 'setown') { avClearForm(); OWNSET = true; showForm(); toast('⭐ अपना सही जन्म विवरण भरें — यह खाते में हमेशा के लिए सेव होगा'); return; }
   const x = id === 'own' ? klOwn() : klGet().find(y => y.id === id); if (!x) return;
   klFill(x); $('#kForm').requestSubmit ? $('#kForm').requestSubmit() : onSubmit({ preventDefault() { } });
 }
 let OWNSET = false;
-function avClear() {
+function avClearForm() {
   ['name', 'ename', 'gender', 'mobile', 'dob', 'tob', 'place', 'lat', 'lon'].forEach(k => { if ($('#' + k)) $('#' + k).value = ''; }); gPaint();
   if ($('#tz')) $('#tz').value = '5.5'; $('#placeHint').textContent = ''; OWNSET = false;
   try { localStorage.removeItem('astrovikass_last'); } catch (e) { }
 }
-window.avClear = () => { avClear(); showForm(); setTimeout(() => $('#name') && $('#name').focus(), 300); toast('🧹 फ़ॉर्म साफ़ — नई कुंडली के लिए विवरण भरें'); };
+window.avClear = () => { avClearForm(); showForm(); setTimeout(() => $('#name') && $('#name').focus(), 300); toast('🧹 फ़ॉर्म साफ़ — नई कुंडली के लिए विवरण भरें'); };
 function klInit() {
   const d = document.createElement('div'); d.id = 'kl';
   d.innerHTML = `<div class="kl-bg" onclick="klClose()"></div><aside class="kl-p"><div class="kl-h"><b>📚 मेरी कुंडलियाँ</b><button type="button" onclick="klClose()" aria-label="बंद">✕</button></div>
-  <div class="kl-s"><input id="klQ" placeholder="🔍 नाम से खोजें…" autocomplete="off"></div><button type="button" class="kl-new" onclick="klClose();avClear();showForm();setTimeout(()=>$('#name').focus(),300)">＋ नई कुंडली बनाएँ</button>
+  <div class="kl-s"><input id="klQ" placeholder="🔍 नाम से खोजें…" autocomplete="off"></div><button type="button" class="kl-new" onclick="klClose();avClearForm();showForm();setTimeout(()=>$('#name').focus(),300)">＋ नई कुंडली बनाएँ</button>
   <div id="klBody"></div><div class="kl-f">🔒 ये कुंडलियाँ केवल इसी फ़ोन में सेव हैं — किसी सर्वर पर नहीं।</div></aside>`;
   document.body.appendChild(d);
   d.querySelector('#klQ').addEventListener('input', klDraw);
