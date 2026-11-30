@@ -11,12 +11,14 @@
 <style>.vn-tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:12px}
 .vn-tabs button{flex:1;border:0;background:transparent;border-radius:12px;padding:10px 4px;font:600 14px 'Noto Sans Devanagari',sans-serif;color:var(--mar);cursor:pointer}
 .vn-tabs button.on{background:linear-gradient(135deg,#7a1c1c,#a8321e);color:#fff}
-.up{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px dashed var(--line);cursor:pointer}
-.up:last-child{border:0}
-.up .dt{flex:0 0 58px;text-align:center;border-radius:12px;background:#fff;border:1px solid var(--line);padding:4px 0}
-.up .dt b{display:block;font:700 20px Poppins,sans-serif;color:var(--mar);line-height:1.1}.up .dt small{font-size:11px;color:var(--mut)}
-.up .nm{flex:1;min-width:0}.up .nm b{display:block;font-size:15px;color:#3a2418}.up .nm small{color:var(--mut);font-size:12.5px}
-.up .in{font-size:12px;color:#16a34a;font-weight:700;white-space:nowrap}
+.vu{display:flex;gap:12px;align-items:center;padding:10px;margin:0 0 8px;border-radius:16px;background:#fff;border:1px solid #f0dcb4;cursor:pointer;box-shadow:0 6px 18px -14px #6b141866;transition:transform .15s}
+.vu:active{transform:scale(.98)}.vu:last-child{margin-bottom:0}
+.vu-d{flex:0 0 62px;text-align:center;border-radius:13px;padding:7px 0 6px;background:linear-gradient(160deg,#8a2318,#b8461f);color:#fff;box-shadow:inset 0 -3px 0 #0002}
+.vu-d b{display:block;font:700 22px/1.05 Poppins,sans-serif}.vu-d small{display:block;font-size:10.5px;opacity:.92;margin-top:2px;white-space:nowrap}
+.vu-n{flex:1;min-width:0}.vu-n b{display:flex;gap:6px;align-items:center;font-size:15.5px;color:#3a2418;line-height:1.3}.vu-n b i{font-style:normal;font-size:18px}
+.vu-n small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:2px}
+.vu-w{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;background:#f6efe3;color:#7a4a1c;border:1px solid #ecd9b8}
+.vu-w.t0{background:#dcfce7;color:#166534;border-color:#9fe0b5}.vu-w.t1{background:#fff1dc;color:#b45309;border-color:#f6cf8f}
 .flt{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.flt::-webkit-scrollbar{display:none}
 .flt span{flex:0 0 auto;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #f3c98b;color:var(--mar);font-weight:700;font-size:13px;cursor:pointer}
 .flt span.on{background:var(--mar);color:#fff;border-color:var(--mar)}
@@ -248,6 +250,7 @@ const BOOKS = [
 const pf = AVUI.placeField($('pl'), { onPick: () => calc(), hint: 'स्थान चुनें (डिफ़ॉल्ट: वाराणसी)' });
 const loc = () => { const L = pf.get(); return L ? { lat: L.lat, lon: L.lon, tz: pf.tz() } : { lat: 25.31, lon: 83.01, tz: 5.5 }; };
 let DAYS = [], DT = {}, busy = 0;
+const MNF = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
 const MN = ['जन', 'फर', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'], WD = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
 const fd = I => `${I.d} ${MN[I.m - 1]} ${I.y} (${WD[I.vaar]})`;
 const key = I => I.y * 10000 + I.m * 100 + I.d;
@@ -339,9 +342,9 @@ function drawUp() {
   L.sort((a, b) => key(a.I) - key(b.I));
   const seen = new Set(), U = L.filter(o => { const k = key(o.I) + o.nm; if (seen.has(k)) return false; seen.add(k); return true; });
   $('upl').className = ''; $('upl').innerHTML = U.length ? U.map(o => { const dd = Math.round((Date.UTC(o.I.y, o.I.m - 1, o.I.d) - Date.UTC(...(() => { const n = new Date(); return [n.getFullYear(), n.getMonth(), n.getDate()]; })())) / 864e5);
-    return `<div class="up" data-id="${o.v.id}"><div class="dt"><b>${o.I.d}</b><small>${MN[o.I.m - 1]} • ${WD[o.I.vaar]}</small></div><div class="nm"><b>${o.v.ic} ${esc(o.nm)}</b><small>${esc(o.v.kaal)}</small></div><span class="in">${dd === 0 ? 'आज' : dd === 1 ? 'कल' : dd + ' दिन'}</span></div>`; }).join('') : '<div class="empty">कुछ नहीं मिला</div>';
+    return `<div class="vu" data-id="${o.v.id}"><div class="vu-d"><b>${o.I.d}</b><small>${MNF[o.I.m - 1]}</small><small>${WD[o.I.vaar]}वार</small></div><div class="vu-n"><b><i>${o.v.ic}</i>${esc(o.nm)}</b><small>${esc(o.v.kaal)}</small></div><span class="vu-w${dd < 2 ? ' t' + dd : ''}">${dd === 0 ? 'आज' : dd === 1 ? 'कल' : dd + ' दिन बाद'}</span></div>`; }).join('') : '<div class="empty">कुछ नहीं मिला</div>';
 }
-$('upl').onclick = e => { const u = e.target.closest('.up'); if (!u) return; tab('all'); F = 'all'; $('q').value = ''; drawList(u.dataset.id); };
+$('upl').onclick = e => { const u = e.target.closest('.vu'); if (!u) return; tab('all'); F = 'all'; $('q').value = ''; drawList(u.dataset.id); };
 /* ---------- सूची ---------- */
 let F = 'all';
 $('flt').innerHTML = CAT.map(c => `<span data-c="${c[0]}" class="${c[0] === 'all' ? 'on' : ''}">${c[1]}</span>`).join('');
