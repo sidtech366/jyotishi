@@ -6,7 +6,7 @@
    • सब पॉपअप अपने डिज़ाइन में — ब्राउज़र का confirm/alert (URL वाला) कहीं नहीं
    ===================================================================== */
 const LKX = window.AVLK;
-const AVS = { inApp: false, sup: false, unl: false, credits: null, unlocked: false, own: false, key: '', bd: null, asked: 0 };
+const AVS = { bdn: 0, bdMax: 3, inApp: false, sup: false, unl: false, credits: null, unlocked: false, own: false, key: '', bd: null, asked: 0 };
 let AVK = null;            // { k, u, o: LK चार्ट, B, key }
 let AVD = { dsel: null, vy: null, ask: null };
 const HM = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
@@ -32,9 +32,12 @@ const INFRAME = window.parent !== window;
 function toApp(m) { if (INFRAME) try { window.parent.postMessage(m, '*'); } catch (e) { } }
 window.addEventListener('message', e => {
   const d = e.data || {};
-  if (d.avWhoR) { AVS.inApp = true; const bd = d.avWhoR.bd; if (bd && bd.d) { AVS.bd = bd; try { localStorage.setItem('av_kown', JSON.stringify(bd)); } catch (x) { } } klDraw(); return; }
+  if (d.avWhoR) { AVS.inApp = true; AVS.bdn = Number(d.avWhoR.bdn) || 0; AVS.bdMax = Number(d.avWhoR.bdMax) || 3; const bd = d.avWhoR.bd; if (bd && bd.d) { AVS.bd = bd; try { localStorage.setItem('av_kown', JSON.stringify(bd)); } catch (x) { } } klDraw(); return; }
   const r = d.avLKR; if (!r) return;
-  AVS.inApp = true; if (r.bd !== undefined) { AVS.bd = r.bd && r.bd.d ? r.bd : AVS.bd; klDraw(); }
+  AVS.inApp = true; if (r.bdn !== undefined) AVS.bdn = Number(r.bdn) || 0; if (r.bdMax) AVS.bdMax = Number(r.bdMax) || 3;
+  if (r.bd !== undefined) { AVS.bd = r.bd && r.bd.d ? r.bd : null; try { if (AVS.bd) localStorage.setItem('av_kown', JSON.stringify(AVS.bd)); else localStorage.removeItem('av_kown'); } catch (x) { } klDraw(); }
+  if (r.bdErr && AVS.pend) { klSave(AVS.pend); } AVS.pend = null;
+  if (r.bdErr) { kModal({ ic: '🚫', t: 'अपनी कुंडली नहीं बदली', html: esc(r.bdErr), okTxt: 'ठीक है', cancel: false }); return; }
   if (r.key && AVK && r.key !== AVK.key) return;
   const was = AVS.unlocked;
   AVS.sup = !!r.sup; AVS.unl = !!r.unl; AVS.credits = r.credits == null ? null : r.credits; AVS.own = !!r.own; AVS.unlocked = !!r.unlocked;
@@ -80,7 +83,7 @@ function klDraw() {
   const n = document.getElementById('klN'); if (n) n.textContent = klGet().length + (klOwn() ? 1 : 0);
   const b = document.getElementById('klBody'); if (!b) return;
   const q = (document.getElementById('klQ') || {}).value || '', qq = q.trim().toLowerCase(), own = klOwn();
-  const row = (x, isOwn) => `<div class="kl-r${isOwn ? ' own' : ''}" data-id="${isOwn ? 'own' : x.id}"><div class="kl-a">${esc((x.name || x.n || '?').trim().charAt(0).toUpperCase())}</div><div class="kl-t"><b>${{ M: '👨 ', F: '👩 ', O: '⚧️ ' }[x.gender || x.g] || ''}${esc(x.name || x.n)}${isOwn ? ' <i>⭐ मेरी कुंडली</i>' : ''}</b><small>${esc((x.dob || x.d).split('-').reverse().join('-'))} • ${esc(x.tob || x.t)} • ${esc((x.place || x.p || '').split(',')[0])}</small></div>${isOwn ? '<span class="kl-pin">📌</span>' : `<button type="button" class="kl-del" data-del="${x.id}" aria-label="हटाएँ">🗑️</button>`}</div>`;
+  const row = (x, isOwn) => `<div class="kl-r${isOwn ? ' own' : ''}" data-id="${isOwn ? 'own' : x.id}"><div class="kl-a">${esc((x.name || x.n || '?').trim().charAt(0).toUpperCase())}</div><div class="kl-t"><b>${{ M: '👨 ', F: '👩 ', O: '⚧️ ' }[x.gender || x.g] || ''}${esc(x.name || x.n)}${isOwn ? ' <i>⭐ मेरी कुंडली</i>' : ''}</b><small>${esc((x.dob || x.d).split('-').reverse().join('-'))} • ${esc(x.tob || x.t)} • ${esc((x.place || x.p || '').split(',')[0])}</small></div>${isOwn ? (INFRAME ? `<button type="button" class="kl-ed" data-ownedit="1" aria-label="बदलें">✏️<small>${ownMax() >= 99 ? '∞' : ownLeft() + '/' + ownMax()}</small></button>` : '<span class="kl-pin">📌</span>') : `<button type="button" class="kl-del" data-del="${x.id}" aria-label="हटाएँ">🗑️</button>`}</div>`;
   let h = own ? row(own, 1) : (INFRAME ? `<div class="kl-r own add" data-id="setown"><div class="kl-a">⭐</div><div class="kl-t"><b>अपनी जन्म-कुंडली जोड़ें</b><small>एक बार सेव करें — हमेशा सबसे ऊपर रहेगी</small></div></div>` : '');
   const L = klGet().filter(x => !qq || (x.name || '').toLowerCase().includes(qq) || (x.ename || '').toLowerCase().includes(qq) || (x.place || '').toLowerCase().includes(qq));
   h += L.length ? L.map(x => row(x)).join('') : `<div class="kl-e">${qq ? '🔍 “' + esc(q) + '” नाम की कोई कुंडली नहीं' : 'अभी कोई कुंडली सेव नहीं — कुंडली बनाते ही यहाँ आ जाएगी'}</div>`;
@@ -96,11 +99,17 @@ function klFill(x) {
 }
 function klPick(id) {
   klClose(); OWNSET = false;
-  if (id === 'setown') { avClearForm(); OWNSET = true; showForm(); toast('⭐ अपना सही जन्म विवरण भरें — यह खाते में हमेशा के लिए सेव होगा'); return; }
+  if (id === 'setown') { if (!ownCanChange()) return ownBlocked(); avClearForm(); OWNSET = true; showForm(); toast('⭐ अपना सही जन्म विवरण भरें — यह खाते में हमेशा के लिए सेव होगा'); return; }
   const x = id === 'own' ? klOwn() : klGet().find(y => y.id === id); if (!x) return;
   klFill(x); $('#kForm').requestSubmit ? $('#kForm').requestSubmit() : onSubmit({ preventDefault() { } });
 }
 let OWNSET = false;
+/* ⭐ अपनी कुंडली — पहली बार सेव के बाद केवल 3 बदलाव (ऐप में सर्वर तय करता है, बाहर इस फ़ोन पर गिनती) */
+function ownN() { if (AVS.inApp) return AVS.bdn; try { return Number(localStorage.getItem('av_kown_n')) || 0; } catch (e) { return 0; } }
+function ownMax() { return AVS.inApp ? AVS.bdMax : 3; }
+function ownCanChange() { return !klOwn() || ownN() < ownMax(); }
+function ownLeft() { return Math.max(0, ownMax() - ownN()); }
+function ownBlocked() { kModal({ ic: '🚫', t: 'अपनी कुंडली अब नहीं बदल सकती', html: `अपनी जन्म-कुंडली <b>${ownMax()} बार</b> बदली जा चुकी है — आगे बदलाव के लिए एडमिन से संपर्क करें।`, okTxt: 'ठीक है', cancel: false }); }
 function avClearForm() {
   ['name', 'ename', 'gender', 'mobile', 'dob', 'tob', 'place', 'lat', 'lon'].forEach(k => { if ($('#' + k)) $('#' + k).value = ''; }); gPaint();
   if ($('#tz')) $('#tz').value = '5.5'; $('#placeHint').textContent = ''; OWNSET = false;
@@ -115,6 +124,8 @@ function klInit() {
   document.body.appendChild(d);
   d.querySelector('#klQ').addEventListener('input', klDraw);
   d.addEventListener('click', async e => {
+    if (e.target.closest('[data-ownedit]')) { e.stopPropagation(); if (!ownCanChange()) return ownBlocked(); const o = klOwn(); klClose(); if (o) klFill(o); OWNSET = true; showForm();
+      toast('✏️ अपनी कुंडली का विवरण सुधारें — बदलाव शेष: ' + ownLeft()); return; }
     const del = e.target.closest('[data-del]');
     if (del) { e.stopPropagation(); const x = klGet().find(y => y.id === del.dataset.del); if (!x) return;
       if (await kModal({ ic: '🗑️', t: 'कुंडली हटाएँ?', html: `<b>${esc(x.name)}</b> (${esc(x.dob.split('-').reverse().join('-'))}) की कुंडली इस फ़ोन से हट जाएगी।`, okTxt: 'हाँ, हटाएँ' })) { klSet(klGet().filter(y => y.id !== x.id)); klDraw(); toast('कुंडली हटा दी'); } return; }
@@ -614,9 +625,13 @@ async function pdfOf(imgs) {
 /* ---------- onSubmit के बाद ---------- */
 async function avAfter(save) {
   if (OWNSET) { OWNSET = false;
-    const ok = await kModal({ ic: '⭐', t: 'इसे अपनी जन्म-कुंडली बनाएँ?', html: `<b>${esc(save.name)}</b> • ${esc(save.dob.split('-').reverse().join('-'))} • ${esc(save.tob)} • ${esc(save.place)}<div class="avm-note">यह खाते में हमेशा सबसे ऊपर रहेगी और हटेगी नहीं। सुप्रीम पैक में आपकी अपनी कुंडली बिना क्रेडिट के पूरी खुलेगी। बाद में बदलाव सीमित है — विवरण सही हो तभी सेव करें।</div>`, okTxt: '⭐ हाँ, सेव करें' });
+    const ok = await kModal({ ic: '⭐', t: 'इसे अपनी जन्म-कुंडली बनाएँ?', html: `<b>${esc(save.name)}</b> • ${esc(save.dob.split('-').reverse().join('-'))} • ${esc(save.tob)} • ${esc(save.place)}<div class="avm-note">यह खाते में हमेशा सबसे ऊपर रहेगी और हटेगी नहीं। सुप्रीम पैक में आपकी अपनी कुंडली बिना क्रेडिट के पूरी खुलेगी। बाद में बदलाव सीमित है — विवरण सही हो तभी सेव करें।${klOwn() ? `<br><b>बदलाव शेष: ${ownLeft()}</b> (कुल ${ownMax() >= 99 ? 'असीमित' : ownMax()})` : ''}</div>`, okTxt: '⭐ हाँ, सेव करें' });
     if (ok) { const bd = { n: save.name, g: save.gender, d: save.dob, t: save.tob, p: save.place, la: +save.lat, lo: +save.lon, tz: +save.tz || 5.5 };
-      if (INFRAME) toApp({ avLK: { q: 'setBirth', bd, key: AVK.key } }); AVS.bd = bd; try { localStorage.setItem('av_kown', JSON.stringify(bd)); } catch (e) { } klDraw(); askState(); return; } }
+      const prev = klOwn(), chg = prev && (prev.n !== bd.n || prev.d !== bd.d || prev.t !== bd.t || Math.abs((+prev.la || 0) - bd.la) > 0.001 || Math.abs((+prev.lo || 0) - bd.lo) > 0.001);
+      if (chg && !ownCanChange()) { ownBlocked(); klSave(save); askState(); avBar(); return; }
+      if (INFRAME && AVS.inApp) { toApp({ avLK: { q: 'setBirth', bd, key: AVK.key } }); toast('⏳ अपनी कुंडली सेव हो रही है…'); AVS.pend = save; return; }   // ऐप जवाब देगा ➜ तभी बदलेगी
+      if (chg) { try { localStorage.setItem('av_kown_n', String(ownN() + 1)); } catch (e) { } }
+      AVS.bd = bd; try { localStorage.setItem('av_kown', JSON.stringify(bd)); } catch (e) { } klDraw(); askState(); return; } }
   klSave(save); askState(); avBar();
 }
 function avRerender() {
