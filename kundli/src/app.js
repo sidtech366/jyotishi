@@ -306,11 +306,11 @@ function buildReport(k, u) {
   ${cell('मूलांक / भाग्यांक', `${mulank} / ${bhagyank}`, '#ffc400')}${cell('शुभ अंक', ML.lucky, '#ffb000')}
   ${cell('भाग्यशाली दिन', days, '#1fd17a')}${cell('शुभ रत्न', K.P[lagnaLord].gem, '#17c3a5')}
   ${cell('इष्ट देव', ISHTA[lagnaLord], '#ff8a00')}${cell('पाया', paya, '#c08b5c')}
-  </div></section>`;
+  </div>${(() => { try { return avChartInfo(); } catch (e) { return ''; } })()}</section>`;
 
   try { h += avSecQ(); } catch (e) { console.error(e); }
   /* चार्ट */
-  h += `<section class="sec" data-k="chart" style="--h:300"><div class="charts"><div><h3 class="ct">🪔 लग्न कुंडली</h3>${chartSVG(k, 'lagna')}</div><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(AVK.o.cha, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div></div>${(() => { try { return avChartInfo(); } catch (e) { return ''; } })()}</section>`;
+  h += `<section class="sec" data-k="chart" style="--h:300"><div class="charts"><div><h3 class="ct">🪔 लग्न कुंडली</h3>${chartSVG(k, 'lagna')}</div><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(AVK.o.cha, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div></div></section>`;
 
   /* ग्रह तालिका */
   h += `<section class="sec" data-k="graha" style="--h:200"><h3 class="ct">🪐 ग्रह स्पष्ट</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ग्रह</th><th>राशि</th><th>अंश</th><th>भाव</th><th>नक्षत्र</th><th>स्थिति</th></tr></thead><tbody>
