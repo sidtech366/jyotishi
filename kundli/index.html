@@ -1719,6 +1719,7 @@ function initForm() {
       const s = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
       for (const k in s) if ($('#' + k)) $('#' + k).value = s[k];
       if (s.lat) $('#placeHint').textContent = `✓ ${s.place}`; gPaint();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s._cd || '')) window.AV_CD = s._cd;
       history.replaceState(null, '', location.pathname + location.search);
       REPLAY = true; setTimeout(() => $('#kForm').requestSubmit ? $('#kForm').requestSubmit() : onSubmit({ preventDefault() { } }), 200);
     }
@@ -2084,7 +2085,7 @@ function buildReport(k, u) {
 /* कुंडली बनने के बाद फॉर्म छिपाएं — सिर्फ़ "एडिट" बटन */
 function hideForm(name, dob, tob, place) {
   const [y, m, d] = dob.split('-');
-  $('#editbar').innerHTML = `<div class="eb-t"><b>🪔 ${esc(name)}</b><small>${d}/${m}/${y} • ${tob} • ${esc(place || '')}</small></div><button type="button" onclick="showForm()">✏️ कुंडली एडिट करें</button>`;
+  $('#editbar').innerHTML = `<div class="eb-t"><b>🪔 ${esc(name)}</b><small>${d}/${m}/${y} • ${tob} • ${esc(place || '')}</small></div><button type="button" onclick="(window.avEditCur||showForm)()">✏️ कुंडली एडिट करें</button>`;
   $('#editbar').classList.add('show');
   document.querySelector('.hero').classList.add('formhidden');
 }
@@ -2154,11 +2155,12 @@ window.addEventListener('message', e => {
   AVS.inApp = true; if (r.bdn !== undefined) AVS.bdn = Number(r.bdn) || 0; if (r.bdMax) AVS.bdMax = Number(r.bdMax) || 3;
   if (r.bd !== undefined) { AVS.bd = r.bd && r.bd.d ? r.bd : null; try { if (AVS.bd) localStorage.setItem('av_kown', JSON.stringify(AVS.bd)); else localStorage.removeItem('av_kown'); } catch (x) { } klDraw(); }
   if (r.bdErr && AVS.pend) { klSave(AVS.pend); } AVS.pend = null;
+  if (r.editErr) { kModal({ ic: '✏️', t: 'बिना क्रेडिट नहीं खुली', html: esc(r.editErr), okTxt: 'ठीक है', cancel: false }); avBar(); return; }
   if (r.bdErr) { kModal({ ic: '🚫', t: 'अपनी कुंडली नहीं बदली', html: esc(r.bdErr), okTxt: 'ठीक है', cancel: false }); return; }
   if (r.key && AVK && r.key !== AVK.key) return;
   const was = AVS.unlocked;
   AVS.sup = !!r.sup; AVS.unl = !!r.unl; AVS.credits = r.credits == null ? null : r.credits; AVS.own = !!r.own; AVS.unlocked = !!r.unlocked;
-  if (r.used) toast(AVS.own ? '👑 आपकी अपनी कुंडली — सुप्रीम में खुली' : '👑 पूरी कुंडली खुल गई' + (AVS.credits != null ? ' • शेष क्रेडिट ' + AVS.credits : ''));
+  if (r.edited) toast('✏️ एडिट की गई कुंडली पूरी खुली — कोई क्रेडिट नहीं लगा'); else if (r.used) toast(AVS.own ? '👑 आपकी अपनी कुंडली — सुप्रीम में खुली' : '👑 पूरी कुंडली खुल गई' + (AVS.credits != null ? ' • शेष क्रेडिट ' + AVS.credits : ''));
   if (r.saved) toast('⭐ आपकी जन्म-कुंडली खाते में सेव हो गई');
   if (was !== AVS.unlocked || r.used) avRerender(); else avBar();
 });
@@ -2194,8 +2196,31 @@ function klOwn() { if (AVS.bd && AVS.bd.d) return AVS.bd; try { const o = JSON.p
 function klSave(s) {
   const id = avKey(s.name, s.dob, s.tob, s.lat, s.lon), own = klOwn();
   if (own && avKey(own.n, own.d, own.t, own.la, own.lo) === id) return;
-  const L = klGet().filter(x => x.id !== id); L.unshift(Object.assign({ id, at: Date.now() }, s)); klSet(L); klDraw();
+  const all = klGet(), ex = all.find(x => x.id === id), L = all.filter(x => x.id !== id), o = Object.assign({}, s);
+  const cds = [o._cd, ex && entCd(ex)].filter(Boolean).sort(), ed = o._ed != null ? o._ed : (ex ? Number(ex.ed) || 0 : 0);
+  ['_cd', '_ed', '_from', '_fromK'].forEach(k => delete o[k]);
+  L.unshift(Object.assign({ id, at: Date.now() }, o, { cd: cds[0] || dayIST(), ed })); klSet(L); klDraw();
 }
+/* ✏️ कुंडली एडिट — केवल उसी दिन जिस दिन बनी, अधिकतम 3 बार */
+const ED_MAX = 3;
+function dayIST(t) { return new Date((t || Date.now()) + 5.5 * 36e5).toISOString().slice(0, 10); }
+function entCd(e) { return e && (e.cd || (e.at ? dayIST(+e.at) : '')) || ''; }
+function kpK(x) { return [x.name, x.dob, x.tob, x.place].map(v => String(v || '').trim().toLowerCase()).join('|'); }
+function avEditCur() {
+  if (!AVK) return showForm();
+  const own = klOwn();
+  if (own && avKey(own.n, own.d, own.t, own.la, own.lo) === AVK.key) {
+    if (!INFRAME) return showForm(); if (!ownCanChange()) return ownBlocked();
+    OWNSET = true; showForm(); toast('✏️ अपनी कुंडली का विवरण सुधारें — बदलाव शेष: ' + ownLeft()); return;
+  }
+  const e = klGet().find(x => x.id === AVK.key), cd = e ? entCd(e) : dayIST(), ed = e ? Number(e.ed) || 0 : 0;
+  const newK = async (t, h) => { if (await kModal({ ic: '✏️', t, html: h + '<div class="avm-note">सही विवरण से नई कुंडली बनाई जा सकती है।</div>', okTxt: '＋ नई कुंडली बनाएँ', cancel: 'ठीक है' })) { avClearForm(); showForm(); setTimeout(() => $('#name') && $('#name').focus(), 300); } };
+  if (cd !== dayIST()) { const [y, m, d] = cd.split('-'); return newK('अब एडिट नहीं हो सकती', `यह कुंडली <b>${+d} ${HM[+m - 1]} ${y}</b> को बनी थी — कुंडली केवल <b>उसी दिन</b> एडिट हो सकती है जिस दिन बनी।`); }
+  if (ed >= ED_MAX) return newK('एडिट सीमा पूरी', `यह कुंडली <b>${ED_MAX} बार</b> एडिट हो चुकी है — अब और बदलाव नहीं हो सकता।`);
+  AVS.edit = { id: AVK.key, cd, ed, wasU: !!AVS.unlocked, k: e ? kpK(e) : '' };
+  showForm(); toast('✏️ एडिट — बदलाव शेष: ' + (ED_MAX - ed) + ' • केवल आज');
+}
+window.avEditCur = avEditCur;
 function klDraw() {
   const n = document.getElementById('klN'); if (n) n.textContent = klGet().length + (klOwn() ? 1 : 0);
   const b = document.getElementById('klBody'); if (!b) return;
@@ -2215,7 +2240,7 @@ function klFill(x) {
   $('#placeHint').textContent = m.lat ? '✓ ' + (m.place || '') : ''; gPaint();
 }
 function klPick(id) {
-  klClose(); OWNSET = false;
+  klClose(); OWNSET = false; AVS.edit = null;
   if (id === 'setown') { if (!ownCanChange()) return ownBlocked(); avClearForm(); OWNSET = true; showForm(); toast('⭐ अपना सही जन्म विवरण भरें — यह खाते में हमेशा के लिए सेव होगा'); return; }
   const x = id === 'own' ? klOwn() : klGet().find(y => y.id === id); if (!x) return;
   klFill(x); $('#kForm').requestSubmit ? $('#kForm').requestSubmit() : onSubmit({ preventDefault() { } });
@@ -2228,6 +2253,7 @@ function ownCanChange() { return !klOwn() || ownN() < ownMax(); }
 function ownLeft() { return Math.max(0, ownMax() - ownN()); }
 function ownBlocked() { kModal({ ic: '🚫', t: 'अपनी कुंडली अब नहीं बदल सकती', html: `अपनी जन्म-कुंडली <b>${ownMax()} बार</b> बदली जा चुकी है — आगे बदलाव के लिए एडमिन से संपर्क करें।`, okTxt: 'ठीक है', cancel: false }); }
 function avClearForm() {
+  AVS.edit = null;
   ['name', 'ename', 'gender', 'mobile', 'dob', 'tob', 'place', 'lat', 'lon'].forEach(k => { if ($('#' + k)) $('#' + k).value = ''; }); gPaint();
   if ($('#tz')) $('#tz').value = '5.5'; $('#placeHint').textContent = ''; OWNSET = false;
   try { localStorage.removeItem('astrovikass_last'); } catch (e) { }
@@ -2741,6 +2767,15 @@ async function pdfOf(imgs) {
 
 /* ---------- onSubmit के बाद ---------- */
 async function avAfter(save) {
+  if (window.AV_CD) { save._cd = window.AV_CD; window.AV_CD = null; }
+  if (AVS.edit) { const E = AVS.edit; AVS.edit = null;
+    if (E.id !== AVK.key) {
+      klSet(klGet().filter(x => x.id !== E.id)); save._cd = E.cd; save._ed = E.ed + 1; save._fromK = E.k;
+      const left = ED_MAX - E.ed - 1;
+      if (E.wasU && INFRAME && AVS.inApp) toApp({ avLK: { q: 'edit', key: AVK.key, from: E.id, label: (save.name || '') + ' • ' + save.dob.split('-').reverse().join('-') + ' ' + save.tob } });
+      toast('✏️ कुंडली एडिट हुई — ' + (left > 0 ? 'बदलाव शेष: ' + left : 'अब और एडिट नहीं होगा'));
+    } else { save._cd = E.cd; save._ed = E.ed; }
+  }
   if (OWNSET) { OWNSET = false;
     const ok = await kModal({ ic: '⭐', t: 'इसे अपनी जन्म-कुंडली बनाएँ?', html: `<b>${esc(save.name)}</b> • ${esc(save.dob.split('-').reverse().join('-'))} • ${esc(save.tob)} • ${esc(save.place)}<div class="avm-note">यह खाते में हमेशा सबसे ऊपर रहेगी और हटेगी नहीं। सुप्रीम पैक में आपकी अपनी कुंडली बिना क्रेडिट के पूरी खुलेगी। बाद में बदलाव सीमित है — विवरण सही हो तभी सेव करें।${klOwn() ? `<br><b>बदलाव शेष: ${ownLeft()}</b> (कुल ${ownMax() >= 99 ? 'असीमित' : ownMax()})` : ''}</div>`, okTxt: '⭐ हाँ, सेव करें' });
     if (ok) { const bd = { n: save.name, g: save.gender, d: save.dob, t: save.tob, p: save.place, la: +save.lat, lo: +save.lon, tz: +save.tz || 5.5 };

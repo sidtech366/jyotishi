@@ -54,6 +54,7 @@ function initForm() {
       const s = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
       for (const k in s) if ($('#' + k)) $('#' + k).value = s[k];
       if (s.lat) $('#placeHint').textContent = `✓ ${s.place}`; gPaint();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s._cd || '')) window.AV_CD = s._cd;
       history.replaceState(null, '', location.pathname + location.search);
       REPLAY = true; setTimeout(() => $('#kForm').requestSubmit ? $('#kForm').requestSubmit() : onSubmit({ preventDefault() { } }), 200);
     }
@@ -419,7 +420,7 @@ function buildReport(k, u) {
 /* कुंडली बनने के बाद फॉर्म छिपाएं — सिर्फ़ "एडिट" बटन */
 function hideForm(name, dob, tob, place) {
   const [y, m, d] = dob.split('-');
-  $('#editbar').innerHTML = `<div class="eb-t"><b>🪔 ${esc(name)}</b><small>${d}/${m}/${y} • ${tob} • ${esc(place || '')}</small></div><button type="button" onclick="showForm()">✏️ कुंडली एडिट करें</button>`;
+  $('#editbar').innerHTML = `<div class="eb-t"><b>🪔 ${esc(name)}</b><small>${d}/${m}/${y} • ${tob} • ${esc(place || '')}</small></div><button type="button" onclick="(window.avEditCur||showForm)()">✏️ कुंडली एडिट करें</button>`;
   $('#editbar').classList.add('show');
   document.querySelector('.hero').classList.add('formhidden');
 }
