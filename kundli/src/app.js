@@ -310,9 +310,8 @@ function buildReport(k, u) {
 
   try { h += avSecQ(); } catch (e) { console.error(e); }
   /* चार्ट */
-  h += `<section class="sec" data-k="chart" style="--h:300"><div class="charts"><div><h3 class="ct">🪔 लग्न कुंडली</h3>${chartSVG(k, 'lagna')}</div><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(AVK.o.cha, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div></div></section>`;
+  h += `<section class="sec" data-k="chart" style="--h:300"><div class="charts"><div><h3 class="ct">🪔 लग्न कुंडली</h3>${chartSVG(k, 'lagna')}</div><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(AVK.o.cha, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div></div>${(() => { try { return avChartInfo(); } catch (e) { return ''; } })()}</section>`;
 
-  try { h += avSecA() + avSecV(); } catch (e) { console.error(e); }
   /* ग्रह तालिका */
   h += `<section class="sec" data-k="graha" style="--h:200"><h3 class="ct">🪐 ग्रह स्पष्ट</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ग्रह</th><th>राशि</th><th>अंश</th><th>भाव</th><th>नक्षत्र</th><th>स्थिति</th></tr></thead><tbody>
   ${P.map(p => { const x = q[p]; const st = (p === 'Rahu' || p === 'Ketu') ? 'छाया ग्रह' : K.DIG[x.dignity] + (['uchch', 'swa'].includes(x.dignity) ? ' ⭐' : ''); return `<tr><td>${pn(p)}${x.retro && p !== 'Rahu' && p !== 'Ketu' ? ' <span class="tag r">वक्री</span>' : ''}${x.combust ? ' <span class="tag a">अस्त</span>' : ''}</td><td>${K.SIGN[x.sign]}</td><td>${Math.floor(x.deg)}°${String(Math.floor((x.deg % 1) * 60)).padStart(2, '0')}'</td><td>${ord(x.house)}</td><td>${K.NAK[x.nak][0]} – ${x.pada}</td><td class="st-${x.dignity}">${st}</td></tr>`; }).join('')}
@@ -332,8 +331,8 @@ function buildReport(k, u) {
   let s2 = `<h4>🏆 प्रमुख राजयोग एवं शुभ योग</h4>` + (Y.length ? `<div class="cards">${Y.map(y => `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p><b>निर्माण:</b> ${y.how}</p><p><b>फल:</b> ${y.f}</p>${y.tag ? `<p class="dim">${y.tag}</p>` : ''}</div>`).join('')}</div>` : '<p>कुंडली में कोई प्रमुख शास्त्रीय राजयोग नहीं बन रहा, किंतु ग्रहों की शुभ स्थिति से परिश्रम द्वारा अच्छी सफलता मिलेगी।</p>');
   s2 += `<h4>⚠️ महत्वपूर्ण दोष एवं चुनौतियां</h4>` + (Dsh.length ? `<div class="cards">${Dsh.map(d => `<div class="dc"><div class="dc-h">${d.n}</div><p><b>स्थिति:</b> ${d.how}</p><p>${d.f}</p><p class="up"><b>उपाय:</b> ${d.u}</p></div>`).join('')}</div>` : '<p>✅ कुंडली में मांगलिक, कालसर्प या ग्रहण जैसा कोई प्रमुख दोष नहीं है।</p>');
   s2 += `<div class="dc ss"><div class="dc-h">🪐 साढ़े साती — वर्तमान स्थिति</div><p>${ss.ph ? `इस समय शनि ${K.SIGN[ss.cur]} राशि में हैं — साढ़े साती का <b>${['', 'पहला (उदय)', 'दूसरा (चरम)', 'तीसरा (अस्त)'][ss.ph]} चरण</b> चल रहा है${ss.start ? ` (${fmt(ss.start)} से` : ''}${ss.end ? ` ${fmt(ss.end)} तक)` : ')'}। प्रभाव: व्यय वृद्धि, मानसिक दबाव, संबंधों में धैर्य की परीक्षा।` : `इस समय साढ़े साती नहीं चल रही (शनि ${K.SIGN[ss.cur]} में)। ${ss.dhaiya ? '⚠️ ' + ss.dhaiya + '। ' : ''}${ss.start ? `अगली साढ़े साती लगभग ${fmt(ss.start)} से ${ss.end ? fmt(ss.end) : ''} तक रहेगी।` : ''}`}</p><p class="up"><b>उपाय:</b> शनिवार को पीपल पर सरसों तेल का दीपक • हनुमान चालीसा • काले तिल दान</p></div>`;
-  s2 += `<h4>🏠 भाव-वार फलादेश</h4><div class="houses">${[...Array(12)].map((_, i) => i + 1).filter(hh => inHouse(k, hh).length).map(hh => `<div class="hc"><b>${ord(hh)} भाव — ${inHouse(k, hh).map(p => K.P[p].hi).join(' + ')}</b><small>${K.HOUSE[hh]}</small><p>${inHouse(k, hh).map(p => K.LK[p][hh - 1][0]).join(' ')}</p></div>`).join('')}</div>`;
-  h += sec(2, 'YOGA & BHAVA', 'योग एवं भाव विश्लेषण', 'राजयोग, दोष और भाव फलादेश', '⚡', s2, 330);
+  /* भाव-वार फलादेश अब “📕 भाव-वार फलादेश एवं लाल किताब उपाय” खंड में (एस्ट्रो विकास चलित से) */
+  h += sec(2, 'YOGA & DOSHA', 'योग एवं दोष विश्लेषण', 'राजयोग, शुभ योग, दोष और साढ़ेसाती', '⚡', s2, 330);
   try { h += sec('D', 'DOSHA VICHAR', 'सम्पूर्ण दोष विचार', 'जनन दोष (गंडमूल आदि), ग्रह दोष, लाल किताब ऋण — उपाय व शास्त्र प्रमाण सहित', '🛡️', doshSection(k, u.inp), 0).replace('data-k="sD"', 'data-k="dosh"').replace('SECTION 0D', 'SECTION ✦'); } catch (e) { console.error(e); }
   try { h += sec('R', 'RATNA & ISHTA', 'रत्न परामर्श एवं इष्ट देव', 'कौन सा रत्न, कितनी रत्ती, किस धातु व उंगली में, कब और कैसे धारण करें', '💎', ratnaSection(k), 160).replace('data-k="sR"', 'data-k="ratna"').replace('SECTION 0R', 'SECTION ✦'); } catch (e) { console.error(e); }
 
@@ -376,16 +375,16 @@ function buildReport(k, u) {
   h += sec(6, 'HEALTH & LONGEVITY', 'स्वास्थ्य एवं आयु', 'शरीर, रोग प्रतिरोध और दीर्घायु', '🌿', s6, 150);
 
   /* SECTION 7 — लाल किताब */
-  let s7 = `<p>नीचे आपकी कुंडली के हर ग्रह का लाल किताब के अनुसार फल और अचूक उपाय है। उपाय 40 या 43 दिन तक बिना रुके करें।</p><div class="lk">${P.map((p, i) => `<div class="lkc" style="--c:${K.P[p].c}"><div class="lk-no">${i + 1}</div><div><div class="lk-h">${K.P[p].em} ${K.P[p].hi} — ${ord(q[p].house)} भाव ${['uchch', 'swa'].includes(q[p].dignity) ? '⭐' : ''}</div><p>${K.LK[p][q[p].house - 1][0]}</p><p class="up"><b>🛡️ उपाय:</b> ${K.LK[p][q[p].house - 1][1]}</p></div></div>`).join('')}</div>`;
-  h += sec(7, 'LAL KITAB', 'लाल किताब फलादेश एवं अचूक उपाय', 'ग्रह-भाव के अनुसार फल और टोटके', '📕', s7, 0);
+  let s7 = ''; try { s7 = avLKSec(k); } catch (e) { console.error(e); s7 = `<div class="lk">${P.map((p, i) => `<div class="lkc" style="--c:${K.P[p].c}"><div class="lk-no">${i + 1}</div><div><div class="lk-h">${K.P[p].em} ${K.P[p].hi} — ${ord(q[p].house)} भाव</div><p>${K.LK[p][q[p].house - 1][0]}</p></div></div>`).join('')}</div>`; }
+  h += sec(7, 'BHAVA & LAL KITAB', 'भाव-वार फलादेश एवं लाल किताब उपाय', 'एस्ट्रो विकास (भाव-चलित) कुंडली के हर खाने का फल, सोए ग्रह और अचूक उपाय', '📕', s7, 0);
 
   /* SECTION 8 — दशा */
   const antarTxt = a => { const x = q[a.lord], s = stars(a.lord, x); return `${K.P[a.lord].key} — ${ord(x.house)} भाव (${K.HOUSE[x.house]}) के विषय सक्रिय। ${s >= 4 ? '✅ शुभ परिणाम, प्रगति।' : s <= 2 ? '⚠️ सावधानी, उपाय करें।' : 'मिश्रित फल, मेहनत से लाभ।'}`; };
   let s8 = `<div class="finding big"><b>🔮 वर्तमान ${K.P[curMaha.lord].hi} महादशा (${yr(curMaha.start)}–${yr(curMaha.end)})</b><p>${K.P[curMaha.lord].hi} ${K.SIGN[q[curMaha.lord].sign]} राशि, ${ord(q[curMaha.lord].house)} भाव में ${K.DIG[q[curMaha.lord].dignity]}। ${K.DASHA_PHAL[curMaha.lord]}</p></div>
   <h4>🔸 अंतर्दशा फल (${K.P[curMaha.lord].hi} महादशा)</h4><div class="antar">${curMaha.antar.map(a => `<div class="an ${a === curAntar ? 'now' : ''} ${a.end < now ? 'past' : ''}"><div class="an-d">${fmt(a.start)} – ${fmt(a.end)}${a === curAntar ? ' <span class="tag n">अभी</span>' : ''}</div><b>${K.P[a.lord].em} ${K.P[a.lord].hi}</b><p>${antarTxt(a)}</p></div>`).join('')}</div>
   <h4>🔸 जीवन की महादशा टाइमलाइन</h4><div class="timeline">${k.dasha.list.filter(d => yr(d.end) > dy && yr(d.start) < dy + 100).map(d => `<div class="tl ${d === curMaha ? 'now' : ''}" style="--c:${K.P[d.lord].c}"><div class="tl-y">${yr(d.start) < dy ? yr(k.birth) : yr(d.start)}–${yr(d.end)}<small>आयु ${Math.max(0, yr(d.start) - dy)}–${yr(d.end) - dy}</small></div><div class="tl-b"><b>${K.P[d.lord].em} ${K.P[d.lord].hi} महादशा ${d === curMaha ? '🌟' : ''}</b><p>${K.DASHA_PHAL[d.lord]}</p></div></div>`).join('')}</div>
-  <h4>🔸 अगले 5 वर्षों का वर्षफल</h4><div class="tbl-wrap"><table class="tbl vf"><thead><tr><th>वर्ष</th><th>दशा</th><th>व्यक्तिगत वर्ष अंक</th><th>फल</th></tr></thead><tbody>${[0, 1, 2, 3, 4].map(i => { const Yr = yr(now) + i, mid = new Date(Yr, 6, 1); const md = k.dasha.list.find(d => d.start <= mid && d.end > mid) || curMaha; const ad = md.antar.find(a => a.start <= mid && a.end > mid) || md.antar[0]; const py = root(dd + dm + digitSum(Yr)); return `<tr><td><b>${Yr}</b></td><td>${K.P[md.lord].hi}–${K.P[ad.lord].hi}</td><td>${py}</td><td>${PY[py]}। ${stars(ad.lord, q[ad.lord]) >= 4 ? 'उन्नति के प्रबल योग।' : stars(ad.lord, q[ad.lord]) <= 2 ? 'धैर्य रखें।' : 'स्थिर प्रगति।'}</td></tr>`; }).join('')}</tbody></table></div>`;
-  h += sec(8, 'TIMELINE & DASHA', 'समय चक्र एवं विंशोत्तरी दशा', 'महादशा, अंतर्दशा और वर्षफल', '⏳', s8, 210);
+  ${(() => { try { return avYearTbl(k) + avVHtml(); } catch (e) { console.error(e); return ''; } })()}`;
+  h += sec(8, 'TIMELINE & DASHA', 'समय चक्र — दशा एवं वर्षफल', 'विंशोत्तरी महादशा-अंतर्दशा, एस्ट्रो विकास 35 साला दशा, 120 साला वर्षफल', '⏳', s8, 210);
 
   try { h += avSecG(); } catch (e) { console.error(e); }
   /* SECTION 9 — अंक ज्योतिष */
@@ -430,7 +429,7 @@ function showForm() {
   $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#form"]'); if (a && document.querySelector('.hero.formhidden')) { e.preventDefault(); showForm(); } });
-const TOC = [['info', '📋', 'जन्म विवरण'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['chart', '🪔', 'कुंडली चार्ट'], ['sA', '📕', 'एस्ट्रो विकास'], ['sV', '🔄', 'वर्षफल-दशा'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग-दोष, भाव'], ['dosh', '🛡️', 'सम्पूर्ण दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'लाल किताब उपाय'], ['s8', '⏳', 'विंशोत्तरी दशा'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
+const TOC = [['info', '📋', 'जन्म विवरण'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['chart', '🪔', 'कुंडली चार्ट'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग-दोष'], ['dosh', '🛡️', 'सम्पूर्ण दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
 function kTab(key, scroll) {
   const r = document.getElementById('report'); if (!r) return;
   r.classList.add('tabbed');

@@ -176,8 +176,8 @@ const STR = (k, p) => stars(p, k.planets[p]);
 const MALE = ['Sun', 'Mars', 'Jupiter'], FEMALE = ['Moon', 'Venus'];
 let TR = null;   // अगले 30 वर्ष — हर महीने गुरु/शनि की राशि
 function trInit() {
-  if (TR) return TR; TR = []; const n = new Date(); let d = new Date(n.getFullYear(), n.getMonth(), 15);
-  for (let i = 0; i < 360; i++) { const t = Astro.transit(d); TR.push({ d: new Date(d), J: t.Jupiter, S: t.Saturn, R: t.Rahu }); d = new Date(d.getFullYear(), d.getMonth() + 1, 15); }
+  if (TR) return TR; TR = []; const n = new Date(); let d = new Date(n.getFullYear() - 8, n.getMonth(), 15);   // 8 वर्ष पीछे से (बीते योग मिलान हेतु)
+  for (let i = 0; i < 456; i++) { const t = Astro.transit(d); TR.push({ d: new Date(d), J: t.Jupiter, S: t.Saturn, R: t.Rahu }); d = new Date(d.getFullYear(), d.getMonth() + 1, 15); }
   return TR;
 }
 function dtOf(k, t, houses) {   // 0/1/2 — गुरु व शनि का उस भाव (राशि) पर प्रभाव
@@ -190,7 +190,7 @@ function tblOf(k, spec) {   // spec: [[ 'L7', 3 ], [ 'in7', 2.5 ], [ 'Venus', 2.
 }
 function winFind(k, spec, opt) {
   const T = tblOf(k, spec), N = opt.neg ? tblOf(k, opt.neg) : {}, tr = trInit(), now = new Date();
-  const minD = new Date(Math.max(k.birth.getTime() + (opt.minAge || 0) * 365.25 * 864e5, opt.after ? +opt.after : 0)), from = new Date(Math.max(now, minD)), to = new Date(from.getTime() + (opt.span || 20) * 365.25 * 864e5);
+  const minD = new Date(Math.max(k.birth.getTime() + (opt.minAge || 0) * 365.25 * 864e5, opt.after ? +opt.after : 0)), from = new Date(Math.max(now.getTime() - (opt.past == null ? 5 : opt.past) * 365.25 * 864e5, minD)), to = new Date(from.getTime() + (opt.span || 20) * 365.25 * 864e5);
   const out = [];
   k.dasha.list.forEach(M => M.antar.forEach(a => {
     if (a.end <= from || a.start >= to) return;
@@ -204,7 +204,12 @@ function winFind(k, spec, opt) {
   return out;
 }
 function blk(ms, need) { let b = null, cur = null; ms.forEach(m => { if (m.v >= need) { if (!cur) cur = { s: m.d, e: m.d, n: 0 }; cur.e = m.d; cur.n++; if (!b || cur.n > b.n) b = Object.assign({}, cur); } else cur = null; }); return b && b.n >= 2 ? b : null; }
-function pick(ws) {   // सबसे पहला प्रबल समय + दूसरा अवसर
+function pick(ws) {   // बीता प्रबल योग (मिलान हेतु) + आगे का सबसे पहला प्रबल समय + दूसरा अवसर
+  const now = new Date(), eE = w => w.blk ? w.blk.e : w.e, P0 = ws.filter(w => w.sc > 0.4 && eE(w) <= now), pm = P0.length ? Math.max(...P0.map(w => w.tot)) : 0;
+  const past = P0.filter(w => w.tot >= pm * 0.72).sort((a, b) => b.s - a.s)[0];
+  const r = pickF(ws.filter(w => eE(w) > now)); r.past = past; return r;
+}
+function pickF(ws) {
   const pos = ws.filter(w => w.sc > 0.4); if (!pos.length) return {};
   const mx = Math.max(...pos.map(w => w.tot)), strong = pos.filter(w => w.tot >= mx * 0.72).sort((a, b) => a.s - b.s);
   const first = strong[0], second = strong.find(w => w.s >= first.e) || pos.filter(w => w !== first && w.s >= first.e).sort((a, b) => b.tot - a.tot)[0];
@@ -263,7 +268,8 @@ const ordH = s => String(s).replace(/(^|[^\d])1वें/g, '$1पहले').re
 function avQA(k) {
   const q = k.planets, Q = [], now = new Date(), age = ageAt(k, now), GN = (AVK && AVK.u.g) || '', SP = GN === 'M' ? 'पत्नी' : GN === 'F' ? 'पति' : 'जीवनसाथी', KAR = GN === 'M' ? 'Venus' : GN === 'F' ? 'Jupiter' : '';
   const add = (id, ic, t, a, s) => Q.push({ id, ic, t, a: ordH(a), s: s || '' });
-  const ans = (w, hs) => w.first ? `📌 सबसे संभावित समय: ${winTxt(w.first)}<div class="qa-why">कारण: ${winWhy(w.first, hs)}</div>${w.second ? `<p>🔁 दूसरा प्रबल अवसर: ${winTxt(w.second)} <small>(${PHN(w.second.M)}–${PHN(w.second.A)})</small></p>` : ''}` : '<p>अगले 20 वर्षों में कोई विशेष प्रबल समय नहीं बन रहा — दशा सामान्य है।</p>';
+  const pastL = w => w.past ? `<p class="qa-past">🔙 बीते वर्षों का प्रबल योग: ${winTxt(w.past)} <small>(${PHN(w.past.M)}–${PHN(w.past.A)})</small> — यदि इसी अवधि में यह घटना हो चुकी है, तो कुंडली व जन्म समय सही है।</p>` : '';
+  const ans = (w, hs) => pastL(w) + (w.first ? `📌 ${w.past ? 'आगे का' : 'सबसे'} संभावित समय: ${winTxt(w.first)}<div class="qa-why">कारण: ${winWhy(w.first, hs)}</div>${w.second ? `<p>🔁 दूसरा प्रबल अवसर: ${winTxt(w.second)} <small>(${PHN(w.second.M)}–${PHN(w.second.A)})</small></p>` : ''}` : '<p>अगले 20 वर्षों में कोई विशेष प्रबल समय नहीं बन रहा — दशा सामान्य है।</p>');
   /* 1 नौकरी कब */
   const job = pick(winFind(k, [['L10', 3], ['in10', 2.5], ['L6', 2], ['Sun', 1.2], ['Saturn', 1.5], ['L11', 1.2], ['L2', 0.8]], { houses: [10, 6], minAge: 18, neg: [['L8', 1], ['L12', 0.8]] }));
   add('job', '💼', 'नौकरी कब लगेगी?', (age >= 30 ? '<p class="qa-why">यदि नौकरी लग चुकी है, तो यही समय पदोन्नति / नई व बेहतर नौकरी का है।</p>' : '') + ans(job, 'दशम (कर्म) भाव') + (lkYears('Saturn', [10, 11, 2]).length ? `<p>📕 लाल किताब वर्षफल: ${yrsTxt(lkYears('Saturn', [10, 11, 2]))} में शनि कर्म/लाभ खाने में — रोज़गार के लिए शुभ।</p>` : ''), job.first ? 'नौकरी: ' + mY(job.first.blk ? job.first.blk.s : job.first.s) + ' – ' + mY(job.first.blk ? job.first.blk.e : job.first.e) : '');
@@ -310,9 +316,9 @@ function avQA(k) {
   const lv = LV >= 2.5 ? 'प्रेम विवाह के योग प्रबल' : LV >= 1.2 ? 'प्रेम संबंध होगा, विवाह परिवार की सहमति से (लव-कम-अरेंज)' : 'अरेंज (परिवार द्वारा तय) विवाह के योग अधिक';
   add('love', '💞', 'प्रेम विवाह या अरेंज?', `<p>✅ <b>${lv}</b></p>${lr.length ? `<p class="qa-why">${lr.join('; ')}</p>` : ''}`, lv);
   /* 7 संतान */
-  const mAt = mar.first ? new Date((mar.first.blk ? mar.first.blk.s : mar.first.s).getTime() + 300 * 864e5) : 0;
+  const mW = mar.past || (age < 26 ? mar.first : null), mAt = mW ? new Date((mW.blk ? mW.blk.s : mW.s).getTime() + 300 * 864e5) : 0;   // विवाह (बीता, या कम आयु में आगे का) के बाद
   const st = santan(k), cw = pick(winFind(k, [['L5', 3], ['in5', 2], ['Jupiter', 2.5], ['L9', 1.3], ['Moon', 0.5]], { houses: [5, 9], minAge: 23, after: mAt }));
-  add('child', '👶', 'संतान कब और कितनी?', (age >= 45 ? '<p class="qa-why">आयु अनुसार — यदि संतान हो चुकी है तो बताया गया समय संतान से शुभ समाचार का है।</p>' : '') + `<p>संतान संख्या का संकेत: <b>${st.n}</b>${st.sons || st.dau ? ` — <b>${st.sons} पुत्र, ${st.dau} पुत्री</b> की प्रबलता` : ''}${st.twins ? ' • जुड़वाँ संतान का भी योग' : ''}</p><p>क्रम: ${st.seq.map(x => `${['पहली', 'दूसरी', 'तीसरी'][x.i - 1]} संतान — <b>${x.g}</b>`).join(' • ')}</p>${cw.first ? `<p>📌 संतान-प्राप्ति का प्रबल समय${mAt ? ' (विवाह के बाद)' : ''}: ${winTxt(cw.first)}</p>` : ''}<p class="qa-why">पति-पत्नी दोनों की कुंडली देखकर पुष्टि करें — दोनों में योग हो तो फल पक्का।</p>`, 'संतान: ' + st.n + ' (' + st.sons + ' पुत्र, ' + st.dau + ' पुत्री)');
+  add('child', '👶', 'संतान कब और कितनी?', (age >= 45 ? '<p class="qa-why">आयु अनुसार — यदि संतान हो चुकी है तो बताया गया समय संतान से शुभ समाचार का है।</p>' : '') + `<p>संतान संख्या का संकेत: <b>${st.n}</b>${st.sons || st.dau ? ` — <b>${st.sons} पुत्र, ${st.dau} पुत्री</b> की प्रबलता` : ''}${st.twins ? ' • जुड़वाँ संतान का भी योग' : ''}</p><p>क्रम: ${st.seq.map(x => `${['पहली', 'दूसरी', 'तीसरी'][x.i - 1]} संतान — <b>${x.g}</b>`).join(' • ')}</p>${pastL(cw)}${cw.first ? `<p>📌 संतान-प्राप्ति का ${cw.past ? 'आगे का ' : ''}प्रबल समय${mAt ? ' (विवाह के बाद)' : ''}: ${winTxt(cw.first)}</p>${cw.second ? `<p>🔁 दूसरा अवसर: ${winTxt(cw.second)}</p>` : ''}` : ''}<p class="qa-why">पति-पत्नी दोनों की कुंडली देखकर पुष्टि करें — दोनों में योग हो तो फल पक्का।</p>`, 'संतान: ' + st.n + ' (' + st.sons + ' पुत्र, ' + st.dau + ' पुत्री)');
   /* 8 धन */
   const dh = pick(winFind(k, [['L2', 2.5], ['L11', 2.5], ['in2', 1.3], ['in11', 1.3], ['Jupiter', 2], ['Venus', 1.3], ['L9', 1]], { houses: [2, 11], minAge: 18, neg: [['L12', 0.8], ['L8', 0.8]] }));
   const l2 = lordOf(k, 2), l11 = lordOf(k, 11);
@@ -445,9 +451,40 @@ function avChart(H, k, deg, note) {
 function gaugeSv(t) { const a = t > 0 ? -150 : t < 0 ? -30 : -90; return `<svg class="gau" viewBox="0 0 46 26"><path d="M4 24A19 19 0 0 1 11 9" stroke="#22c55e" stroke-width="6" fill="none"/><path d="M12 8A19 19 0 0 1 34 8" stroke="#facc15" stroke-width="6" fill="none"/><path d="M35 9A19 19 0 0 1 42 24" stroke="#ef4444" stroke-width="6" fill="none"/><line x1="23" y1="24" x2="${(23 + 15 * Math.cos(a * Math.PI / 180)).toFixed(1)}" y2="${(24 + 15 * Math.sin(a * Math.PI / 180)).toFixed(1)}" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>`; }
 function phCard(p, h, opt) {
   opt = opt || {}; const [t, ph, up] = LKX.PH[p][h - 1], dp = avOn() && DEEP_LK[p] && DEEP_LK[p][h];
-  return `<div class="avp" style="--c:${K.P[p].c}"><div class="avp-h"><b>${K.P[p].em} ${PHN(p)}</b><small>खाना ${h} • ${LKX.HOUSE[h - 1]}</small><span>${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gaugeSv(t)}</span></div>
-  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : avOn() ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
+  return `<div class="avp" style="--c:${K.P[p].c}"><div class="avp-h"><b>${K.P[p].em} ${PHN(p)}</b><small>खाना ${h} • ${LKX.HOUSE[h - 1]}${opt.lg ? ' • ' + opt.lg : ''}</small><span>${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gaugeSv(t)}</span></div>
+  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
 }
+/* 🪔 कुंडली चार्ट खंड में — एस्ट्रो विकास कुंडली विवरण (दोष/ऋण “सम्पूर्ण दोष” खंड में) */
+function avChartInfo() {
+  const { o } = AVK, sa = LKX.shubh(o), c = (t, v, cl) => `<div class="avg-c ${cl || ''}"><small>${t}</small><b>${v}</b></div>`;
+  return `<h4>📕 एस्ट्रो विकास कुंडली विवरण</h4><p class="dim">जन्म राशि: लग्न कुंडली से <b>${LKX.RASHI[o.mr]}</b>, एस्ट्रो विकास कुंडली से <b>${LKX.RASHI[o.chMr]}</b></p><div class="avg">
+   ${c('किस्मत का ग्रह', '⭐ ' + PHN(o.kismat.p))}${c('टेवा (कुंडली)', LKX.nabalig(o) ? 'नाबालिग' : 'बालिग')}
+   ${c('शुभ ग्रह', sa.s.map(PHN).join(', ') || '—', 'g')}${c('अशुभ ग्रह', sa.a.map(PHN).join(', ') || '—', 'r')}
+   ${c('गण', LKX.GAN[o.nk])}${c('योनि', LKX.YONI[o.nk])}${c('वर्ण', LKX.VARNA[o.mr])}${c('नक्षत्र', LKX.NAK[o.nk])}</div>
+   <p class="dim">टेवा = लाल किताब में जन्म-कुंडली। <b>बालिग</b> — खाना 1, 4, 7, 10 में कोई ग्रह; <b>नाबालिग</b> — ये चारों खाली (ग्रह फल देर से देते हैं)। मांगलिक, कालसर्प व ऋण “🛡️ सम्पूर्ण दोष” खंड में।</p>`;
+}
+/* 📕 भाव-वार फलादेश + लाल किताब उपाय — एक ही खंड (पहले तीन जगह था) */
+function avLKSec(k) {
+  const { o } = AVK, H = o.cha, on = avOn(), sy = LKX.soye(o), q = k.planets;
+  const order = P.slice().sort((a, b) => H[a] - H[b] || P.indexOf(a) - P.indexOf(b));
+  let b = `<div id="avbar"></div><p>आपकी <b>एस्ट्रो विकास (KP भाव-चलित)</b> कुंडली के हर खाने में बैठे ग्रह का फल और लाल किताब का अचूक उपाय — खाना 1 से 12 के क्रम में। उपाय 40–43 दिन तक बिना रुके करें।</p>`;
+  b += order.map((p, i) => phCard(p, H[p], { lg: q[p].house !== H[p] ? 'लग्न कुंडली में ' + q[p].house + 'वाँ भाव' : '', free: i < 2 })).join('') + (on ? '' : lockAV('बाकी 7 ग्रहों के उपाय व गहन फलादेश', 'पहले 2 ग्रहों के उपाय मुफ़्त • सभी उपाय सुप्रीम में'));
+  b += `<h4>😴 सोए ग्रह / सोए घर</h4><p>${sy.p.length ? 'सोए ग्रह: <b>' + sy.p.map(PHN).join(', ') + '</b> — इनका पूरा फल तब मिलता है जब इन्हें जगाया जाए (इनसे जुड़ी वस्तु का प्रयोग/दान, इनके कारक संबंधी की सेवा)।' : 'कोई ग्रह सोया नहीं — सब ग्रह जागृत।'}</p><p>${sy.h.length ? 'सोए घर: खाना <b>' + sy.h.join(', ') + '</b> — इन खानों पर किसी ग्रह की दृष्टि नहीं।' : ''}</p>`;
+  b += `<div class="finding"><b>📕 लाल किताब उपाय के नियम</b><p>उपाय दिन में (सूर्योदय से सूर्यास्त) करें, एक समय में एक ही ग्रह का, 40–43 दिन लगातार; बीच में टूटे तो फिर से शुरू करें। उपाय स्वयं या खून के रिश्ते वाला करे। ऋण के उपाय “🛡️ सम्पूर्ण दोष” खंड में।</p></div>`;
+  return b;
+}
+/* 🔁 वर्ष-दर-वर्ष — पिछले 5 (मिलान हेतु) + अगले 5 वर्ष: विंशोत्तरी + एस्ट्रो विकास दशा + वर्षफल */
+function avYearTbl(k) {
+  const { o, B } = AVK, run = LKX.ageOn(B, new Date()) + 1, ds = LKX.dashas(o, 130), rows = [];
+  for (let r = Math.max(1, run - 5); r <= Math.min(120, run + 4); r++) {
+    const st = LKX.bday(B, r - 1), en = new Date(LKX.bday(B, r).getTime() - 864e5), mid = new Date((st.getTime() + en.getTime()) / 2);
+    const md = k.dasha.list.find(d => d.start <= mid && d.end > mid), ad = md && md.antar.find(a => a.start <= mid && a.end > mid), lk = ds.find(x => r - 1 >= x.from && r - 1 < x.to);
+    const vh = lk ? LKX.varsh(o, r)[lk.p] : 0, t = lk ? LKX.PH[lk.p][vh - 1] : [0, ''];
+    rows.push(`<tr class="${r < run ? 'past' : r === run ? 'now' : ''}"><td><b>${st.getFullYear()}–${String(en.getFullYear()).slice(2)}</b><br><small>${r}वाँ साल${r < run ? ' • बीता' : r === run ? ' • चालू' : ''}</small></td><td>${md ? PHN(md.lord) + '–' + (ad ? PHN(ad.lord) : '') : '—'}</td><td>${lk ? PHN(lk.p) + ' • खाना ' + vh + ' ' + gaugeSv(t[0]) : '—'}</td><td>${esc(String(t[1] || '').split('।')[0])}।</td></tr>`);
+  }
+  return `<h4>🔁 वर्ष-दर-वर्ष — पिछले 5 और अगले 5 वर्ष</h4><p class="dim">🔙 बीते वर्षों की घटनाओं (नौकरी, विवाह, संतान, लाभ-हानि) से मिलान करें — वे सही बैठें तो कुंडली व जन्म समय सही है।</p><div class="tbl-wrap"><table class="tbl vf yy"><thead><tr><th>वर्ष</th><th>विंशोत्तरी</th><th>एस्ट्रो विकास दशा • वर्षफल</th><th>मुख्य फल</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function avVHtml() { return `<div id="avV">${avVBody()}</div>`; }
 function avSecA() {
   const { k, o } = AVK, H = o.cha, dz = LKX.doshas(o), sa = LKX.shubh(o), rn = LKX.rin(o), sy = LKX.soye(o), on = avOn();
   const c = (t, v, cl) => `<div class="avg-c ${cl || ''}"><small>${t}</small><b>${v}</b></div>`;
