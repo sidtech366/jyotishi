@@ -44,11 +44,7 @@ function initForm() {
   });
   document.addEventListener('click', e => { if (!e.target.closest('.place-wrap')) hideSug(); });
   $('#manualToggle').addEventListener('click', () => $('#manualBox').classList.toggle('open'));
-  try {
-    const s = JSON.parse(localStorage.getItem('astrovikass_last') || 'null');
-    if (s) for (const k in s) if ($('#' + k)) $('#' + k).value = s[k];
-    if (s && s.lat) $('#placeHint').textContent = `✓ ${s.place}`;
-  } catch (e) { }
+  /* कार्ड से खोलने पर फ़ॉर्म हमेशा खाली — पुरानी कुंडलियाँ 📚 सूची में हैं */
   gInit();
   $('#kForm').addEventListener('submit', onSubmit);
   /* मुख्य ऐप की "मेरी कुंडलियाँ" से खुलने पर: #kd=<विवरण> ➜ वही कुंडली फिर से बनाकर दिखाएँ */
