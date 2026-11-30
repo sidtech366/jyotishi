@@ -131,7 +131,7 @@ async function onSubmit(e) {
     const uu = { name, g: $('#gender').value, ename: $('#ename').value.trim(), dob, tob, place: $('#place').value || `${inp.lat}, ${inp.lon}`, inp };
     avPrep(k, { name, g: $('#gender').value, dob, tob, lat: inp.lat, lon: inp.lon }); AVK.args = [k, uu];
     const html = buildReport(k, uu);
-    $('#report').innerHTML = html; $('#report').classList.add('show'); kTab('info', false);
+    $('#report').innerHTML = html; $('#report').classList.add('show'); kFull(false);
     $('#loader').classList.remove('show');
     hideForm(name, dob, tob, $('#place').value);
     try {   // "पूछें" (AI सहायक) के लिए — इसी ब्राउज़र में आख़िरी कुंडली
@@ -322,26 +322,29 @@ function buildReport(k, u) {
   /* SECTION 1 */
   const keyLine = `${K.SIGN[ln]} लग्न` + strong.map(p => ` + ${K.DIG[q[p].dignity].replace(' राशि', '')} ${K.P[p].hi} (${ord(q[p].house)})`).join('');
   let s1 = `<blockquote class="quote">"${keyLine} — ${strong.length >= 2 ? 'यह ग्रह संयोग अत्यंत शुभ और शक्तिशाली है।' : 'यही आपकी कुंडली की मूल शक्ति है।'}"</blockquote>
-  <h4>${K.SIGN_ICON[ln]} ${K.SIGN[ln]} लग्न — व्यक्तित्व का आधार</h4><p>${hn} का लग्न ${K.SIGN[ln]} है जिसके स्वामी ${K.P[lagnaLord].hi} हैं। ${K.LAGNA[ln].n} लग्नेश ${K.P[lagnaLord].hi} ${ord(q[lagnaLord].house)} भाव (${K.HOUSE[q[lagnaLord].house]}) में ${K.SIGN[q[lagnaLord].sign]} राशि में ${K.DIG[q[lagnaLord].dignity]} है — इसलिए जीवन की ऊर्जा ${K.HOUSE[q[lagnaLord].house]} के क्षेत्र में सबसे अधिक लगेगी।</p>`;
+`;
   if (strong.length) s1 += `<h4>⭐ प्रमुख बलवान ग्रह</h4><div class="cards">${strong.map(p => `<div class="pc" style="--c:${K.P[p].c}"><div class="pc-h">${K.P[p].em} ${K.DIG[q[p].dignity]} ${K.P[p].hi}</div><p>${K.SIGN[q[p].sign]} राशि में ${K.P[p].hi} (${Math.floor(q[p].deg)}°), ${ord(q[p].house)} भाव में। ${K.P[p].key} के क्षेत्र में विशेष बल। ${K.LK[p][q[p].house - 1][0]}</p></div>`).join('')}</div>`;
   s1 += `<h4>📊 ग्रह शक्ति तालिका</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ग्रह</th><th>भाव</th><th>स्थिति</th><th>अवस्था</th><th>शक्ति</th></tr></thead><tbody>${P.map(p => `<tr><td>${pn(p)}</td><td>${ord(q[p].house)}${[3, 6, 10, 11].includes(q[p].house) ? ' (उपचय)' : ''}</td><td>${p === 'Rahu' || p === 'Ketu' ? 'वक्री' : K.DIG[q[p].dignity]}${q[p].combust ? ', अस्त' : ''}</td><td>${p === 'Rahu' || p === 'Ketu' ? '--' : q[p].avastha}</td><td>${starStr(stars(p, q[p]))}</td></tr>`).join('')}</tbody></table></div>`;
   const crowded = [...Array(12)].map((_, i) => i + 1).filter(hh => inHouse(k, hh).length >= 3);
-  crowded.forEach(hh => s1 += `<div class="finding"><b>⭐ CRITICAL FINDING</b><p>${ord(hh)} भाव (${K.HOUSE[hh]}) में ${inHouse(k, hh).length} ग्रह (${inHouse(k, hh).map(p => K.P[p].hi).join(' + ')}) — यह भाव आपके जीवन का केंद्र है; इसके विषयों में सबसे बड़ी घटनाएं और उपलब्धियां होंगी।</p></div>`);
+  crowded.forEach(hh => {
+    const ps = inHouse(k, hh), bv = BHAV_EVT[hh], dd = k.dasha.list.filter(d => ps.includes(d.lord) && d.end > now && d.start.getFullYear() < +String(u.dob).slice(0, 4) + 85).slice(0, 3);
+    s1 += `<div class="finding"><b>⭐ CRITICAL FINDING — ${ord(hh)} भाव (${K.HOUSE[hh]})</b><p>इस भाव में ${ps.length} ग्रह (${ps.map(p => K.P[p].hi).join(' + ')}) — यह भाव आपके जीवन का केंद्र है।</p>
+    <p><b>📌 इस भाव के विषय:</b> ${bv[0]}</p><p><b>🏆 जीवन की बड़ी घटनाएँ व उपलब्धियाँ इन्हीं क्षेत्रों में:</b> ${bv[1]}</p>
+    <p><b>🪐 ग्रहों का योगदान:</b> ${ps.map(p => `${K.P[p].em} ${K.P[p].hi} (${K.DIG[q[p].dignity]}) — ${K.P[p].key}`).join(' • ')}</p>${dd.length ? `<p><b>⏳ विशेष समय:</b> ${dd.map(d => `${K.P[d.lord].hi} महादशा (${yr(d.start)}–${yr(d.end)})`).join(', ')} — इन दशाओं में इस भाव के फल सबसे अधिक मिलेंगे।</p>` : ''}</div>`;
+  });
   h += sec(1, 'TECHNICAL FOUNDATION', 'खगोलीय एवं तकनीकी आधार', 'ग्रह शक्ति, अवस्था एवं सूक्ष्म विश्लेषण', '🔭', s1, 30);
 
-  /* SECTION 2 */
-  let s2 = `<h4>🏆 प्रमुख राजयोग एवं शुभ योग</h4>` + (Y.length ? `<div class="cards">${Y.map(y => `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p><b>निर्माण:</b> ${y.how}</p><p><b>फल:</b> ${y.f}</p>${y.tag ? `<p class="dim">${y.tag}</p>` : ''}</div>`).join('')}</div>` : '<p>कुंडली में कोई प्रमुख शास्त्रीय राजयोग नहीं बन रहा, किंतु ग्रहों की शुभ स्थिति से परिश्रम द्वारा अच्छी सफलता मिलेगी।</p>');
-  s2 += `<h4>⚠️ महत्वपूर्ण दोष एवं चुनौतियां</h4>` + (Dsh.length ? `<div class="cards">${Dsh.map(d => `<div class="dc"><div class="dc-h">${d.n}</div><p><b>स्थिति:</b> ${d.how}</p><p>${d.f}</p><p class="up"><b>उपाय:</b> ${d.u}</p></div>`).join('')}</div>` : '<p>✅ कुंडली में मांगलिक, कालसर्प या ग्रहण जैसा कोई प्रमुख दोष नहीं है।</p>');
-  s2 += `<div class="dc ss"><div class="dc-h">🪐 साढ़े साती — वर्तमान स्थिति</div><p>${ss.ph ? `इस समय शनि ${K.SIGN[ss.cur]} राशि में हैं — साढ़े साती का <b>${['', 'पहला (उदय)', 'दूसरा (चरम)', 'तीसरा (अस्त)'][ss.ph]} चरण</b> चल रहा है${ss.start ? ` (${fmt(ss.start)} से` : ''}${ss.end ? ` ${fmt(ss.end)} तक)` : ')'}। प्रभाव: व्यय वृद्धि, मानसिक दबाव, संबंधों में धैर्य की परीक्षा।` : `इस समय साढ़े साती नहीं चल रही (शनि ${K.SIGN[ss.cur]} में)। ${ss.dhaiya ? '⚠️ ' + ss.dhaiya + '। ' : ''}${ss.start ? `अगली साढ़े साती लगभग ${fmt(ss.start)} से ${ss.end ? fmt(ss.end) : ''} तक रहेगी।` : ''}`}</p><p class="up"><b>उपाय:</b> शनिवार को पीपल पर सरसों तेल का दीपक • हनुमान चालीसा • काले तिल दान</p></div>`;
-  /* भाव-वार फलादेश अब “📕 भाव-वार फलादेश एवं लाल किताब उपाय” खंड में (एस्ट्रो विकास चलित से) */
-  h += sec(2, 'YOGA & DOSHA', 'योग एवं दोष विश्लेषण', 'राजयोग, शुभ योग, दोष और साढ़ेसाती', '⚡', s2, 330);
-  try { h += sec('D', 'DOSHA VICHAR', 'सम्पूर्ण दोष विचार', 'जनन दोष (गंडमूल आदि), ग्रह दोष, लाल किताब ऋण — उपाय व शास्त्र प्रमाण सहित', '🛡️', doshSection(k, u.inp), 0).replace('data-k="sD"', 'data-k="dosh"').replace('SECTION 0D', 'SECTION ✦'); } catch (e) { console.error(e); }
+  /* SECTION 2 — योग एवं दोष (योग-दोष + सम्पूर्ण दोष एक ही खंड: ऊपर सभी योग, नीचे सभी दोष) */
+  const ssHtml = `<div class="ds-c ${ss.ph ? 'yes' : 'no'} yd-ss"><div class="ds-h"><b>🪐 साढ़े साती — वर्तमान स्थिति</b>${ss.ph ? '<span class="ds-b y">चल रही है</span>' : '<span class="ds-b n">नहीं</span>'}</div><p>${ss.ph ? `इस समय शनि ${K.SIGN[ss.cur]} राशि में हैं — साढ़े साती का <b>${['', 'पहला (उदय)', 'दूसरा (चरम)', 'तीसरा (अस्त)'][ss.ph]} चरण</b> चल रहा है${ss.start ? ` (${fmt(ss.start)} से` : ''}${ss.end ? ` ${fmt(ss.end)} तक)` : ')'}। प्रभाव: व्यय वृद्धि, मानसिक दबाव, संबंधों में धैर्य की परीक्षा।` : `इस समय साढ़े साती नहीं चल रही (शनि ${K.SIGN[ss.cur]} में)। ${ss.dhaiya ? '⚠️ ' + ss.dhaiya + '। ' : ''}${ss.start ? `अगली साढ़े साती लगभग ${fmt(ss.start)} से ${ss.end ? fmt(ss.end) : ''} तक रहेगी।` : ''}`}</p>`;
+  let s2 = ''; try { s2 = yogDoshSec(k, u.inp, Y, ssHtml, !!ss.ph); } catch (e) { console.error(e); }
+  h += sec(2, 'YOGA & DOSHA', 'योग एवं दोष विश्लेषण', 'सभी शुभ योग व राजयोग, फिर सभी दोष, लाल किताब ऋण और साढ़ेसाती', '⚡', s2, 330);
   try { h += sec('R', 'RATNA & ISHTA', 'रत्न परामर्श एवं इष्ट देव', 'कौन सा रत्न, कितनी रत्ती, किस धातु व उंगली में, कब और कैसे धारण करें', '💎', ratnaSection(k), 160).replace('data-k="sR"', 'data-k="ratna"').replace('SECTION 0R', 'SECTION ✦'); } catch (e) { console.error(e); }
 
   /* SECTION 3 */
   const L = K.LAGNA[ln];
   let s3 = `<blockquote class="quote">"${K.SIGN[ln]} लग्न + ${nak[0]} नक्षत्र + ${K.P[nak[1]].hi} नक्षत्र स्वामी — ${nak[2]}"</blockquote>
-  <h4>👤 मुख्य व्यक्तित्व लक्षण</h4><p>${L.n} चंद्रमा ${K.SIGN[ms]} राशि में होने से ${K.RASHI[ms]} ${nak[0]} नक्षत्र के प्रभाव से आप ${nak[2]}</p>
+  <h4>${K.SIGN_ICON[ln]} ${K.SIGN[ln]} लग्न — व्यक्तित्व का आधार</h4><p>${hn} का लग्न ${K.SIGN[ln]} है जिसके स्वामी ${K.P[lagnaLord].hi} हैं। ${L.n} चंद्रमा ${K.SIGN[ms]} राशि में होने से ${K.RASHI[ms]} ${nak[0]} नक्षत्र के प्रभाव से आप ${nak[2]}</p>
+  <p>लग्नेश ${K.P[lagnaLord].hi} ${ord(q[lagnaLord].house)} भाव (${K.HOUSE[q[lagnaLord].house]}) में ${K.SIGN[q[lagnaLord].sign]} राशि में ${K.DIG[q[lagnaLord].dignity]} है — इसलिए जीवन की ऊर्जा ${K.HOUSE[q[lagnaLord].house]} के क्षेत्र में सबसे अधिक लगेगी।</p>
   <div class="two"><div class="good"><b>सकारात्मक गुण</b><ul>${L.plus.map(x => `<li>🔱 ${x}</li>`).join('')}<li>🔱 ${K.P[q.Moon.sign === ms ? nak[1] : nak[1]].key} में स्वाभाविक रुचि</li></ul></div><div class="bad"><b>चुनौतियां</b><ul>${L.minus.map(x => `<li>🔱 ${x}</li>`).join('')}${weak.slice(0, 2).map(p => `<li>🔱 ${K.P[p].hi} कमजोर — ${AVOID[p]} से बचें</li>`).join('')}</ul></div></div>
   <h4>🧍 शारीरिक बनावट</h4><p>${L.body} ${inHouse(k, 1).length ? 'लग्न में ' + inHouse(k, 1).map(p => K.P[p].hi).join(', ') + ' होने से व्यक्तित्व पर इनका गहरा प्रभाव।' : ''}</p>`;
   h += sec(3, 'PERSONAL DNA', 'व्यक्तिगत DNA एवं स्वरूप', 'व्यक्तित्व, शारीरिक बनावट, आंतरिक ऊर्जा', '🧬', s3, 260);
@@ -409,7 +412,7 @@ function buildReport(k, u) {
 
   const share = `${u.name} की कुंडली: ${K.SIGN[ln]} लग्न, ${K.SIGN[ms]} राशि, ${nak[0]} नक्षत्र, ${K.P[curMaha.lord].hi} महादशा। Astro Vikass • ☎ 7069492135`;  /* वेबसाइट URL अभी नहीं दिखाना (डोमेन तय होने पर जोड़ें) */
   h += `<div class="kpager" id="kpager"></div>`;
-  h += `<div class="actions"><button class="btn" onclick="doPrint()">📄 PDF डाउनलोड</button><a class="btn wa" href="https://api.whatsapp.com/send?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">💬 WhatsApp पर शेयर</a><a class="btn ask" href="../tools/puchhe.html?k=1">🙏 सिद्धांत से पूछें</a><button class="btn ghost" onclick="showForm()">🔄 नई कुंडली</button></div>
+  h += `<div class="actions"><button class="btn sup-only" onclick="doPrint()">📄 PDF डाउनलोड</button><a class="btn wa sup-only" href="https://api.whatsapp.com/send?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">💬 WhatsApp पर शेयर</a><a class="btn ask" href="../tools/puchhe.html?k=1">🙏 सिद्धांत से पूछें</a><button class="btn ghost" onclick="showForm()">🔄 नई कुंडली</button></div>
   <div class="r-consult"><b>अपनी कुंडली पर विस्तृत परामर्श चाहिए?</b><p>विवाह मिलान, करियर, व्यापार या किसी समस्या के समाधान के लिए Astro Vikass से संपर्क करें — ☎ 7069492135</p><div class="btns"><a class="cta" href="tel:+917069492135" target="_blank">☎ कॉल करें</a><a class="cta wa" href="https://api.whatsapp.com/send?phone=917069492135&text=${encodeURIComponent(`नमस्ते, मेरी कुंडली (${u.name}, ${u.dob}, ${u.tob}, ${u.place}) पर परामर्श चाहिए`)}" target="_blank" rel="noopener">WhatsApp करें</a></div></div>
   <div class="r-foot"><div class="r-rule"><i></i><span>✦</span><i></i></div><div class="rf-g">
     <div class="rf-b"><div class="r-logo"><div class="mark"><span>✦</span></div><div><b>ASTRO VIKASS</b><small>लाल किताब • वैदिक ज्योतिष</small></div></div><p>ग्रहों की सटीक गणना और लाल किताब के अनुभव पर आधारित व्यक्तिगत रिपोर्ट।</p></div>
@@ -431,7 +434,21 @@ function showForm() {
   $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#form"]'); if (a && document.querySelector('.hero.formhidden')) { e.preventDefault(); showForm(); } });
-const TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग-दोष'], ['dosh', '🛡️', 'सम्पूर्ण दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
+/* भाव के विषय + उस भाव से जुड़ी बड़ी घटनाएँ (CRITICAL FINDING में) */
+const BHAV_EVT = [null,
+  ['स्वास्थ्य, रूप-रंग, आत्मविश्वास, स्वभाव और समाज में पहचान', 'अपने दम पर बनी पहचान, नेतृत्व के अवसर, व्यक्तित्व में बड़ा निखार और जीवन की दिशा बदलने वाले निर्णय'],
+  ['धन-संचय, वाणी, कुटुंब-परिवार, खान-पान, बैंक-बचत', 'धन-संपत्ति का बड़ा संचय, परिवार में शुभ कार्य, वाणी से कमाई (शिक्षण, परामर्श, वक्ता) और पैतृक धन'],
+  ['साहस, भाई-बहन, छोटी यात्राएँ, लेखन, मीडिया-संचार', 'अपने पराक्रम से बड़ी सफलता, भाई-बहनों से जुड़ी घटनाएँ, लेखन/मीडिया/मार्केटिंग में नाम और साहसिक फैसलों से लाभ'],
+  ['माता, घर, वाहन, ज़मीन-जायदाद, मन की शांति', 'मकान-भूमि-वाहन की प्राप्ति, नया घर या स्थान-परिवर्तन, माता से जुड़ी बड़ी घटनाएँ और शिक्षा की डिग्री'],
+  ['संतान, विद्या, प्रेम, बुद्धि, मंत्र-साधना', 'संतान सुख, उच्च शिक्षा, प्रेम-संबंध, रचनात्मक कार्यों में पहचान और शेयर-निवेश से लाभ-हानि'],
+  ['रोग, शत्रु, ऋण, नौकरी, प्रतियोगिता, मुकदमे', 'प्रतियोगी परीक्षा व मुकदमे में जीत, संघर्ष से नौकरी में उन्नति, शत्रुओं पर विजय, ऋण लेना-चुकाना और स्वास्थ्य संबंधी घटनाएँ'],
+  ['विवाह, जीवनसाथी, साझेदारी, व्यापार, जनसंपर्क', 'विवाह व जीवनसाथी से जुड़ी बड़ी घटनाएँ, साझेदारी में व्यापार और जनता से जुड़े कार्यों में सफलता'],
+  ['आयु, अचानक घटनाएँ, गुप्त विद्या, ससुराल, बीमा-विरासत', 'अचानक लाभ या हानि, विरासत/बीमा का धन, जीवन में आकस्मिक मोड़ और ज्योतिष-तंत्र जैसी गुप्त विद्या में रुचि'],
+  ['भाग्य, धर्म, पिता, गुरु, लंबी यात्राएँ, उच्च शिक्षा', 'भाग्योदय, तीर्थ व विदेश यात्रा, गुरु-पिता से बड़ा सहयोग और धर्म-कार्य व उच्च शिक्षा में यश'],
+  ['करियर, नौकरी-व्यवसाय, पद-प्रतिष्ठा, पिता, सरकार', 'नौकरी में ऊँचा पद/प्रमोशन, अपना व्यवसाय, सरकार या बड़े संस्थान से जुड़ाव और कार्यक्षेत्र में मान-सम्मान'],
+  ['आय, लाभ, मित्र, बड़े भाई-बहन, इच्छापूर्ति', 'आय के कई स्रोत, बड़ा आर्थिक लाभ, प्रभावशाली मित्र-मंडली और लंबे समय की इच्छाएँ पूरी होना'],
+  ['व्यय, विदेश, शयन-सुख, मोक्ष, अस्पताल, दान', 'विदेश यात्रा या विदेश में बसना, बड़े खर्च/निवेश, आध्यात्मिक साधना और दूर स्थान से लाभ']];
+const TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग एवं दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
 function kTab(key, scroll) {
   const r = document.getElementById('report'); if (!r) return;
   r.classList.add('tabbed');
@@ -442,12 +459,12 @@ function kTab(key, scroll) {
   if (pg) pg.innerHTML = `${pv ? `<button type="button" onclick="kTab('${pv[0]}',1)">‹ ${pv[1]} ${pv[2]}</button>` : `<button type="button" class="full" onclick="kFull()">📖 पूरी रिपोर्ट</button>`}<button type="button" class="mid" onclick="kTab('${key}',1)">${i + 1}/${TOC.length}</button>${nx ? `<button type="button" onclick="kTab('${nx[0]}',1)">${nx[1]} ${nx[2]} ›</button>` : '<span></span>'}`;
   if (scroll !== false) { const t = document.getElementById('ktoc'); if (t && scroll) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
-function kFull() {   // सभी खंड एक साथ — पहले जैसी लगातार रिपोर्ट
+function kFull(scroll) {   // सभी खंड एक साथ (डिफ़ॉल्ट — PDF जैसी पूरी रिपोर्ट) — पहले जैसी लगातार रिपोर्ट
   const r = document.getElementById('report'); if (!r) return;
   r.classList.remove('tabbed'); r.querySelectorAll('#ktoc button').forEach(b => b.classList.remove('on'));
   const pg = document.getElementById('kpager');
   if (pg) { pg.innerHTML = `<button type="button" class="full" onclick="kTab('${TOC[0][0]}',1)">📑 पेज-वार देखें</button><span></span>`; }
-  const t = document.getElementById('ktoc'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const t = document.getElementById('ktoc'); if (t && scroll !== false) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function doPrint() { avPdf(); }
 document.addEventListener('DOMContentLoaded', initForm);

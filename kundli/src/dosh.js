@@ -164,3 +164,32 @@ function doshSection(k, inp) {
     + grp('🍼 जन्मकालीन (जनन) दोष', J) + grp('🪐 ग्रह दोष एवं अशुभ योग', G) + grp('📕 लाल किताब ऋण', L)
     + `<p class="note">⚖️ दोष का अर्थ "डर" नहीं — यह सावधानी और उपाय का संकेत है। अधिकांश दोष अन्य शुभ योगों से कट जाते हैं। शान्ति-अनुष्ठान योग्य आचार्य से कराएँ।</p>`;
 }
+
+/* ⚡ योग एवं दोष — एक ही खंड: ऊपर सभी योग, नीचे सभी दोष।
+   सुप्रीम: सब कुछ पूरा (फल, उपाय, शास्त्र प्रमाण)। फ्री/प्रीमियम: नाम + शुरुआती कुछ शब्द, केवल 1 उपाय। */
+function yogDoshSec(k, inp, Y, ssHtml, ssOn) {
+  const on = typeof avOn === 'function' && avOn(), D = doshAll(k, inp), has = l => l.filter(d => d.st === 'yes' || d.st === 'mild');
+  const J = has(D.J), G = has(D.G), L = has(D.L), nD = J.length + G.length + L.length + (ssOn ? 1 : 0);
+  const plain = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const tz = (s, n) => { const w = plain(s).split(' '); return w.length <= (n || 9) ? w.join(' ') : w.slice(0, n || 9).join(' ') + '…'; };
+  const lockLn = '<p class="yd-lk">🔒 पूरा फल, उपाय व शास्त्र-प्रमाण — <b>सुप्रीम</b> में</p>';
+  let freeUp = !on;   // फ्री/प्रीमियम को केवल पहला 1 उपाय
+  const upLine = (u, lbl) => { if (!u) return ''; if (on) return `<p class="up"><b>${lbl || 'उपाय / शान्ति'}:</b> ${u}</p>`; if (freeUp) { freeUp = false; return `<p class="up"><b>🎁 मुफ़्त उपाय:</b> ${u}</p>`; } return ''; };
+  const badge = st => st === 'yes' ? '<span class="ds-b y">⚠️ दोष है</span>' : '<span class="ds-b m">🟡 आंशिक / शमित</span>';
+  const dCard = d => on
+    ? `<div class="ds-c ${d.st}"><div class="ds-h"><b>${d.n}</b>${badge(d.st)}</div><p><b>स्थिति:</b> ${d.how}</p>${d.f ? `<p>${d.f}</p>` : ''}${upLine(d.u)}${d.sh ? `<p class="dim">🔸 ${d.sh}</p>` : ''}${d.pr ? `<p class="ds-pr">📜 ${d.pr.join(' • ')}</p>` : ''}</div>`
+    : (() => { const u = upLine(d.u); return `<div class="ds-c ${d.st}"><div class="ds-h"><b>${d.n}</b>${badge(d.st)}</div><p>${tz(d.how + (d.f ? '। ' + d.f : ''))}</p>${u}${u ? '' : lockLn}</div>`; })();
+  const yCard = y => on
+    ? `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p><b>निर्माण:</b> ${y.how}</p><p><b>फल:</b> ${y.f}</p>${y.tag ? `<p class="dim">${y.tag}</p>` : ''}</div>`
+    : `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p>${tz(y.f)}</p>${lockLn}</div>`;
+  const grp = (t, list) => list.length ? `<h5 class="yd-g">${t}</h5><div class="ds-g">${list.map(dCard).join('')}</div>` : '';
+  let b = `<div class="yd-sum"><span class="g">🏆 ${Y.length} शुभ योग</span><span class="r">⚠️ ${nD} दोष</span></div>`;
+  b += `<h4>🏆 शुभ योग एवं राजयोग</h4>` + (Y.length ? `<div class="cards">${Y.map(yCard).join('')}</div>` : '<p>कुंडली में कोई प्रमुख शास्त्रीय राजयोग नहीं बन रहा, किंतु ग्रहों की शुभ स्थिति से परिश्रम द्वारा अच्छी सफलता मिलेगी।</p>');
+  b += `<h4>⚠️ दोष एवं चुनौतियाँ</h4>`;
+  if (!J.length && !G.length && !L.length) b += `<div class="ds-sum">✅ इस कुंडली में कोई प्रमुख दोष नहीं है।</div>`;
+  b += grp('🪐 ग्रह दोष एवं अशुभ योग', G) + grp('🍼 जन्मकालीन (जनन) दोष', J) + grp('📕 लाल किताब ऋण', L);
+  b += `<div class="ds-g yd-ssw">${ssHtml}${ssOn ? upLine('शनिवार को पीपल पर सरसों तेल का दीपक • हनुमान चालीसा • काले तिल दान', 'उपाय') : ''}</div></div>`;
+  if (!on) b += (typeof lockAV === 'function' ? lockAV('सभी योग-दोषों का पूरा फल, उपाय व शास्त्र-प्रमाण', 'अभी 1 उपाय मुफ़्त • बाकी सभी उपाय सुप्रीम पैक में') : '');
+  b += `<p class="note">⚖️ दोष का अर्थ "डर" नहीं — यह सावधानी और उपाय का संकेत है। अधिकांश दोष अन्य शुभ योगों से कट जाते हैं। शान्ति-अनुष्ठान योग्य आचार्य से कराएँ।</p>`;
+  return b;
+}

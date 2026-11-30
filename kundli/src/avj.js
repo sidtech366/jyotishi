@@ -41,7 +41,7 @@ window.addEventListener('message', e => {
   if (r.bdErr) { kModal({ ic: '🚫', t: 'अपनी कुंडली नहीं बदली', html: esc(r.bdErr), okTxt: 'ठीक है', cancel: false }); return; }
   if (r.key && AVK && r.key !== AVK.key) return;
   const was = AVS.unlocked;
-  AVS.sup = !!r.sup; AVS.unl = !!r.unl; AVS.credits = r.credits == null ? null : r.credits; AVS.own = !!r.own; AVS.unlocked = !!r.unlocked;
+  AVS.sup = !!r.sup; document.documentElement.classList.toggle('av-sup', AVS.sup); AVS.unl = !!r.unl; AVS.credits = r.credits == null ? null : r.credits; AVS.own = !!r.own; AVS.unlocked = !!r.unlocked;
   if (r.edited) toast('✏️ एडिट की गई कुंडली पूरी खुली — कोई क्रेडिट नहीं लगा'); else if (r.used) toast(AVS.own ? '👑 आपकी अपनी कुंडली — सुप्रीम में खुली' : '👑 पूरी कुंडली खुल गई' + (AVS.credits != null ? ' • शेष क्रेडिट ' + AVS.credits : ''));
   if (r.saved) toast('⭐ आपकी जन्म-कुंडली खाते में सेव हो गई');
   if (was !== AVS.unlocked || r.used) avRerender(); else avBar();
@@ -471,7 +471,7 @@ function avLKSec(k) {
   const { o } = AVK, H = o.cha, on = avOn(), sy = LKX.soye(o), q = k.planets;
   const order = P.slice().sort((a, b) => H[a] - H[b] || P.indexOf(a) - P.indexOf(b));
   let b = `<div id="avbar"></div><p>आपकी <b>एस्ट्रो विकास (KP भाव-चलित)</b> कुंडली के हर खाने में बैठे ग्रह का फल और लाल किताब का अचूक उपाय — खाना 1 से 12 के क्रम में। उपाय 40–43 दिन तक बिना रुके करें।</p>`;
-  b += order.map((p, i) => phCard(p, H[p], { lg: q[p].house !== H[p] ? 'लग्न कुंडली में ' + q[p].house + 'वाँ भाव' : '', free: i < 2 })).join('') + (on ? '' : lockAV('बाकी 7 ग्रहों के उपाय व गहन फलादेश', 'पहले 2 ग्रहों के उपाय मुफ़्त • सभी उपाय सुप्रीम में'));
+  b += order.map((p, i) => phCard(p, H[p], { lg: q[p].house !== H[p] ? 'लग्न कुंडली में ' + q[p].house + 'वाँ भाव' : '', free: i < 1 })).join('') + (on ? '' : lockAV('बाकी 8 ग्रहों के उपाय व गहन फलादेश', 'पहले ग्रह का 1 उपाय मुफ़्त • सभी उपाय सुप्रीम में'));
   b += `<h4>😴 सोए ग्रह / सोए घर</h4><p>${sy.p.length ? 'सोए ग्रह: <b>' + sy.p.map(PHN).join(', ') + '</b> — इनका पूरा फल तब मिलता है जब इन्हें जगाया जाए (इनसे जुड़ी वस्तु का प्रयोग/दान, इनके कारक संबंधी की सेवा)।' : 'कोई ग्रह सोया नहीं — सब ग्रह जागृत।'}</p><p>${sy.h.length ? 'सोए घर: खाना <b>' + sy.h.join(', ') + '</b> — इन खानों पर किसी ग्रह की दृष्टि नहीं।' : ''}</p>`;
   b += `<div class="finding"><b>📕 लाल किताब उपाय के नियम</b><p>उपाय दिन में (सूर्योदय से सूर्यास्त) करें, एक समय में एक ही ग्रह का, 40–43 दिन लगातार; बीच में टूटे तो फिर से शुरू करें। उपाय स्वयं या खून के रिश्ते वाला करे। ऋण के उपाय “🛡️ सम्पूर्ण दोष” खंड में।</p></div>`;
   return b;
@@ -583,6 +583,7 @@ async function deliverPdf(f) {
 }
 async function avPdf() {
   const r = document.getElementById('report'); if (!r || !AVK) return;
+  if (!AVS.sup) { kModal({ ic: '👑', t: 'PDF केवल सुप्रीम में', html: 'कुंडली की PDF डाउनलोड व शेयर सुविधा सुप्रीम पैक में मिलती है।', okTxt: 'ठीक है', cancel: false }); return; }
   const prog = document.createElement('div'); prog.className = 'avm on'; prog.innerHTML = '<div class="avm-b"><div class="avm-ic spinr">✦</div><h3>PDF बन रही है…</h3><div class="avm-t" id="pdfP">तैयारी</div></div>'; document.body.appendChild(prog);
   const set = t => { const e = document.getElementById('pdfP'); if (e) e.textContent = t; };
   try {
@@ -710,5 +711,5 @@ async function avAfter(save) {
 }
 function avRerender() {
   if (!AVK || !AVK.args) return; const r = document.getElementById('report'), cur = (r.querySelector('#ktoc button.on') || {}).dataset, sy = window.scrollY;
-  r.innerHTML = buildReport(...AVK.args); if (r.classList.contains('tabbed') || cur) kTab(cur && cur.k ? cur.k : 'info', false); else kFull(); avBar(); window.scrollTo(0, sy);
+  r.innerHTML = buildReport(...AVK.args); if (r.classList.contains('tabbed')) kTab(cur && cur.k ? cur.k : 'info', false); else kFull(false); avBar(); window.scrollTo(0, sy);
 }
