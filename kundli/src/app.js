@@ -296,21 +296,23 @@ function buildReport(k, u) {
   <div class="chips"><span class="chip c1">${K.SIGN_ICON[ln]} ${K.SIGN[ln]} लग्न</span><span class="chip c2">🌙 ${K.SIGN[ms]} राशि</span><span class="chip c3">✨ ${nak[0]} नक्षत्र</span><span class="chip c4">🪐 ${K.P[curMaha.lord].hi} महादशा</span></div></div>`;
   h += `<div class="ktoc" id="ktoc"><div class="ktoc-h"><b>📑 रिपोर्ट के खंड</b><small>जो देखना हो उस पर टैप करें</small></div><div class="ktoc-g">${TOC.map(([kk, ic, t], i) => `<button type="button" data-k="${kk}"${i ? '' : ' class="on"'} onclick="kTab('${kk}')"><i>${ic}</i><span>${t}</span></button>`).join('')}</div></div>`;
 
-  /* जन्म विवरण */
-  const cell = (a, b, c) => `<div class="info" style="--c:${c}"><small>${a}</small><b>${b}</b></div>`;
-  h += `<section class="sec" data-k="info" style="--h:40"><h3 class="ct">📋 जन्म विवरण एवं ग्रह स्थिति</h3><div class="grid-info">
+  /* 🪔 कुंडली चार्ट + 📋 जन्म विवरण (एक ही खंड — पहला) */
+  const cell = (a, b, c, cl) => `<div class="info" style="--c:${c}"><small>${a}</small><b${cl ? ` class="${cl}"` : ''}>${b}</b></div>`;
+  let av = { mid: '', end: '', note: '' }; try { av = avInfoCells(cell, nak[0]); } catch (e) { console.error(e); }
+  h += `<section class="sec" data-k="info" style="--h:300"><div class="charts"><div><h3 class="ct">🪔 लग्न कुंडली</h3>${chartSVG(k, 'lagna')}</div><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(AVK.o.cha, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div></div>
+  <h3 class="ct jv-h">📋 जन्म विवरण</h3><div class="grid-info">
   ${cell('लग्न', `${K.SIGN[ln]} (${K.SIGN_EN[ln]}) ${Math.floor(k.lagnaDeg)}°`, '#ff9a3c')}${cell('लग्न स्वामी', K.P[lagnaLord].em + ' ' + K.P[lagnaLord].hi, '#ff6a3c')}
   ${cell('जन्म राशि • नामाक्षर', `${K.SIGN[ms]} (${K.SIGN_EN[ms]})<span class="nmak">${rashiAk(ms).join(', ')}</span><span class="nmak j">जन्म अक्षर: <b>${NAMAK[q.Moon.nak][q.Moon.pada - 1]}</b></span>`, '#4fc3ff')}${cell('राशि स्वामी', K.P[rashiLord].em + ' ' + K.P[rashiLord].hi, '#4f8bff')}
   ${cell('जन्म नक्षत्र', `${nak[0]} – चरण ${q.Moon.pada}`, '#c06bff')}${cell('नक्षत्र स्वामी', K.P[nak[1]].em + ' ' + K.P[nak[1]].hi, '#9b6bff')}
+  ${av.mid}
   ${cell('वर्तमान महादशा', `${K.P[curMaha.lord].hi} (${yr(curMaha.start)}–${yr(curMaha.end)})`, '#ff4fa3')}${cell('अंतर्दशा', `${K.P[curAntar.lord].hi} (${fmt(curAntar.end)} तक)`, '#ff4f78')}
   ${cell('मूलांक / भाग्यांक', `${mulank} / ${bhagyank}`, '#ffc400')}${cell('शुभ अंक', ML.lucky, '#ffb000')}
   ${cell('भाग्यशाली दिन', days, '#1fd17a')}${cell('शुभ रत्न', K.P[lagnaLord].gem, '#17c3a5')}
   ${cell('इष्ट देव', ISHTA[lagnaLord], '#ff8a00')}${cell('पाया', paya, '#c08b5c')}
-  </div>${(() => { try { return avChartInfo(); } catch (e) { return ''; } })()}</section>`;
+  ${av.end}
+  </div>${av.note}</section>`;
 
   try { h += avSecQ(); } catch (e) { console.error(e); }
-  /* चार्ट */
-  h += `<section class="sec" data-k="chart" style="--h:300"><div class="charts"><div><h3 class="ct">🪔 लग्न कुंडली</h3>${chartSVG(k, 'lagna')}</div><div><h3 class="ct">📕 एस्ट्रो विकास कुंडली</h3>${avChart(AVK.o.cha, k, true, 'ग्रह = KP भाव-चलित (एस्ट्रो विकास भाव) • खानों के अंक = राशि')}</div></div></section>`;
 
   /* ग्रह तालिका */
   h += `<section class="sec" data-k="graha" style="--h:200"><h3 class="ct">🪐 ग्रह स्पष्ट</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ग्रह</th><th>राशि</th><th>अंश</th><th>भाव</th><th>नक्षत्र</th><th>स्थिति</th></tr></thead><tbody>
@@ -429,7 +431,7 @@ function showForm() {
   $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#form"]'); if (a && document.querySelector('.hero.formhidden')) { e.preventDefault(); showForm(); } });
-const TOC = [['info', '📋', 'जन्म विवरण'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['chart', '🪔', 'कुंडली चार्ट'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग-दोष'], ['dosh', '🛡️', 'सम्पूर्ण दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
+const TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग-दोष'], ['dosh', '🛡️', 'सम्पूर्ण दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
 function kTab(key, scroll) {
   const r = document.getElementById('report'); if (!r) return;
   r.classList.add('tabbed');

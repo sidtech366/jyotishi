@@ -454,16 +454,17 @@ function phCard(p, h, opt) {
   return `<div class="avp" style="--c:${K.P[p].c}"><div class="avp-h"><b>${K.P[p].em} ${PHN(p)}</b><small>खाना ${h} • ${LKX.HOUSE[h - 1]}${opt.lg ? ' • ' + opt.lg : ''}</small><span>${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gaugeSv(t)}</span></div>
   <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
 }
-/* 🪔 कुंडली चार्ट खंड में — एस्ट्रो विकास कुंडली विवरण (दोष/ऋण “सम्पूर्ण दोष” खंड में) */
-function avChartInfo() {   // 📋 जन्म विवरण खंड में — एस्ट्रो विकास कुंडली विवरण (पूरा)
-  const { o } = AVK, sa = LKX.shubh(o), dz = LKX.doshas(o), rn = LKX.rin(o), c = (t, v, cl) => `<div class="avg-c ${cl || ''}"><small>${t}</small><b>${v}</b></div>`;
-  return `<h4>📕 एस्ट्रो विकास कुंडली विवरण</h4><p class="dim">जन्म राशि: लग्न कुंडली से <b>${LKX.RASHI[o.mr]}</b>, एस्ट्रो विकास कुंडली से <b>${LKX.RASHI[o.chMr]}</b></p><div class="avg">
-   ${c('शुभ ग्रह', sa.s.map(PHN).join(', ') || '—', 'g')}${c('अशुभ ग्रह', sa.a.map(PHN).join(', ') || '—', 'r')}
-   ${c('किस्मत का ग्रह', '⭐ ' + PHN(o.kismat.p))}${c('कुंडली की ताकत', PHN(o.kismat.p))}
-   ${c('मांगलिक दोष', dz.manglik ? 'हाँ' : 'नहीं', dz.manglik ? 'r' : 'g')}${c('कालसर्प दोष', dz.kalsarp ? 'हाँ' : 'नहीं', dz.kalsarp ? 'r' : 'g')}
-   ${c('पितृ ऋण', rn.some(r => r.nm === 'पितृ ऋण') ? 'हाँ' : 'नहीं')}${c('टेवा (कुंडली)', LKX.nabalig(o) ? 'नाबालिग' : 'बालिग')}
-   ${c('गण', LKX.GAN[o.nk])}${c('योनि', LKX.YONI[o.nk])}${c('वर्ण', LKX.VARNA[o.mr])}${c('नक्षत्र', LKX.NAK[o.nk])}</div>
-   <p class="dim">टेवा = लाल किताब में जन्म-कुंडली। <b>बालिग</b> — खाना 1, 4, 7, 10 में कोई ग्रह; <b>नाबालिग</b> — ये चारों खाली (ग्रह फल देर से देते हैं)।</p>`;
+/* 📋 जन्म विवरण (चार्ट के नीचे) — एस्ट्रो विकास कुंडली विवरण उसी ग्रिड में मिला हुआ */
+function avInfoCells(cell, vNak) {
+  const { o } = AVK, sa = LKX.shubh(o), dz = LKX.doshas(o), rn = LKX.rin(o), lk = LKX.nabalig(o), pr = rn.some(r => r.nm === 'पितृ ऋण');
+  const mid = cell('एस्ट्रो विकास जन्म राशि', LKX.RASHI[o.chMr], '#8b2fd3')
+    + (LKX.NAK[o.nk] && LKX.NAK[o.nk] !== vNak ? cell('नक्षत्र (एस्ट्रो विकास)', LKX.NAK[o.nk], '#a855f7') : '')
+    + cell('गण', LKX.GAN[o.nk], '#e11d48') + cell('योनि', LKX.YONI[o.nk], '#f97316') + cell('वर्ण', LKX.VARNA[o.mr], '#0ea5e9');
+  const end = cell('शुभ ग्रह', sa.s.map(PHN).join(', ') || '—', '#16a34a', 'g') + cell('अशुभ ग्रह', sa.a.map(PHN).join(', ') || '—', '#dc2626', 'r')
+    + cell('किस्मत का ग्रह', '⭐ ' + PHN(o.kismat.p), '#eab308') + cell('कुंडली की ताकत', PHN(o.kismat.p), '#ca8a04')
+    + cell('मांगलिक दोष', dz.manglik ? 'हाँ' : 'नहीं', '#b91c1c', dz.manglik ? 'r' : 'g') + cell('कालसर्प दोष', dz.kalsarp ? 'हाँ' : 'नहीं', '#7c3aed', dz.kalsarp ? 'r' : 'g')
+    + cell('पितृ ऋण', pr ? 'हाँ' : 'नहीं', '#92400e', pr ? 'r' : 'g') + cell('टेवा (कुंडली)', lk ? 'नाबालिग' : 'बालिग', '#6b1418');
+  return { mid, end, note: `<p class="dim jv-n">टेवा = लाल किताब में जन्म-कुंडली। <b>बालिग</b> — खाना 1, 4, 7, 10 में कोई ग्रह; <b>नाबालिग</b> — ये चारों खाली (ग्रह फल देर से देते हैं)।</p>` };
 }
 /* 📕 भाव-वार फलादेश + लाल किताब उपाय — एक ही खंड (पहले तीन जगह था) */
 function avLKSec(k) {
