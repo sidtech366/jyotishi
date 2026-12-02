@@ -17,7 +17,7 @@
 .bal{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin:2px 3px 0 0}.bal.g{background:#e3f6ea;color:#1d7d4b}.bal.m{background:#fff3d6;color:#a86b00}.bal.b{background:#fde4e1;color:#b83227}
 .mrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff;cursor:pointer}.mrow.sel{border:2px solid #e0a526;background:#fff8e1}
 .mrow .dt{flex:none;width:58px;text-align:center;border-radius:10px;background:#6b1418;color:#fff;padding:5px 0;line-height:1.15}.mrow .dt b{display:block;font-size:22px}.mrow .dt small{font-size:11px}
-.mrow .x{flex:1;min-width:0;font-size:13px}.mrow .x b{color:var(--mar);font-size:14.5px}.gr{float:right;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}.gr.u{background:#e3f6ea;color:#1d7d4b}.gr.mm{background:#fff3d6;color:#a86b00}.gr.ss{background:#f1ece4;color:#8a7a66}
+.mrow .x{flex:1;min-width:0;font-size:13px}.mrow .x b{color:var(--mar);font-size:14.5px}.gr{float:right;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}.gr.u{background:#e3f6ea;color:#1d7d4b}.gr.mm{background:#fff3d6;color:#a86b00}.gr.ss{background:#f1ece4;color:#8a7a66}.gr.no{background:#b83227;color:#fff}.mrow.bad{background:#fdecea!important;border:1.5px solid #e08a7d!important}.mrow.bad .dt{background:#b83227}.mrow.bad .dt b,.mrow.bad .dt small{color:#fff!important}.mrow.bad .x>b{color:#7d1f16!important}.mrow.nb{cursor:default}.mrow.bad.sel{border:2px solid #b83227}.why{margin-top:5px;color:#9b1c12;font-weight:700;font-size:12.5px;line-height:1.5}
 .mh{margin:14px 0 4px;font-weight:800;color:var(--mar)}
 .rs{display:grid;grid-template-columns:1.3fr 1fr .8fr auto;gap:6px;align-items:center;margin:6px 0}.rs input{padding:8px 9px!important;font-size:14px!important}.rs button{border:0;background:none;font-size:18px;cursor:pointer;color:#b83227}
 @media(max-width:480px){.rs{grid-template-columns:1fr 1fr}.rs input:first-child{grid-column:1/3}}
@@ -218,30 +218,49 @@ const SUNOK = [0, 1, 2, 7, 9, 10];                               // सूर्
 const sep = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const tithiOk = t => { const kr = t > 15, p = kr ? t - 15 : t; if (t === 30) return false; return kr ? [1, 2, 3, 5, 7, 10].includes(p) : [2, 3, 5, 7, 10, 11, 12, 13, 15].includes(p); };
 const vishti = k => k >= 2 && k <= 57 && (k - 2) % 7 === 6;
+const PAPI = { Mars: 'मंगल', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
 function nightScan(s, L, B, G) {
   const [y, m, d] = s.split('-').map(Number), di = A.dayInfo(y, m, d, L);
+  const st = di.set, en = 24 + 5.5;
+  // रात में कोई विवाह-नक्षत्र आता ही नहीं तो यह मुहूर्त-तिथि नहीं (सूची में नहीं)
+  const vn = []; for (let h = st; h <= en; h += 0.5) { const k = A.nakNo(jdLocal(y, m, d, h, L)); if (VNAK.includes(k) && !vn.includes(k)) vn.push(k); }
+  if (!vn.length) return null;
+  const nakT = vn.map(k => N.NAK[k]).join(', ');
   const jMid = jdLocal(y, m, d, 23, L), P = A.planets(jMid), sunS = Math.floor(P.Sun / 30);
-  if (!SUNOK.includes(sunS)) return null;
-  if (sep(P.Jupiter, P.Sun) < 11 || sep(P.Venus, P.Sun) < (A.retro('Venus', jMid) ? 8 : 10)) return null;
-  if (sunS === 7) { const lm = A.lunarMonth(di.jdRise); if (lm.maas === 7 && di.tithi <= 11) return null; }   // देवउठनी (कार्तिक शुक्ल 11) से पहले वर्जित
-  const st = di.set, en = 24 + 5.5, wins = []; let cur = null;
+  const per = (key, why) => ({ date: s, bad: 1, period: key, why, nak: nakT });
+  if (!SUNOK.includes(sunS)) return [8, 11].includes(sunS) ? per('khar', 'खरमास — सूर्य ' + N.SIGN[sunS] + ' राशि में, विवाह वर्जित') : per('chatur', 'चातुर्मास / सूर्य ' + N.SIGN[sunS] + ' राशि में — विवाह वर्जित (मुहूर्त चिंतामणि: सूर्य मेष-वृष-मिथुन-वृश्चिक-मकर-कुंभ में ही विवाह)');
+  if (sep(P.Jupiter, P.Sun) < 11) return per('guru', 'गुरु अस्त (तारा डूबा) — विवाह वर्जित');
+  if (sep(P.Venus, P.Sun) < (A.retro('Venus', jMid) ? 8 : 10)) return per('shukra', 'शुक्र अस्त (तारा डूबा) — विवाह वर्जित');
+  if (sunS === 7) { const lm = A.lunarMonth(di.jdRise); if (lm.maas === 7 && di.tithi <= 11) return per('chatur', 'देवउठनी एकादशी (कार्तिक शुक्ल 11) से पहले — चातुर्मास, विवाह वर्जित'); }
+  const wins = [], why = new Set(), papS = new Set(), moonH = new Set(); let cur = null;
   for (let h = st; h <= en; h += 1 / 6) {
     const j = jdLocal(y, m, d, h, L), nk = A.nakNo(j), tt = A.tithiNo(j);
-    let ok = VNAK.includes(nk) && tithiOk(tt) && !vishti(A.karanaNo(j));
-    let lg = -1;
-    if (ok) { lg = Math.floor(A.ascendant(j, L.lat, L.lon) / 30); ok = VLAG.includes(lg); }
+    let ok = VNAK.includes(nk), lg = -1;
+    if (ok && !tithiOk(tt)) { ok = false; why.add(tt === 30 ? 'अमावस्या' : [4, 9, 14].includes(tt > 15 ? tt - 15 : tt) ? 'रिक्ता तिथि (चतुर्थी/नवमी/चतुर्दशी)' : 'तिथि विवाह योग्य नहीं (' + (tt > 15 ? 'कृष्ण' : 'शुक्ल') + ' ' + (tt > 15 ? tt - 15 : tt) + ')'); }
+    if (ok && vishti(A.karanaNo(j))) { ok = false; why.add('भद्रा (विष्टि करण)'); }
+    if (ok) { lg = Math.floor(A.ascendant(j, L.lat, L.lon) / 30); if (!VLAG.includes(lg)) { ok = false; why.add('बाकी समय विवाह-योग्य लग्न (वृष, मिथुन, कन्या, तुला, धनु, मीन) नहीं'); } }
     if (ok) { const p = A.planets(j), hs = x => ((Math.floor(p[x] / 30) - lg + 12) % 12) + 1, ml = hs('Moon');
-      ok = !['Mars', 'Saturn', 'Rahu', 'Ketu'].some(x => hs(x) === 7 || hs(x) === 8) && ![6, 8, 12].includes(ml);   // अनिवार्य: 7-8 में पाप ग्रह नहीं, चंद्र 6-8-12 में नहीं
+      const pp = Object.keys(PAPI).filter(x => hs(x) === 7 || hs(x) === 8);
+      if (pp.length) { ok = false; pp.forEach(x => papS.add(PAPI[x])); }
+      else if ([6, 8, 12].includes(ml)) { ok = false; moonH.add(ml); }
       var pure = ok && !['Sun', 'Moon', 'Mercury', 'Jupiter', 'Venus'].some(x => hs(x) === 7 || hs(x) === 8) && !['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'].some(x => hs(x) === 1); }
     if (ok) { if (cur && cur.lg === lg && cur.pure === pure && Math.abs(cur.e - (h - 1 / 6)) < 1e-6) cur.e = h; else { cur = { s: h, e: h, lg, nk, tt, j, pure }; wins.push(cur); } } else cur = null;
   }
   const W = wins.filter(w => w.e - w.s >= 1 / 3).sort((a, b) => (b.pure - a.pure) || ((b.e - b.s) - (a.e - a.s)));
-  if (!W.length) return null;
+  if (papS.size) why.add('विवाह-लग्न से 7वें/8वें भाव में पाप ग्रह (' + [...papS].join(', ') + ')');
+  if (moonH.size) why.add('चंद्रमा लग्न से ' + [...moonH].sort((a, b) => a - b).join('/') + 'वें भाव में');
+  if (!W.length) { if (wins.length) why.add('शुद्ध लग्न का समय 20 मिनट से कम'); return { date: s, bad: 1, why: [...why].join(' • ') || 'शुद्ध लग्न नहीं मिला', nak: nakT }; }
   const w = W[0], jS = jdLocal(y, m, d, w.s, L), jE = jdLocal(y, m, d, w.e + 1 / 6, L), Pm = A.planets((jS + jE) / 2);
-  const sb = suryaBal(hFrom(Math.floor(Pm.Sun / 30), B.sign)), gb = guruBal(hFrom(Math.floor(Pm.Jupiter / 30), G.sign));
-  const cbV = chBal(hFrom(Math.floor(Pm.Moon / 30), B.sign)), cbK = chBal(hFrom(Math.floor(Pm.Moon / 30), G.sign));
-  const chOk = cbV[1] !== 'b' && cbK[1] !== 'b', grade = sb[1] !== 'b' && gb[1] !== 'b' && chOk ? (sb[1] === 'g' && gb[1] === 'g' && w.pure ? 'उत्तम' : 'मध्यम') : 'साधारण';
-  return { date: s, from: hm(jS, L), to: hm(jE, L), f24: H24(jS, L), lagna: N.SIGN[w.lg], nak: N.NAK[w.nk], all: W.slice(0, 3).map(x => N.SIGN[x.lg] + ' ' + hm(jdLocal(y, m, d, x.s, L), L) + '–' + hm(jdLocal(y, m, d, x.e + 1 / 6, L), L)), sb, gb, cbV, cbK, grade, pure: w.pure, late: w.s >= 24, tt: w.tt };
+  const hS = hFrom(Math.floor(Pm.Sun / 30), B.sign), hG = hFrom(Math.floor(Pm.Jupiter / 30), G.sign), hMV = hFrom(Math.floor(Pm.Moon / 30), B.sign), hMK = hFrom(Math.floor(Pm.Moon / 30), G.sign);
+  const sb = suryaBal(hS), gb = guruBal(hG), cbV = chBal(hMV), cbK = chBal(hMK);
+  const chOk = cbV[1] !== 'b' && cbK[1] !== 'b';
+  const bw = [];
+  if (sb[1] === 'b') bw.push('वर का सूर्यबल अशुभ (सूर्य वर की राशि से ' + hS + 'वें)');
+  if (gb[1] === 'b') bw.push('कन्या का गुरुबल अशुभ (गुरु कन्या की राशि से ' + hG + 'वें)');
+  if (cbV[1] === 'b') bw.push('वर का चंद्रबल अशुभ (चंद्र ' + hMV + 'वें)');
+  if (cbK[1] === 'b') bw.push('कन्या का चंद्रबल अशुभ (चंद्र ' + hMK + 'वें)');
+  const grade = bw.length ? 'अनुकूल नहीं' : (sb[1] === 'g' && gb[1] === 'g' && w.pure ? 'उत्तम' : sb[1] === 'm' || gb[1] === 'm' ? 'साधारण' : 'मध्यम');
+  return { date: s, from: hm(jS, L), to: hm(jE, L), f24: H24(jS, L), lagna: N.SIGN[w.lg], nak: N.NAK[w.nk], all: W.slice(0, 3).map(x => N.SIGN[x.lg] + ' ' + hm(jdLocal(y, m, d, x.s, L), L) + '–' + hm(jdLocal(y, m, d, x.e + 1 / 6, L), L)), sb, gb, cbV, cbK, grade, warn: bw.join(' • '), pure: w.pure, late: w.s >= 24, tt: w.tt };
 }
 /* ---------- चलाएँ ---------- */
 let SIDE = store.get('av_lp_side', 'k'), KIND = store.get('av_lp_kind', 'lagna'), B = null, G = null, ML = null, LIST = [], PICK = null, RAS = [], TPL = store.get('av_lp_tpl', 'photo'), DES = store.get('av_lp_des', 'scroll');
@@ -264,17 +283,24 @@ $('go').onclick = async () => {
   for (let i = 0; i < days; i++) {
     const s = addD(start, i); let r = null; try { r = nightScan(s, L, B, G); } catch (e) { }
     if (r) LIST.push(r);
-    if (i % 6 === 5) { $('prog').textContent = `⏳ मुहूर्त खोजे जा रहे हैं… ${Math.round(i / days * 100)}% (${LIST.length} मिले)`; renderList(); await new Promise(z => setTimeout(z, 0)); }
+    if (i % 6 === 5) { $('prog').textContent = `⏳ मुहूर्त खोजे जा रहे हैं… ${Math.round(i / days * 100)}% (${LIST.filter(x => !x.bad && !x.warn).length} शुभ मिले)`; renderList(); await new Promise(z => setTimeout(z, 0)); }
   }
-  $('prog').innerHTML = LIST.length ? `🌙 = भोर का लग्न: रात 12 बजे के बाद, अगली तारीख़ की सुबह सूर्योदय से पहले का समय। हिंदू पंचांग में दिन सूर्योदय से बदलता है, इसलिए यह उसी पिछली तिथि का लग्न माना जाता है — पत्रिका में “… की रात्रि (अगली तारीख़ की भोर)” लिखा जाएगा।<br>✅ ${LIST.length} शुभ विवाह मुहूर्त मिले — जिस तिथि को तय करना हो उस पर दबाएँ। <b>उत्तम</b> = वर का सूर्यबल, कन्या का गुरुबल शुभ, चंद्रबल ठीक और लग्न शुद्ध; <b>साधारण</b> = किसी बल में अशुभता — शांति/पूजा से ग्राह्य।` : '❌ इस अवधि में शुद्ध विवाह मुहूर्त नहीं मिला — अवधि बढ़ाएँ।';
+  const nG = LIST.filter(x => !x.bad && !x.warn).length;
+  $('prog').innerHTML = nG ? `🌙 = भोर का लग्न: रात 12 बजे के बाद, अगली तारीख़ की सुबह सूर्योदय से पहले का समय। हिंदू पंचांग में दिन सूर्योदय से बदलता है, इसलिए यह उसी पिछली तिथि का लग्न माना जाता है — पत्रिका में “… की रात्रि (अगली तारीख़ की भोर)” लिखा जाएगा।<br>✅ ${nG} शुभ विवाह मुहूर्त मिले — जिस तिथि को तय करना हो उस पर दबाएँ। <b>उत्तम</b> = वर का सूर्यबल, कन्या का गुरुबल शुभ, चंद्रबल ठीक और लग्न शुद्ध; <b>साधारण</b> = सूर्य/गुरु बल मध्यम — पूजा से ग्राह्य।<br>🟥 <b>लाल बॉक्स</b> = उस दिन विवाह-नक्षत्र तो है, पर मुहूर्त अनुकूल नहीं — नीचे कारण लिखा है।` : '❌ इस अवधि में शुद्ध विवाह मुहूर्त नहीं मिला — लाल बॉक्स में कारण देखें या अवधि बढ़ाएँ।';
   renderList();
 };
 function renderList() {
   let h = '', lm = '';
-  LIST.forEach((r, i) => { const [y, m, d] = r.date.split('-').map(Number), mk = MONH[m - 1] + ' ' + y; if (mk !== lm) { h += `<div class="mh">${mk}</div>`; lm = mk; }
-    h += `<div class="mrow${PICK === i ? ' sel' : ''}" data-i="${i}"><div class="dt"><b>${d}</b><small>${wd(r.date).replace('वार', '')}</small></div><div class="x"><span class="gr ${r.grade === 'उत्तम' ? 'u' : r.grade === 'मध्यम' ? 'mm' : 'ss'}">${r.grade}</span><b>${r.late ? '🌙' : '⏰'} ${r.from} – ${r.to}</b>${r.late ? `<br><small style="color:#a86b00;font-weight:700">${hiD(addD(r.date, 1)).replace(/ \d{4}$/, '')} की भोर (सूर्योदय से पहले)</small>` : ''}<br>${r.lagna} लग्न • ${r.nak} नक्षत्र${r.pure ? ' • ✓ लग्न शुद्ध' : ''}<br>${badge('वर सूर्यबल', r.sb)}${badge('कन्या गुरुबल', r.gb)}${badge('चंद्रबल', r.cbV[1] === 'b' || r.cbK[1] === 'b' ? ['अशुभ', 'b'] : r.cbV[1] === 'g' && r.cbK[1] === 'g' ? ['शुभ', 'g'] : ['मध्यम', 'm'])}</div></div>`; });
+  for (let i = 0; i < LIST.length; i++) { const r = LIST[i], [y, m, d] = r.date.split('-').map(Number), mk = MONH[m - 1] + ' ' + y; if (mk !== lm) { h += `<div class="mh">${mk}</div>`; lm = mk; }
+    if (r.period) {   // वर्जित काल — लगातार दिनों को एक लाल बॉक्स में
+      let j = i; while (j + 1 < LIST.length && LIST[j + 1].period === r.period && LIST[j + 1].why === r.why && LIST[j + 1].date.slice(0, 7) === r.date.slice(0, 7)) j++;
+      const ds = LIST.slice(i, j + 1).map(x => +x.date.slice(8)).join(', ');
+      h += `<div class="mrow bad nb"><div class="dt">🚫<small>${j - i + 1} दिन</small></div><div class="x"><span class="gr no">अनुकूल नहीं</span><b>${ds} तारीख़</b><br>विवाह-नक्षत्र होते हुए भी वर्जित काल<div class="why">❌ ${esc(r.why)}</div></div></div>`;
+      i = j; continue; }
+    if (r.bad) { h += `<div class="mrow bad nb"><div class="dt"><b>${d}</b><small>${wd(r.date).replace('वार', '')}</small></div><div class="x"><span class="gr no">अनुकूल नहीं</span><b>${esc(r.nak)} नक्षत्र</b><div class="why">❌ ${esc(r.why)}</div></div></div>`; continue; }
+    h += `<div class="mrow${r.warn ? ' bad' : ''}${PICK === i ? ' sel' : ''}" data-i="${i}"><div class="dt"><b>${d}</b><small>${wd(r.date).replace('वार', '')}</small></div><div class="x"><span class="gr ${r.grade === 'उत्तम' ? 'u' : r.grade === 'मध्यम' ? 'mm' : r.warn ? 'no' : 'ss'}">${r.grade}</span><b>${r.late ? '🌙' : '⏰'} ${r.from} – ${r.to}</b>${r.late ? `<br><small style="color:#a86b00;font-weight:700">${hiD(addD(r.date, 1)).replace(/ \d{4}$/, '')} की भोर (सूर्योदय से पहले)</small>` : ''}<br>${r.lagna} लग्न • ${r.nak} नक्षत्र${r.pure ? ' • ✓ लग्न शुद्ध' : ''}<br>${badge('वर सूर्यबल', r.sb)}${badge('कन्या गुरुबल', r.gb)}${badge('चंद्रबल', r.cbV[1] === 'b' || r.cbK[1] === 'b' ? ['अशुभ', 'b'] : r.cbV[1] === 'g' && r.cbK[1] === 'g' ? ['शुभ', 'g'] : ['मध्यम', 'm'])}${r.warn ? `<div class="why">❌ ${esc(r.warn)} — शांति-पूजा के बिना अनुकूल नहीं</div>` : ''}</div></div>`; }
   $('ml').innerHTML = h;
-  $('ml').onclick = e => { const x = e.target.closest('.mrow'); if (!x) return; PICK = +x.dataset.i; renderList(); buildRasm(LIST[PICK]); };
+  $('ml').onclick = e => { const x = e.target.closest('.mrow'); if (!x || x.classList.contains('nb')) { if (x) toast('❌ यह मुहूर्त अनुकूल नहीं — कारण बॉक्स में लिखा है'); return; } if (LIST[+x.dataset.i].warn) toast('⚠️ यह मुहूर्त अनुकूल नहीं — ' + LIST[+x.dataset.i].warn); PICK = +x.dataset.i; renderList(); buildRasm(LIST[PICK]); };
 }
 /* ---------- रस्मों का कार्यक्रम ---------- */
 function bestSagun(V, L) {   // V-21 से V-7: सोम/बुध/गुरु/शुक्र, रिक्ता/अमावस्या नहीं, शुभ नक्षत्र — V-14 के सबसे पास
