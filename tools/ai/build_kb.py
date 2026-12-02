@@ -20,12 +20,13 @@ X = {
    .concat(MOUNTS.map(M => `हस्त रेखा पर्वत — ${M.n} (${GR[M.g]}), स्थान ${M.wh}: उभरा: ${M.u[0]} दबा: ${M.d[0]} उपाय: ${UPAY[M.g][0]} — ${UPAY[M.g][1]}`),
      SIGNS.map(s => `हस्त रेखा चिह्न — ${s[1]} (${s[2]}): ${s[3]}`), Object.values(EL).map(e => `हस्त प्रकार — ${e[2]}: ${e[3]}`),
      Q.filter(q => q.o[0][2]).map(q => `हस्त रेखा — ${q.t}: ` + q.o.map(o => `${o[1]}: ${o[2]}`).join(' || ')))""",
+ 'tools/khoi.html': """() => L4.map((l, j) => `खोई वस्तु / नष्ट वस्तु विचार — ${l.n} (${l.a}) नक्षत्र: ${N28.filter((n, i) => LOC(i) === j).join(', ')}। इनमें वस्तु खोए तो फल: ${l.v}। दिशा: ${l.dir}। ${l.d}`).concat([`खोई वस्तु — प्रश्न लग्न से विचार: चर लग्न (मेष, कर्क, तुला, मकर): ${LAG[0][0]} स्थिर लग्न (वृषभ, सिंह, वृश्चिक, कुंभ): ${LAG[1][0]} द्विस्वभाव लग्न (मिथुन, कन्या, धनु, मीन): ${LAG[2][0]}`, 'खोई वस्तु हेतु परंपरागत स्मरण: ॐ कार्तवीर्यार्जुनो नाम राजा बाहुसहस्रवान्। तस्य स्मरणमात्रेण हृतं नष्टं च लभ्यते॥ प्रमाण: मुहूर्त चिंतामणि नक्षत्र प्रकरण (अंध, मंद, मध्य, सुलोचन लोचन नक्षत्र)।'])""",
 }
 TITLES = {}
 for c in json.load(open(os.path.join(ROOT, 'cards.json')))['cards']: TITLES.setdefault(c['path'].split('#')[0], c['title'])
 KB = []
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page()
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]) if os.path.exists("/usr/bin/google-chrome") else p.chromium.launch(); pg = b.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     for path, js in X.items():
         pg.goto('http://localhost:8765/' + path); pg.wait_for_timeout(900)

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>खोई वस्तु विचार | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.seg2 button{border:1.5px solid var(--line);background:#fffaf1;border-radius:12px;padding:9px 6px;font-weight:700;color:var(--mar);cursor:pointer;font-size:14px;line-height:1.3}
+.seg2 button small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.seg2 button.on{border-color:var(--saf);background:#fff1dc;box-shadow:0 0 0 3px #ee6f161c}
+.res{border-radius:18px;padding:16px 14px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
+.res.r0{background:linear-gradient(135deg,#137a43,#0b5130)}.res.r1{background:linear-gradient(135deg,#b7791f,#8a5410)}
+.res.r2{background:linear-gradient(135deg,#c2410c,#8a1f1c)}.res.r3{background:linear-gradient(135deg,#6b1418,#3d0a0d)}
+.res small{opacity:.9;font-size:12.5px}.res h2{font-family:'Yatra One','Noto Sans Devanagari',serif;font-weight:400;font-size:25px;line-height:1.3;margin:3px 0 6px}
+.res .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.res .kv div{background:#ffffff1f;border:1px solid #ffffff33;border-radius:11px;padding:7px 4px;text-align:center;font-size:12px}
+.res .kv b{display:block;font-size:16px;color:#ffe29a}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmpz{display:flex;justify-content:center;margin:6px 0}
+.lt td.on{font-weight:700;background:#fff1dc}
+.lt tr.me td{background:#fff1dc;font-weight:700}
+</style>
+</head>
+<body>
+<header class="av-head"><div class="ic">🔍</div><h1>खोई वस्तु विचार</h1><p>नष्ट वस्तु ज्ञान — वस्तु मिलेगी या नहीं, किस दिशा में, कितने प्रयत्न से (लोचन नक्षत्र व प्रश्न लग्न)</p><span class="brand">ASTRO VIKASS</span></header>
+<main class="av-wrap">
+<div class="av-card">
+  <label class="l">कौन-सा समय पता है?</label>
+  <div class="seg2" id="mode"><button data-m="lost" class="on">🕰️ वस्तु खोने का समय<small>लगभग भी चलेगा</small></button><button data-m="seen">👀 पता चलने का समय<small>खोने का समय न पता हो</small></button></div>
+  <div class="g2"><div><label class="l">दिनांक</label><input class="in" type="date" id="d"></div><div><label class="l">समय</label><input class="in" type="time" id="t"></div></div>
+  <button class="btn sm ln" id="nowB" style="margin-top:6px">⏱ अभी का समय</button>
+  <label class="l" style="margin-top:10px">क्या खोया? <small>(वैकल्पिक)</small></label>
+  <input class="in" id="w" placeholder="जैसे: अंगूठी, मोबाइल, चाबी, पर्स, गाय" autocomplete="off">
+  <div id="pl" style="margin-top:8px"></div>
+  <button class="btn blk" id="go" style="margin-top:8px">🔍 विचार करें</button>
+</div>
+<div id="out"></div>
+<button class="btn ok share" id="sh" style="display:none">💬 WhatsApp पर भेजें</button>
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/ui.js"></script>
+<script>
+const { $, esc, share, store } = AVUI, A = AVAstro, N = A.N;
+/* 28 नक्षत्र (अभिजित सहित) — रोहिणी से क्रमशः अंध, मंद, मध्य, सुलोचन */
+const N28 = ['अश्विनी', 'भरणी', 'कृत्तिका', 'रोहिणी', 'मृगशिरा', 'आर्द्रा', 'पुनर्वसु', 'पुष्य', 'आश्लेषा', 'मघा', 'पूर्वाफाल्गुनी', 'उत्तराफाल्गुनी', 'हस्त', 'चित्रा', 'स्वाति', 'विशाखा', 'अनुराधा', 'ज्येष्ठा', 'मूल', 'पूर्वाषाढ़ा', 'उत्तराषाढ़ा', 'अभिजित', 'श्रवण', 'धनिष्ठा', 'शतभिषा', 'पूर्वाभाद्रपद', 'उत्तराभाद्रपद', 'रेवती'];
+const LOC = i => ((i - 3) % 4 + 4) % 4; // रोहिणी (3) = अंध
+const L4 = [
+  { n: 'अंध लोचन', a: 'अंधाक्ष', ic: '🟢', dir: 'पूर्व', dI: 0, v: 'वस्तु शीघ्र मिल जाएगी', d: 'थोड़े ही प्रयत्न से, जल्दी मिलने का योग है। वस्तु पूर्व दिशा की ओर (या घर के पूर्वी भाग में) देखें।', hope: 'बहुत अधिक' },
+  { n: 'मंद लोचन', a: 'मंदाक्ष', ic: '🟡', dir: 'दक्षिण', dI: 1, v: 'प्रयत्न से, कुछ विलंब से मिलेगी', d: 'ढूँढने में कठिनाई और समय लगेगा, पर प्रयत्न से मिलने का योग है। दक्षिण दिशा की ओर विशेष ध्यान से खोजें।', hope: 'अच्छी' },
+  { n: 'मध्य लोचन', a: 'मध्याक्ष', ic: '🟠', dir: 'पश्चिम', dI: 2, v: 'दूर चली गई — समाचार मिलेगा, वापसी कठिन', d: 'वस्तु पश्चिम दिशा में दूर जा चुकी हो सकती है। उसका पता या समाचार मिल सकता है, पर हाथ में वापस आना कठिन है।', hope: 'कम' },
+  { n: 'सुलोचन', a: 'सुलोचन (स्वक्ष)', ic: '🔴', dir: 'उत्तर', dI: 3, v: 'मिलने की आशा बहुत कम', d: 'शास्त्र के अनुसार सुलोचन नक्षत्र में गई वस्तु प्रायः नहीं मिलती। उत्तर दिशा की ओर संकेत है। व्यावहारिक कदम (नीचे) ज़रूर उठाएँ।', hope: 'बहुत कम' }];
+const RDIR = ['पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर']; // मेष-सिंह-धनु पूर्व, वृष-कन्या-मकर दक्षिण, मिथुन-तुला-कुंभ पश्चिम, कर्क-वृश्चिक-मीन उत्तर
+const SWB = ['चर', 'स्थिर', 'द्विस्वभाव'];
+const LAG = [
+  ['वस्तु अपनी जगह से हट चुकी है — बाहर ले जाई गई या दूर चली गई; खोज बाहर की ओर करें।', 'r2'],
+  ['वस्तु उसी स्थान या घर के भीतर ही है — कहीं रखकर भूल गए हैं; घर में ही अच्छे से खोजें।', 'r0'],
+  ['वस्तु घर के आस-पास, भीतर-बाहर के बीच (आँगन, गाड़ी, दफ़्तर, पड़ोस) में होने का संकेत।', 'r1']];
+let MODE = store.get('av_khoi_m', 'lost'), last = '';
+const pf = AVUI.placeField($('pl'), { label: 'आप अभी कहाँ हैं? (प्रश्न लग्न हेतु)' });
+const pad = n => String(n).padStart(2, '0');
+function setNow() { const n = new Date(); $('d').value = AVUI.iso(n); $('t').value = pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+setNow();
+$('nowB').onclick = () => { setNow(); run(); };
+$('mode').onclick = e => { const b = e.target.closest('button'); if (!b) return; MODE = b.dataset.m; store.set('av_khoi_m', MODE); [...$('mode').children].forEach(x => x.classList.toggle('on', x === b)); };
+[...$('mode').children].forEach(x => x.classList.toggle('on', x.dataset.m === MODE));
+$('go').onclick = run;
+
+function nak28(lon) {
+  if (lon >= 276 + 40 / 60 && lon < 280 + 53 / 60 + 20 / 3600) return 21; // अभिजित: उ.षा. चौथा चरण से श्रवण की पहली 4 घटी तक
+  const k = Math.floor(lon / (40 / 3)); return k >= 21 ? k + 1 : k;
+}
+function moonAt(y, m, d, h, tz) { const jd = A.jdOf(y, m, d, h - tz); return { jd, lon: A.planets(jd).Moon }; }
+
+function run() {
+  const L = pf.get() || { name: 'वाराणसी', lat: 25.3176, lon: 82.9739, tz: 5.5 };
+  const [y, m, d] = ($('d').value || AVUI.iso(new Date())).split('-').map(Number), [hh, mm] = ($('t').value || '12:00').split(':').map(Number);
+  const tz = pf.tz($('d').value), h = hh + mm / 60, M = moonAt(y, m, d, h, tz), ni = nak28(M.lon), lo = L4[LOC(ni)];
+  // अगले/पिछले 6 घंटे में नक्षत्र बदलता है? (समय अनुमानित हो तो)
+  const nb = nak28(moonAt(y, m, d, h - 3, tz).lon), na = nak28(moonAt(y, m, d, h + 3, tz).lon);
+  const edge = nb !== ni ? nb : na !== ni ? na : null;
+  let edgeT = '';
+  if (edge != null) { const dir = nb !== ni ? -1 : 1; let lo2 = 0, hi2 = 3; for (let k = 0; k < 14; k++) { const md = (lo2 + hi2) / 2; if (nak28(moonAt(y, m, d, h + dir * md, tz).lon) === ni) lo2 = md; else hi2 = md; }
+    const th = h + dir * hi2, dd = new Date(Date.UTC(y, m - 1, d)); dd.setUTCMinutes(Math.round(th * 60)); edgeT = pad(dd.getUTCHours()) + ':' + pad(dd.getUTCMinutes()) + (dd.getUTCDate() !== d ? ' (' + dd.getUTCDate() + ' तारीख)' : '');
+    edgeT = (dir < 0 ? edgeT + ' से पहले ' : edgeT + ' के बाद ') + N28[edge]; }
+  // प्रश्न लग्न = अभी का समय
+  const now = new Date(), tzN = pf.tz(AVUI.iso(now)); let lagHtml = '', lagTxt = '';
+  if (L) {
+    const jdN = A.jdOf(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours() + now.getMinutes() / 60 - tzN), asc = A.ascendant(jdN, L.lat, L.lon), sg = Math.floor(asc / 30), sw = sg % 3, lg = LAG[sw];
+    lagHtml = `<div class="av-card"><h3>🧭 प्रश्न लग्न (अभी: ${pad(now.getHours())}:${pad(now.getMinutes())}, ${esc(L.name)})</h3>
+      <div class="box ${lg[1] === 'r0' ? 'good' : lg[1] === 'r1' ? 'mid' : 'bad'}"><small>लग्न ${N.SIGN_IC[sg]} ${N.SIGN[sg]} — ${SWB[sw]} राशि</small><b>${lg[0]}</b></div>
+      <p class="note" style="margin-top:8px">दूसरा दिशा-संकेत (प्रश्न लग्न की राशि से): <b>${RDIR[sg % 4]}</b>। लोचन नक्षत्र की दिशा और यह दिशा एक हों तो संकेत और पक्का।</p></div>`;
+    lagTxt = `\n🧭 प्रश्न लग्न: ${N.SIGN[sg]} (${SWB[sw]}) — ${lg[0]}`;
+  }
+  const what = $('w').value.trim();
+  const T28 = N28.map((n, i) => `<tr class="${i === ni ? 'me' : ''}"><td>${n}</td>${L4.map((x, j) => `<td class="${LOC(i) === j ? 'on' : ''}">${LOC(i) === j ? x.ic : ''}</td>`).join('')}</tr>`).join('');
+  $('out').innerHTML = `
+  <div class="res r${LOC(ni)}"><small>${MODE === 'lost' ? 'खोने के समय' : 'पता चलने के समय'} चंद्रमा: ${N28[ni]} नक्षत्र${what ? ' • ' + esc(what) : ''}</small>
+   <h2>${lo.ic} ${lo.v}</h2><div style="font-size:14.5px;line-height:1.6">${lo.d}</div>
+   <div class="kv"><div><b>${lo.n}</b>लोचन</div><div><b>${lo.dir}</b>दिशा</div><div><b>${lo.hope}</b>मिलने की आशा</div></div></div>
+  ${edge != null ? `<div class="av-card"><div class="box mid"><small>⚠️ समय अनुमानित हो तो ध्यान दें</small><b>नक्षत्र बदलने का समय पास है: ${edgeT}। वस्तु उस ओर के समय में खोई हो तो फल: ${L4[LOC(edge)].v} (${L4[LOC(edge)].dir})</b></div></div>` : ''}
+  ${lagHtml}
+  <div class="av-card"><h3>✅ अभी क्या करें</h3><ul style="margin:6px 0 0 20px;line-height:1.8;font-size:14.5px">
+   <li>जहाँ वस्तु आख़िरी बार देखी थी, वहाँ से <b>${lo.dir}</b> दिशा की ओर क्रम से खोजें।</li>
+   <li>उस दिन आप जहाँ-जहाँ गए, जो कपड़े पहने, जिन बैग/गाड़ी में रखा — एक-एक करके जाँचें।</li>
+   <li><b>मोबाइल खोया है:</b> अपने नंबर का सिम ब्लॉक कराएँ और भारत सरकार के <b>संचार साथी (CEIR)</b> पोर्टल sancharsaathi.gov.in पर फ़ोन ब्लॉक करें।</li>
+   <li><b>पर्स/कार्ड खोया है:</b> तुरंत बैंक को फ़ोन करके कार्ड बंद कराएँ।</li>
+   <li><b>चोरी की आशंका हो:</b> थाने में शिकायत (FIR) दर्ज कराएँ। ज्योतिष के आधार पर किसी व्यक्ति पर दोष न लगाएँ।</li></ul>
+   <div class="box good" style="margin-top:10px"><small>📿 परंपरागत स्मरण (खोई वस्तु हेतु)</small><b style="font-family:'Yatra One',serif;font-weight:400;line-height:1.8">ॐ कार्तवीर्यार्जुनो नाम राजा बाहुसहस्रवान्।<br>तस्य स्मरणमात्रेण हृतं नष्टं च लभ्यते॥</b><small>श्रद्धा से 21 या 108 बार जपकर खोज करें। (लोक-प्रचलित स्तुति-श्लोक)</small></div></div>
+  <div class="av-card"><h3>📋 28 नक्षत्रों के लोचन</h3><div class="tbl-wrap"><table class="tbl lt"><tr><th>नक्षत्र</th><th>🟢 अंध<br><small>पूर्व</small></th><th>🟡 मंद<br><small>दक्षिण</small></th><th>🟠 मध्य<br><small>पश्चिम</small></th><th>🔴 सुलोचन<br><small>उत्तर</small></th></tr>${T28}</table></div>
+  ${AVUI.kb([
+    ['📖 लोचन नक्षत्र क्या है?', ['अभिजित सहित 28 नक्षत्रों को रोहिणी से गिनकर क्रम से चार “नेत्र” (लोचन) दिए गए हैं — <b>अंध, मंद, मध्य, सुलोचन</b>, और यह क्रम सात बार दोहराता है।', 'जिस नक्षत्र में चंद्रमा के रहते वस्तु खोई (या चोरी हुई), उसी से विचार होता है: <b>अंध</b> में वस्तु शीघ्र मिलती है (पूर्व), <b>मंद</b> में प्रयत्न से (दक्षिण), <b>मध्य</b> में दूर चली जाती है, केवल समाचार मिलता है (पश्चिम), <b>सुलोचन</b> में प्रायः नहीं मिलती (उत्तर)।', 'अंध नक्षत्र: रोहिणी, पुष्य, उत्तराफाल्गुनी, विशाखा, पूर्वाषाढ़ा, धनिष्ठा, रेवती।', 'मंद: मृगशिरा, आश्लेषा, हस्त, अनुराधा, उत्तराषाढ़ा, शतभिषा, अश्विनी।', 'मध्य: आर्द्रा, मघा, चित्रा, ज्येष्ठा, अभिजित, पूर्वाभाद्रपद, भरणी।', 'सुलोचन: पुनर्वसु, पूर्वाफाल्गुनी, स्वाति, मूल, श्रवण, उत्तराभाद्रपद, कृत्तिका।'], 1],
+    ['🧭 प्रश्न लग्न से विचार', ['जिस समय कोई खोई वस्तु के बारे में पूछे, उस क्षण का लग्न देखें।', '<b>चर लग्न</b> (मेष, कर्क, तुला, मकर) — वस्तु अपने स्थान से हट चुकी, बाहर/दूर।', '<b>स्थिर लग्न</b> (वृषभ, सिंह, वृश्चिक, कुंभ) — वस्तु वहीं या घर के भीतर है।', '<b>द्विस्वभाव लग्न</b> (मिथुन, कन्या, धनु, मीन) — घर के आस-पास, भीतर-बाहर के बीच।', 'लग्न-राशि की दिशा: मेष-सिंह-धनु पूर्व, वृषभ-कन्या-मकर दक्षिण, मिथुन-तुला-कुंभ पश्चिम, कर्क-वृश्चिक-मीन उत्तर।', 'विस्तृत प्रश्न-विचार (होगा या नहीं, कब) के लिए “प्रश्न कुंडली” टूल देखें।']],
+    ['⏱ कौन-सा समय लें?', ['सबसे सही: वस्तु <b>खोने/चोरी होने</b> का समय।', 'वह न पता हो तो जब <b>खोने का पता चला</b>, वह समय (परंपरा में यही लिया जाता है)।', 'नक्षत्र लगभग एक दिन रहता है, इसलिए समय थोड़ा आगे-पीछे होने से फल प्रायः नहीं बदलता; बदले तो ऊपर चेतावनी दिखेगी।']]
+  ], ['मुहूर्त चिंतामणि (राम दैवज्ञ), नक्षत्र प्रकरण — अंध, मंद, मध्य, सुलोचन नक्षत्र और नष्ट-वस्तु का फल (अभिजित सहित 28 नक्षत्र)', 'ज्योतिर्निबंध व पीयूषधारा टीका — लोचन अनुसार दिशा: अंध-पूर्व, मंद-दक्षिण, मध्य-पश्चिम, सुलोचन-उत्तर', 'प्रश्न-शास्त्र परंपरा (प्रश्न मार्ग, षट्पञ्चाशिका) — चर-स्थिर-द्विस्वभाव लग्न से नष्ट वस्तु का स्थान'])}</div>`;
+  $('sh').style.display = '';
+  last = `🔍 *खोई वस्तु विचार*${what ? ' — ' + what : ''}\n${MODE === 'lost' ? 'खोने का समय' : 'पता चलने का समय'}: ${$('d').value.split('-').reverse().join('-')} ${$('t').value}\n🌙 नक्षत्र: ${N28[ni]} (${lo.n})\n${lo.ic} *${lo.v}*\n🧭 दिशा: ${lo.dir}\n${lo.d}${lagTxt}\n\n— Astro Vikass ☎ 7069492135`;
+  $('sh').onclick = () => share(last);
+  $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
