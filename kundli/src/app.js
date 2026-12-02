@@ -29,6 +29,13 @@ let sugItems = [], sugIdx = -1, geoTimer = null, geoSeq = 0;
 function gPaint() { const v = $('#gender').value; document.querySelectorAll('#gsel [data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === v)); }
 function gInit() { const w = $('#gsel'); if (!w || w.dataset.ok) return; w.dataset.ok = 1; w.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; $('#gender').value = b.dataset.g; w.classList.remove('err'); gPaint(); }); gPaint(); }
 function initForm() {
+  if (AVMODE) try {   // 📕 एस्ट्रो विकास ज्योतिष कार्ड से खुला
+    document.title = 'एस्ट्रो विकास ज्योतिष — लाल किताब एवं अनुभव सूत्र | Astro Vikass';
+    const hh = document.querySelector('.hero h1'), ey = document.querySelector('.hero .eyebrow'), ld = document.querySelector('.hero .lead');
+    if (hh) hh.innerHTML = '📕 एस्ट्रो विकास ज्योतिष,<br><span class="goldtxt">लाल किताब एवं अनुभव सूत्र</span>';
+    if (ey) ey.textContent = '✦ लाल किताब • एस्ट्रो विकास अनुभव सूत्र';
+    if (ld) ld.textContent = 'जन्म विवरण डालिए — एस्ट्रो विकास (भाव-चलित) कुंडली, ग्रहों की युति और भाव के अनुसार फल, ऋण, सोए ग्रह, 35 साला दशा, वर्षफल और लाल किताब उपाय।';
+  } catch (e) { }
   const inp = $('#place');
   inp.addEventListener('input', () => {
     if (!$('#manualBox').classList.contains('open')) { $('#lat').value = ''; $('#lon').value = ''; }
@@ -268,6 +275,31 @@ function sec(no, en, title, sub, icon, body, hue) {
 /* अवकहड़ा चक्र — नक्षत्र-चरण के नामाक्षर; हर राशि में 9 चरण */
 const NAMAK = [['चू','चे','चो','ला'],['ली','लू','ले','लो'],['अ','ई','उ','ए'],['ओ','वा','वी','वू'],['वे','वो','का','की'],['कू','घ','ङ','छ'],['के','को','हा','ही'],['हू','हे','हो','डा'],['डी','डू','डे','डो'],['मा','मी','मू','मे'],['मो','टा','टी','टू'],['टे','टो','पा','पी'],['पू','ष','ण','ठ'],['पे','पो','रा','री'],['रू','रे','रो','ता'],['ती','तू','ते','तो'],['ना','नी','नू','ने'],['नो','या','यी','यू'],['ये','यो','भा','भी'],['भू','धा','फा','ढा'],['भे','भो','जा','जी'],['खी','खू','खे','खो'],['गा','गी','गू','गे'],['गो','सा','सी','सू'],['से','सो','दा','दी'],['दू','थ','झ','ञ'],['दे','दो','चा','ची']];
 const rashiAk = s => { const o = []; for (let i = s * 9; i < s * 9 + 9; i++) o.push(NAMAK[Math.floor(i / 4)][i % 4]); return o; };
+/* 📕 एस्ट्रो विकास ज्योतिष रिपोर्ट — वही गणना, पर केवल लाल किताब (एस्ट्रो विकास/भाव-चलित कुंडली) और
+   एस्ट्रो विकास अनुभव सूत्र (40 पेज) वाले खंड: ग्रह बल, युति, भाव-फल, योग-दोष-ऋण, दशा-वर्षफल, उपाय */
+function avModeReport(h, heroH, k, u) {
+  const tmp = document.createElement('div'); tmp.innerHTML = h;
+  const T = f => { try { return f() || ''; } catch (e) { console.error(e); return ''; } };
+  const pick = (key, nk, en) => { const e = tmp.querySelector(`section[data-k="${key}"]`); if (!e) return ''; if (nk) e.dataset.k = nk; const no = e.querySelector('.sec-no'); if (no && en) no.textContent = '📕 एस्ट्रो विकास ज्योतिष — ' + en; return e.outerHTML; };
+  const S = (key, en, title, sub, icon, body, hue) => (body && body.replace(/<[^>]+>/g, '').trim().length > 20) ? `<section class="sec" data-k="${key}" style="--h:${hue}"><div class="sec-head"><div><div class="sec-no">📕 एस्ट्रो विकास ज्योतिष — ${en}</div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="sec-ic">${icon}</div></div>${body}</section>` : '';
+  let a = pick('info') + pick('sQ');
+  a += S('a1', 'GRAHA BAL', 'ग्रहों की ताकत और उनका फल', 'हर ग्रह का बल, अस्त-वक्री, छाया ग्रह राहु-केतु, निर्णायक ग्रह, युति और भाव बल', '🪐', T(() => ANB.s1(k)), 30);
+  a += pick('s2', 'a2', 'YOGA, DOSHA & RIN');
+  a += S('a3', 'SWABHAV', 'स्वभाव एवं व्यक्तित्व', 'ग्रहों से बना स्वभाव, अंदर की खींचतान और किस्मत का ग्रह', '🧬', T(() => ANB.s3(k)), 260);
+  a += S('a4', 'CAREER & DHAN', 'करियर एवं धन', 'कमाई का रास्ता, नौकरी या व्यापार, धन टिकेगा या नहीं', '💼', T(() => ANB.s4(k)), 45);
+  a += S('a5', 'VIVAH & SANTAN', 'विवाह एवं संतान', 'विवाह का समय व दिशा, मंगली विचार, ससुराल भाव और संतान', '💞', T(() => avS5(k)) + T(() => ANB.s5(k, u)), 320);
+  a += S('a6', 'SWASTHYA', 'स्वास्थ्य', 'कमज़ोर ग्रहों से जुड़े रोग-संकेत और बचाव', '🌿', T(() => ANB.s6(k)), 150);
+  a += pick('s7', '', 'BHAVA & LAL KITAB');
+  a += S('a8', 'DASHA & VARSHPHAL', 'दशा एवं वर्षफल', 'एस्ट्रो विकास 35 साला दशा, 120 साला वर्षफल और महादशा में आचरण', '⏳', T(() => avYearTbl(k) + avVHtml()) + T(() => ANB.s8(k, u)), 200);
+  a += pick('sG');
+  a += S('a10', 'UPAY & MARGDARSHAN', 'उपाय एवं मार्गदर्शन', 'कमज़ोर ग्रहों के सरल उपाय, योग जगाने के सूत्र और सावधानियाँ', '🎓', T(() => ANB.s10(k)), 280);
+  const have = new Set([...a.matchAll(/<section class="sec" data-k="([^"]+)"/g)].map(m => m[1]));
+  TOC = TOC_AV.filter(t => have.has(t[0]));
+  const hero = heroH.replace('लाल किताब • वैदिक ज्योतिष • अंक ज्योतिष', 'एस्ट्रो विकास ज्योतिष • लाल किताब').replace('लाल किताब संपूर्ण विश्लेषण', '📕 एस्ट्रो विकास ज्योतिष — लाल किताब एवं अनुभव सूत्र');
+  const toc = `<div class="ktoc" id="ktoc"><div class="ktoc-h"><b>📑 रिपोर्ट के खंड</b><small>जो देखना हो उस पर टैप करें</small></div><div class="ktoc-g">${TOC.map(([kk, ic, t], i) => `<button type="button" data-k="${kk}"${i ? '' : ' class="on"'} onclick="kTab('${kk}')"><i>${ic}</i><span>${t}</span></button>`).join('')}</div></div>`;
+  const intro = `<div class="av-intro"><b>📕 एस्ट्रो विकास ज्योतिष क्या है?</b><p>लाल किताब के नियम (भाव-चलित एस्ट्रो विकास कुंडली, खाने के अनुसार ग्रह-फल, ऋण, सोए ग्रह, 35 साला दशा व 120 साला वर्षफल) और एस्ट्रो विकास के वर्षों के अनुभव से बने सूत्र — दोनों को मिलाकर, इसी कुंडली के ग्रहों के अनुसार फलादेश। जो नियम इस कुंडली पर लागू होता है, वही दिखाया गया है।</p></div>`;
+  return hero + toc + intro + a;
+}
 function buildReport(k, u) {
   const q = k.planets, ln = k.lagnaSign, ms = q.Moon.sign, now = new Date();
   const lagnaLord = Astro.SIGN_LORD[ln], rashiLord = Astro.SIGN_LORD[ms];
@@ -294,6 +326,7 @@ function buildReport(k, u) {
   let h = `<div class="r-hero"><div class="om">ॐ</div><div class="r-lh"><div class="r-logo"><div class="mark"><span>✦</span></div><div><b>ASTRO VIKASS</b><small>लाल किताब • वैदिक ज्योतिष • अंक ज्योतिष</small></div></div><div class="r-id"><span>रिपोर्ट नं. <b>${rid}</b></span><span>दिनांक: ${today}</span><span>☎ 7069492135</span></div></div><div class="r-rule"><i></i><span>✦ ॐ ✦</span><i></i></div><div class="r-kicker">लाल किताब संपूर्ण विश्लेषण</div><h1 class="r-name">${esc(u.name)}</h1>
   <div class="r-meta">${{ M: '👨 पुरुष', F: '👩 स्त्री', O: '⚧️ ट्रांसजेंडर' }[u.g] || ''}${u.g ? ' | ' : ''}जन्म: ${fmt(new Date(dy, dm - 1, dd))} | समय: ${u.tob} | ${esc(u.place)}</div>
   <div class="chips"><span class="chip c1">${K.SIGN_ICON[ln]} ${K.SIGN[ln]} लग्न</span><span class="chip c2">🌙 ${K.SIGN[ms]} राशि</span><span class="chip c3">✨ ${nak[0]} नक्षत्र</span><span class="chip c4">🪐 ${K.P[curMaha.lord].hi} महादशा</span></div></div>`;
+  const heroH = h;
   h += `<div class="ktoc" id="ktoc"><div class="ktoc-h"><b>📑 रिपोर्ट के खंड</b><small>जो देखना हो उस पर टैप करें</small></div><div class="ktoc-g">${TOC.map(([kk, ic, t], i) => `<button type="button" data-k="${kk}"${i ? '' : ' class="on"'} onclick="kTab('${kk}')"><i>${ic}</i><span>${t}</span></button>`).join('')}</div></div>`;
 
   /* 🪔 कुंडली चार्ट + 📋 जन्म विवरण (एक ही खंड — पहला) */
@@ -419,6 +452,7 @@ function buildReport(k, u) {
   s10 += ANB.s10(k);
   h += sec(10, 'GUIDANCE & CONCLUSION', 'मार्गदर्शिका एवं अंतिम निष्कर्ष', "Do's & Don'ts, मंत्र, शुभ तत्व", '🎓', s10, 280);
 
+  if (AVMODE) h = avModeReport(h, heroH, k, u);
   const share = `${u.name} की कुंडली: ${K.SIGN[ln]} लग्न, ${K.SIGN[ms]} राशि, ${nak[0]} नक्षत्र, ${K.P[curMaha.lord].hi} महादशा। Astro Vikass • ☎ 7069492135`;  /* वेबसाइट URL अभी नहीं दिखाना (डोमेन तय होने पर जोड़ें) */
   h += `<div class="kpager" id="kpager"></div>`;
   h += `<div class="actions"><button class="btn sup-only" onclick="doPrint()">📄 PDF डाउनलोड</button><a class="btn wa sup-only" href="https://api.whatsapp.com/send?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">💬 WhatsApp पर शेयर</a><a class="btn ask" href="../tools/puchhe.html?k=1">🙏 सिद्धांत से पूछें</a><button class="btn ghost" onclick="showForm()">🔄 नई कुंडली</button></div>
@@ -457,7 +491,10 @@ const BHAV_EVT = [null,
   ['करियर, नौकरी-व्यवसाय, पद-प्रतिष्ठा, पिता, सरकार', 'नौकरी में ऊँचा पद/प्रमोशन, अपना व्यवसाय, सरकार या बड़े संस्थान से जुड़ाव और कार्यक्षेत्र में मान-सम्मान'],
   ['आय, लाभ, मित्र, बड़े भाई-बहन, इच्छापूर्ति', 'आय के कई स्रोत, बड़ा आर्थिक लाभ, प्रभावशाली मित्र-मंडली और लंबे समय की इच्छाएँ पूरी होना'],
   ['व्यय, विदेश, शयन-सुख, मोक्ष, अस्पताल, दान', 'विदेश यात्रा या विदेश में बसना, बड़े खर्च/निवेश, आध्यात्मिक साधना और दूर स्थान से लाभ']];
-const TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग एवं दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
+/* 📕 एस्ट्रो विकास ज्योतिष मोड (कार्ड: kundli/?av=1) — लाल किताब + एस्ट्रो विकास अनुभव सूत्र पर केंद्रित रिपोर्ट */
+const AVMODE = /[?&]av=1\b/.test(location.search);
+const TOC_AV = [['info', '🪔', 'कुंडली व विवरण'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['a1', '🪐', 'ग्रह बल-फल'], ['a2', '⚡', 'योग-दोष-ऋण'], ['a3', '🧬', 'स्वभाव'], ['a4', '💼', 'करियर-धन'], ['a5', '💞', 'विवाह-संतान'], ['a6', '🌿', 'स्वास्थ्य'], ['s7', '🏠', 'भाव-फल व उपाय'], ['a8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['a10', '🎓', 'उपाय-मार्गदर्शन']];
+let TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग एवं दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
 function kTab(key, scroll) {
   const r = document.getElementById('report'); if (!r) return;
   r.classList.add('tabbed');
