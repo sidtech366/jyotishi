@@ -19,6 +19,12 @@
 .mrow .dt{flex:none;width:58px;text-align:center;border-radius:10px;background:#6b1418;color:#fff;padding:5px 0;line-height:1.15}.mrow .dt b{display:block;font-size:22px}.mrow .dt small{font-size:11px}
 .mrow .x{flex:1;min-width:0;font-size:13px}.mrow .x b{color:var(--mar);font-size:14.5px}.gr{float:right;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}.gr.u{background:#e3f6ea;color:#1d7d4b}.gr.mm{background:#fff3d6;color:#a86b00}.gr.ss{background:#f1ece4;color:#8a7a66}.gr.no{background:#b83227;color:#fff}.mrow.bad{background:#fdecea!important;border:1.5px solid #e08a7d!important}.mrow.bad .dt{background:#b83227}.mrow.bad .dt b,.mrow.bad .dt small{color:#fff!important}.mrow.bad .x>b{color:#7d1f16!important}.mrow.nb{cursor:default}.mrow.bad.sel{border:2px solid #b83227}.why{margin-top:5px;color:#9b1c12;font-weight:700;font-size:12.5px;line-height:1.5}
 .mh{margin:14px 0 4px;font-weight:800;color:var(--mar)}
+.mrow .dt small{display:block}.mrow .tl{margin:3px 0;color:#7a4a12;font-weight:700;font-size:12.5px}.mrow.bad .tl{color:#7d1f16}
+.mrow.nb{cursor:pointer}.wbtn{display:block;margin-top:7px;border:1px solid #e08a7d;background:#fff;color:#9b1c12;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 12px;cursor:pointer}
+.wdet{display:none;margin-top:8px}.mrow.open .wdet{display:block}
+.wd{background:#fff;border:1px solid #f0c4bc;border-left:4px solid #b83227;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:13px;line-height:1.6;color:#3a2418}
+.wd-h{font-weight:800;color:#9b1c12;font-size:14px}.wd-a{color:#8a6a55;font-size:12px;margin:2px 0 4px}.wd p{margin:4px 0}.wd ul{margin:2px 0 4px;padding-left:20px}.wd li{margin:2px 0}
+.wd-u{background:#eef8f0;border-radius:8px;padding:6px 8px;color:#1d5e38}.wd-s{color:#7a5a2a;font-size:12px}.wd-n{font-size:11.5px;color:#8a7a66;margin:4px 2px}
 .rs{display:grid;grid-template-columns:1.3fr 1fr .8fr auto;gap:6px;align-items:center;margin:6px 0}.rs input{padding:8px 9px!important;font-size:14px!important}.rs button{border:0;background:none;font-size:18px;cursor:pointer;color:#b83227}
 @media(max-width:480px){.rs{grid-template-columns:1fr 1fr}.rs input:first-child{grid-column:1/3}}
 /* पत्रिका */
@@ -262,6 +268,58 @@ function nightScan(s, L, B, G) {
   const grade = bw.length ? 'अनुकूल नहीं' : (sb[1] === 'g' && gb[1] === 'g' && w.pure ? 'उत्तम' : sb[1] === 'm' || gb[1] === 'm' ? 'साधारण' : 'मध्यम');
   return { date: s, from: hm(jS, L), to: hm(jE, L), f24: H24(jS, L), lagna: N.SIGN[w.lg], nak: N.NAK[w.nk], all: W.slice(0, 3).map(x => N.SIGN[x.lg] + ' ' + hm(jdLocal(y, m, d, x.s, L), L) + '–' + hm(jdLocal(y, m, d, x.e + 1 / 6, L), L)), sb, gb, cbV, cbK, grade, warn: bw.join(' • '), pure: w.pure, late: w.s >= 24, tt: w.tt };
 }
+/* ---------- अनुकूल न होने के कारण — पूरा विवरण (लाल बॉक्स खोलने पर) ---------- */
+const MSH = ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
+let PCACHE = {};
+const pcOf = s => PCACHE[s] || (PCACHE[s] = panchOf(s, LOC()));
+const tithiLine = (s, tt) => { try { const pc = tt ? tithiAt(pcOf(s), tt) : pcOf(s); return `${pc.maas} ${pc.paksha} ${pc.tithi}`; } catch (e) { return ''; } };
+const WHY = [
+  [/खरमास/, { t: 'खरमास (मलमास)', k: 'सूर्य जब गुरु की राशि धनु या मीन में होते हैं (लगभग 15 दिसंबर से 14 जनवरी और 15 मार्च से 14 अप्रैल), उस महीने को खरमास कहते हैं। इस समय सूर्य का तेज गुरु के घर में मंद माना जाता है और गुरु का शुभ प्रभाव भी कमज़ोर रहता है, इसलिए विवाह, गृह-प्रवेश, मुंडन जैसे मांगलिक कार्य नहीं किए जाते।',
+    p: ['दांपत्य जीवन में सुख-समृद्धि और उन्नति की कमी', 'घर-गृहस्थी के कामों में बार-बार रुकावट और देरी', 'संतान और भाग्य से जुड़ी बाधाएँ मानी जाती हैं'], s: 'धर्मसिंधु, मुहूर्त चिंतामणि — धनु व मीन के सूर्य (मलमास) में विवाह वर्जित', u: 'खरमास समाप्त होने (सूर्य के मकर या मेष राशि में जाने) के बाद का मुहूर्त लें। इसका कोई परिहार नहीं माना जाता।' }],
+  [/चातुर्मास|देवउठनी/, { t: 'चातुर्मास / सूर्य विवाह-योग्य राशि में नहीं', k: 'आषाढ़ शुक्ल एकादशी (देवशयनी) से कार्तिक शुक्ल एकादशी (देवउठनी) तक भगवान विष्णु योगनिद्रा में रहते हैं — इसे चातुर्मास कहते हैं। विवाह में लक्ष्मी-नारायण का साक्षी होना आवश्यक माना गया है, इसलिए इस समय विवाह नहीं होते। मुहूर्त चिंतामणि के अनुसार सूर्य मेष, वृष, मिथुन, वृश्चिक, मकर या कुंभ राशि में हों तभी विवाह शुभ है।',
+    p: ['विवाह को देवताओं का आशीर्वाद न मिलना माना जाता है', 'वैवाहिक जीवन में अस्थिरता और कलह', 'धन-धान्य व गृहस्थी की उन्नति में बाधा'], s: 'मुहूर्त चिंतामणि (विवाह प्रकरण), धर्मसिंधु — हरिशयन काल में विवाह का निषेध', u: 'देवउठनी एकादशी (कार्तिक शुक्ल 11) के बाद और सूर्य के योग्य राशि में आने पर मुहूर्त लें।' }],
+  [/गुरु अस्त/, { t: 'गुरु अस्त (तारा डूबा)', k: 'गुरु (बृहस्पति) विवाह के मुख्य कारक हैं — विशेषकर कन्या के लिए पति-सुख और सौभाग्य के। जब गुरु सूर्य के बहुत पास आकर अस्त हो जाते हैं तो उनका बल समाप्त माना जाता है; लोक में इसे "तारा डूबना" कहते हैं।',
+    p: ['पति-पत्नी के बीच सामंजस्य और सम्मान की कमी', 'कन्या के सौभाग्य और ससुराल-सुख पर बुरा प्रभाव', 'संतान सुख में देरी या बाधा', 'घर में धर्म-कर्म और भाग्य का साथ कम'], s: 'मुहूर्त चिंतामणि — गुरु-शुक्र के अस्त, बाल्य व वृद्ध काल में विवाह न करें', u: 'गुरु उदय होने के बाद (उदय के बाद के बाल्यत्व वाले कुछ दिन छोड़कर) का मुहूर्त लें।' }],
+  [/शुक्र अस्त/, { t: 'शुक्र अस्त (तारा डूबा)', k: 'शुक्र दांपत्य सुख, प्रेम, आकर्षण और गृहस्थी के सुख-साधनों के कारक हैं — वर के लिए पत्नी-सुख के मुख्य ग्रह। अस्त शुक्र बलहीन होते हैं, इसलिए इस समय विवाह वर्जित है।',
+    p: ['पति-पत्नी में प्रेम और आकर्षण की कमी', 'दांपत्य सुख में बाधा', 'घर के सुख-साधन, वाहन, वस्त्र-आभूषण में कमी', 'आपसी मनमुटाव'], s: 'मुहूर्त चिंतामणि — गुरु-शुक्र के अस्त, बाल्य व वृद्ध काल में विवाह न करें', u: 'शुक्र उदय होने के बाद (बाल्यत्व के कुछ दिन छोड़कर) का मुहूर्त लें।' }],
+  [/^अमावस्या$/, { t: 'अमावस्या', k: 'अमावस्या पर चंद्रमा दिखाई नहीं देते — मन के कारक चंद्र पूरी तरह क्षीण होते हैं। यह पितरों की तिथि है, मांगलिक कार्यों की नहीं।',
+    p: ['मन में असंतोष, तनाव और उदासी', 'पति-पत्नी में भावनात्मक दूरी', 'घर की शांति और सुख में कमी'], s: 'मुहूर्त चिंतामणि — अमावस्या शुभ कार्यों में त्याज्य', u: 'अमावस्या छोड़कर किसी ग्राह्य तिथि वाला समय चुनें।' }],
+  [/रिक्ता/, { t: 'रिक्ता तिथि (चतुर्थी, नवमी, चतुर्दशी)', k: '"रिक्ता" का अर्थ है खाली। इन तिथियों में किया गया शुभ कार्य अपने फल से रिक्त (खाली) माना जाता है।',
+    p: ['प्रयासों का पूरा फल न मिलना', 'धन-हानि और आर्थिक तंगी', 'गृहस्थी में सुख की कमी'], s: 'मुहूर्त चिंतामणि (तिथि प्रकरण) — रिक्ता तिथियाँ शुभ कार्य में त्याज्य', u: 'शुक्ल पक्ष की 2, 3, 5, 7, 10, 11, 12, 13, 15 या कृष्ण पक्ष की 1, 2, 3, 5, 7, 10 तिथि वाला समय चुनें।' }],
+  [/तिथि विवाह योग्य नहीं/, { t: 'विवाह के लिए अग्राह्य तिथि', k: 'विवाह में शुक्ल पक्ष की 2, 3, 5, 7, 10, 11, 12, 13, 15 और कृष्ण पक्ष की 1, 2, 3, 5, 7, 10 तिथियाँ ही ग्राह्य हैं। बाकी तिथियाँ (जैसे प्रतिपदा, षष्ठी, अष्टमी या कृष्ण पक्ष की अंतिम तिथियाँ) विवाह में शुभ नहीं मानी गईं।',
+    p: ['कृष्ण पक्ष के अंत में चंद्रबल क्षीण होने से मन के सुख में कमी', 'षष्ठी-अष्टमी जैसी तिथियों में कलह और रोग का भय'], s: 'मुहूर्त चिंतामणि (विवाह प्रकरण) — विवाह की ग्राह्य तिथियाँ', u: 'ग्राह्य तिथि वाले दिन का मुहूर्त लें।' }],
+  [/भद्रा/, { t: 'भद्रा (विष्टि करण)', k: 'भद्रा को शास्त्रों में सूर्यपुत्री और शनिदेव की बहन, उग्र स्वभाव वाली माना गया है। भद्रा के समय किया गया मांगलिक कार्य विघ्नों से भरा माना जाता है।',
+    p: ['विवाह-कार्यक्रम में अचानक बाधाएँ और विवाद', 'वैवाहिक जीवन में कलह और अशांति', 'धन-हानि के योग'], s: 'मुहूर्त चिंतामणि, पीयूषधारा — भद्रा में विवाह, यात्रा आदि शुभ कार्य वर्जित', u: 'भद्रा समाप्त होने के बाद का लग्न चुनें।' }],
+  [/विवाह-योग्य लग्न/, { t: 'विवाह-योग्य लग्न नहीं', k: 'विवाह के समय उदय हो रही राशि (लग्न) से पूरे दांपत्य का स्वरूप देखा जाता है। वृष, मिथुन, कन्या, तुला, धनु और मीन लग्न विवाह में श्रेष्ठ माने गए हैं; बाकी लग्नों में दांपत्य की स्थिरता और सौम्यता कम मानी जाती है।',
+    p: ['स्वभाव का टकराव, जल्दबाज़ी या कठोरता', 'वैवाहिक जीवन में स्थिरता की कमी'], s: 'मुहूर्त चिंतामणि (विवाह प्रकरण) — लग्न शुद्धि', u: 'उसी रात वृष, मिथुन, कन्या, तुला, धनु या मीन लग्न के समय फेरे रखें।' }],
+  [/पाप ग्रह/, { t: 'विवाह-लग्न से 7वें/8वें भाव में पाप ग्रह', k: 'विवाह लग्न से सप्तम भाव जीवनसाथी और दांपत्य का, तथा अष्टम भाव कन्या के सौभाग्य (मांगल्य) और आयु का भाव है। इन भावों में मंगल, शनि, राहु या केतु हों तो लग्न दूषित माना जाता है।',
+    p: ['पति-पत्नी में कलह, कठोर वाणी और मतभेद', 'वियोग या लंबे समय तक दूर रहने के योग', 'जीवनसाथी के स्वास्थ्य को कष्ट', 'कन्या के सौभाग्य पर संकट माना जाता है'], s: 'मुहूर्त चिंतामणि — विवाह लग्न में सप्तम व अष्टम भाव शुद्ध (पाप ग्रह रहित) हों', u: 'जिस समय ये ग्रह 7वें/8वें भाव से हट जाएँ, उस लग्न में फेरे रखें।',
+    x: { मंगल: 'मंगल — क्रोध, झगड़े, चोट-दुर्घटना का भय', शनि: 'शनि — सुख में देरी, उदासी, ठंडापन', राहु: 'राहु — भ्रम, गलतफ़हमी, धोखे का भय', केतु: 'केतु — मन में वैराग्य, दूरी और अलगाव' } }],
+  [/चंद्रमा लग्न से/, { t: 'चंद्रमा 6, 8 या 12वें भाव में', k: 'चंद्र मन और भावना के कारक हैं। विवाह-लग्न से चंद्र छठे (रोग-शत्रु), आठवें (कष्ट) या बारहवें (व्यय-हानि) भाव में हों तो मुहूर्त दूषित होता है।',
+    p: ['6वें भाव में: रोग, विवाद और शत्रुता', '8वें भाव में: अचानक कष्ट और मानसिक पीड़ा', '12वें भाव में: धन का व्यय, अनिद्रा और दूरी'], s: 'मुहूर्त चिंतामणि — लग्न से 6, 8, 12 में चंद्र विवाह में त्याज्य', u: 'जिस लग्न में चंद्र इन भावों से बाहर हों, वह समय चुनें।' }],
+  [/20 मिनट/, { t: 'शुद्ध लग्न का समय बहुत कम', k: 'सारे नियम एक साथ पूरे होने वाला शुद्ध समय 20 मिनट से कम है। कन्यादान और फेरों का मुख्य कर्म इतने समय में पूरा कराना कठिन है; थोड़ी देर होते ही मुहूर्त निकल जाता है।',
+    p: ['जल्दबाज़ी में विधि अधूरी रहना', 'मुहूर्त निकल जाने पर अशुभ समय में कर्म होना'], s: '', u: 'कोई दूसरा दिन चुनें जिसमें शुद्ध लग्न अधिक देर तक हो।' }],
+  [/शुद्ध लग्न नहीं मिला/, { t: 'शुद्ध लग्न नहीं मिला', k: 'रात में विवाह-नक्षत्र तो है, पर उसी समय तिथि, करण, लग्न और ग्रह-स्थिति — सब एक साथ शुभ नहीं हो पा रहे।', p: [], s: '', u: 'दूसरा दिन चुनें।' }],
+  [/सूर्यबल/, { t: 'वर का सूर्यबल अशुभ', k: 'वर की जन्म राशि से गोचर का सूर्य 4, 8 या 12वें स्थान पर है। विवाह में वर के लिए सूर्य का बल देखा जाता है — 3, 6, 10, 11 शुभ; 1, 2, 5, 7, 9 पूजा से शुभ; 4, 8, 12 अशुभ।',
+    p: ['वर के स्वास्थ्य और तेज में कमी', 'मान-सम्मान और करियर में बाधा', 'पिता-पक्ष से तनाव'], s: 'मुहूर्त चिंतामणि — वर को सूर्यबल, कन्या को गुरुबल, दोनों को चंद्रबल', u: 'सूर्य शांति: प्रतिदिन तांबे के लोटे से सूर्य को अर्घ्य, रविवार को गेहूँ-गुड़ का दान; विवाह से पहले आचार्य से सूर्य पूजा कराएँ।' }],
+  [/गुरुबल/, { t: 'कन्या का गुरुबल अशुभ', k: 'कन्या की जन्म राशि से गोचर के गुरु 4, 8 या 12वें स्थान पर हैं। विवाह में कन्या के लिए गुरु का बल देखा जाता है — 2, 5, 7, 9, 11 शुभ; 1, 3, 6, 10 पूजा से शुभ; 4, 8, 12 अशुभ।',
+    p: ['ससुराल में सम्मान और सामंजस्य की कमी', 'पति-सुख और सौभाग्य में बाधा', 'संतान से जुड़ी चिंता'], s: 'मुहूर्त चिंतामणि — वर को सूर्यबल, कन्या को गुरुबल, दोनों को चंद्रबल', u: 'गुरु शांति: गुरुवार को चने की दाल, हल्दी, पीले वस्त्र का दान, विष्णु व बृहस्पति पूजा; विवाह से पहले आचार्य से गुरु पूजा कराएँ।' }],
+  [/चंद्रबल/, { t: 'चंद्रबल अशुभ', k: 'वर या कन्या की जन्म राशि से विवाह के समय चंद्रमा 4, 8 या 12वें स्थान पर है। चंद्रबल मन की प्रसन्नता का सूचक है और दोनों के लिए देखा जाता है।',
+    p: ['मन में बेचैनी और असंतोष', 'आपसी भावनात्मक जुड़ाव की कमी', 'छोटी-छोटी बातों पर विवाद'], s: 'मुहूर्त चिंतामणि — वर को सूर्यबल, कन्या को गुरुबल, दोनों को चंद्रबल', u: 'सोमवार को शिवलिंग पर जल-दूध चढ़ाएँ, चावल व सफ़ेद वस्त्र का दान करें, माता का आशीर्वाद लें।' }]
+];
+function whyDetail(why) {
+  const parts = String(why || '').split(' • ').map(x => x.trim()).filter(Boolean), seen = new Set();
+  let h = '';
+  parts.forEach(part => {
+    const m = WHY.find(([re]) => re.test(part)); if (!m || seen.has(m[1].t)) return; seen.add(m[1].t);
+    const D = m[1], extra = D.x ? Object.keys(D.x).filter(n => part.includes(n)).map(n => D.x[n]) : [];
+    h += `<div class="wd"><div class="wd-h">❌ ${D.t}</div><p class="wd-a">${esc(part)}</p><p><b>क्यों अशुभ:</b> ${D.k}</p>`
+      + (D.p.length || extra.length ? `<p><b>इससे होने वाली परेशानियाँ:</b></p><ul>${[...extra, ...D.p].map(x => `<li>${x}</li>`).join('')}</ul>` : '')
+      + (D.u ? `<p class="wd-u">🙏 <b>क्या करें:</b> ${D.u}</p>` : '') + (D.s ? `<p class="wd-s">📜 ${D.s}</p>` : '') + `</div>`;
+  });
+  return h ? h + `<p class="wd-n">ये शास्त्रीय मान्यताएँ हैं — जजमान को डराने के लिए नहीं, सावधानी के लिए बताएँ। अंतिम निर्णय विद्वान आचार्य से।</p>` : '';
+}
+const whyBox = why => { const d = whyDetail(why); return d ? `<button type="button" class="wbtn">📖 पूरा विवरण — क्या-क्या दिक्कत है</button><div class="wdet">${d}</div>` : ''; };
 /* ---------- चलाएँ ---------- */
 let SIDE = store.get('av_lp_side', 'k'), KIND = store.get('av_lp_kind', 'lagna'), B = null, G = null, ML = null, LIST = [], PICK = null, RAS = [], TPL = store.get('av_lp_tpl', 'photo'), DES = store.get('av_lp_des', 'scroll');
 $('go').onclick = async () => {
@@ -277,7 +335,7 @@ $('go').onclick = async () => {
     ${ML.notes.map(n => `<p style="margin:6px 0">${n}</p>`).join('')}
     <div class="grid2" style="margin-top:8px"><div class="box"><small>वर — ${B.by}</small><b>${N.SIGN[B.sign]} • ${N.NAK[B.nak]} ${B.pada + 1}</b></div><div class="box"><small>कन्या — ${G.by}</small><b>${N.SIGN[G.sign]} • ${N.NAK[G.nak]} ${G.pada + 1}</b></div></div></div>`;
   $('r2').innerHTML = `<div class="av-card"><div class="stp"><b>3</b><h3>विवाह मुहूर्त</h3></div><div class="note" id="prog">⏳ मुहूर्त खोजे जा रहे हैं… 0%</div><div id="ml"></div></div>`;
-  $('r3').innerHTML = $('r4').innerHTML = ''; LIST = []; PICK = null;
+  $('r3').innerHTML = $('r4').innerHTML = ''; LIST = []; PICK = null; PCACHE = {};
   $('r1').scrollIntoView({ behavior: 'smooth' });
   const L = LOC(), start = $('from').value || new Date().toISOString().slice(0, 10), days = Math.round(+$('span').value * 30.5);
   for (let i = 0; i < days; i++) {
@@ -294,13 +352,15 @@ function renderList() {
   for (let i = 0; i < LIST.length; i++) { const r = LIST[i], [y, m, d] = r.date.split('-').map(Number), mk = MONH[m - 1] + ' ' + y; if (mk !== lm) { h += `<div class="mh">${mk}</div>`; lm = mk; }
     if (r.period) {   // वर्जित काल — लगातार दिनों को एक लाल बॉक्स में
       let j = i; while (j + 1 < LIST.length && LIST[j + 1].period === r.period && LIST[j + 1].why === r.why && LIST[j + 1].date.slice(0, 7) === r.date.slice(0, 7)) j++;
-      const ds = LIST.slice(i, j + 1).map(x => +x.date.slice(8)).join(', ');
-      h += `<div class="mrow bad nb"><div class="dt">🚫<small>${j - i + 1} दिन</small></div><div class="x"><span class="gr no">अनुकूल नहीं</span><b>${ds} तारीख़</b><br>विवाह-नक्षत्र होते हुए भी वर्जित काल<div class="why">❌ ${esc(r.why)}</div></div></div>`;
+      const ds = LIST.slice(i, j + 1).map(x => +x.date.slice(8)).join(', '), t1 = tithiLine(r.date), t2 = tithiLine(LIST[j].date);
+      h += `<div class="mrow bad nb"><div class="dt">🚫<small>${j - i + 1} दिन</small></div><div class="x"><span class="gr no">अनुकूल नहीं</span><b>${ds} ${MONH[m - 1]}</b><div class="tl">📜 ${t1}${j > i && t2 !== t1 ? ' से ' + t2 + ' तक' : ''}</div>विवाह-नक्षत्र होते हुए भी वर्जित काल<div class="why">❌ ${esc(r.why)}</div>${whyBox(r.why)}</div></div>`;
       i = j; continue; }
-    if (r.bad) { h += `<div class="mrow bad nb"><div class="dt"><b>${d}</b><small>${wd(r.date).replace('वार', '')}</small></div><div class="x"><span class="gr no">अनुकूल नहीं</span><b>${esc(r.nak)} नक्षत्र</b><div class="why">❌ ${esc(r.why)}</div></div></div>`; continue; }
-    h += `<div class="mrow${r.warn ? ' bad' : ''}${PICK === i ? ' sel' : ''}" data-i="${i}"><div class="dt"><b>${d}</b><small>${wd(r.date).replace('वार', '')}</small></div><div class="x"><span class="gr ${r.grade === 'उत्तम' ? 'u' : r.grade === 'मध्यम' ? 'mm' : r.warn ? 'no' : 'ss'}">${r.grade}</span><b>${r.late ? '🌙' : '⏰'} ${r.from} – ${r.to}</b>${r.late ? `<br><small style="color:#a86b00;font-weight:700">${hiD(addD(r.date, 1)).replace(/ \d{4}$/, '')} की भोर (सूर्योदय से पहले)</small>` : ''}<br>${r.lagna} लग्न • ${r.nak} नक्षत्र${r.pure ? ' • ✓ लग्न शुद्ध' : ''}<br>${badge('वर सूर्यबल', r.sb)}${badge('कन्या गुरुबल', r.gb)}${badge('चंद्रबल', r.cbV[1] === 'b' || r.cbK[1] === 'b' ? ['अशुभ', 'b'] : r.cbV[1] === 'g' && r.cbK[1] === 'g' ? ['शुभ', 'g'] : ['मध्यम', 'm'])}${r.warn ? `<div class="why">❌ ${esc(r.warn)} — शांति-पूजा के बिना अनुकूल नहीं</div>` : ''}</div></div>`; }
+    if (r.bad) { h += `<div class="mrow bad nb"><div class="dt"><b>${d}</b><small>${MSH[m - 1]}</small><small>${wd(r.date).replace('वार', '')}</small></div><div class="x"><span class="gr no">अनुकूल नहीं</span><b>${esc(r.nak)} नक्षत्र</b><div class="tl">📜 ${tithiLine(r.date)} • ${hiD(r.date)}</div><div class="why">❌ ${esc(r.why)}</div>${whyBox(r.why)}</div></div>`; continue; }
+    h += `<div class="mrow${r.warn ? ' bad' : ''}${PICK === i ? ' sel' : ''}" data-i="${i}"><div class="dt"><b>${d}</b><small>${MSH[m - 1]}</small><small>${wd(r.date).replace('वार', '')}</small></div><div class="x"><span class="gr ${r.grade === 'उत्तम' ? 'u' : r.grade === 'मध्यम' ? 'mm' : r.warn ? 'no' : 'ss'}">${r.grade}</span><b>${r.late ? '🌙' : '⏰'} ${r.from} – ${r.to}</b>${r.late ? `<br><small style="color:#a86b00;font-weight:700">${hiD(addD(r.date, 1)).replace(/ \d{4}$/, '')} की भोर (सूर्योदय से पहले)</small>` : ''}<div class="tl">📜 ${tithiLine(r.date, r.tt)} • ${hiD(r.date)}</div>${r.lagna} लग्न • ${r.nak} नक्षत्र${r.pure ? ' • ✓ लग्न शुद्ध' : ''}<br>${badge('वर सूर्यबल', r.sb)}${badge('कन्या गुरुबल', r.gb)}${badge('चंद्रबल', r.cbV[1] === 'b' || r.cbK[1] === 'b' ? ['अशुभ', 'b'] : r.cbV[1] === 'g' && r.cbK[1] === 'g' ? ['शुभ', 'g'] : ['मध्यम', 'm'])}${r.warn ? `<div class="why">❌ ${esc(r.warn)} — शांति-पूजा के बिना अनुकूल नहीं</div>${whyBox(r.warn)}` : ''}</div></div>`; }
   $('ml').innerHTML = h;
-  $('ml').onclick = e => { const x = e.target.closest('.mrow'); if (!x || x.classList.contains('nb')) { if (x) toast('❌ यह मुहूर्त अनुकूल नहीं — कारण बॉक्स में लिखा है'); return; } if (LIST[+x.dataset.i].warn) toast('⚠️ यह मुहूर्त अनुकूल नहीं — ' + LIST[+x.dataset.i].warn); PICK = +x.dataset.i; renderList(); buildRasm(LIST[PICK]); };
+  $('ml').onclick = e => { const x = e.target.closest('.mrow');
+    if (x && (x.classList.contains('nb') || e.target.closest('.wbtn,.wdet'))) { if (!e.target.closest('.wdet')) { x.classList.toggle('open'); const b = x.querySelector('.wbtn'); if (b) b.textContent = x.classList.contains('open') ? '▲ विवरण बंद करें' : '📖 पूरा विवरण — क्या-क्या दिक्कत है'; } return; }
+    if (!x) return; if (LIST[+x.dataset.i].warn) toast('⚠️ यह मुहूर्त अनुकूल नहीं — ' + LIST[+x.dataset.i].warn); PICK = +x.dataset.i; renderList(); buildRasm(LIST[PICK]); };
 }
 /* ---------- रस्मों का कार्यक्रम ---------- */
 function bestSagun(V, L) {   // V-21 से V-7: सोम/बुध/गुरु/शुक्र, रिक्ता/अमावस्या नहीं, शुभ नक्षत्र — V-14 के सबसे पास
