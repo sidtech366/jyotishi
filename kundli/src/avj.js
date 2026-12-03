@@ -452,7 +452,7 @@ function gaugeSv(t) { const a = t > 0 ? -150 : t < 0 ? -30 : -90; return `<svg c
 function phCard(p, h, opt) {
   opt = opt || {}; const [t, ph, up] = LKX.PH[p][h - 1], dp = avOn() && DEEP_LK[p] && DEEP_LK[p][h];
   return `<div class="avp" style="--c:${K.P[p].c}"><div class="avp-h"><b>${K.P[p].em} ${PHN(p)}</b><small>खाना ${h} • ${LKX.HOUSE[h - 1]}${opt.lg ? ' • ' + opt.lg : ''}</small><span>${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gaugeSv(t)}</span></div>
-  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
+  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${opt.x || ''}${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
 }
 /* 📋 जन्म विवरण (चार्ट के नीचे) — एस्ट्रो विकास कुंडली विवरण उसी ग्रिड में मिला हुआ */
 function avInfoCells(cell, vNak) {
@@ -469,9 +469,13 @@ function avInfoCells(cell, vNak) {
 /* 📕 भाव-वार फलादेश + लाल किताब उपाय — एक ही खंड (पहले तीन जगह था) */
 function avLKSec(k) {
   const { o } = AVK, H = o.cha, on = avOn(), sy = LKX.soye(o), q = k.planets;
-  const order = P.slice().sort((a, b) => H[a] - H[b] || P.indexOf(a) - P.indexOf(b));
-  let b = `<div id="avbar"></div><p>आपकी <b>एस्ट्रो विकास (KP भाव-चलित)</b> कुंडली के हर खाने में बैठे ग्रह का फल और लाल किताब का अचूक उपाय — खाना 1 से 12 के क्रम में। उपाय 40–43 दिन तक बिना रुके करें।</p>`;
-  b += order.map((p, i) => phCard(p, H[p], { lg: q[p].house !== H[p] ? 'लग्न कुंडली में ' + q[p].house + 'वाँ भाव' : '', free: i < 1 })).join('') + (on ? '' : lockAV('बाकी 8 ग्रहों के उपाय व गहन फलादेश', 'पहले ग्रह का 1 उपाय मुफ़्त • सभी उपाय सुप्रीम में'));
+  let b = `<div id="avbar"></div><p>आपकी <b>एस्ट्रो विकास (KP भाव-चलित)</b> कुंडली के खाना 1 से 12 — हर खाने का बल, उसमें बैठे ग्रह का फल (लाल किताब, वैदिक व एस्ट्रो विकास अनुभव सूत्र एक साथ) और अचूक उपाय। उपाय 40–43 दिन तक बिना रुके करें।</p>`;
+  let n = 0;
+  for (let h = 1; h <= 12; h++) {
+    const ps = P.filter(p => H[p] === h);
+    b += `<div class="bhw">${ANB.house(k, h, H)}${ps.map(p => phCard(p, h, { lg: q[p].house !== h ? 'लग्न कुंडली में ' + q[p].house + 'वाँ भाव' : '', free: n++ < 1, x: ANB.card(k, p, h, H) })).join('')}</div>`;
+  }
+  if (!on) b += lockAV('बाकी 8 ग्रहों के उपाय व गहन फलादेश', 'पहले ग्रह का 1 उपाय मुफ़्त • सभी उपाय सुप्रीम में');
   b += `<h4>😴 सोए ग्रह / सोए घर</h4><p>${sy.p.length ? 'सोए ग्रह: <b>' + sy.p.map(PHN).join(', ') + '</b> — इनका पूरा फल तब मिलता है जब इन्हें जगाया जाए (इनसे जुड़ी वस्तु का प्रयोग/दान, इनके कारक संबंधी की सेवा)।' : 'कोई ग्रह सोया नहीं — सब ग्रह जागृत।'}</p><p>${sy.h.length ? 'सोए घर: खाना <b>' + sy.h.join(', ') + '</b> — इन खानों पर किसी ग्रह की दृष्टि नहीं।' : ''}</p>`;
   b += `<div class="finding"><b>📕 लाल किताब उपाय के नियम</b><p>उपाय दिन में (सूर्योदय से सूर्यास्त) करें, एक समय में एक ही ग्रह का, 40–43 दिन लगातार; बीच में टूटे तो फिर से शुरू करें। उपाय स्वयं या खून के रिश्ते वाला करे। ऋण के उपाय “🛡️ सम्पूर्ण दोष” खंड में।</p></div>`;
   return b;

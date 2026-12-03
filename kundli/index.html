@@ -432,20 +432,17 @@ html.embed footer,html.embed .foot{display:none!important}
 .yc p.yd-lk{border-top:1px dashed #e8c46a;padding-top:6px}.ds-c .yd-lk{border-top:1px dashed var(--line);padding-top:6px}
 html:not(.av-sup) .sup-only{display:none!important}
 
-/* एस्ट्रो विकास अनुभव सूत्र */
-.anb{margin-top:14px;padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--vi) 9%,transparent);border:1px solid color-mix(in srgb,var(--vi) 35%,transparent)}
-.anb-h{font-weight:700;color:var(--gold2);font-size:15.5px;margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.anb-t{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--sf) 16%,transparent);color:var(--sf);letter-spacing:.2px}
-.anb p{margin:5px 0}.anb ul{margin:4px 0 4px 18px}.anb li{margin:4px 0}
-.anb-n{font-size:13px;color:var(--mut)}
-.anb-p{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}.anb-p:first-of-type{border-top:0}
-.anb .tbl td small{color:var(--mut)}
-.anb-bv{padding:7px 0;border-bottom:1px dashed var(--line)}.anb-bv:last-child{border-bottom:0}
-.anb-bt{display:flex;align-items:baseline;gap:6px}.anb-bt small{color:var(--mut);font-size:12px}.anb-bt span{margin-left:auto;font-weight:800}
-.anb-bar{height:7px;border-radius:9px;background:color-mix(in srgb,var(--mut) 22%,transparent);overflow:hidden;margin:4px 0}.anb-bar i{display:block;height:100%;border-radius:9px}
-.anb-bv>small{color:var(--mut);font-size:12px;line-height:1.5}
-details.anb>summary{cursor:pointer;font-weight:700;color:var(--gold2)}
+
 .av-intro{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#fff3e0,#fdeaf0);border:1px solid #f0c9a6;color:#4a2a18;font-size:14px;line-height:1.6}.av-intro b{color:#8a1f2b;font-size:15px}.av-intro p{margin:4px 0 0}
+
+/* एस्ट्रो विकास अनुभव सूत्र — संबंधित खंडों में जुड़े */
+.avx{margin:6px 0 2px;padding:6px 0 0;border-top:1px dashed #ecd9b5}.avx p{margin:3px 0!important}
+.bhw{margin:14px 0 6px}.bhh{background:linear-gradient(135deg,#fff7e8,#fff);border:1px solid #efdcb6;border-radius:14px;padding:9px 12px}
+.bhh-t{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}.bhh-t b{color:#6b1418;font-size:15.5px}.bhh-t small{color:#86664f;font-size:12px}.bhh-t span{margin-left:auto;font-weight:800;font-size:14px}
+.bhh-bar{height:6px;border-radius:9px;background:#f1e4cc;overflow:hidden;margin:5px 0}.bhh-bar i{display:block;height:100%;border-radius:9px}
+.bhh p{margin:2px 0;font-size:13px;line-height:1.55;color:#5a3d2b}
+.avl{margin:6px 0 6px 18px}.avl li{margin:4px 0}.avh{margin-top:10px!important}
+.yc-av{font-size:13.5px;border-top:1px dashed rgba(127,127,127,.35);padding-top:5px;margin-top:5px}
 </style>
 </head>
 <body>
@@ -1636,7 +1633,7 @@ function yogDoshSec(k, inp, Y, ssHtml, ssOn) {
     ? `<div class="ds-c ${d.st}"><div class="ds-h"><b>${d.n}</b>${badge(d.st)}</div><p><b>स्थिति:</b> ${d.how}</p>${d.f ? `<p>${d.f}</p>` : ''}${upLine(d.u)}${d.sh ? `<p class="dim">🔸 ${d.sh}</p>` : ''}${d.pr ? `<p class="ds-pr">📜 ${d.pr.join(' • ')}</p>` : ''}</div>`
     : (() => { const u = upLine(d.u); return `<div class="ds-c ${d.st}"><div class="ds-h"><b>${d.n}</b>${badge(d.st)}</div><p>${tz(d.how + (d.f ? '। ' + d.f : ''))}</p>${u}${u ? '' : lockLn}</div>`; })();
   const yCard = y => on
-    ? `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p><b>निर्माण:</b> ${y.how}</p><p><b>फल:</b> ${y.f}</p>${y.tag ? `<p class="dim">${y.tag}</p>` : ''}</div>`
+    ? `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p><b>निर्माण:</b> ${y.how}</p><p><b>फल:</b> ${y.f}</p>${y.av ? `<p class="yc-av">🔍 <b>इस कुंडली में:</b> ${y.av}</p>` : ''}${y.tag ? `<p class="dim">${y.tag}</p>` : ''}</div>`
     : `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p>${tz(y.f)}</p>${lockLn}</div>`;
   const grp = (t, list) => list.length ? `<h5 class="yd-g">${t}</h5><div class="ds-g">${list.map(dCard).join('')}</div>` : '';
   let b = `<div class="yd-sum"><span class="g">🏆 ${Y.length} शुभ योग</span><span class="r">⚠️ ${nD} दोष</span></div>`;
@@ -1911,23 +1908,23 @@ function findYogas(k) {
   const kendra = [1, 4, 7, 10];
   const MP = { Mars: ['रुचक योग', 'साहस, भूमि, सेना/पुलिस/खेल में ऊंचा पद, शारीरिक बल'], Mercury: ['भद्र योग', 'तेज बुद्धि, वाणी, व्यापार और लेखन में असाधारण सफलता'], Jupiter: ['हंस योग', 'ज्ञान, धर्म, सम्मान, संतान सुख और आध्यात्मिक ऊंचाई'], Venus: ['मालव्य योग', 'सुंदरता, कला, वाहन, वैभव और सुखी वैवाहिक जीवन'], Saturn: ['शश योग', 'दीर्घायु, न्याय, बड़ी संस्था में अधिकार और जनसमर्थन'] };
   for (const p in MP) if (kendra.includes(q[p].house) && ['uchch', 'swa'].includes(q[p].dignity))
-    Y.push({ n: MP[p][0], how: `${K.P[p].hi} ${ord(q[p].house)} भाव (केंद्र) में ${K.DIG[q[p].dignity]} में`, f: MP[p][1], tag: 'पंचमहापुरुष योग — अत्यंत दुर्लभ और शक्तिशाली' });
+    Y.push({ n: MP[p][0], how: `${K.P[p].hi} ${ord(q[p].house)} भाव (केंद्र) में ${K.DIG[q[p].dignity]} में`, f: MP[p][1], tag: 'पंचमहापुरुष योग — अत्यंत दुर्लभ और शक्तिशाली', id: 'mp', ps: [p], h: q[p].house });
   const fromMoon = p => ((q[p].sign - q.Moon.sign + 12) % 12) + 1;
-  if (kendra.includes(fromMoon('Jupiter'))) Y.push({ n: 'गजकेसरी योग', how: `गुरु चंद्रमा से ${ord(fromMoon('Jupiter'))} स्थान (केंद्र) में`, f: 'यश, बुद्धिमत्ता, धन और समाज में प्रतिष्ठा; शत्रुओं पर विजय' });
-  if (q.Sun.sign === q.Mercury.sign) Y.push({ n: 'बुधादित्य योग', how: `सूर्य + बुध ${ord(q.Sun.house)} भाव में साथ`, f: 'तीव्र बुद्धि, शिक्षा, गणना-लेखन और प्रशासन में सफलता' });
-  if (q.Moon.sign === q.Mars.sign) Y.push({ n: 'चंद्र-मंगल (लक्ष्मी) योग', how: `चंद्र + मंगल ${ord(q.Moon.house)} भाव में`, f: 'धन कमाने की प्रबल क्षमता, साहसी निर्णय से लाभ' });
+  if (kendra.includes(fromMoon('Jupiter'))) Y.push({ n: 'गजकेसरी योग', how: `गुरु चंद्रमा से ${ord(fromMoon('Jupiter'))} स्थान (केंद्र) में`, f: 'यश, बुद्धिमत्ता, धन और समाज में प्रतिष्ठा; शत्रुओं पर विजय', id: 'gaj', ps: ['Jupiter', 'Moon'], h: q.Jupiter.house });
+  if (q.Sun.sign === q.Mercury.sign) Y.push({ n: 'बुधादित्य योग', how: `सूर्य + बुध ${ord(q.Sun.house)} भाव में साथ`, f: 'तीव्र बुद्धि, शिक्षा, गणना-लेखन और प्रशासन में सफलता', id: 'budh', ps: ['Sun', 'Mercury'], h: q.Sun.house });
+  if (q.Moon.sign === q.Mars.sign) Y.push({ n: 'चंद्र-मंगल (लक्ष्मी) योग', how: `चंद्र + मंगल ${ord(q.Moon.house)} भाव में`, f: 'धन कमाने की प्रबल क्षमता, साहसी निर्णय से लाभ', id: 'lak', ps: ['Moon', 'Mars'], h: q.Moon.house });
   // केंद्र-त्रिकोण राजयोग
   const kl = new Set([1, 4, 7, 10].map(h => lordOf(k, h))), tl = new Set([5, 9].map(h => lordOf(k, h)));
   const done = new Set();
   for (const a of kl) for (const b of tl) if (a !== b && q[a].sign === q[b].sign) {
     const key = [a, b].sort().join(); if (done.has(key)) continue; done.add(key);
-    Y.push({ n: 'केंद्र-त्रिकोण राजयोग', how: `केंद्रेश ${K.P[a].hi} + त्रिकोणेश ${K.P[b].hi} ${ord(q[a].house)} भाव में साथ`, f: 'पद, अधिकार, मान-सम्मान और जीवन में ऊंचा उठने का योग' });
+    Y.push({ n: 'केंद्र-त्रिकोण राजयोग', how: `केंद्रेश ${K.P[a].hi} + त्रिकोणेश ${K.P[b].hi} ${ord(q[a].house)} भाव में साथ`, f: 'पद, अधिकार, मान-सम्मान और जीवन में ऊंचा उठने का योग', id: 'raj', ps: [a, b], h: q[a].house });
   }
-  for (const h of [6, 8, 12]) { const l = lordOf(k, h); if ([6, 8, 12].includes(q[l].house) && q[l].house !== h) { Y.push({ n: 'विपरीत राजयोग', how: `${ord(h)} भाव के स्वामी ${K.P[l].hi} ${ord(q[l].house)} भाव में`, f: 'संकट के बाद अचानक उन्नति; विरोधी स्वयं हारते हैं' }); break; } }
+  for (const h of [6, 8, 12]) { const l = lordOf(k, h); if ([6, 8, 12].includes(q[l].house) && q[l].house !== h) { Y.push({ n: 'विपरीत राजयोग', how: `${ord(h)} भाव के स्वामी ${K.P[l].hi} ${ord(q[l].house)} भाव में`, f: 'संकट के बाद अचानक उन्नति; विरोधी स्वयं हारते हैं', id: 'vip', ps: [l], h: q[l].house }); break; } }
   const l2 = lordOf(k, 2), l11 = lordOf(k, 11);
-  if (l2 !== l11 && q[l2].sign === q[l11].sign) Y.push({ n: 'धन योग', how: `धनेश ${K.P[l2].hi} + लाभेश ${K.P[l11].hi} साथ`, f: 'धन संचय, आय के कई स्रोत, आर्थिक स्थिरता' });
+  if (l2 !== l11 && q[l2].sign === q[l11].sign) Y.push({ n: 'धन योग', how: `धनेश ${K.P[l2].hi} + लाभेश ${K.P[l11].hi} साथ`, f: 'धन संचय, आय के कई स्रोत, आर्थिक स्थिरता', id: 'dhan', ps: [l2, l11], h: q[l2].house });
   for (const p of ['Mars', 'Jupiter', 'Saturn', 'Venus', 'Mercury', 'Sun']) if (q[p].dignity === 'uchch' && !Y.some(y => y.how.startsWith(K.P[p].hi + ' ')))
-    Y.push({ n: `उच्च ${K.P[p].hi}`, how: `${K.P[p].hi} ${K.SIGN[q[p].sign]} (उच्च राशि) में, ${ord(q[p].house)} भाव`, f: `${K.P[p].key} के क्षेत्र में विशेष बल और सफलता` });
+    Y.push({ n: `उच्च ${K.P[p].hi}`, how: `${K.P[p].hi} ${K.SIGN[q[p].sign]} (उच्च राशि) में, ${ord(q[p].house)} भाव`, f: `${K.P[p].key} के क्षेत्र में विशेष बल और सफलता`, id: 'uch', ps: [p], h: q[p].house });
 
   // दोष
   const mg = [1, 4, 7, 8, 12], mL = mg.includes(q.Mars.house), mM = mg.includes(fromMoon('Mars'));
@@ -1940,6 +1937,7 @@ function findYogas(k) {
     Dsh.push({ n: `ग्रहण दोष (${K.P[L].hi}-${K.P[N].hi})`, how: `${K.P[L].hi} + ${K.P[N].hi} ${ord(q[L].house)} भाव में`, f: L === 'Sun' ? 'पिता, सरकारी कार्य और आत्मविश्वास में कभी-कभी बाधा।' : 'मानसिक बेचैनी और माता के स्वास्थ्य पर ध्यान दें।', u: L === 'Sun' ? 'रोज सूर्य को जल • गेहूं-गुड़ दान रविवार' : 'सोमवार को शिवलिंग पर दूध • चांदी धारण' });
   const near = P.filter(p => !['Sun', 'Rahu', 'Ketu', 'Moon'].includes(p)).some(p => [2, 12].includes(fromMoon(p)) || q[p].sign === q.Moon.sign);
   if (!near) Dsh.push({ n: 'केमद्रुम योग', how: 'चंद्रमा के आगे-पीछे कोई ग्रह नहीं', f: 'मन में अकेलापन और आर्थिक उतार-चढ़ाव; मेहनत से स्थिरता आती है।', u: 'सोमवार व्रत • माता की सेवा • चांदी का कड़ा' });
+  Y.push(...ANB.extraY(k));
   return { Y, Dsh };
 }
 
@@ -1997,16 +1995,16 @@ function avModeReport(h, heroH, k, u) {
   const pick = (key, nk, en) => { const e = tmp.querySelector(`section[data-k="${key}"]`); if (!e) return ''; if (nk) e.dataset.k = nk; const no = e.querySelector('.sec-no'); if (no && en) no.textContent = '📕 एस्ट्रो विकास ज्योतिष — ' + en; return e.outerHTML; };
   const S = (key, en, title, sub, icon, body, hue) => (body && body.replace(/<[^>]+>/g, '').trim().length > 20) ? `<section class="sec" data-k="${key}" style="--h:${hue}"><div class="sec-head"><div><div class="sec-no">📕 एस्ट्रो विकास ज्योतिष — ${en}</div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="sec-ic">${icon}</div></div>${body}</section>` : '';
   let a = pick('info') + pick('sQ');
-  a += S('a1', 'GRAHA BAL', 'ग्रहों की ताकत और उनका फल', 'हर ग्रह का बल, अस्त-वक्री, छाया ग्रह राहु-केतु, निर्णायक ग्रह, युति और भाव बल', '🪐', T(() => ANB.s1(k)), 30);
+  a += pick('s1', 'a1', 'GRAHA BAL');
   a += pick('s2', 'a2', 'YOGA, DOSHA & RIN');
-  a += S('a3', 'SWABHAV', 'स्वभाव एवं व्यक्तित्व', 'ग्रहों से बना स्वभाव, अंदर की खींचतान और किस्मत का ग्रह', '🧬', T(() => ANB.s3(k)), 260);
-  a += S('a4', 'CAREER & DHAN', 'करियर एवं धन', 'कमाई का रास्ता, नौकरी या व्यापार, धन टिकेगा या नहीं', '💼', T(() => ANB.s4(k)), 45);
-  a += S('a5', 'VIVAH & SANTAN', 'विवाह एवं संतान', 'विवाह का समय व दिशा, मंगली विचार, ससुराल भाव और संतान', '💞', T(() => avS5(k)) + T(() => ANB.s5(k, u)), 320);
-  a += S('a6', 'SWASTHYA', 'स्वास्थ्य', 'कमज़ोर ग्रहों से जुड़े रोग-संकेत और बचाव', '🌿', T(() => ANB.s6(k)), 150);
+  a += pick('s3', 'a3', 'SWABHAV');
+  a += pick('s4', 'a4', 'CAREER & DHAN');
+  a += pick('s5', 'a5', 'VIVAH & SANTAN');
+  a += pick('s6', 'a6', 'SWASTHYA');
   a += pick('s7', '', 'BHAVA & LAL KITAB');
-  a += S('a8', 'DASHA & VARSHPHAL', 'दशा एवं वर्षफल', 'एस्ट्रो विकास 35 साला दशा, 120 साला वर्षफल और महादशा में आचरण', '⏳', T(() => avYearTbl(k) + avVHtml()) + T(() => ANB.s8(k, u)), 200);
+  a += pick('s8', 'a8', 'DASHA & VARSHPHAL');
   a += pick('sG');
-  a += S('a10', 'UPAY & MARGDARSHAN', 'उपाय एवं मार्गदर्शन', 'कमज़ोर ग्रहों के सरल उपाय, योग जगाने के सूत्र और सावधानियाँ', '🎓', T(() => ANB.s10(k)), 280);
+  a += pick('s10', 'a10', 'UPAY & MARGDARSHAN');
   const have = new Set([...a.matchAll(/<section class="sec" data-k="([^"]+)"/g)].map(m => m[1]));
   TOC = TOC_AV.filter(t => have.has(t[0]));
   const hero = heroH.replace('लाल किताब • वैदिक ज्योतिष • अंक ज्योतिष', 'एस्ट्रो विकास ज्योतिष • लाल किताब').replace('लाल किताब संपूर्ण विश्लेषण', '📕 एस्ट्रो विकास ज्योतिष — लाल किताब एवं अनुभव सूत्र');
@@ -2079,13 +2077,12 @@ function buildReport(k, u) {
     <p><b>📌 इस भाव के विषय:</b> ${bv[0]}</p><p><b>🏆 जीवन की बड़ी घटनाएँ व उपलब्धियाँ इन्हीं क्षेत्रों में:</b> ${bv[1]}</p>
     <p><b>🪐 ग्रहों का योगदान:</b> ${ps.map(p => `${K.P[p].em} ${K.P[p].hi} (${K.DIG[q[p].dignity]}) — ${K.P[p].key}`).join(' • ')}</p>${dd.length ? `<p><b>⏳ विशेष समय:</b> ${dd.map(d => `${K.P[d.lord].hi} महादशा (${yr(d.start)}–${yr(d.end)})`).join(', ')} — इन दशाओं में इस भाव के फल सबसे अधिक मिलेंगे।</p>` : ''}</div>`;
   });
-  s1 += ANB.s1(k);
   h += sec(1, 'TECHNICAL FOUNDATION', 'खगोलीय एवं तकनीकी आधार', 'ग्रह शक्ति, अवस्था एवं सूक्ष्म विश्लेषण', '🔭', s1, 30);
 
   /* SECTION 2 — योग एवं दोष (योग-दोष + सम्पूर्ण दोष एक ही खंड: ऊपर सभी योग, नीचे सभी दोष) */
   const ssHtml = `<div class="ds-c ${ss.ph ? 'yes' : 'no'} yd-ss"><div class="ds-h"><b>🪐 साढ़े साती — वर्तमान स्थिति</b>${ss.ph ? '<span class="ds-b y">चल रही है</span>' : '<span class="ds-b n">नहीं</span>'}</div><p>${ss.ph ? `इस समय शनि ${K.SIGN[ss.cur]} राशि में हैं — साढ़े साती का <b>${['', 'पहला (उदय)', 'दूसरा (चरम)', 'तीसरा (अस्त)'][ss.ph]} चरण</b> चल रहा है${ss.start ? ` (${fmt(ss.start)} से` : ''}${ss.end ? ` ${fmt(ss.end)} तक)` : ')'}। प्रभाव: व्यय वृद्धि, मानसिक दबाव, संबंधों में धैर्य की परीक्षा।` : `इस समय साढ़े साती नहीं चल रही (शनि ${K.SIGN[ss.cur]} में)। ${ss.dhaiya ? '⚠️ ' + ss.dhaiya + '। ' : ''}${ss.start ? `अगली साढ़े साती लगभग ${fmt(ss.start)} से ${ss.end ? fmt(ss.end) : ''} तक रहेगी।` : ''}`}</p>`;
+  Y.forEach(y => { y.av = ANB.yogNote(k, y); });
   let s2 = ''; try { s2 = yogDoshSec(k, u.inp, Y, ssHtml, !!ss.ph); } catch (e) { console.error(e); }
-  s2 += ANB.s2(k);
   h += sec(2, 'YOGA & DOSHA', 'योग एवं दोष विश्लेषण', 'सभी शुभ योग व राजयोग, फिर सभी दोष, लाल किताब ऋण और साढ़ेसाती', '⚡', s2, 330);
   try { h += sec('R', 'RATNA & ISHTA', 'रत्न परामर्श एवं इष्ट देव', 'कौन सा रत्न, कितनी रत्ती, किस धातु व उंगली में, कब और कैसे धारण करें', '💎', ratnaSection(k), 160).replace('data-k="sR"', 'data-k="ratna"').replace('SECTION 0R', 'SECTION ✦'); } catch (e) { console.error(e); }
 
@@ -2096,7 +2093,7 @@ function buildReport(k, u) {
   <p>लग्नेश ${K.P[lagnaLord].hi} ${ord(q[lagnaLord].house)} भाव (${K.HOUSE[q[lagnaLord].house]}) में ${K.SIGN[q[lagnaLord].sign]} राशि में ${K.DIG[q[lagnaLord].dignity]} है — इसलिए जीवन की ऊर्जा ${K.HOUSE[q[lagnaLord].house]} के क्षेत्र में सबसे अधिक लगेगी।</p>
   <div class="two"><div class="good"><b>सकारात्मक गुण</b><ul>${L.plus.map(x => `<li>🔱 ${x}</li>`).join('')}<li>🔱 ${K.P[q.Moon.sign === ms ? nak[1] : nak[1]].key} में स्वाभाविक रुचि</li></ul></div><div class="bad"><b>चुनौतियां</b><ul>${L.minus.map(x => `<li>🔱 ${x}</li>`).join('')}${weak.slice(0, 2).map(p => `<li>🔱 ${K.P[p].hi} कमजोर — ${AVOID[p]} से बचें</li>`).join('')}</ul></div></div>
   <h4>🧍 शारीरिक बनावट</h4><p>${L.body} ${inHouse(k, 1).length ? 'लग्न में ' + inHouse(k, 1).map(p => K.P[p].hi).join(', ') + ' होने से व्यक्तित्व पर इनका गहरा प्रभाव।' : ''}</p>`;
-  s3 += ANB.s3(k);
+  s3 += ANB.swabhav(k);
   h += sec(3, 'PERSONAL DNA', 'व्यक्तिगत DNA एवं स्वरूप', 'व्यक्तित्व, शारीरिक बनावट, आंतरिक ऊर्जा', '🧬', s3, 260);
 
   /* SECTION 4 */
@@ -2108,7 +2105,7 @@ function buildReport(k, u) {
   <div class="pc" style="--c:#ffc400"><div class="pc-h">प्राथमिक (धन भाव)</div><p>धनेश ${K.P[l2].hi} ${ord(q[l2].house)} भाव में — ${K.HOUSE[q[l2].house]} से जुड़े कार्यों से धन संचय। ${stars(l2, q[l2]) >= 4 ? 'धन की स्थिति मजबूत।' : 'बचत पर ध्यान देने से स्थिरता।'}</p></div>
   <div class="pc" style="--c:#1fd17a"><div class="pc-h">लाभ (11वां भाव)</div><p>लाभेश ${K.P[l11].hi} ${ord(q[l11].house)} भाव में — ${K.HOUSE[q[l11].house]} से आय के अवसर। ${inHouse(k, 11).length ? '11वें में ' + inHouse(k, 11).map(p => K.P[p].hi).join(', ') + ' — आय के कई स्रोत।' : ''}</p></div>
   <div class="pc" style="--c:#4fc3ff"><div class="pc-h">निवेश सलाह</div><p>${q.Saturn.dignity === 'swa' || q.Saturn.dignity === 'uchch' || q.Jupiter.house === 2 || q.Jupiter.house === 11 ? 'दीर्घकालिक निवेश — FD, सोना, जमीन — धीमे पर स्थिर लाभ देंगे।' : 'सोच-समझकर निवेश करें; सट्टे और जल्दबाजी से बचें।'}</p></div></div>`;
-  s4 += ANB.s4(k);
+  s4 += ANB.career(k, Y);
   h += sec(4, 'CAREER & WEALTH', 'करियर, धन एवं प्रतिष्ठा', 'कर्म, धनार्जन और सामाजिक ऊंचाई', '💼', s4, 45);
 
   /* SECTION 5 */
@@ -2120,7 +2117,7 @@ function buildReport(k, u) {
   <div class="finding"><b>⏳ विवाह का समय</b><p>${delay ? 'ग्रह स्थिति के अनुसार विवाह में कुछ देरी संभव है — किंतु देर से हुआ विवाह अधिक स्थिर और सुखद रहेगा।' : 'ग्रह स्थिति सामान्य आयु में विवाह का संकेत देती है।'} शुक्र, गुरु या सप्तमेश ${K.P[l7].hi} की दशा-अंतर्दशा विवाह के लिए सबसे अनुकूल समय है।</p></div>
   <h4>👶 संतान</h4><p>पंचम भाव के स्वामी ${pn(l5)} ${ord(q[l5].house)} भाव में; संतान कारक गुरु ${K.DIG[q.Jupiter.dignity]} में ${ord(q.Jupiter.house)} भाव में। ${stars('Jupiter', q.Jupiter) >= 4 ? 'संतान सुख उत्तम, संतान बुद्धिमान और भाग्यशाली होगी।' : 'संतान सुख मिलेगा; गुरुवार को पीली वस्तुओं का दान शुभ रहेगा।'} ${inHouse(k, 5).length ? '5वें भाव में ' + inHouse(k, 5).map(p => K.P[p].hi).join(', ') + ' — ' + inHouse(k, 5).map(p => K.LK[p][4][0]).join(' ') : ''}</p>`;
   try { s5 += avS5(k); } catch (e) { console.error(e); }
-  s5 += ANB.s5(k, u);
+  s5 += ANB.marriage(k, u);
   h += sec(5, 'MARRIAGE & CHILDREN', 'विवाह एवं संतान', 'जीवनसाथी, वैवाहिक सुख और संतान योग', '💞', s5, 320);
 
   /* SECTION 6 */
@@ -2129,12 +2126,10 @@ function buildReport(k, u) {
   <div class="cards"><div class="pc" style="--c:#1fd17a"><div class="pc-h">रोग भाव (6वां)</div><p>${l6.length ? l6.map(p => K.P[p].hi).join(', ') + ' — ' + (l6.some(p => ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'].includes(p)) ? 'रोग प्रतिरोधक क्षमता अच्छी, बीमारी पर जल्दी विजय।' : 'खान-पान में संयम से स्वास्थ्य अच्छा रहेगा।') : 'खाली — सामान्यतः स्वास्थ्य स्थिर।'}</p></div>
   <div class="pc" style="--c:#ff4f78"><div class="pc-h">आयु भाव (8वां)</div><p>${l8.length ? l8.map(p => K.P[p].hi).join(', ') + ' — ' + l8.map(p => K.LK[p][7][0]).join(' ') : 'खाली — दीर्घायु के लिए शुभ।'}</p></div>
   <div class="pc" style="--c:#7fb3ff"><div class="pc-h">मानसिक स्वास्थ्य (चंद्र)</div><p>चंद्र ${K.DIG[q.Moon.dignity]} में, ${ord(q.Moon.house)} भाव — ${stars('Moon', q.Moon) >= 4 ? 'मन स्थिर और सकारात्मक।' : 'ध्यान-प्राणायाम से मानसिक शांति बढ़ेगी।'}</p></div></div>`;
-  s6 += ANB.s6(k);
   h += sec(6, 'HEALTH & LONGEVITY', 'स्वास्थ्य एवं आयु', 'शरीर, रोग प्रतिरोध और दीर्घायु', '🌿', s6, 150);
 
   /* SECTION 7 — लाल किताब */
   let s7 = ''; try { s7 = avLKSec(k); } catch (e) { console.error(e); s7 = `<div class="lk">${P.map((p, i) => `<div class="lkc" style="--c:${K.P[p].c}"><div class="lk-no">${i + 1}</div><div><div class="lk-h">${K.P[p].em} ${K.P[p].hi} — ${ord(q[p].house)} भाव</div><p>${K.LK[p][q[p].house - 1][0]}</p></div></div>`).join('')}</div>`; }
-  s7 += ANB.s7(k);
   h += sec(7, 'BHAVA & LAL KITAB', 'भाव-वार फलादेश एवं लाल किताब उपाय', 'एस्ट्रो विकास (भाव-चलित) कुंडली के हर खाने का फल, सोए ग्रह और अचूक उपाय', '📕', s7, 0);
 
   /* SECTION 8 — दशा */
@@ -2143,7 +2138,7 @@ function buildReport(k, u) {
   <h4>🔸 अंतर्दशा फल (${K.P[curMaha.lord].hi} महादशा)</h4><div class="antar">${curMaha.antar.map(a => `<div class="an ${a === curAntar ? 'now' : ''} ${a.end < now ? 'past' : ''}"><div class="an-d">${fmt(a.start)} – ${fmt(a.end)}${a === curAntar ? ' <span class="tag n">अभी</span>' : ''}</div><b>${K.P[a.lord].em} ${K.P[a.lord].hi}</b><p>${antarTxt(a)}</p></div>`).join('')}</div>
   <h4>🔸 जीवन की महादशा टाइमलाइन</h4><div class="timeline">${k.dasha.list.filter(d => yr(d.end) > dy && yr(d.start) < dy + 100).map(d => `<div class="tl ${d === curMaha ? 'now' : ''}" style="--c:${K.P[d.lord].c}"><div class="tl-y">${yr(d.start) < dy ? yr(k.birth) : yr(d.start)}–${yr(d.end)}<small>आयु ${Math.max(0, yr(d.start) - dy)}–${yr(d.end) - dy}</small></div><div class="tl-b"><b>${K.P[d.lord].em} ${K.P[d.lord].hi} महादशा ${d === curMaha ? '🌟' : ''}</b><p>${K.DASHA_PHAL[d.lord]}</p></div></div>`).join('')}</div>
   ${(() => { try { return avYearTbl(k) + avVHtml(); } catch (e) { console.error(e); return ''; } })()}`;
-  s8 += ANB.s8(k, u);
+  { const [dI, dA] = ANB.dasha(k, u); s8 = s8.replace(/^(<div class="finding big">[\s\S]*?)(<\/div>)/, (m, x, y) => x + dI + y + dA); }
   h += sec(8, 'TIMELINE & DASHA', 'समय चक्र — दशा एवं वर्षफल', 'विंशोत्तरी महादशा-अंतर्दशा, एस्ट्रो विकास 35 साला दशा, 120 साला वर्षफल', '⏳', s8, 210);
 
   try { h += avSecG(); } catch (e) { console.error(e); }
@@ -2163,7 +2158,7 @@ function buildReport(k, u) {
   <h4>🕉️ मंत्र जाप (108 बार प्रतिदिन)</h4>${mantras.map(p => `<div class="mantra" style="--c:${K.P[p].c}"><b>${K.P[p].mantra}</b><small>${K.P[p].hi} ${p === curMaha.lord ? '— वर्तमान महादशा में सर्वाधिक प्रभावी' : p === lagnaLord ? '— लग्नेश, आत्मबल के लिए' : '— कमजोर ग्रह को बल देने हेतु'} • 40 दिन नियमित</small></div>`).join('')}
   <h4>💎 शुभ तत्व</h4><div class="pills"><span>💎 रत्न: ${K.P[lagnaLord].gem} (लग्नेश)</span><span>💠 सहायक रत्न: ${K.P[lordOf(k, 5)].gem}, ${K.P[lordOf(k, 9)].gem}</span><span>🎨 रंग: ${K.P[lagnaLord].color}</span><span>🔸 दिन: ${days}</span><span>🙏 इष्ट: ${ISHTA[lagnaLord]}</span></div>
   <p class="dim">रत्न की पूरी विधि (रत्ती, धातु, उंगली, दिन, समय) "💎 रत्न-इष्ट" खंड में देखें।</p>`;
-  s10 += ANB.s10(k);
+  s10 += ANB.upay(k);
   h += sec(10, 'GUIDANCE & CONCLUSION', 'मार्गदर्शिका एवं अंतिम निष्कर्ष', "Do's & Don'ts, मंत्र, शुभ तत्व", '🎓', s10, 280);
 
   if (AVMODE) h = avModeReport(h, heroH, k, u);
@@ -2683,7 +2678,7 @@ function gaugeSv(t) { const a = t > 0 ? -150 : t < 0 ? -30 : -90; return `<svg c
 function phCard(p, h, opt) {
   opt = opt || {}; const [t, ph, up] = LKX.PH[p][h - 1], dp = avOn() && DEEP_LK[p] && DEEP_LK[p][h];
   return `<div class="avp" style="--c:${K.P[p].c}"><div class="avp-h"><b>${K.P[p].em} ${PHN(p)}</b><small>खाना ${h} • ${LKX.HOUSE[h - 1]}${opt.lg ? ' • ' + opt.lg : ''}</small><span>${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gaugeSv(t)}</span></div>
-  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
+  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${opt.x || ''}${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
 }
 /* 📋 जन्म विवरण (चार्ट के नीचे) — एस्ट्रो विकास कुंडली विवरण उसी ग्रिड में मिला हुआ */
 function avInfoCells(cell, vNak) {
@@ -2700,9 +2695,13 @@ function avInfoCells(cell, vNak) {
 /* 📕 भाव-वार फलादेश + लाल किताब उपाय — एक ही खंड (पहले तीन जगह था) */
 function avLKSec(k) {
   const { o } = AVK, H = o.cha, on = avOn(), sy = LKX.soye(o), q = k.planets;
-  const order = P.slice().sort((a, b) => H[a] - H[b] || P.indexOf(a) - P.indexOf(b));
-  let b = `<div id="avbar"></div><p>आपकी <b>एस्ट्रो विकास (KP भाव-चलित)</b> कुंडली के हर खाने में बैठे ग्रह का फल और लाल किताब का अचूक उपाय — खाना 1 से 12 के क्रम में। उपाय 40–43 दिन तक बिना रुके करें।</p>`;
-  b += order.map((p, i) => phCard(p, H[p], { lg: q[p].house !== H[p] ? 'लग्न कुंडली में ' + q[p].house + 'वाँ भाव' : '', free: i < 1 })).join('') + (on ? '' : lockAV('बाकी 8 ग्रहों के उपाय व गहन फलादेश', 'पहले ग्रह का 1 उपाय मुफ़्त • सभी उपाय सुप्रीम में'));
+  let b = `<div id="avbar"></div><p>आपकी <b>एस्ट्रो विकास (KP भाव-चलित)</b> कुंडली के खाना 1 से 12 — हर खाने का बल, उसमें बैठे ग्रह का फल (लाल किताब, वैदिक व एस्ट्रो विकास अनुभव सूत्र एक साथ) और अचूक उपाय। उपाय 40–43 दिन तक बिना रुके करें।</p>`;
+  let n = 0;
+  for (let h = 1; h <= 12; h++) {
+    const ps = P.filter(p => H[p] === h);
+    b += `<div class="bhw">${ANB.house(k, h, H)}${ps.map(p => phCard(p, h, { lg: q[p].house !== h ? 'लग्न कुंडली में ' + q[p].house + 'वाँ भाव' : '', free: n++ < 1, x: ANB.card(k, p, h, H) })).join('')}</div>`;
+  }
+  if (!on) b += lockAV('बाकी 8 ग्रहों के उपाय व गहन फलादेश', 'पहले ग्रह का 1 उपाय मुफ़्त • सभी उपाय सुप्रीम में');
   b += `<h4>😴 सोए ग्रह / सोए घर</h4><p>${sy.p.length ? 'सोए ग्रह: <b>' + sy.p.map(PHN).join(', ') + '</b> — इनका पूरा फल तब मिलता है जब इन्हें जगाया जाए (इनसे जुड़ी वस्तु का प्रयोग/दान, इनके कारक संबंधी की सेवा)।' : 'कोई ग्रह सोया नहीं — सब ग्रह जागृत।'}</p><p>${sy.h.length ? 'सोए घर: खाना <b>' + sy.h.join(', ') + '</b> — इन खानों पर किसी ग्रह की दृष्टि नहीं।' : ''}</p>`;
   b += `<div class="finding"><b>📕 लाल किताब उपाय के नियम</b><p>उपाय दिन में (सूर्योदय से सूर्यास्त) करें, एक समय में एक ही ग्रह का, 40–43 दिन लगातार; बीच में टूटे तो फिर से शुरू करें। उपाय स्वयं या खून के रिश्ते वाला करे। ऋण के उपाय “🛡️ सम्पूर्ण दोष” खंड में।</p></div>`;
   return b;
@@ -2946,348 +2945,280 @@ function avRerender() {
 }
 
 /* ============================================================
-   एस्ट्रो विकास अनुभव सूत्र — ग्रह, भाव, योग और दशा के व्यावहारिक नियम
-   हर नियम कुंडली की स्थिति देखकर ही दिखता है (सामान्य सूत्र अलग खंड में)।
-   नया नियम जोड़ना हो तो नीचे की तालिकाओं में एक पंक्ति जोड़ें।
+   एस्ट्रो विकास अनुभव सूत्र — कुंडली रिपोर्ट के संबंधित खंडों में जुड़कर दिखते हैं
+   (अलग खंड नहीं): ग्रह-कार्ड, भाव-शीर्ष, योग, स्वभाव, करियर, विवाह, दशा, उपाय।
+   नया सूत्र जोड़ना हो तो उसी विषय की तालिका में एक पंक्ति जोड़ें —
+   हर सूत्र तभी दिखता है जब वह स्थिति इसी कुंडली में हो। एक बात एक ही जगह।
    ============================================================ */
 const ANB = (() => {
   const PL7 = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
   const NODE = p => p === 'Rahu' || p === 'Ketu';
   const hi = p => K.P[p].hi;
-  const obl = n => n + (n === 1 ? 'ले' : n === 2 || n === 3 ? 'रे' : n === 4 ? 'थे' : n === 6 ? 'ठे' : 'वें');
   const B = p => `<b style="color:${K.P[p].c}">${K.P[p].em} ${K.P[p].hi}</b>`;
-  const sameSign = (k, a, b) => k.planets[a].sign === k.planets[b].sign;
-  const opp = (k, a, b) => ((k.planets[a].sign - k.planets[b].sign + 12) % 12) === 6;
+  const obl = n => n + (n === 1 ? 'ले' : n === 2 || n === 3 ? 'रे' : n === 4 ? 'थे' : n === 6 ? 'ठे' : 'वें');
+  const nom = n => n + (n === 1 ? 'ला' : n === 2 || n === 3 ? 'रा' : n === 4 ? 'था' : n === 6 ? 'ठा' : 'वां');
   const lord = (k, h) => Astro.SIGN_LORD[(k.lagnaSign + h - 1) % 12];
-  const inH = (k, h) => P.filter(p => k.planets[p].house === h);
-  const guruSees = (k, h) => { const o = ((h - k.planets.Jupiter.house + 12) % 12) + 1; return o === 5 || o === 7 || o === 9; };
+  const VH = k => { const o = {}; P.forEach(p => o[p] = k.planets[p].house); return o; };   // लग्न कुंडली भाव
+  const inH = (HM, h) => P.filter(p => HM[p] === h);
+  const sameS = (k, a, b) => k.planets[a].sign === k.planets[b].sign;
+  const opp = (k, a, b) => ((k.planets[a].sign - k.planets[b].sign + 12) % 12) === 6;
   const fromMoon = (k, p) => ((k.planets[p].sign - k.planets.Moon.sign + 12) % 12) + 1;
+  const guruSees = (HM, h) => { const o = ((h - HM.Jupiter + 12) % 12) + 1; return o === 5 || o === 7 || o === 9; };
+  const on = () => typeof avOn === 'function' && avOn();
+  const hard = (full, soft) => on() ? full : soft;   // कठोर फल केवल सुप्रीम में; बाकी को संतुलित
   const nowD = () => new Date();
   const curMaha = k => { const n = nowD(); return k.dasha.list.find(d => d.start <= n && d.end > n) || k.dasha.list[0]; };
   const curAntar = k => { const n = nowD(), m = curMaha(k); return m.antar.find(a => a.start <= n && a.end > n) || m.antar[0]; };
-
-  /* ग्रह "खराब" कब: नीच, शत्रु राशि, अस्त, मृत अवस्था, या (सूर्य-चंद्र आदि के लिए) राहु/केतु से युति */
-  function bad(k, p) {
-    const x = k.planets[p], why = [];
-    if (x.dignity === 'neech') why.push('नीच राशि');
-    if (x.dignity === 'shatru') why.push('शत्रु राशि');
-    if (x.combust) why.push('अस्त');
-    if (!NODE(p) && x.avastha === 'मृत' && !['uchch', 'swa', 'mitra'].includes(x.dignity)) why.push('मृत अवस्था');
-    if (!NODE(p)) ['Rahu', 'Ketu'].forEach(n => { if (sameSign(k, p, n)) why.push(hi(n) + ' से युति'); });
-    return why;
-  }
-  const box = (title, body, cls) => `<div class="anb${cls ? ' ' + cls : ''}"><div class="anb-h">${title}<span class="anb-t">📿 एस्ट्रो विकास अनुभव सूत्र</span></div>${body}</div>`;
-  const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
-
-  /* ---------- तालिकाएँ ---------- */
-  // 12वें भाव में ग्रह
-  const H12 = {
-    Sun: 'विदेश या जन्मस्थान से दूर पहचान बनती है; आँखों का विशेष ध्यान रखें।',
-    Moon: 'मन खर्च की ओर भागता है; नींद में बाधा रहती है।',
-    Mars: 'छुपे हुए विरोधी बनते हैं; कर्ज़ लेने के योग बनते हैं।',
-    Mercury: 'विदेश से जुड़ा व्यापार लाभ देता है; बातचीत और कागज़ात में धोखे से सावधान।',
-    Jupiter: 'मन मोक्ष और अध्यात्म की ओर जाता है; धर्म-दान में धन खर्च होता है।',
-    Venus: 'भोग-विलास में धन खर्च होता है, आय से अधिक व्यय; छुपे प्रेम संबंध के योग।',
-    Saturn: 'अस्पताल या बंधन जैसी स्थितियों पर खर्च के योग; पैरों में दर्द।',
-    Rahu: 'विदेश में बसने के प्रबल योग; नींद कम आती है।',
-    Ketu: 'पिछले जन्मों का कर्ज़ यहीं चुकता होता है; अकेलेपन का भाव रहता है।'
-  };
-  // महादशा में आचरण
-  const DASHA_FOOD = { Mercury: 'बैंगन और हरी मिर्च', Moon: 'दही, और रात में ठंडा पानी', Sun: 'लाल मिर्च; नमक भी कम लें', Saturn: 'शराब और मांस', Venus: 'अधिक मीठा और खटाई', Mars: 'अधिक लहसुन', Jupiter: 'बेसन की भारी चीज़ें', Rahu: 'फास्ट फूड और बासी खाना', Ketu: 'हर तरह का नशा (बिल्कुल नहीं)' };
-  const DASHA_SEVA = { Mercury: 'किन्नर या विद्यार्थी', Moon: 'माता या बुज़ुर्ग स्त्री', Sun: 'पिता या सरकारी कर्मचारी', Saturn: 'मज़दूर या दिव्यांग व्यक्ति', Venus: 'पत्नी या कलाकार', Mars: 'भाई या सैनिक', Jupiter: 'गुरु, ब्राह्मण या दादा', Rahu: 'सफ़ाईकर्मी या विदेशी', Ketu: 'कुत्ते या साधु' };
-  const DASHA_VIVAD = { Mercury: ['मित्रों', 'व्यापार डूबने का भय'], Moon: ['माता', 'मन अशांत रहेगा'], Sun: ['पिता', 'मान-सम्मान घटेगा'], Saturn: ['मज़दूरों', 'नौकरी में बाधा'], Venus: ['पत्नी', 'घर का सुख घटेगा'], Mars: ['भाई', 'ज़मीन का मुकदमा'], Jupiter: ['शिक्षक और दादा', 'भाग्य सो जाएगा'], Rahu: ['सफ़ाईकर्मी', 'बदनामी'], Ketu: ['दिव्यांग व्यक्ति', 'भटकाव'] };
-  const DASHA_NODAAN = { Mercury: 'हरा सामान उधार न दें', Moon: 'पानी मुफ़्त में न बाँटें', Sun: 'तांबे का दान न करें', Saturn: 'लोहा और शराब न बेचें', Venus: 'इत्र और श्रृंगार का सामान किसी को न दें', Mars: 'हथियार और ज़मीन का सौदा न करें', Jupiter: 'पीली किताबें और सोना गिरवी न रखें', Rahu: 'बिजली का सामान मुफ़्त न दें', Ketu: 'कंबल का दान न करें' };
-  const SABAK = { Jupiter: 'ज्ञान की आशा थी, पर गुरु परीक्षा लेते समय अपनों को भी पराया दिखा देते हैं — अकेलापन ही सबसे बड़ी सीख बनता है।', Venus: 'प्रेम की आशा थी, पर शुक्र टूटे तो सुंदरता भी बोझ लगती है — रिश्तों में सावधानी रखें।', Saturn: 'न्याय की आशा थी, पर शनि पहले रुलाकर फिर सिखाकर जाते हैं।', Mars: 'हिम्मत की आशा थी, पर मंगल जोश में होश खोना भी सिखा देते हैं — झगड़ों से बचें।', Mercury: 'व्यापार चमकने की आशा थी, पर बुध की एक गलत बात बाज़ी पलट सकती है — वाणी संभालें।', Moon: 'मन की शांति की आशा थी, पर चंद्रमा कमज़ोर हो तो अपना मन ही शत्रु बन जाता है — नींद और मन का ध्यान रखें।', Sun: 'नाम की आशा थी, पर सूर्य राजा भी बनाते हैं और अहंकार आए तो गिराते भी हैं।', Rahu: 'बड़े धन की आशा थी, पर राहु सपना दिखाकर भ्रम में फँसा सकते हैं — शॉर्टकट से बचें।', Ketu: 'माया की आशा थी, पर केतु मोक्ष का रास्ता दिखाते हैं — जिससे उम्मीद नहीं, वही सबसे बड़ा गुरु बनता है।' };
-  // कमजोर ग्रह — असर, लक्षण, सरल उपाय
-  const WEAK = {
-    Moon: { a: 'मन, माँ, नींद और पैसा — चारों डगमगाते हैं।', u: ['माँ के चरण छूकर आशीर्वाद लें — मन शांत, नींद गहरी', 'माँ को प्रेम और सम्मान दें'] },
-    Mars: { a: 'गुस्सा, ज़मीन, भाई और शादी — चारों में तनाव; जोश, हिम्मत और घर का सुख घटता है।', u: ['गरीब या प्यासे को जल पिलाएँ — खून के रिश्ते और संपत्ति बनती है', 'भाई का हक कभी न मारें — ज़मीन-जायदाद में जीत'] },
-    Mercury: { a: 'बोली, व्यापार, बुद्धि और रिश्ते — सबमें गड़बड़।', u: ['पक्षियों को दाना डालें — वाणी और व्यापार चमकते हैं', 'सच बोलें, छोटा झूठ भी नहीं — व्यापार में तरक्की'] },
-    Jupiter: { a: 'किस्मत, संतान, पैसा और इज़्ज़त — सब पर असर।', u: ['ज्ञान का दान करें — किस्मत का ताला खुलता है', 'गुरु का सम्मान करें — किस्मत खुद रास्ता दिखाती है', 'गाय को रोटी दें — घर में लक्ष्मी टिकती है'] },
-    Venus: { a: 'प्यार, शादी, सुंदरता और सुख-भोग — चारों प्रभावित।', u: ['गाय को रोटी दें — घर में लक्ष्मी टिकती है', 'पत्नी का ख्याल रखें'] },
-    Saturn: { a: 'नौकरी, कर्म, घुटने और लंबी बीमारी — सब पर रुकावट।', l: ['जूते-चप्पल बार-बार टूटें या खो जाएँ', 'काम बनते-बनते आखिर में अटक जाए', 'घर में अंधेरा, उदासी और आलस लगे', 'पैर में दर्द, लोहे से चोट', 'नौकर-स्टाफ टिके नहीं या धोखा दे', 'कर्ज़ बढ़े, उधार दिया पैसा वापस न आए', 'अकेलापन लगे, कोई साथ न दे', 'तेल, लोहा, काली चीज़ें बेकार पड़ी रहें'], u: ['चींटियों को आटा डालें — कर्ज़ और कोर्ट केस से राहत', 'मज़दूर को उसका पूरा मेहनताना दें — नौकरी स्थिर रहती है'] },
-    Rahu: { a: 'दिमाग, धोखा, विदेश और अचानक हादसे।', u: ['सफ़ाईकर्मी को इज़्ज़त दें — अचानक धन के योग'] },
-    Ketu: { a: 'मोह-माया टूटना, रिश्ता टूटना, नौकरी छूटना और मन उचटना।', u: ['कुत्ते को रोटी दें — अचानक के संकट टलते हैं, शत्रु कुछ नहीं बिगाड़ पाता'] },
-    Sun: { a: 'पिता, मान-सम्मान और सरकारी काम पर असर।', u: ['पिता का सम्मान करें — समाज में नाम और सरकारी काम बनते हैं'] }
-  };
-  const MANGAL_BIGDA = 'मंगल बिगड़े तो जोश, भाई, हिम्मत, ज़मीन, खून, शादी और घर का सुख — सब पर असर, और गुस्सा बढ़ता है। मंगल ही जीवन की हिम्मत है — उसके बिना इंसान कमाता है पर टिकता नहीं, लड़ता है पर जीतता नहीं।';
-  // झूठ और लालच के परिणाम (ग्रह अनुसार)
-  const JHOOTH = { Mercury: 'छोटा झूठ भी वाणी का भरोसा खत्म करता है।', Jupiter: 'बड़ा झूठ किस्मत पर ताला लगा देता है।', Venus: 'रिश्ते में झूठ प्यार और शादी तोड़ता है।', Saturn: 'नौकरी में झूठ से नौकरी और इज़्ज़त जाती है।', Moon: 'अपनों से झूठ से मन बेचैन और नींद गायब।', Sun: 'धर्म में झूठ से इज़्ज़त और अपनों का साथ छूटता है।', Rahu: 'लालच का झूठ कोर्ट-कचहरी और धोखे में फँसाता है।', Ketu: 'अहंकार का झूठ अकेलापन लाता है।' };
-  const LALACH = { Rahu: 'पैसे का लालच — राहु तेज़ पैसा देते हैं, फिर शनि इज़्ज़त छीनते हैं।', Venus: 'प्यार का लालच — शुक्र की चमक बाद में बदनामी बनती है।', Sun: 'पद का लालच — कुर्सी मिलती है, पर अहंकार आते ही चली जाती है।', Mercury: 'शॉर्टकट का लालच — बुध जुगाड़ दिखाते हैं, केतु अकेलापन देते हैं।', Mars: 'संपत्ति का लालच — मंगल ज़मीन देते हैं, पर भाई से दुश्मनी भी।', Jupiter: 'अहंकार का लालच — गुरु नाम देते हैं, घमंड आया तो शिष्य छूट जाते हैं।', Saturn: 'मुफ़्त का लालच — शनि मुफ़्त देते हैं, फिर ब्याज के साथ वसूलते हैं।', Moon: 'सब कुछ पाने का लालच — चंद्रमा इच्छा देते हैं, मन कभी नहीं भरता।' };
-  // स्वभाव — हर ग्रह के गुण (कर्म, सोच, दिल, स्वभाव, कारक)
-  const SWA = {
-    Sun: ['अपने उसूलों से नहीं हटते, अपने बनाए नियमों में बंधे रहते हैं', 'सबकी परवाह करते हैं, पर अहंकार से सावधान', 'खुद के बारे में अधिक सोचते हैं (प्रथम भाव — आत्मा)'],
-    Moon: ['भावनाओं के अधीन होकर काम करते हैं, जल्दी रो देते हैं', 'बिना बोले सब समझ जाते हैं', 'सोच-सोच कर डरते हैं; सपनों में जीते हैं (चतुर्थ भाव — मन)'],
-    Mars: ['अपने बल और पराक्रम पर भरोसा, मेहनत से नहीं डरते', 'सच के लिए लड़ जाते हैं, जल्दी गुस्सा आता है', 'कई बार बिना सोचे बोल देते हैं (तीसरा भाव — पराक्रम)'],
-    Mercury: ['हर बात का हिसाब रखते हैं, चालाकी से जीतते हैं', 'जल्दी भूल जाते हैं; मित्रता में भी अपना हित पहले देखते हैं', 'दोस्त की तरह साथ देते हैं (11वां भाव — मित्र)'],
-    Jupiter: ['सबको जोड़कर रखते हैं, जल्दी माफ़ कर देते हैं', 'चाहकर भी किसी का अहित नहीं करते, ज्ञान बाँटते हैं', 'सबका भला सोचते हैं (नवम भाव — धर्म)'],
-    Venus: ['सांसारिक सुखों को ही असली मानते हैं, जल्दी प्यार कर बैठते हैं', 'दिखावे में जीने की आदत; मोह में फँसने का डर', 'पैसे के बारे में अधिक सोचते हैं (दूसरा भाव — धन)'],
-    Saturn: ['धीरे चलते हैं पर गहरा चलते हैं; संघर्ष को अपना साथी मानते हैं', 'कभी किसी को नहीं छोड़ते, बिना फल की चिंता के कर्म करते हैं', 'काम के बारे में सोचते रहते हैं (दशम भाव — कर्म)'],
-    Rahu: ['समाज से अलग हटकर सोचते हैं, भीड़ से अलग चमकते हैं', 'जल्दी शक करते हैं; धोखा खाने का भय', 'विदेश के बारे में सोचते हैं (12वां भाव)'],
-    Ketu: ['अकेले में भी खुश रहते हैं, अकेलेपन को सहारा मानते हैं', 'दुनिया से जल्दी थक जाते हैं; मोक्ष की खोज', 'त्याग की भावना (12वां भाव — मोक्ष)']
-  };
-  // शादी के बाद — ससुराल भाव (8वां) में ग्रह
-  const SASURAL = { Sun: 'हुक्म चलाने की प्रवृत्ति — "बात मेरी चलेगी"', Moon: 'भावुकता बढ़ेगी, रोना अधिक आएगा', Mars: 'लड़ाई-झगड़े बढ़ सकते हैं', Mercury: 'घर का बजट बिगड़ सकता है', Jupiter: 'ज़िम्मेदारियाँ बढ़ेंगी', Venus: 'खर्च बढ़ेगा', Saturn: 'धैर्य से टिककर रहना पड़ेगा', Rahu: 'शक बढ़ सकता है', Ketu: 'शांति की चाह रहेगी' };
-  // ग्रह + भाव खराब → रिश्तों में अनबन
-  const RISHTA = [['Saturn', 10, 'ताऊ'], ['Mars', 3, 'छोटे भाई'], ['Jupiter', 9, 'गुरु/शिक्षक'], ['Rahu', 12, 'विदेशी रिश्तों'], ['Ketu', 4, 'नानी'], ['Sun', 5, 'बड़े बेटे'], ['Moon', 6, 'मौसी'], ['Venus', 5, 'बेटी/प्रेमिका'], ['Mercury', 3, 'पड़ोसी/छोटे भाई-बहन'], ['Saturn', 7, 'जीवनसाथी']];
-  // ग्रह + 9वां भाव खराब → किस्मत
-  const KISMAT9 = { Jupiter: 'भाग्य साथ नहीं देता', Saturn: 'पिता से अनबन, किस्मत बंद-सी', Sun: 'पिता का आशीर्वाद कम मिलता है', Rahu: 'धर्म से दूरी, मन भटकता है', Ketu: 'किस्मत अचानक पलटती है', Mars: 'किस्मत के लिए लड़ना पड़ता है', Venus: 'किस्मत में सुख की कमी', Mercury: 'किस्मत को लेकर उलझन', Moon: 'मन कमज़ोर तो किस्मत कमज़ोर' };
-  // ग्रह की स्थिति के फल
-  const DIGF = { uchch: 'उच्च — राजा जैसी ताकत, फल भी शाही; पर घमंड से बचें, वरना नुकसान।', neech: 'नीच — नौकर जैसी हालत, पर मेहनत करवाकर फल देर से ही सही, पक्का देता है।', swa: 'स्वराशि — अपने घर का मालिक; पूरी ताकत, स्थिर फल।', mitra: 'मित्र राशि — दोस्त के घर, प्रसन्न; फल मीठा।', shatru: 'शत्रु राशि — दुश्मन के घर; ताकत आधी, फल में संघर्ष।', sam: 'सम राशि — सामान्य बल, मिश्रित फल।' };
-  const AVF = { 'बाल': 'बाल अवस्था — फल नया-नया, धीरे-धीरे बढ़ेगा।', 'कुमार': 'कुमार अवस्था — बढ़ती ताकत।', 'युवा': 'युवा अवस्था — सबसे ताकतवर, पूरा फल।', 'वृद्ध': 'वृद्ध अवस्था — थका हुआ, फल कम।', 'मृत': 'मृत अवस्था — फल बहुत कमज़ोर।' };
-  // भाव कारक
-  const KARAK = { 1: 'Sun', 2: 'Jupiter', 3: 'Mars', 4: 'Moon', 5: 'Jupiter', 6: 'Mars', 7: 'Venus', 8: 'Saturn', 9: 'Jupiter', 10: 'Sun', 11: 'Jupiter', 12: 'Saturn' };
+  const FRIEND = { Sun: ['Moon', 'Mars', 'Jupiter'], Moon: ['Sun', 'Mercury'], Mars: ['Sun', 'Moon', 'Jupiter'], Mercury: ['Sun', 'Venus'], Jupiter: ['Sun', 'Moon', 'Mars'], Venus: ['Mercury', 'Saturn'], Saturn: ['Mercury', 'Venus'] };
   const BENEF = ['Jupiter', 'Venus', 'Mercury', 'Moon'], MALEF = ['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun'];
+  const KARAK = { 1: 'Sun', 2: 'Jupiter', 3: 'Mars', 4: 'Moon', 5: 'Jupiter', 6: 'Mars', 7: 'Venus', 8: 'Saturn', 9: 'Jupiter', 10: 'Sun', 11: 'Jupiter', 12: 'Saturn' };
+  const ul = a => `<ul class="avl">${a.map(t => `<li>${t}</li>`).join('')}</ul>`;
 
-  /* ---------- मुख्य योग (भंग-जाँच के लिए) ---------- */
-  function yogas(k) {
-    const q = k.planets, Y = [], kendra = [1, 4, 7, 10];
-    if (kendra.includes(fromMoon(k, 'Jupiter'))) Y.push({ id: 'gaj', n: 'गजकेसरी योग', ps: ['Jupiter', 'Moon'], h: q.Jupiter.house });
-    if (sameSign(k, 'Sun', 'Mercury')) Y.push({ id: 'budh', n: 'बुधादित्य योग', ps: ['Sun', 'Mercury'], h: q.Sun.house });
-    if (sameSign(k, 'Moon', 'Mars')) Y.push({ id: 'lak', n: 'लक्ष्मी (चंद्र-मंगल) योग', ps: ['Moon', 'Mars'], h: q.Moon.house });
-    const kl = [...new Set(kendra.map(h => lord(k, h)))], tl = [...new Set([5, 9].map(h => lord(k, h)))], seen = new Set();
-    kl.forEach(a => tl.forEach(b => { const key = [a, b].sort().join(); if (a !== b && sameSign(k, a, b) && !seen.has(key)) { seen.add(key); Y.push({ id: 'raj', n: 'केंद्र-त्रिकोण राजयोग', ps: [a, b], h: q[a].house }); } }));
-    const l2 = lord(k, 2), l11 = lord(k, 11);
-    if (l2 !== l11 && sameSign(k, l2, l11)) Y.push({ id: 'dhan', n: 'धन योग', ps: [l2, l11], h: q[l2].house });
-    const MP = { Mars: 'रुचक', Mercury: 'भद्र', Jupiter: 'हंस', Venus: 'मालव्य', Saturn: 'शश' };
-    for (const p in MP) if (kendra.includes(q[p].house) && ['uchch', 'swa'].includes(q[p].dignity)) Y.push({ id: 'mp', n: MP[p] + ' योग', ps: [p], h: q[p].house });
-    return Y;
+  /* ग्रह पीड़ित (खराब) कब: नीच, शत्रु राशि, अस्त, मृत अवस्था (उच्च/स्व/मित्र राशि छोड़कर), राहु-केतु के साथ */
+  function bad(k, p, HM) {
+    const x = k.planets[p], w = [], M = HM || VH(k);
+    if (x.dignity === 'neech') w.push('नीच राशि');
+    if (x.dignity === 'shatru') w.push('शत्रु राशि');
+    if (x.combust) w.push('अस्त');
+    if (!NODE(p) && x.avastha === 'मृत' && !['uchch', 'swa', 'mitra'].includes(x.dignity)) w.push('मृत अवस्था');
+    if (!NODE(p)) ['Rahu', 'Ketu'].forEach(n => { if (M[p] === M[n]) w.push(hi(n) + ' के साथ'); });
+    return w;
   }
 
-  /* ===== खंड 1 — ग्रह शक्ति, निर्णायक ग्रह, भाव बल, छाया ग्रह ===== */
-  function s1(k) {
-    const q = k.planets, m = curMaha(k), a = curAntar(k);
-    let h = '';
-    // हर ग्रह की स्थिति का फल
-    const rows = PL7.map(p => {
-      const x = q[p], parts = [DIGF[x.dignity] || ''];
-      if (x.combust) parts.push('अस्त — ताकत है पर दिखती नहीं, फल कमज़ोर।');
-      if (x.retro) parts.push('वक्री — उल्टी चाल, ताकत तीन गुना; फल भी उल्टा या हटकर, देर से।');
-      if (AVF[x.avastha]) parts.push(AVF[x.avastha]);
-      return `<li>${B(p)} — ${parts.join(' ')}</li>`;
-    });
-    h += box('🪐 आपके ग्रहों की ताकत और उसके फल', `<ul>${rows.join('')}</ul><p class="anb-n">ताकत अंश, राशि, भाव और दृष्टि सबसे मिलकर बनती है — अकेली एक ताकत कुछ नहीं, पूरी कुंडली ही असली ताकत है।</p>`);
-    // राहु-केतु छाया
-    const sh = ['Rahu', 'Ketu'].map(n => {
-      const with_ = PL7.filter(p => sameSign(k, p, n)), sl = Astro.SIGN_LORD[q[n].sign];
-      return `<li>${B(n)} ${obl(q[n].house)} भाव में — ${with_.length ? with_.map(hi).join(', ') + ' के साथ बैठे हैं, इसलिए उन्हीं जैसा फल देंगे' : K.SIGN[q[n].sign] + ' राशि में, इसलिए राशि स्वामी ' + hi(sl) + ' जैसा फल देंगे'}।</li>`;
-    });
-    h += box('🌑 राहु-केतु — छाया ग्रह', `<p>राहु-केतु का शरीर नहीं, केवल छाया है — पास बैठे ग्रह की नकल करके वैसा ही फल देते हैं। राहु शनि जैसी छाया (मेहनत + चालाकी + दिखावा), केतु मंगल जैसी छाया (गुस्सा + वैराग्य + मोक्ष)। इन्हें कभी अकेला न देखें, साथ वाला ग्रह देखें।</p>${ul(sh.map(x => x.replace(/^<li>|<\/li>$/g, '')))}<p class="anb-n">राहु-केतु की दशा में दिखावा छोड़ें, सच पकड़ें — छाया हैं, पर असर ग्रह से भी तेज़।</p>`);
-    // निर्णायक ग्रह
-    const L = [1, 5, 9, 10].map(hh => lord(k, hh)), dec = [...new Set([m.lord, a.lord].filter(p => L.includes(p)))];
-    const strongWrong = PL7.filter(p => ['uchch', 'swa'].includes(q[p].dignity) && [6, 8, 12].includes(q[p].house));
-    const lagnaDec = inH(k, 1).filter(p => !NODE(p));
-    let nb = `<p><b>मजबूत ग्रह</b> दिखता ताकतवर है, पर फल <b>निर्णायक ग्रह</b> तय करता है — जो 1, 5, 9 या 10वें भाव का स्वामी हो और उसकी दशा चल रही हो। कुंडली में 4 ग्रह मजबूत हो सकते हैं, पर निर्णायक 1-2 ही होते हैं।</p><ul>`;
-    nb += `<li>महादशा स्वामी ${B(m.lord)} — इस समय जीवन का "राजा", बाकी सब मंत्री।</li>`;
-    if (dec.length) nb += `<li>${dec.map(p => `${B(p)} (${[1, 5, 9, 10].filter(hh => lord(k, hh) === p).map(obl).join(' व ')} भाव के स्वामी)`).join(', ')} — अभी दशा में, इसलिए <b>इस समय आपके निर्णायक ग्रह</b>।</li>`;
-    else nb += `<li>अभी चल रही दशा (${hi(m.lord)}/${hi(a.lord)}) 1, 5, 9, 10वें भाव के स्वामी की नहीं — बड़े बदलाव तब आएँगे जब ${[...new Set(L)].map(hi).join(', ')} की दशा या गोचर बदलेगा।</li>`;
-    if (lagnaDec.length) nb += `<li>लग्न में बैठे ${lagnaDec.map(B).join(', ')} — कमज़ोर दिखें तब भी जीवन इनकी सुनेगा।</li>`;
-    strongWrong.forEach(p => nb += `<li>${B(p)} ${K.DIG[q[p].dignity]} होकर भी ${obl(q[p].house)} भाव में — ताकत गलत जगह, फल अपेक्षा से कम।</li>`);
-    h += box('👑 मजबूत ग्रह बनाम निर्णायक ग्रह', nb + '</ul>');
-    // भाव बल
-    const rowsB = [];
-    for (let hh = 1; hh <= 12; hh++) {
-      const ps = inH(k, hh), L1 = lord(k, hh), kr = KARAK[hh], up = [3, 6, 10, 11].includes(hh);
-      let b = 3; const note = [];
-      ps.forEach(p => { if (BENEF.includes(p)) { b++; } else if (MALEF.includes(p)) { b += up ? 1 : -1; } });
-      if (guruSees(k, hh)) { b++; note.push('गुरु की दृष्टि — संरक्षण'); }
-      b = Math.max(1, Math.min(5, b));
-      const lBad = [6, 8, 12].includes(q[L1].house) && ![6, 8, 12].includes(hh);
-      const ls = lBad ? Math.min(2, stars(L1, q[L1])) : stars(L1, q[L1]), ks = stars(kr, q[kr]);
-      if (lBad) note.push(`स्वामी ${hi(L1)} ${obl(q[L1].house)} में — भाव कमज़ोर होता है`);
-      if (ps.some(p => BENEF.includes(p)) && ls <= 2) note.push('शुभ ग्रह बैठा है — स्वामी कमज़ोर होने पर भी फल देगा');
-      if (ls >= 4 && ps.some(p => ['Saturn', 'Rahu', 'Ketu'].includes(p)) && !up) note.push('स्वामी अच्छा, पर भाव में पाप ग्रह');
-      if (ls <= 2 && L1 !== lord(k, 1)) { const ll = lord(k, 1); if ((ENGINE_FRIEND[ll] || []).includes(L1)) note.push(`स्वामी लग्नेश ${hi(ll)} का मित्र — लग्नेश मदद करेगा`); }
-      const pct = Math.round((0.4 * b + 0.4 * ls + 0.2 * ks) / 5 * 100);
-      const col = pct >= 75 ? 'var(--gr)' : pct >= 55 ? 'var(--gold)' : 'var(--mg)';
-      rowsB.push(`<div class="anb-bv"><div class="anb-bt"><b>${ord(hh)} भाव</b> <small>${K.HOUSE[hh]}</small><span style="color:${col}">${pct}%</span></div><div class="anb-bar"><i style="width:${pct}%;background:${col}"></i></div><small>भाव ${b}/5 • स्वामी ${hi(L1)} ${ls}/5 • कारक ${hi(kr)} ${ks}/5${note.length ? ' — ' + note.join('; ') : ''}</small></div>`);
+  /* ---------------- सूत्र तालिकाएँ (मूल शब्द, पूरे वाक्य) ---------------- */
+  // ग्रह की ताकत और उसके फल
+  const DIGF = { uchch: 'उच्च का है — राजा जैसी ताकत है, फल भी शाही मिलता है, पर घमंड में बर्बाद कर देता है।', neech: 'नीच का है — नौकर जैसी हालत है, पर मेहनत करवाता है; फल देर से मिलता है, पर पक्का मिलता है।', swa: 'स्वराशि में है — अपने घर का मालिक है, ताकत पूरी है और फल स्टेबल रहता है।', mitra: 'मित्र राशि में है — दोस्त के घर में खुश रहता है, फल मीठा देता है।', shatru: 'शत्रु राशि में है — दुश्मन के घर में ताकत आधी रह जाती है और फल में लड़ाई रहती है।' };
+  const AVF = { 'बाल': 'बाल अवस्था में है — बाल ग्रह बच्चा है, नया है।', 'युवा': 'युवा अवस्था में है — युवा ग्रह सबसे ताकतवर होता है।', 'वृद्ध': 'वृद्ध अवस्था में है — बूढ़ा ग्रह थका हुआ होता है।' };
+  // 12वें भाव में हर ग्रह
+  const H12 = {
+    Sun: 'सूर्य 12वें भाव में है — विदेश में नाम होता है, परंतु आँखों में कष्ट रहता है।',
+    Moon: 'चंद्र 12वें भाव में है — मन खर्चीला रहता है और नींद की समस्या रहती है।',
+    Mars: 'मंगल 12वें भाव में है — गुप्त दुश्मन रहते हैं और कर्ज़ का योग बनता है।',
+    Mercury: 'बुध 12वें भाव में है — विदेशी व्यापार का योग है, परंतु वाणी से धोखा होता है।',
+    Jupiter: 'गुरु 12वें भाव में है — व्यक्ति मोक्ष की ओर जाता है और दान में पैसा खर्च होता है।',
+    Venus: 'शुक्र 12वें भाव में है — भोग में पैसा खत्म होता है, आय से अधिक व्यय रहता है और गुप्त प्रेम होता है।',
+    Saturn: ['शनि 12वें भाव में है — जेल/अस्पताल का योग बनता है और पैर में दर्द रहता है।', 'शनि 12वें भाव में है — अस्पताल आदि पर खर्च का योग बनता है और पैर में दर्द रहता है।'],
+    Rahu: 'राहु 12वें भाव में है — विदेश सेटलमेंट पक्का है, परंतु नींद उड़ी रहती है।',
+    Ketu: 'केतु 12वें भाव में है — जन्मों का कर्ज़ खत्म होता है, परंतु अकेलापन रहता है।'
+  };
+  // शादी के बाद का सच — ससुराल भाव (8वां)
+  const SASURAL = { Sun: 'हुक्म मेरा चलेगा', Moon: 'रोना ज़्यादा आएगा', Mars: 'लड़ाई बढ़ेगी', Mercury: 'बजट बिगड़ेगा', Jupiter: 'ज़िम्मेदारी बढ़ेगी', Venus: 'खर्चा बढ़ेगा', Saturn: 'टिकना पड़ेगा', Rahu: 'शक बढ़ेगा', Ketu: 'शांति चाहिए होगी' };
+  // ग्रह + घर खराब = रिश्तों में अनबन
+  const RISHTA = [['Saturn', 10, 'ताऊ'], ['Mars', 3, 'छोटे भाई'], ['Jupiter', 9, 'गुरु/शिक्षक'], ['Rahu', 12, 'विदेशी रिश्तों'], ['Ketu', 4, 'नानी'], ['Sun', 5, 'बड़े बेटे'], ['Moon', 6, 'मौसी'], ['Venus', 5, 'बेटी/प्रेमिका'], ['Mercury', 3, 'पड़ोसी/छोटे भाई-बहन'], ['Saturn', 7, 'जीवनसाथी']];
+  // ग्रह + 9वां घर खराब = किस्मत
+  const KISMAT9 = { Jupiter: 'भाग्य साथ नहीं देता', Saturn: 'पिता से अनबन रहती है और किस्मत बंद रहती है', Sun: 'पिता का आशीर्वाद नहीं मिलता', Rahu: 'धर्म से दूरी रहती है और मन भटकता है', Ketu: 'किस्मत अचानक पलटती है', Mars: 'किस्मत के लिए लड़ना पड़ता है', Venus: 'किस्मत में सुख की कमी रहती है', Mercury: 'किस्मत में कन्फ्यूज़न रहता है', Moon: 'मन कमज़ोर रहता है, इसलिए किस्मत भी कमज़ोर रहती है' };
+  // एक ग्रह की गलती — ज़िंदगी के कई हिस्सों पर असर
+  const WEAKF = { Moon: 'चंद्रमा कमज़ोर है — मन, माँ, नींद और पैसा, चारों डगमगाते हैं।', Mars: 'मंगल खराब है — गुस्सा, ज़मीन, भाई और शादी, चारों में आग लगती है।', Mercury: 'बुध बिगड़ा है — बोली, बिज़नेस, बुद्धि और रिश्ते, सब गड़बड़ रहते हैं।', Jupiter: 'गुरु कमज़ोर है — किस्मत, औलाद, पैसा और इज़्ज़त, सब पर असर पड़ता है।', Venus: 'शुक्र खराब है — प्यार, शादी, सुंदरता और भोग, चारों खराब रहते हैं।', Saturn: 'शनि खराब है — नौकरी, कर्म, घुटने और लंबी बीमारी, सब रुका रहता है।', Rahu: 'राहु बिगड़ा है — दिमाग, धोखा, विदेश और अचानक हादसे।', Ketu: 'केतु खराब है — मोह-माया टूटती है, रिश्ता टूटता है, नौकरी छूटती है और मन उचटता है।' };
+  const SHANI_L = ['जूते-चप्पल बार-बार टूटें या खो जाएँ', 'काम बनते-बनते आखिरी में अटक जाए', 'घर में अंधेरा, उदासी और आलस लगे', 'पैर में दर्द हो, लोहे से चोट लगे', 'नौकर, स्टाफ टिके नहीं या धोखा दे', 'कर्ज़ बढ़े, उधारी का पैसा वापस न आए', 'अकेलापन लगे, कोई साथ न दे', 'तेल, लोहा, काली चीज़ें बेकार पड़ी रहें'];
+  const MANGAL_L = 'मंगल बिगड़ा तो जोश गया, भाई गया, हिम्मत गई, ज़मीन गई, खून गया, शादी गई, घर का सुख गया और गुस्सा आया। मंगल ही ज़िंदगी की हिम्मत है — बिना मंगल के इंसान कमाता है पर टिकता नहीं, लड़ता है पर जीतता नहीं, जीता है पर डर के जीता है। मंगल को ठीक रखो तो सब ठीक।';
+  // छोटा-सा दान, बड़ी किस्मत + हिसाब और परिणाम
+  const DAAN = {
+    Mercury: ['पक्षी को दाना डालें — बुध मज़बूत होगा, वाणी और व्यापार दोनों चमकेंगे।', 'सच बोलें, झूठ नहीं — व्यापार में तरक्की होगी।'],
+    Ketu: ['कुत्ते को रोटी दें — केतु शांत होगा, अचानक के संकट टलेंगे और कोई भी दुश्मन बाल भी बांका नहीं कर पाएगा।'],
+    Venus: ['गाय को रोटी दें — शुक्र और गुरु मज़बूत होंगे, घर में लक्ष्मी टिकेगी।', 'पत्नी का ख्याल रखें — घर में लक्ष्मी टिकेगी।'],
+    Jupiter: ['गाय को रोटी दें — गुरु और शुक्र मज़बूत होंगे, घर में लक्ष्मी टिकेगी।', 'ज्ञान का दान करें — गुरु मज़बूत होगा, किस्मत का ताला खुलेगा।', 'गुरु का सम्मान करें — किस्मत खुद रास्ता दिखाएगी।'],
+    Saturn: ['चींटी को आटा डालें — शनि शांत होगा, कर्ज़ और कोर्ट केस खत्म होंगे।', 'मज़दूर को पूरा पैसा दें — नौकरी कभी नहीं जाएगी।'],
+    Sun: ['पिता को सम्मान दें — सूर्य मज़बूत होगा, सरकारी काम और इज़्ज़त बनेगी, समाज में नाम होगा।'],
+    Moon: ['माँ के पैर छुएँ और माँ को प्यार दें — चंद्रमा मज़बूत होगा, मन शांत रहेगा, नींद गहरी आएगी।'],
+    Mars: ['गरीब को जल पिलाएँ — मंगल शांत होगा, खून के रिश्ते और प्रॉपर्टी बनेगी।', 'भाई का हक न मारें — ज़मीन-जायदाद में जीत होगी।'],
+    Rahu: ['सफ़ाईकर्मी को इज़्ज़त दें — अचानक पैसा आएगा।']
+  };
+  // महादशा में: क्या खाना छोड़ें, किसकी सेवा करें, किससे विवाद न करें, क्या दान न करें
+  const D_FOOD = { Mercury: 'बैंगन और हरी मिर्च छोड़ें', Moon: 'दही और रात में ठंडा पानी छोड़ें', Sun: 'नमक कम करें और लाल मिर्च छोड़ें', Saturn: 'शराब और मांस छोड़ें', Venus: 'ज़्यादा मीठा और खटाई छोड़ें', Mars: 'ज़्यादा लहसुन छोड़ें', Jupiter: 'बेसन की भारी चीज़ें छोड़ें', Rahu: 'फास्ट फूड और बासी खाना छोड़ें', Ketu: 'नशा बिल्कुल न करें' };
+  const D_SEVA = { Mercury: 'किन्नर / छात्र', Moon: 'माता / बूढ़ी औरत', Sun: 'पिता / सरकारी कर्मचारी', Saturn: 'मज़दूर / विकलांग', Venus: 'पत्नी / कलाकार', Mars: 'भाई / सैनिक', Jupiter: 'गुरु / ब्राह्मण / दादा', Rahu: 'सफ़ाईकर्मी / विदेशी', Ketu: 'कुत्ता / साधु' };
+  const D_VIVAD = { Mercury: ['मित्रों', 'व्यापार डूबेगा'], Moon: ['माता', 'मन अशांत रहेगा'], Sun: ['पिता', 'मान-सम्मान घटेगा'], Saturn: ['मज़दूरों', 'नौकरी में बाधा आएगी'], Venus: ['पत्नी', 'सुख खत्म होगा'], Mars: ['भाई', 'ज़मीन का केस होगा'], Jupiter: ['शिक्षक, दादा', 'किस्मत सोएगी'], Rahu: ['सफ़ाईकर्मी', 'बदनामी मिलेगी'], Ketu: ['विकलांग व्यक्ति', 'भटकाव मिलेगा'] };
+  const D_NODAAN = { Mercury: 'हरा सामान उधार न दें', Moon: 'पानी मुफ़्त में न बाँटें', Sun: 'तांबा दान न करें', Saturn: 'लोहा, शराब न बेचें', Venus: 'इत्र, श्रृंगार किसी को न दें', Mars: 'हथियार, ज़मीन का सौदा न करें', Jupiter: 'पीली किताबें, सोना गिरवी न रखें', Rahu: 'बिजली का सामान मुफ़्त न दें', Ketu: 'कंबल दान न करें' };
+  // जिस ग्रह से उम्मीद थी, वही सबसे बड़ा सबक दे गया
+  const SABAK = { Jupiter: 'गुरु से उम्मीद थी ज्ञान मिलेगा, पर उसी ने अकेला कर दिया — गुरु जब परीक्षा लेता है तो अपना ही पराया लगता है।', Venus: 'शुक्र से उम्मीद थी प्यार मिलेगा, पर उसी ने धोखा दे दिया — शुक्र जब टूटता है तो सुंदरता भी बोझ लगती है।', Saturn: 'शनि से उम्मीद थी न्याय मिलेगा, पर उसी ने सबसे ज़्यादा रुलाया — शनि सिखाता है, तभी तो शनि सिखा के जाता है।', Mars: 'मंगल से उम्मीद थी हिम्मत देगा, पर उसी ने लड़ाई में फँसा दिया — मंगल जोश में होश खोना सिखा गया।', Mercury: 'बुध से उम्मीद थी बिज़नेस चमकेगा, पर उसी ने ज़ुबान से नुकसान करवा दिया — बुध बोला और बाज़ी पलट गई।', Moon: 'चंद्रमा से उम्मीद थी मन शांत रहेगा, पर उसी ने रातों की नींद छीन ली — चंद्रमा कमज़ोर तो अपना ही मन दुश्मन।', Sun: 'सूर्य से उम्मीद थी नाम होगा, पर उसी ने अहंकार में गिरा दिया — सूर्य राजा बनाता है, पर अहंकार में वही गिराता भी है।', Rahu: 'राहु से उम्मीद थी बड़ा पैसा आएगा, पर उसी ने भ्रम में फँसा दिया — राहु सपना दिखा कर सबक दे गया।', Ketu: 'केतु से उम्मीद थी माया की, पर उसी ने मोक्ष का रास्ता दिखा दिया — जिससे उम्मीद नहीं थी, वही सबसे बड़ा गुरु निकला।' };
+  // झूठ के प्रभाव जीवन में / लालच और परिणाम
+  const JHOOTH = { Mercury: 'छोटा झूठ — बुध खराब, वाणी का भरोसा गया।', Jupiter: 'बड़ा झूठ — गुरु खराब, किस्मत का ताला बंद।', Venus: 'रिश्ते में झूठ — शुक्र खराब, प्यार और शादी टूटी।', Saturn: 'नौकरी में झूठ — शनि भारी, नौकरी गई, बदनामी आई।', Moon: 'अपनों से झूठ — चंद्रमा कमज़ोर, मन बेचैन, नींद गायब।', Sun: 'धर्म में झूठ — सूर्य नाराज़, इज़्ज़त और अपनों का साथ गया।', Rahu: 'लालच का झूठ — राहु भारी, कोर्ट-कचहरी और धोखा।', Ketu: 'अहंकार का झूठ — केतु का वार, अकेलापन आया।' };
+  const LALACH = { Rahu: 'पैसे का लालच — राहु देता है तेज़ पैसा, शनि छीन लेता है इज़्ज़त।', Venus: 'प्यार का लालच — शुक्र देता है चमक, फिर वही प्यार बदनामी बनता है।', Sun: 'पद का लालच — सूर्य देता है कुर्सी, अहंकार आया तो कुर्सी गई।', Mercury: 'शॉर्टकट का लालच — बुध दिखाता है जुगाड़, केतु देता है अकेलापन।', Mars: 'प्रॉपर्टी का लालच — मंगल देता है ज़मीन, भाई से दुश्मनी भी देता है।', Jupiter: 'ज्ञान का लालच नहीं, अहंकार का — गुरु देता है नाम, घमंड आया तो शिष्य गए।', Saturn: 'फ्री का लालच — शनि देता है मुफ़्त, ब्याज के साथ वसूलता है।', Moon: 'सब कुछ पाने का लालच — चंद्रमा देता है इच्छा, मन कभी भरता ही नहीं।' };
+  // स्वभाव — कर्म, सोच, रिश्ता, दिल, कारक, स्वभाव (हर ग्रह के मूल वाक्य)
+  const SWA = {
+    Sun: ['अहंकार में रहते हैं (1ला आत्मा व 10वां राज्य भाव)', 'सिर्फ़ अपना सोचते हैं', 'पिता जैसा डाँटते हैं', 'सबकी परवाह करते हैं', 'खुद के बनाए नियमों में बँधे रहते हैं', 'अपने उसूलों से नहीं हटते'],
+    Moon: ['सपनों में जीते हैं (4था मन व 12वां कल्पना भाव)', 'सोच-सोच कर डरते हैं', 'माँ जैसा माफ़ करते हैं', 'जल्दी रो देते हैं', 'भावनाओं के अधीन रहकर कार्य करते हैं', 'बिना बोले सब समझ जाते हैं'],
+    Mars: ['मेहनत से नहीं डरते (3रा पराक्रम व 6ठा संघर्ष भाव)', 'बिना सोचे बोल देते हैं', 'भाई जैसा लड़ते हैं', 'जल्दी गुस्सा हो जाते हैं', 'अपने बल व पराक्रम में विश्वास रखते हैं', 'सच के लिए लड़ जाते हैं'],
+    Mercury: ['चालाकी से जीतते हैं (2रा वाणी व 10वां व्यापार भाव)', 'चालाकी सोचते हैं', 'दोस्त जैसा साथ देते हैं', 'जल्दी भूल जाते हैं', 'मित्रता में भी स्वार्थ को प्राथमिकता देते हैं', 'हर बात का हिसाब रखते हैं'],
+    Jupiter: ['ज्ञान बाँटते हैं (9वां धर्म व 5वां ज्ञान भाव)', 'सबका भला सोचते हैं', 'गुरु जैसा समझाते हैं', 'जल्दी माफ़ कर देते हैं', 'चाहकर भी कभी किसी का अहित नहीं करते', 'सबको जोड़कर रखते हैं'],
+    Venus: ['मोह में फँसते हैं (7वां व 12वां भोग भाव)', 'पैसे के बारे में सोचते हैं', 'पत्नी जैसा सँवारते हैं', 'जल्दी प्यार कर बैठते हैं', 'सांसारिक सुखों को ही वास्तविक मानते हैं', 'दिखावे में जीते हैं'],
+    Saturn: ['बिना फल की चिंता किए कर्म करते हैं (10वां कर्म भाव)', 'काम के बारे में सोचते हैं', 'नौकर जैसा टिके रहते हैं', 'कभी किसी को नहीं छोड़ते', 'सदैव संघर्ष को अपना साथी मानते हैं', 'धीरे चलते हैं पर गहरा चलते हैं'],
+    Rahu: ['धोखा खाते हैं (6ठा, 8वां, 12वां छल भाव)', 'विदेश का सोचते हैं', 'दुश्मन जैसा धोखा दे जाते हैं', 'जल्दी शक करते हैं', 'समाज से अलग हटकर सोचते हैं', 'भीड़ से अलग चमकते हैं'],
+    Ketu: ['मोक्ष खोजते हैं (8वां व 12वां मोक्ष भाव)', 'मोक्ष का सोचते हैं', 'साधु जैसा छोड़ देते हैं', 'दुनिया से थक जाते हैं', 'सदैव अकेलेपन को अपना सहारा मानते हैं', 'अकेले में भी खुश रहते हैं']
+  };
+
+  /* ---------------- 1. ग्रह-कार्ड (भाव-फल खंड) — लाल किताब फल के साथ जुड़कर ---------------- */
+  function card(k, p, h, HM) {
+    const q = k.planets, x = q[p], L = [], l1 = lord(k, 1);
+    if (!NODE(p)) {
+      const s = [DIGF[x.dignity] || ''];
+      if (x.combust) s.push('अस्त है — सूरज के पीछे छुपा है, ताकत है पर दिखती नहीं, फल कमज़ोर रहता है।');
+      if (x.retro) s.push('वक्री है — उल्टा चलता है, ताकत 3 गुना होती है, फल भी उल्टा और हटके देता है।');
+      if (AVF[x.avastha]) s.push(AVF[x.avastha]);
+      const t = s.filter(Boolean); if (t.length) L.push(hi(p) + ' ' + t.join(' ' + hi(p) + ' '));
+    } else {
+      const w = PL7.filter(a => HM[a] === h);
+      L.push(w.length ? `${hi(p)} छाया ग्रह है, शरीर नहीं — पास बैठे ग्रह की नकल करके वैसा ही फल देता है। यहाँ ${w.map(hi).join(', ')} साथ ${w.length > 1 ? 'हैं' : 'है'}, इसलिए ${hi(p)} ${w.length > 1 ? 'इन्हीं' : 'इसी'} जैसा फल देगा।` : p === 'Rahu' ? 'राहु छाया ग्रह है, शरीर नहीं — अकेला होने से शनि जैसी छाया देगा: मेहनत + चालाकी + दिखावा।' : 'केतु छाया ग्रह है, शरीर नहीं — अकेला होने से मंगल जैसी छाया देगा: गुस्सा + वैराग्य + मोक्ष।');
     }
-    h += box('🏠 असली ताकत — भाव, स्वामी और कारक', `<p>भाव ज़मीन है, स्वामी मकान-मालिक। ज़मीन अच्छी हो तो किराया आता ही है; मालिक अच्छा पर ज़मीन में कचरा हो तो फल घटता है। <b>असली ताकत = भाव 40% + स्वामी 40% + कारक 20%</b>।</p>${rowsB.join('')}`);
+    if (['uchch', 'swa'].includes(x.dignity) && h === 8) L.push(`${hi(p)} ${x.dignity === 'uchch' ? 'उच्च का' : 'स्वराशि का'} है तो मज़बूत है, पर 8वें में है तो निर्णायक नहीं — ताकत गलत जगह है।`);
+    if (x.dignity === 'neech' && h === 1) L.push(`${hi(p)} नीच का है तो कमज़ोर दिखता है, पर लग्न में बैठा है तो निर्णायक है — ज़िंदगी उसी की सुनेगी।`);
+    if (h === 12) { const t = H12[p]; L.push(Array.isArray(t) ? hard(t[0], t[1]) : t); }
+    if (p === l1 && h === 12) L.push('लग्नेश 12वें भाव में है — जन्म स्थान से दूर भाग्य का उदय होगा।');
+    if (h === 8) L.push(`${hi(p)} ससुराल भाव (8वें) में है — शादी के बाद का सच: ${SASURAL[p]}।`);
+    if (p === 'Mars' && h === 6) L.push('मंगल 6वें भाव में है — शत्रु पर विजय मिलती है, पर ब्लड संबंधित, पुलिस संबंधित और भाई संबंधित समस्याएँ रहती हैं।');
+    if (p === 'Saturn' && h === 5) L.push('शनि 5वें भाव में है — शादी और संतान सुख, दोनों में बाधा और देरी होती है।');
+    if (p === 'Moon' && h === 6 && HM.Rahu === 6) L.push('चंद्र + राहु 6वें भाव में हैं — अकारण भय, शंका और शत्रुओं की संख्या अधिक रहती है।');
+    if (p === 'Sun' && HM.Ketu === h) L.push('सूर्य + केतु साथ हैं — सामाजिक संबंधों में समस्या रहती है, पिता और सरकार से लाभ नहीं मिलता।');
+    if (p === 'Mercury' && x.dignity === 'neech') L.push('बुध नीच राशि में है — मित्र, व्यवहार और व्यापार से लाभ प्राप्ति में समस्या रहती है।');
+    if (p === 'Jupiter' && x.dignity === 'uchch' && h === 4) L.push('उच्च गुरु चतुर्थ भाव में है — घर में धार्मिक आस्था रहेगी, पर बीमारी व लगातार समस्याएँ भी रहेंगी।');
+    if (p === 'Mars' && x.dignity === 'uchch' && h === 8) L.push(hard('रुचक जैसी ताकत (उच्च मंगल) 8वें में — हिम्मत बहुत, पर एक्सीडेंट भी बहुत।', 'उच्च मंगल 8वें में — हिम्मत बहुत है, पर वाहन व मशीन से विशेष सावधानी रखें।'));
+    if (p === 'Rahu' && h === 12 && HM.Saturn === 12) L.push(hard('12वें में राहु-शनि साथ हैं — विदेश योग है पर फल जेल में: विदेश नहीं, विदेश जैसी कैद।', '12वें में राहु-शनि साथ हैं — विदेश योग है पर फल बंधन में: विदेश नहीं, विदेश जैसी बंदिश।'));
+    const l2 = lord(k, 2), l5 = lord(k, 5), l7 = lord(k, 7);
+    if (p === l2 && h === 7 && l2 !== l7) L.push('धनेश 7वें में बैठा है — धन का योग है पर फल शादी में: पैसा नहीं, पार्टनर अमीर मिलेगा।');
+    if (p === l5 && h === 10) L.push('5वें का मालिक 10वें में है — संतान योग है पर फल बिज़नेस में: नया बिज़नेस जन्म लेगा।');
+    if (p === l7 && h === 8) L.push(hard('7वें का मालिक 8वें में है — शादी का योग है पर फल तलाक के बाद: शादी होगी, पर दूसरी वाली टिकेगी।', '7वें का मालिक 8वें में है — वैवाहिक जीवन में उतार-चढ़ाव का संकेत; धैर्य और समझदारी से रिश्ता टिकेगा।'));
+    RISHTA.filter(([a, hh]) => a === p && hh === h).forEach(([, hh, w]) => { const b = bad(k, p, HM); if (b.length) L.push(`${hi(p)} ${obl(hh)} घर में ${b.join(', ')} होकर खराब है — ${w} से अनबन रहती है।`); });
+    if (bad(k, p, HM).length && WEAKF[p]) L.push(WEAKF[p]);
+    return L.length ? `<div class="avx">${L.map(t => `<p>${t}</p>`).join('')}</div>` : '';
+  }
+
+  /* ---------------- 2. भाव-शीर्ष — असली ताकत: भाव + स्वामी + कारक ---------------- */
+  function house(k, h, HM) {
+    const q = k.planets, ps = inH(HM, h), L1 = lord(k, h), kr = KARAK[h], up = [3, 6, 10, 11].includes(h), l1 = lord(k, 1);
+    let b = 3; ps.forEach(p => { if (BENEF.includes(p)) b++; else if (MALEF.includes(p)) b += up ? 1 : -1; });
+    const gs = guruSees(HM, h); if (gs) b++;
+    b = Math.max(1, Math.min(5, b));
+    const lBad = [6, 8, 12].includes(HM[L1]) && ![6, 8, 12].includes(h);
+    const ls0 = stars(L1, q[L1]), ls = lBad ? Math.min(2, ls0) : ls0, ks = stars(kr, q[kr]);
+    const pct = Math.round((0.4 * b + 0.4 * ls + 0.2 * ks) / 5 * 100), col = pct >= 75 ? '#16a34a' : pct >= 55 ? '#d97706' : '#dc2626';
+    const N = [`स्वामी ${B(L1)} ${obl(HM[L1])} खाने में${q[L1].dignity !== 'sam' ? ' (' + K.DIG[q[L1].dignity] + ')' : ''}`];
+    if (lBad) N.push(`भाव का स्वामी ${obl(HM[L1])} में है — भाव खाली हो तब भी कमज़ोर`);
+    if (ps.some(p => BENEF.includes(p)) && ls0 <= 2) N.push('भाव में शुभ ग्रह है — भाव पावरफुल है, मालिक कमज़ोर भी हो तो फल देगा');
+    if (ls0 >= 4 && !lBad && !up && ps.some(p => ['Saturn', 'Rahu', 'Ketu', 'Mars'].includes(p))) N.push('मालिक बलवान है, पर भाव में पाप ग्रह है — मकान मालिक अच्छा, पर ज़मीन में कचरा');
+    if (gs && ls <= 2) N.push('भाव पर गुरु की दृष्टि है — मालिक कमज़ोर भी हो तो गुरु संभाल लेता है');
+    if (ls0 <= 2 && L1 !== l1 && (FRIEND[l1] || []).includes(L1)) N.push(`भाव का मालिक लग्नेश ${hi(l1)} का मित्र है — मालिक कमज़ोर भी हो तो लग्नेश मदद कर देता है`);
+    if (h === 12 && ps.length >= 3) N.push(`<b>12वें में ${ps.length} ग्रह — विदेश + संन्यास योग पक्का</b>`);
+    return `<div class="bhh"><div class="bhh-t"><b>${nom(h)} खाना</b><small>${K.HOUSE[h]}</small><span style="color:${col}">बल ${pct}%</span></div><div class="bhh-bar"><i style="width:${pct}%;background:${col}"></i></div><p>${N.join(' • ')}</p></div>`;
+  }
+
+  /* ---------------- 3. योग — हर योग के साथ उसकी असली जाँच ---------------- */
+  function yogNote(k, y) {
+    if (!y || !y.ps || !y.ps.length) return '';
+    const q = k.planets, n = nowD(), r = [], HM = VH(k), l12 = lord(k, 12);
+    const ml = ['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun'], pk = h => inH(HM, ((h - 2 + 12) % 12) + 1).some(p => ml.includes(p)) && inH(HM, (h % 12) + 1).some(p => ml.includes(p));
+    let place = false;
+    if (y.id === 'gaj') { if (stars('Moon', q.Moon) <= 2) r.push('गजकेसरी योग है, पर चंद्रमा कमज़ोर है — नाम तो होगा, पर मन में अशांति रहेगी।'); if (q.Jupiter.house === 1 && inH(HM, 1).length === 1) r.push('गुरु अकेला लग्न में है — ज्ञान तो बहुत, पर घमंड में सब गँवाने का भय; गुरु अकेला लग्न में तो कारक भाव नाश।'); if (q.Jupiter.house === 6 && q.Moon.house === 6) { r.push('गुरु-चंद्रमा 6वें में हैं — गजकेसरी है पर फल कर्ज़ में: ज्ञान तो बहुत, पर कर्ज़ भी बहुत।'); place = true; } }
+    if (y.id === 'budh') { if (q.Mercury.combust) r.push('बुद्धि तेज़ है पर बुध अस्त है — दिमाग है पर बोलती बंद; बुद्धि है पर चमकेगी नहीं।'); if (y.h === 12) { r.push('बुधादित्य 12वें में है — फल गूँगे जैसा: बुद्धि अंदर, बाहर सन्नाटा।'); place = true; } }
+    if (y.id === 'lak' && y.h === 8) { r.push('चंद्र-मंगल साथ हैं पर 8वें में — लक्ष्मी आई पर अचानक चली गई।'); place = true; }
+    if (y.id === 'dhan') { if (y.h === 12) { r.push('पैसा तो आया पर 12वें में — आया और उड़ गया।'); place = true; } else if (y.ps.includes(l12) || y.ps.some(p => sameS(k, p, l12))) r.push('धन योग है, पर 12वें का मालिक साथ है — पैसा आएगा, पर खर्च में उड़ेगा।'); }
+    if (y.id === 'raj' && y.h === 6) { r.push(hard('राजयोग 6वें में बना है — पद तो मिला पर कुर्सी मिली तो रोज़ लड़ाई, कोर्ट-कचहरी; राजा नहीं, अस्पताल का राजा बनोगे।', 'राजयोग 6वें में बना है — पद तो मिलेगा, पर रोज़ संघर्ष और प्रतियोगिता के साथ।')); place = true; }
+    if (y.id === 'mp' && y.ps[0] === 'Saturn' && q.Saturn.dignity === 'uchch' && y.h === 1) r.push('शनि उच्च का होकर लग्न में है — मेहनत बहुत, पर अकेलापन भी बहुत।');
+    if ([6, 8, 12].includes(y.h) && !place && y.id !== 'vip') r.push(`शुभ योग ${obl(y.h)} भाव में बना है — योग तो है, पर संघर्ष के बाद सुख; जगह गलत तो फल गलत।`);
+    y.ps.forEach(p => { const x = q[p]; if (NODE(p)) return; if (x.combust && !(y.id === 'budh' && p === 'Mercury')) r.push(`योग बनाने वाला ${hi(p)} अस्त है — नाम का योग, काम का नहीं।`); if (x.dignity === 'neech') r.push(`योग बनाने वाला ${hi(p)} नीच का है — नाम का योग, काम का नहीं।`); if (x.retro) r.push(`योग बनाने वाला ${hi(p)} वक्री है — फल मिलेगा पर उल्टा, देर से, उम्मीद से अलग।`); });
+    if (y.h && pk(y.h)) r.push('यह शुभ योग पाप कर्तरी में है — दो अशुभ ग्रहों के बीच, सुख दब जाएगा।');
+    const by = k.birth.getFullYear(), cur = k.dasha.list.find(d => d.start <= n && d.end > n), nx = k.dasha.list.find(d => y.ps.includes(d.lord) && d.end > n);
+    if (cur && y.ps.includes(cur.lord)) r.push(`अभी ${hi(cur.lord)} की महादशा चल रही है — यह योग इस समय जागा हुआ है।`);
+    else if (nx) { const sy = nx.start.getFullYear(), age = sy - by; if (age > 85) r.push('इस योग के ग्रहों की महादशा सामान्य आयु में नहीं आती — योग नाम देगा, सुख अंतर्दशा व गोचर में ही मिलेगा।'); else if (sy - n.getFullYear() >= 30) r.push(`योग है पर दशा ${sy} से (आयु ${age}) — राजा बनोगे, पर बुढ़ापे में।`); else if (sy - n.getFullYear() >= 20) r.push(`योग है पर दशा ${sy} से (आयु ${age}) — राजा बनोगे, पर जवानी निकल जाएगी।`); else r.push(`इस योग का पूरा फल ${hi(nx.lord)} की महादशा (${sy} से, आयु ${age}) में मिलेगा।`); }
+    return r.join(' ');
+  }
+  // संन्यास / अकेलापन / वैराग्य योग — योग सूची में
+  function extraY(k) {
+    const q = k.planets, s = [], l1 = lord(k, 1), l8 = lord(k, 8), HM = VH(k);
+    if (sameS(k, 'Jupiter', 'Ketu')) s.push('गुरु + केतु');
+    if (q.Jupiter.dignity === 'uchch' && q.Jupiter.house === 12) s.push('बारहवें भाव में स्थित उच्च गुरु');
+    if (sameS(k, 'Saturn', 'Ketu')) s.push('शनि + केतु');
+    if (q.Ketu.house === 1) s.push('लग्न भाव में केतु');
+    if (q[l1].dignity === 'uchch' && q[l1].house === 12) s.push('लग्नेश 12वें भाव में उच्च का');
+    if (q.Jupiter.dignity === 'uchch' && q.Jupiter.house === 1) s.push('गुरु लग्न में उच्च का');
+    if (q[l8].dignity === 'uchch' && q[l8].house === 1) s.push('अष्टमेश लग्न में उच्च का');
+    if (inH(HM, 12).length >= 3) s.push(`12वें भाव में ${inH(HM, 12).length} ग्रह`);
+    return s.length ? [{ n: 'संन्यास / अकेलापन / वैराग्य योग', id: 'sanyas', ps: [], how: s.join(' • '), f: 'मन अध्यात्म, एकांत और वैराग्य की ओर खिंचता है; गृहस्थ हो तो ध्यान, साधना और सेवा से इसका शुभ फल मिलता है।' }] : [];
+  }
+
+  /* ---------------- 4. स्वभाव खंड ---------------- */
+  function swabhav(k) {
+    const q = k.planets, l1 = lord(k, 1), rl = Astro.SIGN_LORD[q.Moon.sign], HM = VH(k);
+    const ps = [...new Set([l1, rl, ...inH(HM, 1), ...PL7.filter(p => ['uchch', 'swa'].includes(q[p].dignity))])].slice(0, 3);
+    const why = p => [p === l1 ? 'लग्नेश' : '', p === rl ? 'राशि स्वामी' : '', q[p].house === 1 ? 'लग्न में' : '', ['uchch', 'swa'].includes(q[p].dignity) ? K.DIG[q[p].dignity] : ''].filter(Boolean).join(', ');
+    let h = `<h4>🧭 ग्रहों से बना आपका स्वभाव</h4>` + ps.map(p => { const a = SWA[p].slice(); if (p === l1) a.push('कुछ भी न सोचकर बस कर देते हैं', 'खुद से प्यार करना सिखाते हैं'); return `<div class="finding"><b>${K.P[p].em} ${hi(p)} का प्रभाव <small>(${why(p)})</small></b><p>आप ${a.slice(0, -1).join(', ')} और ${a[a.length - 1]}।</p></div>`; }).join('');
+    const kt = [], rel = (a, b) => sameS(k, a, b) || opp(k, a, b), l7 = lord(k, 7);
+    if (rel('Sun', 'Saturn')) kt.push('सूर्य खींचे नाम की ओर, शनि खींचे संघर्ष की ओर — राजा और नौकर में ज़िंदगी भर खींचतान रहती है।');
+    if (rel('Jupiter', 'Venus')) kt.push('गुरु खींचे मंदिर की ओर, शुक्र खींचे पार्टी की ओर — धर्म और भोग में मन फँसा रहता है।');
+    if (rel('Moon', 'Rahu')) kt.push('चंद्र खींचे घर की ओर, राहु खींचे विदेश की ओर — घर जाऊँ या बाहर जाऊँ।');
+    if (rel('Mars', 'Mercury')) kt.push('मंगल खींचे लड़ने की ओर, बुध खींचे समझाने की ओर — गुस्सा करूँ या बात करूँ।');
+    if (l1 !== l7 && rel(l1, l7)) kt.push(`लग्नेश ${hi(l1)} खींचे खुद की ओर, सप्तमेश ${hi(l7)} खींचे पार्टनर की ओर — मैं बड़ा या वो बड़ा।`);
+    if (rel('Saturn', 'Mars')) kt.push('शनि कहे रुको, मंगल कहे दौड़ो — एक ब्रेक मारे, एक एक्सीलरेटर।');
+    if (rel('Jupiter', 'Mars')) kt.push('गुरु ज्ञान दे रहा है, पर मंगल लड़ रहा है — ज्ञान है पर गुस्से में बर्बाद।');
+    if (rel('Venus', 'Saturn')) kt.push('शुक्र पैसा दे रहा है, पर शनि खर्च करवा रहा है — पैसा आया, टिका नहीं।');
+    if (sameS(k, 'Sun', 'Rahu')) kt.push('सूर्य नाम दे रहा है, पर राहु बदनाम कर रहा है — नाम है पर इज़्ज़त में दाग।');
+    if (sameS(k, 'Moon', 'Ketu')) kt.push('चंद्र मन दे रहा है, पर केतु भटका रहा है — मन है पर शांति नहीं।');
+    if (q.Mercury.house === 6) kt.push('बुध व्यापार दे रहा है, पर 6वें में बैठा है — दिमाग है पर जगह गलत।');
+    if (stars(lord(k, 2), q[lord(k, 2)]) >= 4 && stars(l1, q[l1]) <= 2) kt.push('धन भाव भरा है पर लग्नेश कमज़ोर — तिजोरी भरी है पर चाबी खो गई।');
+    if (stars(l7, q[l7]) >= 4 && stars('Venus', q.Venus) <= 2) kt.push('सप्तमेश अच्छा है पर शुक्र खराब — पार्टनर अच्छा, पर प्यार में तालमेल नहीं।');
+    if (kt.length) h += `<h4>⚖️ ग्रहों की खींचतान और तालमेल</h4>${ul(kt)}`;
     return h;
   }
-  const ENGINE_FRIEND = { Sun: ['Moon', 'Mars', 'Jupiter'], Moon: ['Sun', 'Mercury'], Mars: ['Sun', 'Moon', 'Jupiter'], Mercury: ['Sun', 'Venus'], Jupiter: ['Sun', 'Moon', 'Mars'], Venus: ['Mercury', 'Saturn'], Saturn: ['Mercury', 'Venus'] };
 
-  /* ===== खंड 2 — योग की असली जाँच, विशेष योग, वैराग्य योग, ग्रहों का तालमेल ===== */
-  function s2(k) {
-    const q = k.planets, Y = yogas(k), m = curMaha(k), n = nowD(), out = [];
-    const l12 = lord(k, 12), l1 = lord(k, 1);
-    const pk = h => { const a = ((h - 2 + 12) % 12) + 1, b = (h % 12) + 1, ml = ['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun']; return inH(k, a).some(p => ml.includes(p)) && inH(k, b).some(p => ml.includes(p)); };
-    Y.forEach(y => {
-      const r = [];
-      if ([6, 8, 12].includes(y.h)) r.push(`${obl(y.h)} भाव में बना — योग है, पर सुख संघर्ष के बाद; जगह गलत तो फल भी उलटा।`);
-      y.ps.forEach(p => { const x = q[p]; if (x.combust) r.push(`${hi(p)} अस्त — नाम का योग, काम कम।`); if (x.retro && !NODE(p)) r.push(`${hi(p)} वक्री — फल मिलेगा पर उलटा, देर से, उम्मीद से अलग।`); if (x.dignity === 'neech') r.push(`${hi(p)} नीच — योग कमज़ोर।`); });
-      if (pk(y.h)) r.push('पाप कर्तरी में (दोनों ओर पाप ग्रह) — दो अशुभों के बीच सुख दब सकता है।');
-      if (y.id === 'gaj') { if (stars('Moon', q.Moon) <= 2) r.push('चंद्रमा कमज़ोर — नाम मिलेगा, पर मन में अशांति।'); if (q.Jupiter.house === 1 && inH(k, 1).length === 1) r.push('गुरु अकेले लग्न में — ज्ञान बहुत, पर घमंड से सब गँवाने का भय।'); if (y.h === 6) r.push('गुरु-चंद्र 6वें में — ज्ञान बहुत, पर कर्ज़ भी।'); }
-      if (y.id === 'dhan' && (y.ps.includes(l12) || sameSign(k, y.ps[0], l12))) r.push(`12वें भाव के स्वामी ${hi(l12)} साथ — पैसा आएगा, पर खर्च में उड़ेगा।`);
-      if (y.id === 'dhan' && y.h === 12) r.push('12वें भाव में — पैसा आया और उड़ गया।');
-      if (y.id === 'raj' && y.h === 6) r.push('6वें भाव में — पद मिलेगा, पर रोज़ लड़ाई, कोर्ट-कचहरी; राजा नहीं, अस्पताल/सेवा क्षेत्र का राजा।');
-      if (y.id === 'budh' && y.h === 12) r.push('12वें भाव में — बुद्धि अंदर, बाहर सन्नाटा।');
-      if (y.id === 'lak' && y.h === 8) r.push('8वें भाव में — लक्ष्मी आई पर अचानक चली गई।');
-      if (y.id === 'raj' || y.id === 'mp') { const nx = k.dasha.list.find(d => y.ps.includes(d.lord) && d.end > n); if (nx && nx.start > n) { const sy = nx.start.getFullYear(), by = k.birth.getFullYear(); if (sy - by > 80) r.push('इस योग के ग्रहों की महादशा जीवन के सामान्य काल में नहीं आती — फल अंतर्दशा और गोचर में ही मिलेगा।'); else if (sy - n.getFullYear() >= 20) r.push(`इस योग के ग्रह की महादशा ${sy} से (आयु ${sy - by}) — राजा बनेंगे, पर देर से।`); else r.push(`इस योग के ग्रह की महादशा ${sy} से — तब यह योग पूरा जागेगा।`); } else if (nx && nx.start <= n) r.push('इस योग के ग्रह की दशा अभी चल रही है — योग जागा हुआ है।'); }
-      out.push(`<li><b>${y.n}</b> (${y.ps.map(hi).join(' + ')}, ${ord(y.h)} भाव): ${r.length ? r.join(' ') : '✅ योग शुद्ध है — दशा आने पर पूरा फल।'}</li>`);
-    });
-    if (q.Mars.dignity === 'uchch' && q.Mars.house === 8) out.push(`<li><b>उच्च मंगल 8वें भाव में</b>: हिम्मत बहुत, पर दुर्घटना का भय भी बहुत — वाहन सावधानी से चलाएँ।</li>`);
-    if (q.Saturn.dignity === 'uchch' && q.Saturn.house === 1) out.push(`<li><b>शश योग (उच्च शनि लग्न में)</b>: मेहनत बहुत, पर अकेलापन भी।</li>`);
+  /* ---------------- 5. करियर-धन खंड — किस्मत और योग जगाने के सूत्र ---------------- */
+  function career(k, Y) {
+    const q = k.planets, HM = VH(k), r = [], g = [];
+    inH(HM, 9).forEach(p => { const w = bad(k, p, HM); if (w.length && KISMAT9[p]) r.push(`${hi(p)} 9वें घर में ${w.join(', ')} होकर खराब है — ${KISMAT9[p]}।`); });
+    if (HM.Saturn === 12 && bad(k, 'Saturn', HM).length) r.push(`शनि 12वें घर में ${bad(k, 'Saturn', HM).join(', ')} होकर खराब है — किस्मत विदेश में अटकती है।`);
+    const has = id => (Y || []).some(y => y.id === id), l9 = lord(k, 9), l5 = lord(k, 5), l10 = lord(k, 10);
+    if (has('gaj')) g.push('गजकेसरी योग है — पर सुबह 10 बजे तक सोए तो फल नहीं; गुरु-चंद्रमा आपको सुबह 4 बजे उठाना चाहते हैं।');
+    if (has('dhan')) g.push('धन योग है — पैसा तिजोरी में रखें, शौक में न उड़ाएँ; पैसा शौक में उड़ा तो शुक्र की दिशा गलत।');
+    if (has('raj')) g.push('राजयोग है — सबको खुश करने में न लगें; सूर्य अकेले चलना चाहता है, भीड़ में नहीं।');
+    if (has('budh')) g.push('बुधादित्य योग है — लिखें, बोलें; बुध किताब माँग रहा है, रील नहीं।');
+    if (stars(l9, q[l9]) >= 4) g.push('भाग्येश बलवान है — घर से निकलें; भाग्य घर में नहीं, दूर शहर/विदेश में है।');
+    if (stars(l5, q[l5]) >= 4) g.push('पंचमेश मज़बूत है — पंचम प्यार, क्रिएटिविटी, सिनेमा है; केवल सरकारी नौकरी की तैयारी में न बँधें।');
+    if (q[l10].house === 10) g.push('कर्मेश 10वें में है — बार-बार काम न बदलें; शनि टिकना चाहता है, भागना नहीं।');
+    if (inH(HM, 11).length >= 2) g.push('11वां भाव भरा है — अकेले न कमाएँ; 11वां नेटवर्क है, टीम बनाओ।');
     let h = '';
-    if (out.length) h += box('🔍 योग की असली जाँच — योग कहाँ बैठा है', `<p>योग देखना आसान है, पर फल जगह तय करती है। असली योग = दशा + गोचर + कर्म — तीनों मिलें तभी जीवन में दिखता है।</p>${ul(out.map(x => x.replace(/^<li>|<\/li>$/g, '')))}`);
-    // विशेष योग
-    const sp = [];
-    if (sameSign(k, 'Moon', 'Rahu') && q.Moon.house === 6) sp.push('चंद्र + राहु 6वें भाव में — अकारण भय, शंका; शत्रुओं की संख्या अधिक।');
-    if (q.Saturn.house === 5) sp.push('शनि 5वें भाव में — शादी और संतान सुख, दोनों में बाधा और देरी।');
-    if (sameSign(k, 'Sun', 'Ketu')) sp.push(`सूर्य + केतु (${ord(q.Sun.house)} भाव) — सामाजिक संबंधों में समस्या; पिता और सरकार से लाभ कम।`);
-    if (q.Mercury.dignity === 'neech') sp.push('बुध नीच राशि में — मित्र, व्यवहार और व्यापार से लाभ में रुकावट।');
-    if (q.Jupiter.dignity === 'uchch' && q.Jupiter.house === 4) sp.push('उच्च गुरु चतुर्थ भाव में — घर में धार्मिक आस्था रहेगी, पर बीमारी और लगातार समस्याएँ भी।');
-    if (q.Mars.house === 6) sp.push('मंगल 6वें भाव में — शत्रु पर विजय, पर रक्त, पुलिस और भाई से जुड़ी परेशानियाँ।');
-    if (sameSign(k, 'Rahu', 'Saturn') && q.Rahu.house === 12) sp.push('राहु + शनि 12वें भाव में — विदेश योग नहीं, विदेश जैसी कैद/बंधन का अनुभव।');
-    const l5 = lord(k, 5), l7 = lord(k, 7), l2 = lord(k, 2);
-    if (q[l2].house === 7 && l2 !== l7) sp.push(`धनेश ${hi(l2)} 7वें भाव में — पैसा खुद से नहीं, जीवनसाथी के माध्यम से; साथी संपन्न मिलेगा।`);
-    if (q[l5].house === 10) sp.push(`पंचमेश ${hi(l5)} 10वें भाव में — संतान योग का फल व्यापार में: नया व्यवसाय जन्म लेगा।`);
-    if (q[l7].house === 8) sp.push(`सप्तमेश ${hi(l7)} 8वें भाव में — शादी में उतार-चढ़ाव; दूसरा संबंध अधिक टिकाऊ होने का संकेत।`);
-    if (sp.length) h += box('⚡ विशेष योग', ul(sp));
-    // संन्यास / वैराग्य योग
-    const sy = [];
-    if (sameSign(k, 'Jupiter', 'Ketu')) sy.push('गुरु + केतु युति');
-    if (q.Jupiter.dignity === 'uchch' && q.Jupiter.house === 12) sy.push('12वें भाव में उच्च गुरु');
-    if (sameSign(k, 'Saturn', 'Ketu')) sy.push('शनि + केतु युति');
-    if (q.Ketu.house === 1) sy.push('लग्न में केतु');
-    if (q[l1].dignity === 'uchch' && q[l1].house === 12) sy.push(`लग्नेश ${hi(l1)} 12वें भाव में उच्च`);
-    if (q.Jupiter.dignity === 'uchch' && q.Jupiter.house === 1) sy.push('लग्न में उच्च गुरु');
-    const l8 = lord(k, 8); if (q[l8].dignity === 'uchch' && q[l8].house === 1) sy.push(`अष्टमेश ${hi(l8)} लग्न में उच्च`);
-    if (inH(k, 12).length >= 3) sy.push(`12वें भाव में ${inH(k, 12).length} ग्रह`);
-    if (sy.length) h += box('🕉️ संन्यास / अकेलापन / वैराग्य योग', `<p>आपकी कुंडली में: <b>${sy.join(' • ')}</b></p><p>ऐसे योग मन को अध्यात्म, एकांत और वैराग्य की ओर खींचते हैं। गृहस्थ जीवन में इसका सही उपयोग — ध्यान, साधना और सेवा।</p>`);
-    // खींचतान और तालमेल
-    const kt = [];
-    const rel = (a, b) => sameSign(k, a, b) || opp(k, a, b);
-    if (rel('Sun', 'Saturn')) kt.push('सूर्य नाम की ओर, शनि संघर्ष की ओर खींचते हैं — राजा और नौकर के बीच जीवन भर खींचतान।');
-    if (rel('Jupiter', 'Venus')) kt.push('गुरु मंदिर की ओर, शुक्र पार्टी की ओर — धर्म और भोग के बीच मन फँसता है।');
-    if (rel('Moon', 'Rahu')) kt.push('चंद्र घर की ओर, राहु विदेश की ओर — घर रहूँ या बाहर जाऊँ।');
-    if (rel('Mars', 'Mercury')) kt.push('मंगल लड़ने की ओर, बुध समझाने की ओर — गुस्सा करूँ या बात करूँ।');
-    if (l1 !== l7 && rel(l1, l7)) kt.push(`लग्नेश ${hi(l1)} खुद की ओर, सप्तमेश ${hi(l7)} पार्टनर की ओर — मैं बड़ा या वो बड़ा।`);
-    if (rel('Saturn', 'Mars')) kt.push('शनि कहते रुको, मंगल कहते दौड़ो — एक ब्रेक, एक एक्सीलरेटर।');
-    if (rel('Jupiter', 'Mars')) kt.push('गुरु ज्ञान दे रहे, मंगल लड़ा रहे — ज्ञान है पर गुस्से में बर्बाद।');
-    if (rel('Venus', 'Saturn')) kt.push('शुक्र पैसा दे रहे, शनि खर्च करवा रहे — पैसा आया, टिका नहीं।');
-    if (sameSign(k, 'Sun', 'Rahu')) kt.push('सूर्य नाम दे रहे, राहु बदनामी — नाम है पर इज़्ज़त पर दाग का भय।');
-    if (sameSign(k, 'Moon', 'Ketu')) kt.push('चंद्र मन दे रहे, केतु भटका रहे — मन है पर शांति नहीं।');
-    if (q.Mercury.house === 6) kt.push('बुध व्यापार दे रहे, पर 6वें भाव में — दिमाग है पर जगह गलत।');
-    if (stars(lord(k, 2), q[lord(k, 2)]) >= 4 && stars(l1, q[l1]) <= 2) kt.push('धन भाव भरा, पर लग्नेश कमज़ोर — तिजोरी भरी है पर चाबी खो गई।');
-    if (stars(l7, q[l7]) >= 4 && stars('Venus', q.Venus) <= 2) kt.push('सप्तमेश अच्छा, पर शुक्र कमज़ोर — पार्टनर अच्छा, पर प्यार में तालमेल नहीं।');
-    if (kt.length) h += box('⚖️ ग्रहों की खींचतान और तालमेल', ul(kt) + '<p class="anb-n">परेशानी ग्रह कमज़ोर होने से नहीं, दो ग्रहों की खींचतान से आती है — संतुलन ही उपाय है। सब ग्रह अच्छे हों पर आपस में बात न करें, तो भी फल नहीं मिलता — तालमेल ही भाग्य है।</p>');
+    if (r.length) h += `<h4>🍀 भाग्य में रुकावट</h4>${ul(r)}`;
+    if (g.length) h += `<h4>🗝️ आपके योग को जगाने के सूत्र</h4>${ul(g)}<p class="dim">ग्रह सही हैं, पर रोज़ की आदतें ग्रह के उल्टी हों तो फल नहीं मिलता — आदत बदलो, किस्मत खुद बदलेगी।</p>`;
     return h;
   }
 
-  /* ===== खंड 3 — स्वभाव ===== */
-  function s3(k) {
-    const q = k.planets, l1 = lord(k, 1), rl = Astro.SIGN_LORD[q.Moon.sign];
-    const top = [l1, rl, ...PL7.filter(p => ['uchch', 'swa'].includes(q[p].dignity)), ...inH(k, 1)];
-    const ps = [...new Set(top)].slice(0, 4);
-    const why = p => [p === l1 ? 'लग्नेश' : '', p === rl ? 'राशि स्वामी' : '', ['uchch', 'swa'].includes(q[p].dignity) ? K.DIG[q[p].dignity] : '', q[p].house === 1 ? 'लग्न में' : ''].filter(Boolean).join(', ');
-    return box('🧠 ग्रहों से आपका स्वभाव', ps.map(p => `<p>${B(p)} <small>(${why(p)})</small></p>${ul(SWA[p])}`).join(''));
-  }
-
-  /* ===== खंड 4 — किस्मत (9वां भाव) ===== */
-  function s4(k) {
-    const q = k.planets, r = [];
-    inH(k, 9).forEach(p => { const w = bad(k, p); if (w.length) r.push(`${B(p)} 9वें भाव में (${w.join(', ')}) — ${KISMAT9[p]}।`); });
-    if (q.Saturn.house === 12 && bad(k, 'Saturn').length) r.push(`${B('Saturn')} 12वें भाव में (${bad(k, 'Saturn').join(', ')}) — किस्मत विदेश में अटकती है।`);
-    const l9 = lord(k, 9);
-    let h = box('🍀 किस्मत की मंज़िल और रास्ता', `<p>मंज़िल 9वें भाव में लिखी है — पैसा, शादी, नाम तय है; पर कैसे मिलेगा, ये महादशा और कर्म तय करते हैं। आपके भाग्येश ${B(l9)} ${obl(q[l9].house)} भाव में ${K.DIG[q[l9].dignity]} में हैं।</p>${r.length ? '<p><b>⚠️ भाग्य में रुकावट:</b></p>' + ul(r) : '<p>✅ 9वें भाव में कोई पीड़ित ग्रह नहीं।</p>'}${stars(lord(k, 1), q[lord(k, 1)]) <= 2 && inH(k, 12).length ? '<p>12वां भाव विदेश की मंज़िल दिखाता है, पर लग्नेश कमज़ोर हो तो रास्ता ढूँढने में मेहनत लगेगी।</p>' : ''}`);
-    return h;
-  }
-
-  /* ===== खंड 5 — मंगली अनुभव, ससुराल भाव ===== */
-  function s5(k, u) {
+  /* ---------------- 6. विवाह खंड — मंगली विचार ---------------- */
+  function marriage(k, u) {
     const q = k.planets, MG = [1, 4, 7, 8, 12], mg = MG.includes(q.Mars.house) || MG.includes(fromMoon(k, 'Mars'));
-    let h = '';
-    if (mg) {
-      const L = ['मंगली व्यक्ति गुस्सैल नहीं, जुनूनी होता है; मंगल ऊर्जा है, दोष नहीं — जो संभाल ले वो राजा।', 'मंगल शादी देर से कराता है, पर टिकाऊ कराता है।', 'मंगली जीवनसाथी को तराशता है, आगे बढ़ाता है — दम वाला साथी टिकेगा तो राज करेगा।', 'मंगली को गिने-चुने लोग पसंद करते हैं, पर जो करते हैं दिल से करते हैं।', 'मंगली + मंगली = पावर कपल — लड़ाई ज़्यादा, पर तरक्की भी ज़्यादा।', 'मंगली + नॉन-मंगली = संतुलन कम — एक जोश, एक होश।'];
-      if (u && u.g === 'F') L.push('मंगली लड़की को किस्मत तोड़ती नहीं, तराशती है; मंगल उसे रोने नहीं, लड़ना सिखाता है।', 'उसकी शादी देर से होती है क्योंकि किस्मत पहले उसे खुद बनाती है — छोटा सोचने वालों के लिए मंगल भारी है, जो दम रखता है मंगल उसी को राज देता है।');
-      h += box('🔥 मंगली — सच क्या है', ul(L));
-    } else h += box('🌿 नॉन-मंगली — सच क्या है', ul(['नॉन-मंगली शांत रहता है, पर कई बार जल्दी हार मान लेता है।', 'शादी जल्दी हो सकती है, पर एडजस्टमेंट ज़्यादा करना पड़ता है।', 'साथी जैसा है, उसे वैसा ही चलाता है।', 'मंगली साथी से विवाह हो तो संतुलन रखें — एक जोश, एक होश।']));
-    const s8 = inH(k, 8);
-    if (s8.length) h += box('🏡 शादी के बाद — ससुराल भाव (8वां)', ul(s8.map(p => `${B(p)} — ${SASURAL[p]}`)));
-    return h;
+    const A = mg ? ['मंगली लड़की/लड़का गुस्सैल नहीं, जुनूनी होता है।', 'मंगल शादी लेट कराता है, पर टिकाऊ कराता है।', 'मंगली पति/पत्नी को तराशता है, राजा बनाता है।', 'मंगली में मंगल भारी होता है, इसलिए छोटे दिल वाला डरेगा — दम वाला टिकेगा तो राज करेगा।', 'मंगली को गिने-चुने पसंद करते हैं, पर जो पसंद करता है दिल से करता है।', 'मंगली पार्टनर रिश्ते को खाता नहीं — पार्टनर के अंदर का डर, आलस खा जाता है।', 'मंगली + मंगली = पावर कपल: लड़ाई ज़्यादा, पर तरक्की भी ज़्यादा।', 'मंगली + नॉन मंगली = बैलेंस कम: एक जोश, एक होश।']
+      : ['नॉन मंगली शांत है, पर जल्दी हार मान लेता है।', 'नॉन मंगली की जल्दी शादी होती है, पर एडजस्टमेंट ज़्यादा।', 'नॉन मंगली पार्टनर जैसा है, वैसा चलाता है।', 'मंगली + नॉन मंगली = बैलेंस कम: एक जोश, एक होश।'];
+    if (mg && u && u.g === 'F') A.push('मंगली लड़की को किस्मत तोड़ती नहीं, तराशती है — जो टूट जाता है वो भीड़ में खो जाता है, जो टिक जाता है वो किस्मत बन जाता है।', 'मंगल उसे रोने नहीं देता, लड़ना सिखाता है — वो प्यार में भी जंग की तरह लड़ती है, इसलिए हारती नहीं।', 'मंगली लड़की की शादी देर से होती है, क्योंकि किस्मत उसे पहले खुद बनाती है, फिर किसी और का बनाती है।');
+    return `<h4>${mg ? '🔥 मंगली' : '🌿 नॉन मंगली'} — सच क्या है?</h4>${ul(A)}<p class="dim">सूत्र: मंगल दोष नहीं, ऊर्जा है — जो संभाल ले वो राजा, जो डर जाए वो बिखर जाए।</p>`;
   }
 
-  /* ===== खंड 6 — स्वास्थ्य संकेत ===== */
-  function s6(k) {
-    const r = [], q = k.planets;
-    if (q.Sun.house === 12) r.push('सूर्य 12वें में — आँखों का ध्यान रखें।');
-    if (q.Moon.house === 12) r.push('चंद्र 12वें में — नींद की समस्या।');
-    if (q.Rahu.house === 12) r.push('राहु 12वें में — नींद कम।');
-    if (q.Saturn.house === 12) r.push('शनि 12वें में — पैरों में दर्द।');
-    if (stars('Saturn', q.Saturn) <= 2) r.push('शनि कमज़ोर — घुटने और लंबी बीमारी से सावधान।');
-    if (q.Mars.house === 6) r.push('मंगल 6वें में — रक्त से जुड़ी परेशानियों पर ध्यान दें।');
-    return r.length ? box('🩺 ग्रह-आधारित स्वास्थ्य संकेत', ul(r) + '<p class="anb-n">कोई भी लक्षण हो तो डॉक्टर से जाँच ज़रूर कराएँ — उपाय इलाज के साथ करें।</p>') : '';
-  }
-
-  /* ===== खंड 7 — 12वां भाव, रिश्ते ===== */
-  function s7(k) {
-    const q = k.planets, l1 = lord(k, 1), p12 = inH(k, 12);
-    let h = '';
-    const r12 = p12.map(p => `${B(p)} — ${H12[p]}`);
-    if (q[l1].house === 12) r12.push(`लग्नेश ${B(l1)} 12वें में — जन्म स्थान से दूर भाग्य का उदय।`);
-    if (p12.length >= 3) r12.push(`<b>12वें भाव में ${p12.length} ग्रह — विदेश और संन्यास (वैराग्य) योग प्रबल।</b>`);
-    if (r12.length) h += box('✈️ 12वां भाव — विदेश, व्यय और मोक्ष', ul(r12));
-    const rs = RISHTA.filter(([p, hh]) => q[p].house === hh && bad(k, p).length).map(([p, hh, w]) => `${B(p)} ${obl(hh)} भाव में (${bad(k, p).join(', ')}) — <b>${w}</b> से अनबन की संभावना।`);
-    if (rs.length) h += box('👨‍👩‍👧 ग्रह और रिश्ते — किससे संभलकर रहें', ul(rs));
-    return h;
-  }
-
-  /* ===== खंड 8 — दशा में आचरण, आयु, सबक ===== */
-  function s8(k, u) {
+  /* ---------------- 7. दशा खंड — चालू महादशा में आचरण, निर्णायक ग्रह, उम्र ---------------- */
+  function dasha(k, u) {
     const q = k.planets, m = curMaha(k), a = curAntar(k), p = m.lord, x = q[p];
-    const nd = [x.combust ? 'अस्त' : '', x.dignity === 'neech' ? 'नीच' : '', !NODE(p) && x.avastha === 'मृत' ? 'मृत अवस्था' : ''].filter(Boolean);
-    let b = `<p>महादशा जिसकी, वही ग्रह राजा — बाकी सब मंत्री। महादशा साल है, अंतर्दशा महीना (मन का मौसम)। अभी ${B(p)} महादशा (${m.start.getFullYear()}–${m.end.getFullYear()}) और ${B(a.lord)} अंतर्दशा।</p><ul>
-      <li>🍽️ <b>खाने में छोड़ें:</b> ${DASHA_FOOD[p]}</li>
-      <li>🙏 <b>सेवा/सहायता करें:</b> ${DASHA_SEVA[p]} की</li>
-      <li>🤐 <b>विवाद न करें:</b> ${DASHA_VIVAD[p][0]} से — नहीं तो ${DASHA_VIVAD[p][1]}</li>
-      ${nd.length ? `<li>🚫 <b>दान/लेन-देन से बचें</b> (${hi(p)} ${nd.join(', ')} है): ${DASHA_NODAAN[p]}</li>` : ''}</ul>`;
-    if (a.lord !== p) b += `<p><b>अंतर्दशा ${hi(a.lord)} के लिए भी:</b> खाने में ${DASHA_FOOD[a.lord]} से परहेज • ${DASHA_SEVA[a.lord]} की सेवा • ${DASHA_VIVAD[a.lord][0]} से विवाद न करें।</p>`;
-    b += `<p class="anb-n">🔔 <b>इस दशा का सबक:</b> ${SABAK[p]}</p>`;
-    let h = box(`🪐 ${hi(p)} महादशा में क्या करें, क्या न करें`, b);
-    // आयु
-    const [y, mo, d] = String(u.dob).split('-').map(Number), now = nowD();
-    let age = now.getFullYear() - y; if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+    const nd = [x.combust ? 'अस्त' : '', !NODE(p) && x.avastha === 'मृत' ? 'मृत' : '', x.dignity === 'neech' ? 'नीच' : ''].filter(Boolean);
+    const L = [1, 5, 9, 10].map(h => lord(k, h)), dec = [...new Set([p, a.lord].filter(z => L.includes(z)))];
+    const inner = `<p class="avh">✅ <b>इस दशा में क्या करें, क्या न करें</b> (अभी ${hi(a.lord)} अंतर्दशा)</p>
+     <p>महादशा जिसकी, वही ग्रह राजा — बाकी सब मंत्री; महादशा ही असली बॉस है। अंतर्दशा मन का मौसम है — महादशा साल है, अंतर्दशा महीना।${dec.length ? ` ${dec.map(z => `${hi(z)} (${[1, 5, 9, 10].filter(h => lord(k, h) === z).map(obl).join(' व ')} भाव का मालिक)`).join(' और ')} दशा में है — यही इस समय का निर्णायक ग्रह है, जो फल तय करता है।` : ''}</p>
+     ${ul([`🍽️ ${hi(p)} महादशा में ${D_FOOD[p]}।`, `🙏 ${D_SEVA[p]} की सेवा/सहायता करें।`, `🤐 ${D_VIVAD[p][0]} से विवाद न करें, नहीं तो ${D_VIVAD[p][1]}।`, ...(nd.length ? [`🚫 ${hi(p)} ${nd.join(', ')} है, इसलिए दान से बचें — ${D_NODAAN[p]}।`] : []), ...(a.lord !== p ? [`🌗 ${hi(a.lord)} अंतर्दशा में भी: ${D_FOOD[a.lord]} • ${D_SEVA[a.lord]} की सेवा करें • ${D_VIVAD[a.lord][0]} से विवाद न करें।`] : [])])}
+     <p>🔔 ${SABAK[p]}</p>${JHOOTH[p] || LALACH[p] ? `<p class="dim">⚠️ इस दशा में बचें — ${[JHOOTH[p], LALACH[p]].filter(Boolean).join(' • ')}</p>` : ''}`;
+    let b = '';
+    const [yy, mo, dd] = String(u.dob).split('-').map(Number), n = nowD();
+    let age = n.getFullYear() - yy; if (n.getMonth() + 1 < mo || (n.getMonth() + 1 === mo && n.getDate() < dd)) age--;
     const AG = [];
-    if (age <= 12) AG.push(['Moon', 'बचपन में चंद्रमा राजा — माँ, मन, नींद और बचपन चंद्रमा तय करता है।']);
-    if (age >= 13 && age <= 24) AG.push(['Mars', 'जवानी में मंगल और शुक्र — हिम्मत, जोश, प्यार, शादी यही दो ग्रह चलाते हैं।'], ['Venus', '']);
-    if (age >= 25 && age <= 35) AG.push(['Mercury', '25–35 में बुध और गुरु — नौकरी, बिज़नेस, पैसा, ज्ञान का खेल।'], ['Jupiter', '']);
-    if (age >= 35 && age <= 50) AG.push(['Saturn', '35–50 में शनि और सूर्य — कर्म, पद, ज़िम्मेदारी की परख।'], ['Sun', '']);
-    if (age >= 20 && age <= 42) AG.push(['Rahu', 'राहु 20–42 में सबसे तेज़ — अचानक पैसा, अचानक धोखा।']);
-    if (age > 42) AG.push(['Ketu', 'केतु 42 के बाद जागता है — मोह छूटता है, अध्यात्म आता है।']);
-    const ag = AG.filter(z => z[1]).map(z => z[1]), gp = AG.map(z => z[0]);
-    h += box(`🎂 उम्र के साथ बदलते ग्रह — आपकी आयु ${age} वर्ष`, ul(ag) + `<p>आपकी कुंडली में इन ग्रहों की स्थिति: ${gp.map(g => `${B(g)} ${ord(q[g].house)} भाव, ${starStr(stars(g, q[g]))}`).join(' • ')}</p><p class="anb-n">एक ही ग्रह उम्र के साथ रूप बदलता है — बच्चा, जवान, बूढ़ा, जैसे इंसान।</p>`);
-    return h;
+    if (age <= 12) AG.push(['बचपन में चंद्रमा राजा — माँ, मन, नींद, बचपन चंद्रमा तय करता है।', ['Moon']]);
+    if (age >= 13 && age < 25) AG.push(['जवानी में मंगल और शुक्र — हिम्मत, जोश, प्यार, शादी, यही दो ग्रह चलाते हैं।', ['Mars', 'Venus']]);
+    if (age >= 25 && age <= 35) AG.push(['25-35 में बुध और गुरु — नौकरी, बिज़नेस, पैसा, ज्ञान, गुरु-बुध का खेल।', ['Mercury', 'Jupiter']]);
+    if (age >= 35 && age <= 50) AG.push(['35-50 में शनि और सूर्य — कर्म, पद, ज़िम्मेदारी, शनि-सूर्य परखते हैं।', ['Saturn', 'Sun']]);
+    if (age >= 20 && age <= 42) AG.push(['राहु 20-42 में सबसे तेज़ — अचानक पैसा, अचानक धोखा, राहु का जादू।', ['Rahu']]);
+    if (age > 42) AG.push(['केतु 42 के बाद जागता है — मोह छूटता है, अध्यात्म आता है।', ['Ketu']]);
+    if (AG.length) b += `<div class="finding"><b>🎂 आपकी आयु ${age} वर्ष — इस उम्र के ग्रह</b>${AG.map(([t, gs]) => `<p>${t} <small class="dim">आपकी कुंडली में: ${gs.map(g => `${hi(g)} ${obl(q[g].house)} भाव में ${starStr(stars(g, q[g]))}`).join(', ')}</small></p>`).join('')}</div>`;
+    return [inner, b];
   }
 
-  /* ===== खंड 10 — कमजोर ग्रह लक्षण-उपाय, योग जगाने के सूत्र, सावधानी ===== */
-  function s10(k) {
-    const q = k.planets, m = curMaha(k), Y = yogas(k);
-    const weak = P.filter(p => stars(p, q[p]) <= 2 || bad(k, p).length >= 2);
-    let h = '';
-    if (weak.length) h += box('🩹 कमज़ोर ग्रह — असर, लक्षण और सरल उपाय', weak.map(p => { const w = WEAK[p]; const why = bad(k, p); return `<div class="anb-p"><p>${B(p)} ${why.length ? `<small>(${why.join(', ')})</small>` : ''} — ${w.a}</p>${p === 'Mars' ? `<p class="anb-n">${MANGAL_BIGDA}</p>` : ''}${w.l ? `<p><b>पहचान के लक्षण:</b></p>${ul(w.l)}` : ''}<p><b>सरल उपाय:</b></p>${ul(w.u)}</div>`; }).join('') + '<p class="anb-n">दान कीमत से नहीं, नीयत से बड़ा होता है — छोटा दान भी बड़ा ग्रह ठीक कर देता है।</p>');
-    // योग जगाने के सूत्र
-    const g = [];
-    if (Y.some(y => y.id === 'gaj')) g.push('गजकेसरी योग है — सुबह जल्दी (ब्रह्म मुहूर्त में) उठें; गुरु-चंद्र देर तक सोने वाले को फल नहीं देते।');
-    if (Y.some(y => y.id === 'dhan')) g.push('धन योग है — पैसा तिजोरी में रखें, शौक में न उड़ाएँ; शुक्र की दिशा सही रखें।');
-    if (Y.some(y => y.id === 'raj')) g.push('राजयोग है — सबको खुश करने में न लगें; सूर्य अकेले चलना चाहता है, भीड़ में नहीं।');
-    if (Y.some(y => y.id === 'budh')) g.push('बुधादित्य योग है — पढ़ें, लिखें, बोलें; बुध किताब माँगता है, रील नहीं।');
-    const l9 = lord(k, 9), l5 = lord(k, 5), l10 = lord(k, 10);
-    if (stars(l9, q[l9]) >= 4) g.push('भाग्येश बलवान है — घर से निकलें; भाग्य दूर शहर/विदेश में है।');
-    if (stars(l5, q[l5]) >= 4) g.push('पंचमेश मजबूत है — प्रेम, रचनात्मकता, कला-सिनेमा जैसे क्षेत्र भी आपके लिए खुले हैं।');
-    if (q[l10].house === 10) g.push('कर्मेश 10वें भाव में है — बार-बार काम न बदलें; एक काम में टिकें।');
-    if (inH(k, 11).length >= 2) g.push('11वां भाव भरा है — अकेले न कमाएँ, टीम और नेटवर्क बनाएँ।');
-    if (g.length) h += box('🗝️ आपके योग को जगाने के सूत्र', ul(g) + '<p class="anb-n">ग्रह सही हों पर रोज़ की आदतें उनके उलटी हों तो फल नहीं मिलता — आदत बदलें, किस्मत खुद बदलेगी।</p>');
-    // सावधानी — झूठ, लालच
-    const sp = [...new Set([m.lord, ...weak])].filter(p => JHOOTH[p] || LALACH[p]);
-    if (sp.length) h += box('⚠️ आपके लिए विशेष सावधानी — झूठ और लालच', ul(sp.flatMap(p => [JHOOTH[p] ? `${B(p)}: ${JHOOTH[p]}` : '', LALACH[p] ? `${B(p)}: ${LALACH[p]}` : ''].filter(Boolean))) + '<p class="anb-n">झूठ आज बचाता है, कल पूरी किस्मत जलाता है। लालच राहु है — जितना भागोगे उतना भगाएगा; संतोष ही केतु का मोक्ष है।</p>');
-    // सामान्य हिसाब-परिणाम
-    h += `<details class="anb anb-d"><summary>📚 ग्रहों का हिसाब और परिणाम — सबके लिए सूत्र</summary>${ul(['☀️ पिता को सम्मान — समाज में नाम', '🌙 माँ को प्यार — मन में शांति', '🔴 भाई का हक नहीं मारा — ज़मीन-जायदाद में जीत', '🟢 सच बोला, झूठ नहीं — व्यापार में तरक्की', '🟡 गुरु का सम्मान — किस्मत खुद रास्ता दिखाएगी', '💗 पत्नी का ख्याल — घर में लक्ष्मी टिकेगी', '⚫ मज़दूर को पूरा पैसा — नौकरी कभी नहीं जाएगी', '🌑 सफ़ाईकर्मी को इज़्ज़त — अचानक धन', '🐕 कुत्ते को रोटी — कोई दुश्मन बाल भी बांका नहीं कर पाएगा', '🐦 पक्षी को दाना — बुध मजबूत, वाणी-व्यापार चमके', '🐄 गाय को रोटी — शुक्र + गुरु मजबूत, लक्ष्मी टिके', '🐜 चींटी को आटा — शनि शांत, कर्ज़-केस खत्म', '💧 गरीब को जल — मंगल शांत, रिश्ते और प्रॉपर्टी बनें', '📖 ज्ञान का दान — गुरु मजबूत, किस्मत का ताला खुले'])}<p class="anb-n">ग्रह खेलते नहीं — खेल आपका कर्म और मन खेलता है; ग्रह तो सिर्फ़ इशारा करते हैं। किस्मत ऊपर वाले ने लिख दी है, रास्ता आपकी महादशा और कर्म चुनते हैं।</p></details>`;
-    return h;
+  /* ---------------- 8. उपाय खंड — कमज़ोर ग्रहों के लक्षण और सरल दान ---------------- */
+  function upay(k) {
+    const q = k.planets, HM = VH(k), weak = P.filter(p => bad(k, p, HM).length || stars(p, q[p]) <= 2);
+    if (!weak.length) return '';
+    return `<h4>🩹 कमज़ोर ग्रहों के लक्षण और सरल उपाय</h4>` + weak.map(p => `<div class="finding"><b>${K.P[p].em} ${hi(p)}${bad(k, p, HM).length ? ' <small>(' + bad(k, p, HM).join(', ') + ')</small>' : ''}</b>${p === 'Saturn' ? `<p><b>शनि खराब है यदि —</b> ${SHANI_L.join('; ')}।</p>` : ''}${p === 'Mars' ? `<p>${MANGAL_L}</p>` : ''}${ul((DAAN[p] || []).map(t => '🪔 ' + t))}</div>`).join('') + '<p class="dim">सूत्र: दान कीमत से नहीं, नीयत से बड़ा होता है — छोटा दान भी बड़ा ग्रह ठीक कर देता है।</p>';
   }
 
   const safe = f => (...a) => { try { return f(...a); } catch (e) { console.error('ANB', e); return ''; } };
-  return { s1: safe(s1), s2: safe(s2), s3: safe(s3), s4: safe(s4), s5: safe(s5), s6: safe(s6), s7: safe(s7), s8: safe(s8), s10: safe(s10), bad, yogas };
+  return { card: safe(card), house: safe(house), yogNote: safe(yogNote), extraY: (...a) => { try { return extraY(...a); } catch (e) { console.error('ANB', e); return []; } }, swabhav: safe(swabhav), career: safe(career), marriage: safe(marriage), dasha: (...a) => { try { return dasha(...a); } catch (e) { console.error('ANB', e); return ['', '']; } }, upay: safe(upay), bad };
 })();
 </script>
 <script>document.getElementById('yr').textContent=new Date().getFullYear()</script>

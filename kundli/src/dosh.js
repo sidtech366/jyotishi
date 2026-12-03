@@ -180,7 +180,7 @@ function yogDoshSec(k, inp, Y, ssHtml, ssOn) {
     ? `<div class="ds-c ${d.st}"><div class="ds-h"><b>${d.n}</b>${badge(d.st)}</div><p><b>स्थिति:</b> ${d.how}</p>${d.f ? `<p>${d.f}</p>` : ''}${upLine(d.u)}${d.sh ? `<p class="dim">🔸 ${d.sh}</p>` : ''}${d.pr ? `<p class="ds-pr">📜 ${d.pr.join(' • ')}</p>` : ''}</div>`
     : (() => { const u = upLine(d.u); return `<div class="ds-c ${d.st}"><div class="ds-h"><b>${d.n}</b>${badge(d.st)}</div><p>${tz(d.how + (d.f ? '। ' + d.f : ''))}</p>${u}${u ? '' : lockLn}</div>`; })();
   const yCard = y => on
-    ? `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p><b>निर्माण:</b> ${y.how}</p><p><b>फल:</b> ${y.f}</p>${y.tag ? `<p class="dim">${y.tag}</p>` : ''}</div>`
+    ? `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p><b>निर्माण:</b> ${y.how}</p><p><b>फल:</b> ${y.f}</p>${y.av ? `<p class="yc-av">🔍 <b>इस कुंडली में:</b> ${y.av}</p>` : ''}${y.tag ? `<p class="dim">${y.tag}</p>` : ''}</div>`
     : `<div class="yc"><div class="yc-h">${y.n} ⭐</div><p>${tz(y.f)}</p>${lockLn}</div>`;
   const grp = (t, list) => list.length ? `<h5 class="yd-g">${t}</h5><div class="ds-g">${list.map(dCard).join('')}</div>` : '';
   let b = `<div class="yd-sum"><span class="g">🏆 ${Y.length} शुभ योग</span><span class="r">⚠️ ${nD} दोष</span></div>`;
