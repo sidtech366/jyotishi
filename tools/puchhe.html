@@ -328,10 +328,14 @@ const nrm = s => ' ' + String(s).toLowerCase().replace(/[^ऀ-ॿa-z0-9]+/g, ' '
 const VNS = VN.map(([id, a]) => [id, a.split('|').map(nrm)]);
 const SKW = w => AVQ.sk(w);
 const VSK = VN.map(([id, a]) => [id, a.split('|').map(x => { const ws = x.trim().split(/\s+/); return { n: ws.length, k: ws.map(SKW).join('') }; }).filter(o => o.k.length >= 3)]);
+const FSTOP = new Set(('तारीख तारीक तिथि मुहूर्त मुहुर्त महूरत मुहूरत शुभ दिन दिनांक डेट समय वास्तु पूजन पूजा गृह ग्रह प्रवेश घर मकान बताओ बताइए बताएं बताये बताइये बताना किस कौन कौनसी कौनसा कौन्सी इस उस अगले अगली पिछले महीने महीना माह साल वर्ष अर्थात यानी या और लिए चाहिए है हैं था '
+  + 'जनवरी फरवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर सितम्बर अक्टूबर अक्तूबर नवंबर नवम्बर दिसंबर दिसम्बर '
+  + 'tarikh tareekh tithi muhurat muhurt mahurat shubh din date samay vastu pujan puja griha grih pravesh ghar makan batao bataiye kis kaun is us agle agli mahine mahina mah saal varsh '
+  + 'january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec').split(/\s+/));
 function vratOf(q) {
   const s = nrm(q); for (const [id, al] of VNS) if (al.some(x => s.includes(x))) return id;
   // मिश्रित लिपि / गलत वर्तनी: "करवा chauth", "karwa chouth", "ekadasi", "janmastmi"
-  const qw = (q.toLowerCase().match(/[ऀ-ॿa-z]+/g) || []).filter(w => !RSTOP.has(w) && !/^(का|की|के|को|में|से|है|पर)$/.test(w)).map(SKW);
+  const qw = (q.toLowerCase().match(/[ऀ-ॿa-z]+/g) || []).filter(w => !RSTOP.has(w) && !FSTOP.has(w) && !/^(का|की|के|को|में|से|है|पर)$/.test(w)).map(SKW);
   let best = null, bd = 9;
   for (const [id, al] of VSK) for (const o of al) for (let i = 0; i + o.n <= qw.length; i++) {
     for (const len of [o.n, o.n - 1].filter(x => x >= 1)) {   // "karwachauth" जैसे जुड़े शब्द भी
@@ -435,6 +439,73 @@ const fmtA = t => t.replace(/\n/g, '<br>');
 let busy = false;
 const PERS = /मेरी|मेरा|मेरे|मुझे|मैं|हमारी|हमारा|meri|mera|mere|mujhe|main\b|hamari|hamara|my\b|mine|कुंडली|kundli|kundali|लग्न|lagna|दशा|dasha|रत्न|ratna|ratn|इष्ट|isht|दोष|dosh|मांगलिक|manglik/i;
 function done(w, a, cls) { if (cls) w.classList.add(cls); w.innerHTML = fmtA(a.h) + (a.src || ''); down(); busy = false; $('go').disabled = false; }
+/* ===================== कार्य-मुहूर्त (गृह प्रवेश, विवाह…) — muhurat.html का पूरा इंजन ===================== */
+const MUK = [
+  ['vadhu', /वधू प्रवेश|बहू का (गृह )?प्रवेश|नववधू|vadhu pravesh/i], ['dwiragaman', /द्विरागमन|गौना|गवना|मुकलावा|gauna|gaona/i],
+  ['vagdan', /सगाई|रोका|तिलक|फलदान|मँगनी|मंगनी|वाग्दान|sagai|roka|engagement|tilak/i], ['vivah', /विवाह|शादी|ब्याह|लगन|फेरे|vivah|vivaah|shadi|shaadi|marriage|wedding|byah/i],
+  ['sapurva', /पुराने घर|पुनः प्रवेश|जीर्णोद्धार/i], ['kiraya', /किराय|किराए|शिफ्ट|फ्लैट|kiraya|rent|shift/i],
+  ['griha', /गृह ?प्रवेश|ग्रह ?प्रवेश|गृहप्रवेश|नए घर|नये घर|नया घर|नई कोठी|वास्तु|griha? ?pravesh|grah ?pravesh|new house|house ?warming|vastu/i],
+  ['shilanyas', /भूमि ?पूजन|नींव|नीव|शिलान्यास|खात मुहूर्त|गृहारंभ|bhoomi ?pujan|bhumi ?pujan|neev|foundation/i], ['bhumikray', /जमीन|ज़मीन|प्लॉट|भूमि क्रय|मकान (खरीद|क्रय|लेना)|zameen|jamin|plot|property/i],
+  ['registry', /रजिस्ट्री|बैनामा|registry|agreement/i], ['dwar', /चौखट|द्वार|दरवाज़ा|दरवाजा|chaukhat/i], ['chhat', /छत|लिंटर|लेंटर|स्लैब|lintel|slab/i], ['kup', /बोरिंग|कुआँ|कुआं|ट्यूबवेल|हैंडपंप|boring|tubewell/i],
+  ['mundan', /मुंडन|चूड़ाकर्म|मुण्डन|mundan/i], ['naam', /नामकरण|naamkaran|namkaran/i], ['anna', /अन्नप्राशन|मुँह ?जुठाई|annaprashan/i], ['karna', /कर्णवेध|कर्णछेदन|कान छिद|karnavedh/i],
+  ['upanayan', /जनेऊ|उपनयन|यज्ञोपवीत|janeu|upanayan|janeyu/i], ['vidya', /विद्यारंभ|अक्षरारंभ|पट्टी पूजन|vidyarambh/i], ['pravesh', /एडमिशन|स्कूल|कॉलेज|कोचिंग|admission|school|college/i],
+  ['vyapar', /व्यापार|दुकान|उद्घाटन|ऑफिस|शोरूम|बिज़नेस|बिजनेस|vyapar|dukan|shop|business|office|opening/i], ['naukri', /नौकरी|जॉइन|ज्वाइन|पदभार|naukri|job|join/i],
+  ['vahan', /वाहन|गाड़ी|गाडी|कार |कार$|बाइक|स्कूटी|ट्रैक्टर|vahan|gadi|gaadi|car|bike|scooty|tractor/i], ['abhushan', /सोना|आभूषण|ज्वेलरी|गहने|jewellery|gold|sona/i],
+  ['ratna', /रत्न|अंगूठी|ratna|ratn|gemstone/i], ['videsh', /विदेश|वीज़ा|वीजा|videsh|visa|abroad/i], ['yatra', /यात्रा|सफ़र|सफर|तीर्थ|yatra|travel/i],
+  ['operation', /ऑपरेशन|सर्जरी|operation|surgery/i], ['havan', /हवन|यज्ञ|havan|yagya|yagy/i], ['rudra', /रुद्राभिषेक|rudrabhishek/i], ['katha', /सत्यनारायण कथा|भागवत|अखंड पाठ|katha|bhagwat/i],
+  ['pratishtha', /प्राण ?प्रतिष्ठा|मूर्ति स्थापना|pran ?pratishtha/i], ['nivesh', /निवेश|शेयर|बैंक खाता|nivesh|investment/i], ['krishi', /बुवाई|बोना|रोपाई|हल |buvai/i], ['kshaur', /बाल कटवा|हेयर ?कट|haircut/i]];
+const MU_Q = /मुहूर्त|मुहुर्त|मुहूरत|महूरत|शुभ|तारीख|तारीक|तिथि|डेट|दिन|कब|सही समय|muhurat|muhurt|mahurat|shubh|tarikh|date|kab|din/i;
+const MNH = [/जनवरी|january|\bjan\b/i, /फरवरी|फ़रवरी|february|\bfeb\b/i, /मार्च|march|\bmar\b/i, /अप्रैल|अप्रेल|april|\bapr\b/i, /\bमई\b|(^|\s)मई(\s|$)|\bmay\b/i, /जून|june|\bjun\b/i, /जुलाई|july|\bjul\b/i, /अगस्त|august|\baug\b/i, /सितंबर|सितम्बर|september|\bsept?\b/i, /अक्टूबर|अक्तूबर|october|\boct\b/i, /नवंबर|नवम्बर|november|\bnov\b/i, /दिसंबर|दिसम्बर|december|\bdec\b/i];
+const MNN = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+function muIntent(q) {
+  const k = (MUK.find(([, re]) => re.test(q)) || [])[0]; if (!k) return null;
+  const hasM = MNH.some(r => r.test(q)), period = /इस (महीने|माह)|अगले (महीने|माह)|this month|next month|agle mahine|is mahine/i.test(q);
+  if (!MU_Q.test(q) && !hasM && !period) return null;
+  if (/होगी|होगा|होंगे|योग बन|hogi|hoga|कुंडली|kundli/i.test(q) && !/मुहूर्त|muhurat|शुभ दिन|तारीख/i.test(q)) return null;   // "मेरी शादी कब होगी" — कुंडली का प्रश्न
+  const n = new Date(); let y = n.getFullYear(), m = n.getMonth() + 1, fixed = false;
+  const mi = MNH.findIndex(r => r.test(q)), yq = (q.match(/\b(20\d\d)\b/) || [])[1];
+  if (/अगले (महीने|माह)|next month|agle mahine/i.test(q)) { m++; if (m > 12) { m = 1; y++; } fixed = true; }
+  else if (mi >= 0) { if (yq) y = +yq; else if (mi + 1 < m) y++; m = mi + 1; fixed = true; }
+  else if (/इस (महीने|माह)|this month|is mahine/i.test(q)) fixed = true;
+  else if (yq && +yq !== y) { y = +yq; m = 1; }
+  return { k, y, m, fixed };
+}
+let MUF = null;
+function muFrame() {
+  if (MUF) return MUF;
+  return MUF = new Promise((res, rej) => {
+    const f = document.createElement('iframe'); f.src = 'muhurat.html?api=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:0;border:0;opacity:0'; document.body.appendChild(f);
+    let t = 0; const iv = setInterval(() => { let A = null; try { A = f.contentWindow.AVMuhurat; } catch (e) { } if (A) { clearInterval(iv); res(A); } else if (++t > 150) { clearInterval(iv); MUF = null; rej(new Error('muhurat')); } }, 100);
+  });
+}
+const wTxt = w0 => { const w = []; w0.forEach(s => { const p = w[w.length - 1]; if (p && p.b === s.a && p.lg === s.lg) p.b = s.b; else w.push(Object.assign({}, s)); }); return wTx2(w); };
+const wTx2 = w => w.slice(0, 3).map(s => `${s.a} – ${s.b} <small>(${s.lg} लग्न)</small>`).join(' • ') + (w.length > 3 ? ` <small>+${w.length - 3} और</small>` : '');
+async function muAns(q) {
+  const I = muIntent(q); if (!I) return null;
+  const A = await muFrame(), L = locP(), n = new Date(), today = n.getFullYear() * 1e4 + (n.getMonth() + 1) * 100 + n.getDate();
+  const T = A.EV[I.k].t, key = r => r.y * 1e4 + r.m * 100 + r.d;
+  let { y, m } = I, R = await A.find(I.k, y, m); if (R.err) return null;
+  let days = R.days.filter(r => key(r) >= today), first = { y, m, R, days };
+  let h = `<b>${T} — शुभ मुहूर्त</b>\n<small>📍 ${esc(L.name)} के सूर्योदय के अनुसार</small>\n\n`;
+  const list = (dd, M) => dd.map(r => `🔸 <b>${r.d} ${MNN[M - 1]}, ${r.vaar}</b>${r.tier === 'm' ? ' <small>🟡 मध्यम</small>' : ''}\n   ${r.maas} ${r.paksh} ${r.tithi}${r.nak ? ' • ' + r.nak + ' नक्षत्र' : ''}\n   ⏰ ${wTxt(r.w)}${r.godh ? `\n   🌅 गोधूलि — सूर्यास्त ${r.godh} के आसपास` : ''}`).join('\n\n');
+  if (days.length) h += `${MNN[m - 1]} ${y} में <b>${days.length} शुभ दिन</b>${R.days.length > days.length ? ' <small>(बीते दिन छोड़कर)</small>' : ''}:\n\n` + list(days, m);
+  else {
+    const bl = Object.keys(R.blocks || {});
+    h += `❌ <b>${MNN[m - 1]} ${y} में ${T.replace(/^\S+\s/, '')} का कोई शुद्ध मुहूर्त ${R.days.length ? 'अब शेष नहीं' : 'नहीं है'}।</b>`;
+    if (bl.length) h += '\n\n<b>कारण:</b>\n' + bl.map(b => `• ${b} <small>(${R.blocks[b]} दिन)</small>`).join('\n');
+    for (let i = 0; i < 8; i++) {                       // अगला उपलब्ध मुहूर्त
+      m++; if (m > 12) { m = 1; y++; }
+      const R2 = await A.find(I.k, y, m); if (R2.err) break;
+      const d2 = R2.days.filter(r => key(r) >= today);
+      if (d2.length) { h += `\n\n✅ <b>अगले शुभ मुहूर्त — ${MNN[m - 1]} ${y}</b> (${d2.length} दिन):\n\n` + list(d2.slice(0, 6), m) + (d2.length > 6 ? `\n\n<small>…और ${d2.length - 6} दिन — पूरी सूची मुहूर्त पेज पर</small>` : ''); break; }
+    }
+  }
+  if (h.includes('🌙')) h += '\n\n<small>🌙 = रात 12 बजे के बाद, यानी अगली तारीख़ की भोर (सूर्योदय से पहले)। हिंदू दिन सूर्योदय से बदलता है, इसलिए यह उसी शुभ दिन में गिना गया है।</small>';
+  if (R.pfb) h += `\n\n<small>⚠️ ${esc(R.pfb)} के चंद्र-तारा बल से दिन नहीं बचे — ये दिन पंचांग-शुद्ध हैं।</small>`;
+  h += '\n\n<small>समय के साथ लिखा लग्न स्थिर/शुभ लग्न है। वर-वधू या यजमान की राशि से चंद्र-तारा बल मिलाने के लिए मुहूर्त पेज पर नाम-राशि भरें।</small>';
+  return { h, src: `<div class="src"><a href="muhurat.html?ev=${I.k}&ym=${first.y}-${String(first.m).padStart(2, '0')}">🕉️ ${T} — पूरा मुहूर्त पेज खोलें</a></div>` };
+}
 async function ask(qq) {
   const q = (qq || $('q').value).trim(); if (!q || busy) return;
   try { AVTRK('search', '🙏 सिद्धांत से प्रश्न: ' + q); } catch (e) { }
@@ -444,6 +515,7 @@ async function ask(qq) {
   let a = null;
   try {
     if (/^(आज|कल)(\s|$)/.test(q)) a = todayAns(q);          // ‘आज …/कल …’ ➜ पहले आज का पंचांग
+    if (!a) a = await muAns(q).catch(() => null);                    // 1. कार्य-मुहूर्त (गृह प्रवेश, विवाह, मुंडन… की असली तारीखें)
     if (!a) a = vratAns(q);                                          // 1. व्रत-त्योहार (तिथि, मुहूर्त, विधि, कथा…)
     if (!a || a.I) { a = a || todayAns(q); if (a && /चौघड़िया|choghadiya|chaughadiya|choghdiya/i.test(q)) a.h = chogTxt(a.I) + '\n\n' + a.h.split('\n').slice(0, 1).join(''); }   // 2. आज/कल का पंचांग
     if (!a && !KD && /मेरी|मेरा|मेरे|मुझे|meri|mera|mere|mujhe/i.test(q) && /कुंडली|kundli|kundali|लग्न|lagna|दशा|dasha|रत्न|ratna|ratn|इष्ट|isht|दोष|dosh|मांगलिक|manglik/i.test(q)) a = { h: '🪔 आपकी व्यक्तिगत जानकारी (रत्न, दशा, दोष, इष्ट) के लिए पहले अपनी कुंडली बनाएं — फिर मैं उसी से सटीक उत्तर दूँगा।', src: '<div class="src"><a href="../kundli/?embed=1">🪔 कुंडली बनाएं</a></div>' };
