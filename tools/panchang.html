@@ -147,8 +147,8 @@ function run() {
   const pada0 = padaFn(jR) % 4 + 1, nk0 = nS[0].v;
 
   /* ---- मास, संवत ---- */
-  const lm = A.lunarMonth(jR), am = lm.maas, krish = I.tithi > 15, pm = krish ? (am + 1) % 12 : am, adh = lm.adhik ? 'अधिक ' : '';
-  const vs = (m <= 4 && am >= 9) ? y + 56 : y + 57, shaka = vs - 135;
+  const lm = A.lunarMonth(jR), am = lm.maas, krish = I.tithi > 15, MI = A.maasOf(am, I.tithi, lm.adhik);
+  const vs = A.vsOf(y, m, am), shaka = vs - 135;
   const sv = SAMV[((shaka - 1909 + 14) % 60 + 60) % 60], svS = SAMV[((shaka - 1909) % 60 + 60) % 60];
   const s0 = I.sun, ss = Math.floor(s0 / 30), mS = Math.floor(I.moon / 30);
   let gate = 1; for (let k = 1; k < 33; k++) { if (Math.floor(sm(jR - k).sun / 30) !== ss) { gate = k; break; } }
@@ -265,12 +265,12 @@ function run() {
 
   /* ---- रेंडर ---- */
   const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><div>${v}</div></div>`;
-  const pmN = (pm === am ? adh : '') + N.MAAS[pm], amN = adh + N.MAAS[am];
+  const pmN = MI.pmName, amN = MI.amName, mN = MI.name;
   const evs = ev.map(e => `<a href="#s-vrat" style="color:#fff;text-decoration:none"><span>${e[0]} ${esc(e[1])}</span></a>`).join('');
   $('out').innerHTML = `
   <div class="pc-hero">
     <div class="d1">${d} ${MON[m - 1]} ${y} • ${N.VAAR[V]}</div>
-    <div class="d2">${pmN} ${krish ? 'कृष्ण' : 'शुक्ल'} ${tName(I.tithi).replace(/^(शुक्ल|कृष्ण) /, '')}</div>
+    <div class="d2">${mN} ${krish ? 'कृष्ण' : 'शुक्ल'} ${tName(I.tithi).replace(/^(शुक्ल|कृष्ण) /, '')}</div>
     <div class="d3">विक्रम संवत ${vs} (${sv}) • शक ${shaka} • 📍 ${esc(P.name)}</div>
     ${evs ? `<div class="ev">${evs}</div>` : ''}
     <div class="pc-sun"><div><i>🌅</i><small>सूर्योदय</small><b>${A.fmtH(rise)}</b></div><div><i>🌇</i><small>सूर्यास्त</small><b>${A.fmtH(set)}</b></div><div><i>🌙</i><small>चंद्रोदय</small><b>${mr ? T(mr) : '—'}</b></div><div><i>🌑</i><small>चंद्रास्त</small><b>${ms ? T(ms) : '—'}</b></div></div>
@@ -299,7 +299,7 @@ function run() {
     ${kv('शक संवत', `<b>${shaka}</b> — ${svS} संवत्सर`)}
     ${kv('कलियुग वर्ष', `<b>${vs + 3044}</b>`)}
     ${kv('सौर मास', `<b>${N.SIGN[ss]}</b><small>संक्रांति से ${gate}वाँ दिन (प्रविष्टे/गते ${gate})</small>`)}
-    ${kv('ऋतु', `<b>${RITU[ss]}</b>`)}
+    ${kv('ऋतु', `<b>${A.rituOf(I.sun)}</b>`)}
     ${kv('अयन', `<b>${[9, 10, 11, 0, 1, 2].includes(ss) ? 'उत्तरायण' : 'दक्षिणायन'}</b>`)}
     ${kv('गोल', `<b>${ss <= 5 ? 'उत्तर गोल' : 'दक्षिण गोल'}</b>`)}
     ${kv('दिनमान / रात्रिमान', `<b>${Math.floor(dayL)} घं ${Math.round(dayL % 1 * 60)} मि</b> / ${Math.floor(nightL)} घं ${Math.round(nightL % 1 * 60)} मि<small>दिनमान ${(dayL * 2.5).toFixed(1)} घटी</small>`)}
@@ -359,7 +359,7 @@ function run() {
   $('mP').onclick = () => { SEL = new Date(y, m - 2, 1, 12); $('dt').value = ymd(SEL); run(); setTimeout(() => $('s-cal').scrollIntoView(), 30); };
   $('mN').onclick = () => { SEL = new Date(y, m, 1, 12); $('dt').value = ymd(SEL); run(); setTimeout(() => $('s-cal').scrollIntoView(), 30); };
   $('pr').onclick = () => print();
-  $('sh').onclick = () => share(`🌞 *पंचांग — ${d} ${MON[m - 1]} ${y}, ${N.VAAR[V]}*\n📍 ${P.name}\n🪔 ${pmN} ${krish ? 'कृष्ण' : 'शुक्ल'} पक्ष • विक्रम संवत ${vs}\n\n📜 तिथि: ${tS.map(x => tName(x.v) + (x.e && x.e < jN ? ' (' + T(x.e) + ' तक)' : '')).join(' → ')}\n⭐ नक्षत्र: ${nS.map(x => N.NAK[x.v] + (x.e && x.e < jN ? ' (' + T(x.e) + ' तक)' : '')).join(' → ')}\n🔗 योग: ${YOGA[yS[0].v]} • करण: ${kName(kS[0].v)}\n🌅 सूर्योदय ${A.fmtH(rise)} • 🌇 सूर्यास्त ${A.fmtH(set)}\n🌙 चंद्र राशि: ${N.SIGN[mS]}\n✨ अभिजित्: ${abh ? rngH(abh[0], abh[1]) : '—'}\n⛔ राहुकाल: ${rngH(...seg(RAHU[V]))}\n🚫 दिशा शूल: ${disha}${ev.length ? '\n🙏 ' + ev.map(e => e[1]).join(', ') : ''}${yogs.length ? '\n🌟 ' + yogs.map(x => x[0].replace(/^\S+ /, '')).join(', ') : ''}\n— Astro Vikass • ☎ 7069492135`);
+  $('sh').onclick = () => share(`🌞 *पंचांग — ${d} ${MON[m - 1]} ${y}, ${N.VAAR[V]}*\n📍 ${P.name}\n🪔 ${mN} ${krish ? 'कृष्ण' : 'शुक्ल'} पक्ष • विक्रम संवत ${vs}\n\n📜 तिथि: ${tS.map(x => tName(x.v) + (x.e && x.e < jN ? ' (' + T(x.e) + ' तक)' : '')).join(' → ')}\n⭐ नक्षत्र: ${nS.map(x => N.NAK[x.v] + (x.e && x.e < jN ? ' (' + T(x.e) + ' तक)' : '')).join(' → ')}\n🔗 योग: ${YOGA[yS[0].v]} • करण: ${kName(kS[0].v)}\n🌅 सूर्योदय ${A.fmtH(rise)} • 🌇 सूर्यास्त ${A.fmtH(set)}\n🌙 चंद्र राशि: ${N.SIGN[mS]}\n✨ अभिजित्: ${abh ? rngH(abh[0], abh[1]) : '—'}\n⛔ राहुकाल: ${rngH(...seg(RAHU[V]))}\n🚫 दिशा शूल: ${disha}${ev.length ? '\n🙏 ' + ev.map(e => e[1]).join(', ') : ''}${yogs.length ? '\n🌟 ' + yogs.map(x => x[0].replace(/^\S+ /, '')).join(', ') : ''}\n— Astro Vikass • ☎ 7069492135`);
 }
 run();
 </script>

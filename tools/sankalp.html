@@ -101,9 +101,10 @@ function kaal() {
   const jd = A.jdOf(y, m, d, hr - tz);
   let w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); if (!ud && st.rise != null && hr < st.rise) w = (w + 6) % 7;   // सूर्योदय से पहले = पिछला वार
   const sm = A.sunMoon(jd), pl = A.planets(jd), lm = A.lunarMonth(jd), t = A.tithiNo(jd), yo = A.yogaNo(jd), kr = A.karanaNo(jd), nk = A.nakNo(jd);
-  const vs = y + 56 + (m >= 10 || lm.maas <= 8 ? 1 : 0), sun = Math.floor(sm.sun / 30);
+  const vs = A.vsOf(y, m, lm.maas), sun = Math.floor(sm.sun / 30), MI = A.maasOf(lm.maas, t, lm.adhik);
+  const uI = A.dayInfo(y, m, d, { lat: L.lat, lon: L.lon, tz }), uT = uI.tithi;
   const hm = j => { const l = A.localOf(j, tz); let H = Math.floor(l.h), M = Math.round((l.h - H) * 60); if (M === 60) { M = 0; H++; } return (l.d !== d ? l.d + '/' + l.m + ' ' : '') + String(H % 24).padStart(2, '0') + ':' + String(M).padStart(2, '0'); };
-  return { vs, shaka: vs - 135, samv: SAMV[(vs + (S.sv === 's' ? 56 : 10)) % 60], ayana: sun >= 9 || sun <= 2 ? 'उत्तरायणे' : 'दक्षिणायने', ritu: RITU[lm.maas], maas: (lm.adhik ? 'अधिक ' : '') + N.MAAS[lm.maas],
+  return { vs, shaka: vs - 135, samv: SAMV[(vs + (S.sv === 's' ? 56 : 10)) % 60], ayana: sun >= 9 || sun <= 2 ? 'उत्तरायणे' : 'दक्षिणायने', ritu: A.rituOf(sm.sun).replace('वसंत', 'वसन्त').replace('हेमंत', 'हेमन्त'), maas: MI.name, msys: MI.sys, udT: (uT <= 15 ? 'शुक्ल ' : 'कृष्ण ') + (uT === 30 ? 'अमावस्या' : uT === 15 ? 'पूर्णिमा' : N.TITHI[(uT - 1) % 15]),
     paksha: t <= 15 ? 'शुक्ल' : 'कृष्ण', tithi: t === 30 ? 'अमावस्या' : N.TITHI[(t - 1) % 15], vaar: N.VAAR[w].replace('वार', ''), rise: A.fmtH(st.rise), ud, nak: N.NAK[nk], nakE: hm(A.nextChange(jd, A.nakNo, 0.02)), tE: hm(A.nextChange(jd, A.tithiNo, 0.02)),
     yoga: YOGA[yo], yE: hm(A.nextChange(jd, A.yogaNo, 0.02)), karana: karName(kr), sunR: RASHI[sun], moonR: RASHI[Math.floor(sm.moon / 30)], guruR: RASHI[Math.floor(pl.Jupiter / 30)], L, y, m, d };
 }
@@ -155,7 +156,7 @@ function draw() {
   $('sk').style.setProperty('--fs', S.fs + 'px');
   const K = kaal();
   if (!K) { $('pan').innerHTML = '<div style="grid-column:1/-1">ऊपर स्थान चुनें</div>'; $('sk').innerHTML = '<div class="empty">📍 ऊपर स्थान चुनें — संकल्प अपने आप बन जाएगा</div>'; return; }
-  $('pan').innerHTML = [['संवत्', K.vs + ' (' + K.samv + ')'], ['शक', K.shaka], ['अयन', K.ayana.replace('े', '')], ['ऋतु', K.ritu], ['मास', K.maas], ['पक्ष', K.paksha], ['तिथि', K.tithi + ' (' + K.tE + ' तक)'], ['वार', K.vaar + 'वार'], ['नक्षत्र', K.nak + ' (' + K.nakE + ' तक)'], ['योग', K.yoga + ' (' + K.yE + ' तक)'], ['करण', K.karana], ['सूर्योदय', K.rise + (K.ud ? ' ✓' : '')], ['सूर्य राशि', K.sunR], ['चन्द्र राशि', K.moonR], ['गुरु राशि', K.guruR]]
+  $('pan').innerHTML = [['संवत्', K.vs + ' (' + K.samv + ')'], ['शक', K.shaka], ['अयन', K.ayana.replace('े', '')], ['ऋतु', K.ritu], ['मास', K.maas + ' (' + K.msys + ')'], ['पक्ष', K.paksha], ['तिथि', K.tithi + ' (' + K.tE + ' तक)'], ...(K.ud ? [] : [['उदया तिथि (पंचांग)', K.udT]]), ['वार', K.vaar + 'वार'], ['नक्षत्र', K.nak + ' (' + K.nakE + ' तक)'], ['योग', K.yoga + ' (' + K.yE + ' तक)'], ['करण', K.karana], ['सूर्योदय', K.rise + (K.ud ? ' ✓' : '')], ['सूर्य राशि', K.sunR], ['चन्द्र राशि', K.moonR], ['गुरु राशि', K.guruR]]
     .map(r => '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>').join('');
   $('lv').textContent = LIVE && !K.ud ? '● अभी चल रहा (हर मिनट अपडेट)' : '';
   $('sk').innerHTML = TPL[S.k](K);

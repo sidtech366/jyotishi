@@ -83,7 +83,7 @@ function showVI(n) {
 $('out').onclick = e => { const t = e.target.closest && e.target.closest('.ev.k'); if (t) showVI(t.dataset.n); };
 function run() { $('mt').textContent = MN[M - 1] + ' ' + Y; $('out').className = 'empty'; $('out').textContent = 'गणना हो रही है…'; setTimeout(() => { days = AVCal.month(Y, M, loc()); draw(); }, 20); }
 function draw() {
-  const ms = [...new Set(days.map(d => (d.adhik ? 'अधिक ' : '') + N.MAAS[d.maas]))];
+  const ms = [...new Set(days.map(d => A.maasOf(d.maas, d.tithi, d.adhik).name))];
   $('maas').textContent = 'हिंदू मास (अमांत): ' + ms.join(' → ');
   const today = AVUI.iso(new Date());
   const rows = days.filter(d => d.events.some(pass)).map(d => { const iso = d.y + '-' + String(d.m).padStart(2, '0') + '-' + String(d.d).padStart(2, '0'); return `<div class="dy ${iso === today ? 'today' : ''}"><div class="dn"><b>${d.d}</b><small>${N.VAAR[d.vaar].replace('वार', '')}</small></div><div>${d.events.filter(pass).map(e => `<span class="ev ${e[2]}${vInfo(e[1]) ? ' k' : ''}" data-n="${e[1]}">${e[0]} ${e[1]}</span>`).join('')}<small class="note">${A.tithiName(d.tithi)} • ${N.NAK[d.nak]}</small></div></div>`; });

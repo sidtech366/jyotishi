@@ -200,9 +200,9 @@ const hiD = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${MO
 const wd = s => N.VAAR[new Date(s + 'T12:00:00Z').getUTCDay()];
 function panchOf(s, L) {   // सूर्योदय पर: संवत, मास (पूर्णिमांत), पक्ष, तिथि
   const [y, m, d] = s.split('-').map(Number), di = A.dayInfo(y, m, d, L), lm = A.lunarMonth(di.jdRise), kr = di.tithi > 15;
-  const maas = N.MAAS[kr ? (lm.maas + 1) % 12 : lm.maas], tp = kr ? di.tithi - 15 : di.tithi;
+  const maas = A.maasOf(lm.maas, di.tithi, lm.adhik).name, tp = kr ? di.tithi - 15 : di.tithi;
   const TN = ['प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पंचमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी', 'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', kr ? 'अमावस्या' : 'पूर्णिमा'];
-  const vs = y + (m <= 4 && lm.maas >= 8 ? 56 : 57);
+  const vs = A.vsOf(y, m, lm.maas);
   return { vs, maas: (lm.adhik ? 'अधिक ' : '') + maas, paksha: kr ? 'कृष्ण' : 'शुक्ल', tithi: TN[tp - 1], vaar: N.VAAR[di.vaar], di };
 }
 function tithiAt(pc, t) {   // लग्न के समय की तिथि (सूर्योदय वाली से भिन्न हो सकती है)

@@ -151,7 +151,7 @@ function panchangCtx() {
     const up = days.filter(x => (x.y * 1e4 + x.m * 100 + x.d) >= (y * 1e4 + m * 100 + d) && x.events.length).slice(0, 25)
       .map(x => `${x.d} ${MN[x.m - 1]} ${x.y} (${WD[x.vaar]}): ${x.events.map(e => e[1]).join(', ')}`).join('\n');
     return `आज का पंचांग (${L.name}, ${d} ${MN[m - 1]} ${y}, ${WD[I.vaar]}, समय ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}):\n`
-      + `अभी की तिथि: ${tn(t)} (समाप्ति ${A.fmtJd(A.nextChange(jd, A.tithiNo, .02), tz)}); उदया तिथि: ${tn(I.tithi)}; मास: ${(I.adhik ? 'अधिक ' : '') + N.MAAS[I.maas]} (अमांत); नक्षत्र: ${N.NAK[A.nakNo(jd)]}; चंद्र राशि: ${['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'][Math.floor(sm.moon / 30)]}; `
+      + `अभी की तिथि: ${tn(t)} (समाप्ति ${A.fmtJd(A.nextChange(jd, A.tithiNo, .02), tz)}); उदया तिथि: ${tn(I.tithi)}; मास: ${A.maasOf(I.maas, I.tithi, I.adhik).name} (${A.maasOf(I.maas, I.tithi, I.adhik).sys}); नक्षत्र: ${N.NAK[A.nakNo(jd)]}; चंद्र राशि: ${['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'][Math.floor(sm.moon / 30)]}; `
       + `सूर्योदय ${A.fmtH(I.rise)}, सूर्यास्त ${A.fmtH(I.set)}; राहु काल ${A.fmtH(rs)}–${A.fmtH(rs + seg)}।\nआने वाले व्रत-त्योहार:\n${up}`;
   } catch (e) { return ''; }
 }
@@ -404,8 +404,8 @@ function todayAns(q) {
   // चंद्र राशि: दिन में बदले तो समय सहित (सूर्योदय से अगले सूर्योदय तक); मास: ऋषिकेश = पूर्णिमांत
   const rOf = j => Math.floor(A.sunMoon(j).moon / 30), r0 = rOf(I.jdRise), rc = A.nextChange(I.jdRise, rOf, 0.02);
   const rInfo = rc && rc < I.jdRise + 1 ? `<b>${N.SIGN[r0]}</b> — ${A.fmtJd(rc, tz)} तक, फिर <b>${N.SIGN[rOf(rc + 1e-4)]}</b>` : `<b>${N.SIGN[r0]}</b> (पूरे दिन)`;
-  const KR = I.tithi > 15, pmM = A.mode && A.mode() === 'rk' ? (KR ? (I.maas + 1) % 12 : I.maas) : I.maas;
-  const mInfo = (I.adhik ? 'अधिक ' : '') + N.MAAS[pmM] + ' ' + (KR ? 'कृष्ण' : 'शुक्ल') + ' पक्ष' + (A.mode && A.mode() === 'rk' ? ' (पूर्णिमांत)' : ' (अमांत)');
+  const KR = I.tithi > 15, MI = A.maasOf(I.maas, I.tithi, I.adhik);
+  const mInfo = MI.name + ' ' + MI.paksha + ' पक्ष (' + MI.sys + ')';
   // जो पूछा वही — केवल राहुकाल / अभिजित / भद्रा / दिशा शूल / सूर्योदय / तिथि / नक्षत्र
   const F = [], has = re => re.test(q), hd = `<b>🌞 ${d} ${MN[m - 1]} ${y}, ${WD[I.vaar]}</b> (${esc(L.name)})`;
   if (!has(/पंचांग|panchang/i)) {
