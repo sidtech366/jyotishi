@@ -130,7 +130,7 @@ const SAAR = (() => {
       `अभी <b>${hi(cm.lord)} महादशा – ${hi(ca.lord)} अंतर्दशा</b>${nowV ? ': ' + esc(nowV) : ''}।`,
       `करियर: <b>${car.slice(0, 3).map(c => c.replace(/^\S+\s/, '')).join(', ')}</b>।`,
       sv('marriage') ? `विवाह: ${esc(sv('marriage'))}।` : '',
-      (() => { try { return 'नवमांश: ' + NAVA.brief(k, u).line + '।'; } catch (e) { return ''; } })(),
+      (() => { try { return 'नवमांश: ' + NAVA.brief(k, u).line + '; ' + VARGA.brief(k) + '।'; } catch (e) { return ''; } })(),
       pickR.length ? `मुख्य उपाय: <b>${pickR.map(r => r.t).join(' + ')}</b>${lkU ? ` और लाल किताब का ${hi(lkU.p)} उपाय` : ''}।` : ''
     ].filter(Boolean);
     let h = `<div class="sp-sum"><div class="sp-sh"><b>⚡ 30 सेकंड में पूरी कुंडली</b><span class="sp-sc" style="--v:${score}">कुंडली बल ${score}%</span></div><p>${sumL.join(' ')}</p></div>`;

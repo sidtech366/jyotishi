@@ -75,5 +75,5 @@ const NAVA = (() => {
     return { lag: D.lag, varg: vl, kar, kd: kd.d9, line: `नवमांश लग्न ${K.SIGN[D.lag]}${vl.length ? '; वर्गोत्तम: ' + vl.map(hi).join(', ') : ''}; विवाह-कारक ${hi(kar)} नवमांश में ${nm(kd.d9)}` };
   }
   const power = (k) => { const D = calc(k), o = {}; Astro.PLANETS.forEach(p => o[p] = pw(p, D, k)); return o; };
-  return { calc, build, brief, power };
+  return { calc, build, brief, power, dig, nm, sc, B, FR };
 })();
