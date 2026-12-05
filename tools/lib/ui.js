@@ -152,3 +152,6 @@
     clearTimeout(ts); ts = setTimeout(() => { const v = el.value.trim(); if (v.length >= 2 && v !== lastS && !(lastS && lastS.indexOf(v) === 0)) { lastS = v; send('search', v); } }, 2500);
   }, true);
 })(window);
+
+/* "← पंचांग होम" — पंचांग होम से खुले टूल में (?pn=rk|mv) */
+(function(){try{var m=(location.search.match(/[?&]pn=(rk|mv)\b/)||[])[1];if(!m)return;var go=function(){var a=document.createElement('a');a.href='pnhome.html?pn='+m;a.textContent='← '+(m==='mv'?'महावीर':'ऋषिकेश')+' पंचांग';a.style.cssText='position:fixed;left:10px;bottom:14px;z-index:9999;background:#6b1418;color:#fff;text-decoration:none;font:700 13.5px "Noto Sans Devanagari",sans-serif;padding:9px 15px;border-radius:999px;box-shadow:0 8px 20px -6px #0007';if(location.pathname.indexOf('/kundli/')>=0)a.href='../tools/pnhome.html?pn='+m;document.body.appendChild(a)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)}catch(e){}})();

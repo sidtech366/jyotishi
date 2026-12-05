@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>पंचांग होम | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<script>
+/* ?pn=rk|mv — इस पंचांग का होम; चुना हुआ पंचांग-मोड यहीं सेट होता है (मुख्य ऐप का avm इसे नहीं बदलेगा) */
+(function(){try{var m=(location.search.match(/[?&]pn=(rk|mv)\b/)||[])[1]||'rk';localStorage.setItem('av_mode',JSON.stringify(m));
+var u=location.search.replace(/([?&])avm=[^&#]*&?/,'$1').replace(/[?&]$/,'');if(u!==location.search)history.replaceState(null,'',location.pathname+u+location.hash);window.PN=m;}catch(e){window.PN='rk'}})();
+</script>
+<style>
+.pn-hero{position:relative;overflow:hidden;border-radius:24px;color:#fff;padding:18px 16px 14px;margin-bottom:12px;background:radial-gradient(140% 120% at 0 0,#ffb347 0,#e8590c 28%,#8f1d14 68%,#3d0a0d 100%);box-shadow:0 18px 36px -22px #6b1418}
+.pn-hero.mv{background:radial-gradient(140% 120% at 100% 0,#ffd166 0,#d9480f 26%,#7a1d1d 66%,#2b0a3d 100%)}
+.pn-hero:after{content:'ॐ';position:absolute;right:-8px;bottom:-40px;font-size:160px;opacity:.09;font-family:serif}
+.pn-hero .k{font:700 12px Poppins,sans-serif;letter-spacing:.6px;opacity:.9}
+.pn-hero .d{font-family:'Yatra One',serif;font-size:27px;line-height:1.25;margin:4px 0 2px;text-shadow:0 2px 10px #0004}
+.pn-hero .s{font-size:14px;opacity:.95}
+.pn-ev{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.pn-ev span{background:#ffffff26;border:1px solid #ffffff40;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.pn-sun{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;position:relative;z-index:1}
+.pn-sun div{background:#ffffff1f;border:1px solid #ffffff33;border-radius:12px;padding:6px 3px;text-align:center}
+.pn-sun i{font-style:normal;font-size:18px;display:block;line-height:1.2}.pn-sun small{display:block;font-size:11px;opacity:.85}.pn-sun b{font-size:13px;font-family:Poppins,sans-serif}
+.pn-dt{display:flex;gap:6px;margin-top:8px}.pn-dt .in{flex:1;min-width:0}
+.pn-5{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pn-5>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 8px 20px -18px #6b1418aa;position:relative;overflow:hidden}
+.pn-5>div:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#ee6f16)}
+.pn-5 small{display:block;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.3px}
+.pn-5 b{display:block;color:var(--mar);font-size:17px;line-height:1.3;margin:1px 0}
+.pn-5 em{font-style:normal;font-size:12.5px;color:#9a6b00;display:block;line-height:1.4}
+.pn-5>div.w{grid-column:1/-1}
+.pn-bar{position:relative;height:6px;border-radius:9px;background:#f3e3bf;margin:5px 0 2px;overflow:hidden}.pn-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffa53a,#ee6f16);border-radius:9px}
+.pn-gr{margin:16px 2px 8px;font-family:'Yatra One',serif;font-size:19px;color:var(--mar);display:flex;align-items:center;gap:8px}
+.pn-gr:after{content:'';flex:1;height:1.5px;background:linear-gradient(90deg,var(--line),transparent)}
+.pn-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pn-b{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;text-decoration:none;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:11px 4px 9px;color:var(--mar);cursor:pointer;box-shadow:0 8px 18px -16px #6b1418;font:inherit;min-height:92px}
+.pn-b:active{transform:scale(.96);background:#fff3e3}
+.pn-b i{font-style:normal;font-size:26px;line-height:1.1}
+.pn-b b{font-size:13.5px;line-height:1.25}
+.pn-b small{font-size:11px;color:var(--mut);line-height:1.25}
+.pn-b.big{grid-column:1/-1;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:12px 14px;min-height:0;background:linear-gradient(100deg,#fff4e0,#fff);border-color:#f0cf8a}
+.pn-b.big i{font-size:32px}.pn-b.big b{font-size:16px}
+.pn-st{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 14px 10px;margin-bottom:12px}
+.pn-st details{border-bottom:1px dashed #efdcb6}.pn-st details:last-child{border:0}
+.pn-st summary{list-style:none;cursor:pointer;padding:10px 0;font-weight:700;color:var(--mar);display:flex;justify-content:space-between;align-items:center}.pn-st summary::-webkit-details-marker{display:none}
+.pn-st summary:after{content:'▾';opacity:.5}.pn-st details[open] summary:after{content:'▴'}
+.pn-st p,.pn-st li{font-size:14px;line-height:1.65;color:#3a2418}.pn-st ul{padding-left:18px}
+.pn-back{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--mar);font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer;margin:0 0 10px;font-size:14px}
+.pn-mn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 8px;margin-bottom:10px}.pn-mn b{color:var(--mar);font-size:16px}
+.pn-ch{display:flex;flex-wrap:wrap;gap:7px}
+.pn-ch a{text-decoration:none;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--mar)}
+.pn-ch a:active{background:var(--mar);color:#fff}
+.pn-fest{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed #efdcb6;font-size:14px}.pn-fest:last-child{border:0}
+.pn-fest .dt{flex:0 0 52px;text-align:center;background:#fff3e0;border-radius:10px;padding:3px 0;color:var(--mar);font:700 15px Poppins,sans-serif;line-height:1.15}.pn-fest .dt small{display:block;font:600 10.5px 'Noto Sans Devanagari';color:var(--mut)}
+.hide{display:none!important}
+@media(max-width:380px){.pn-g{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="av-head"><div class="ic" id="hIc">📖</div><h1 id="hT">पंचांग</h1><p id="hS"></p><span class="brand">ASTRO VIKASS</span></header>
+<main class="av-wrap">
+
+<!-- ========= होम ========= -->
+<div id="v-home">
+  <div class="av-card" style="padding:12px 14px">
+    <div id="pl"></div>
+    <div class="pn-dt"><button class="btn sm ghost" id="dP" aria-label="पिछला दिन">◀</button><input class="in" type="date" id="dt" min="1900-01-01" max="2200-12-31"><button class="btn sm ghost" id="dN" aria-label="अगला दिन">▶</button><button class="btn sm" id="dT">आज</button></div>
+  </div>
+  <div id="live"><div class="av-card">गणना हो रही है…</div></div>
+
+  <div class="pn-gr">🌞 आज का पंचांग</div>
+  <div class="pn-g">
+    <a class="pn-b big" data-l="panchang.html"><i>📜</i><span><b>संपूर्ण दैनिक पंचांग</b><br><small>तिथि, नक्षत्र, योग, करण, मास-संवत, सब कुछ</small></span></a>
+    <a class="pn-b" data-l="panchang.html#s-chog"><i>🕒</i><b>चौघड़िया</b><small>दिन-रात के 16</small></a>
+    <a class="pn-b" data-l="hora.html"><i>🪐</i><b>होरा</b><small>ग्रह-घंटे</small></a>
+    <a class="pn-b" data-l="panchang.html#s-shubh"><i>✨</i><b>शुभ समय</b><small>अभिजित, अमृत</small></a>
+    <a class="pn-b" data-l="panchang.html#s-ashubh"><i>⚠️</i><b>राहुकाल आदि</b><small>अशुभ समय</small></a>
+    <a class="pn-b" data-l="panchang.html#s-vas"><i>🧭</i><b>वास-शूल</b><small>दिशा शूल, भद्रा वास</small></a>
+    <a class="pn-b" data-l="panchang.html#s-bal"><i>🌙</i><b>चंद्र-तारा बल</b><small>राशि अनुसार</small></a>
+    <a class="pn-b" data-l="lagna.html"><i>⬆️</i><b>लग्न तालिका</b><small>आज के लग्न</small></a>
+    <a class="pn-b" data-l="panchang.html#s-graha"><i>🔭</i><b>ग्रह स्थिति</b><small>आज की कुंडली</small></a>
+    <a class="pn-b" data-l="panchang.html#s-cal"><i>🗒️</i><b>मासिक पंचांग</b><small>पूरे माह की तालिका</small></a>
+    <a class="pn-b" data-l="shivvas.html"><i>🔱</i><b>शिव-अग्निवास</b><small>रुद्राभिषेक/हवन हेतु</small></a>
+    <a class="pn-b" data-l="bhadra.html"><i>🛑</i><b>भद्रा एवं पंचक</b><small>समय सहित</small></a>
+  </div>
+
+  <div class="pn-gr">🪔 व्रत, त्योहार, ग्रहण</div>
+  <div class="pn-g">
+    <a class="pn-b big" data-l="vrat.html"><i>🎉</i><span><b>व्रत-त्योहार कैलेंडर</b><br><small>एकादशी, पूर्णिमा, संक्रांति, सभी पर्व — वर्ष भर</small></span></a>
+    <a class="pn-b" data-l="vratnirnay.html"><i>⚖️</i><b>व्रत निर्णय</b><small>कौन-सी तिथि मानें</small></a>
+    <a class="pn-b" data-l="grahan.html"><i>🌑</i><b>ग्रहण व सूतक</b><small>सूर्य-चंद्र</small></a>
+    <a class="pn-b" data-l="gochar.html"><i>🪐</i><b>आज का गोचर</b><small>नौ ग्रह</small></a>
+    <a class="pn-b" data-l="sadesati.html"><i>🪨</i><b>साढ़ेसाती-ढैय्या</b><small>शनि की दशा</small></a>
+    <a class="pn-b" data-l="sankalp.html"><i>🙏</i><b>संकल्प</b><small>देश-काल सहित</small></a>
+  </div>
+
+  <div class="pn-gr">📿 मुहूर्त</div>
+  <div class="pn-g">
+    <a class="pn-b big" data-v="muhurat"><i>💍</i><span><b>शुभ मुहूर्त — माह अनुसार</b><br><small>विवाह, गृह प्रवेश, मुंडन, जनेऊ, वाहन, व्यापार… 53 कार्य</small></span></a>
+    <a class="pn-b" data-ev="vivah"><i>💒</i><b>विवाह मुहूर्त</b><small>इस माह</small></a>
+    <a class="pn-b" data-ev="griha"><i>🏠</i><b>गृह प्रवेश</b><small>इस माह</small></a>
+    <a class="pn-b" data-ev="vahan"><i>🚗</i><b>वाहन खरीद</b><small>इस माह</small></a>
+    <a class="pn-b" data-ev="mundan"><i>✂️</i><b>मुंडन</b><small>इस माह</small></a>
+    <a class="pn-b" data-ev="upanayan"><i>🧵</i><b>उपनयन</b><small>इस माह</small></a>
+    <a class="pn-b" data-ev="vyapar"><i>🏪</i><b>दुकान/व्यापार</b><small>इस माह</small></a>
+  </div>
+
+  <div class="pn-gr">🕉️ अनुष्ठान, मंत्र, पूजन</div>
+  <div class="pn-g">
+    <a class="pn-b big" data-v="anushthan"><i>🔱</i><span><b>अनुष्ठान, मंत्र-जप विधि</b><br><small>महामृत्युंजय आदि — विधि, संख्या, माला, ध्यान, दक्षिणा</small></span></a>
+    <a class="pn-b" data-l="shodash.html"><i>🪔</i><b>षोडशोपचार पूजन</b><small>विशिष्ट विधि व हवन</small></a>
+    <a class="pn-b" data-l="dhyan.html"><i>🙏</i><b>ध्यान-मंत्र</b><small>43 देवता</small></a>
+    <a class="pn-b" data-l="jaap.html"><i>📿</i><b>जप लेखा</b><small>अनुष्ठान रजिस्टर</small></a>
+    <a class="pn-b" data-l="mala.html"><i>🧿</i><b>डिजिटल माला</b><small>जप गिनती</small></a>
+    <a class="pn-b" data-l="stuti.html#aarti"><i>🔔</i><b>आरती</b><small>संग्रह</small></a>
+    <a class="pn-b" data-l="stuti.html#chalisa"><i>📖</i><b>चालीसा</b><small>संग्रह</small></a>
+    <a class="pn-b" data-l="upay.html"><i>🛡️</i><b>लाल किताब उपाय</b><small>टोटके</small></a>
+    <a class="pn-b" data-l="dakshina.html"><i>🪙</i><b>पूजा खर्च-दक्षिणा</b><small>अनुमान</small></a>
+  </div>
+
+  <div class="pn-gr">🌟 कुंडली एवं सलाह</div>
+  <div class="pn-g">
+    <a class="pn-b" data-l="../kundli/"><i>🔮</i><b>कुंडली</b><small>पूर्ण विश्लेषण</small></a>
+    <a class="pn-b" data-l="milan.html"><i>💞</i><b>कुंडली मिलान</b><small>गुण-दोष</small></a>
+    <a class="pn-b" data-l="rashifal.html"><i>♈</i><b>राशिफल</b><small>आज/माह/वर्ष</small></a>
+    <a class="pn-b" data-l="namakshar.html"><i>🔤</i><b>नामाक्षर</b><small>नामकरण</small></a>
+    <a class="pn-b" data-l="prashna.html"><i>❓</i><b>प्रश्न कुंडली</b><small>अभी का प्रश्न</small></a>
+    <a class="pn-b" data-l="puchhe.html"><i>✨</i><b>सिद्धांत AI</b><small>कुछ भी पूछें</small></a>
+  </div>
+
+  <div class="pn-gr">📚 जानकारी (स्थायी)</div>
+  <div class="pn-st" id="stat"></div>
+  <div class="av-card" style="text-align:center;font-size:13px;color:var(--mut)" id="note"></div>
+</div>
+
+<!-- ========= मुहूर्त (माह अनुसार) ========= -->
+<div id="v-muhurat" class="hide">
+  <button class="pn-back" data-back>← पंचांग होम</button>
+  <div class="av-card"><h3>📿 शुभ मुहूर्त</h3>
+    <p style="font-size:13.5px;color:var(--mut)">महीना चुनें, फिर कार्य दबाएँ — उस माह की सभी शुभ तिथियाँ, समय और लग्न दिखेंगे। (पंचांग पद्धति: <b id="mdName"></b>)</p>
+    <div class="pn-mn" style="margin-top:10px"><button class="btn sm ghost" id="mP">◀</button><b id="mT"></b><button class="btn sm ghost" id="mN">▶</button></div>
+    <div id="mG"></div></div>
+</div>
+
+<!-- ========= अनुष्ठान ========= -->
+<div id="v-anushthan" class="hide">
+  <button class="pn-back" data-back>← पंचांग होम</button>
+  <div class="av-card"><h3>🔱 महामृत्युंजय अनुष्ठान — संक्षिप्त विधि</h3>
+    <div class="pn-st" style="border:0;padding:0" id="anu"></div></div>
+  <div class="pn-g">
+    <a class="pn-b" data-l="shodash.html"><i>🪔</i><b>विशिष्ट पूजन व हवन</b><small>पूरी विधि</small></a>
+    <a class="pn-b" data-l="dhyan.html"><i>🙏</i><b>ध्यान-मंत्र</b><small>महामृत्युंजय ध्यान</small></a>
+    <a class="pn-b" data-l="jaap.html"><i>📿</i><b>जप लेखा</b><small>संख्या दर्ज करें</small></a>
+    <a class="pn-b" data-l="mala.html"><i>🧿</i><b>डिजिटल माला</b><small>108 गिनती</small></a>
+    <a class="pn-b" data-l="muhurat.html?ev=rudra"><i>🔱</i><b>रुद्राभिषेक मुहूर्त</b><small>शुभ दिन</small></a>
+    <a class="pn-b" data-l="muhurat.html?ev=diksha"><i>📿</i><b>मंत्र दीक्षा मुहूर्त</b><small>शुभ दिन</small></a>
+    <a class="pn-b" data-l="sankalp.html"><i>🙏</i><b>संकल्प</b><small>स्वतः भरा हुआ</small></a>
+    <a class="pn-b" data-l="shivvas.html"><i>🔱</i><b>शिववास</b><small>अभिषेक का दिन</small></a>
+    <a class="pn-b" data-l="dakshina.html"><i>🪙</i><b>दक्षिणा अनुमान</b><small>खर्च</small></a>
+  </div>
+</div>
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/calendar.js"></script>
+<script src="lib/vratinfo.js"></script>
+<script>
+const { $, esc } = AVUI, A = AVAstro, N = A.N, PN = window.PN || 'rk';
+const MON = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+const YOGA = ['विष्कुम्भ','प्रीति','आयुष्मान','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा','धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि','व्यतीपात','वरीयान','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','इन्द्र','वैधृति'];
+const KMOV = ['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि (भद्रा)'], KFIX = {1:'किंस्तुघ्न',58:'शकुनि',59:'चतुष्पद',60:'नाग'};
+const kName = k => KFIX[k] || KMOV[(k - 2) % 7];
+const RAHU = [8,2,7,5,6,4,3], YAMA = [5,4,3,2,1,7,6], GULI = [7,6,5,4,3,2,1];
+const CHO = ['उद्वेग','चल','लाभ','अमृत','काल','शुभ','रोग'], CGOOD = {'अमृत':1,'शुभ':1,'लाभ':1,'चल':2};
+const CDAY = [0,3,6,2,5,1,4], CNIGHT = [5,1,4,0,3,6,2];
+const HSEQ = ['सूर्य','शुक्र','बुध','चंद्र','शनि','गुरु','मंगल'];
+const VAARHORA0 = [0,3,6,2,5,1,4]; /* रवि=सूर्य... वार का पहला होरा: रवि→सूर्य(0), सोम→चंद्र(3), मंगल→मंगल(6), बुध→बुध(2), गुरु→गुरु(5), शुक्र→शुक्र(1), शनि→शनि(4) */
+const RITU = ['वसंत','ग्रीष्म','ग्रीष्म','वर्षा','वर्षा','शरद','शरद','हेमंत','हेमंत','शिशिर','शिशिर','वसंत'];
+const SAMV = ['प्रभव','विभव','शुक्ल','प्रमोद','प्रजापति','अंगिरा','श्रीमुख','भाव','युवा','धाता','ईश्वर','बहुधान्य','प्रमाथी','विक्रम','वृष','चित्रभानु','सुभानु','तारण','पार्थिव','व्यय','सर्वजित्','सर्वधारी','विरोधी','विकृति','खर','नन्दन','विजय','जय','मन्मथ','दुर्मुख','हेमलम्बी','विलम्बी','विकारी','शार्वरी','प्लव','शुभकृत्','शोभन','क्रोधी','विश्वावसु','पराभव','प्लवंग','कीलक','सौम्य','साधारण','विरोधकृत्','परिधावी','प्रमादी','आनन्द','राक्षस','नल','पिंगल','कालयुक्त','सिद्धार्थी','रौद्र','दुर्मति','दुन्दुभि','रुधिरोद्गारी','रक्ताक्षी','क्रोधन','अक्षय'];
+const EVG = [["sans", "🍼 16 संस्कार", [["garbh", "🌸 गर्भाधान"], ["punsavan", "🌱 पुंसवन"], ["simant", "🤰 सीमन्तोन्नयन"], ["jatak", "👣 जातकर्म"], ["naam", "👶 नामकरण"], ["nishk", "☀️ निष्क्रमण"], ["anna", "🍚 अन्नप्राशन"], ["karna", "💎 कर्णवेध"], ["mundan", "✂️ मुंडन"], ["vidya", "📚 विद्यारंभ"], ["upanayan", "🧵 उपनयन"], ["vedarambh", "📜 वेदारंभ"], ["samavartan", "🎓 समावर्तन"]]], ["viv", "💍 विवाह", [["vagdan", "💐 वाग्दान"], ["vivah", "💍 विवाह"], ["dwiragaman", "🛺 द्विरागमन / बहू का मायके जाना"], ["vadhu", "👰 वधू प्रवेश"]]], ["ghar", "🏠 भूमि-भवन", [["bhumikray", "📍 भूमि / प्लॉट / मकान क्रय"], ["registry", "📝 रजिस्ट्री / दस्तावेज़"], ["shilanyas", "🧱 भूमि पूजन / नींव"], ["dwar", "🚪 द्वार / चौखट स्थापना"], ["chhat", "🏗️ छत ढलाई"], ["kup", "💧 कुआँ / बोरिंग"], ["griha", "🏠 गृह प्रवेश (नया घर)"], ["sapurva", "🔁 पुराने घर में पुनः प्रवेश"], ["kiraya", "📦 किराये के घर में शिफ्टिंग"]]], ["dhan", "💰 व्यापार-धन", [["vyapar", "🏪 व्यापार / दुकान उद्घाटन"], ["naukri", "💼 नौकरी जॉइन"], ["udyog", "🏭 उद्योग / मशीनरी"], ["abhushan", "💍 आभूषण / सोना-चाँदी"], ["vastra", "👕 नवीन वस्त्र धारण"], ["nivesh", "🏦 निवेश / बैंक खाता"], ["rin", "🔓 कर्ज़ चुकाना"], ["anubandh", "🤝 साझेदारी / अनुबंध"], ["vahan", "🚗 वाहन खरीद"], ["pashu", "🐄 पशु क्रय"]]], ["yatra", "✈️ यात्रा-शिक्षा-स्वास्थ्य", [["yatra", "🧳 यात्रा"], ["videsh", "✈️ विदेश यात्रा"], ["pravesh", "🎒 स्कूल-कॉलेज प्रवेश"], ["operation", "🏥 ऑपरेशन (नियोजित)"], ["aushadhi", "💊 इलाज / औषधि आरंभ"]]], ["dharm", "🕉️ पूजा-अनुष्ठान", [["ratna", "💎 रत्न धारण"], ["yantra", "🔯 यंत्र स्थापना"], ["diksha", "📿 मंत्र दीक्षा"], ["pratishtha", "🛕 देव प्रतिष्ठा"], ["havan", "🔥 हवन / यज्ञ"], ["rudra", "🔱 रुद्राभिषेक"], ["katha", "📖 कथा / सप्ताह"]]], ["anya", "🌾 कृषि एवं अन्य", [["krishi", "🌾 बीज बोना / हल"], ["katai", "🌿 फसल कटाई"], ["kshaur", "💈 बाल / नाखून कटवाना"], ["mukadma", "⚖️ मुकदमा / केस दाखिल"], ["chunav", "🗳️ चुनाव नामांकन"]]]];
+const MN2 = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+
+/* ---- शीर्षक ---- */
+const IS_MV = PN === 'mv';
+$('hIc').textContent = IS_MV ? '🚩' : '📖';
+$('hT').textContent = IS_MV ? 'महावीर पंचांग' : 'ऋषिकेश पंचांग';
+$('hS').textContent = IS_MV ? 'श्री महावीर पंचांग (काशी) — सूर्य-सिद्धान्त गणना • पूर्णिमांत मास' : 'ऋषिकेश (काशी) पद्धति — पारंपरिक पंचांग • पूर्णिमांत मास';
+document.title = $('hT').textContent + ' | Astro Vikass';
+$('note').innerHTML = IS_MV
+  ? '🚩 <b>महावीर पंचांग</b> — सूर्य-सिद्धान्त से सूर्य-चंद्र की गणना; सूर्योदय परंपरागत (मध्यम मान, बिना वायुमंडलीय अपवर्तन)। छपे श्री महावीर पंचांग से तिथि, नक्षत्र, योग प्रायः 1–7 मिनट के भीतर मिलते हैं (कुछ दिन 13–18 मिनट तक का अंतर संभव)।'
+  : '📖 <b>ऋषिकेश पंचांग</b> — काशी की परंपरा (पूर्णिमांत मास, विवाह-नियम) के अनुसार; गणना आधुनिक सटीक खगोलीय सूत्रों से। पंचांगों में समय का थोड़ा अंतर सामान्य है।';
+
+/* ---- नेविगेशन: होम ↔ उप-पृष्ठ (ब्राउज़र बैक = पंचांग होम) ---- */
+const VIEWS = ['home','muhurat','anushthan'];
+function show(v) { VIEWS.forEach(x => $('v-' + x).classList.toggle('hide', x !== v)); window.scrollTo(0, 0); if (v === 'muhurat') drawMu(); }
+function route() { const h = (location.hash || '').replace('#', ''); show(VIEWS.includes(h) ? h : 'home'); }
+window.addEventListener('hashchange', route);
+const SUF = () => { const j = location.search.replace(/^\?/, '').split('&').filter(x => x && !/^(pn|avm)=/.test(x)); return j; };
+function goTool(u) {
+  /* टूल पर जाते समय: पंचांग-मोड व "पंचांग होम" का रास्ता साथ भेजें */
+  const i = u.indexOf('#'), b = i < 0 ? u : u.slice(0, i), h = i < 0 ? '' : u.slice(i);
+  location.href = b + (b.indexOf('?') < 0 ? '?' : '&') + 'avm=' + PN + '&pn=' + PN + h;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-l],[data-v],[data-ev],[data-back]'); if (!t) return;
+  e.preventDefault();
+  if (t.dataset.back != null) { history.length > 1 && location.hash ? history.back() : (location.hash = ''); return; }
+  if (t.dataset.v) { location.hash = t.dataset.v; return; }
+  if (t.dataset.ev) { const n = new Date(); goTool('muhurat.html?ev=' + t.dataset.ev + '&ym=' + n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0')); return; }
+  goTool(t.dataset.l);
+});
+
+/* ---- मुहूर्त (माह अनुसार) ---- */
+let MY = new Date().getFullYear(), MM = new Date().getMonth() + 1;
+$('mdName').textContent = IS_MV ? 'महावीर (काशी)' : 'ऋषिकेश (काशी)';
+function drawMu() {
+  $('mT').textContent = MN2[MM - 1] + ' ' + MY;
+  const ym = MY + '-' + String(MM).padStart(2, '0');
+  $('mG').innerHTML = EVG.map(g => `<div class="pn-gr" style="font-size:16px;margin-top:14px">${g[1]}</div><div class="pn-ch">${g[2].map(e => `<a href="#" data-ev2="${e[0]}">${e[1]}</a>`).join('')}</div>`).join('');
+  $('mG').onclick = e => { const a = e.target.closest('[data-ev2]'); if (!a) return; e.preventDefault(); goTool('muhurat.html?ev=' + a.dataset.ev2 + '&ym=' + ym); };
+}
+$('mP').onclick = () => { MM--; if (MM < 1) { MM = 12; MY--; } drawMu(); };
+$('mN').onclick = () => { MM++; if (MM > 12) { MM = 1; MY++; } drawMu(); };
+
+/* ---- अनुष्ठान (स्थायी जानकारी) ---- */
+$('anu').innerHTML = [
+ ['मूल मंत्र', '<p><b>ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात्॥</b></p><p style="color:var(--mut)">ऋग्वेद 7.59.12 / यजुर्वेद 3.60। संपूर्ण ध्यान-श्लोक "ध्यान-मंत्र" में उपलब्ध।</p>', 1],
+ ['कब करें (शुभ समय)', '<ul><li>शुभ दिन: सोमवार, श्रावण मास, प्रदोष, शिवरात्रि, पूर्णिमा; अनुष्ठान का आरंभ शुभ तिथि-नक्षत्र में।</li><li>शिववास कैलाश/गौरी के पास/वृषभ पर हो तो अभिषेक-हवन श्रेष्ठ (सभा, भोजन, श्मशान में वास वर्जित) — "शिव-अग्निवास" देखें।</li><li>हवन में अग्निवास पृथ्वी पर हो तभी आहुति दें।</li><li>राहुकाल, भद्रा में आरंभ न करें; ब्रह्म मुहूर्त सर्वोत्तम।</li></ul>', 0],
+ ['जप संख्या (परंपरा)', '<ul><li>सवा लाख जप — सामान्य कष्ट/रोग शांति; 11 लाख — गंभीर संकट; 24 हजार — अल्प अनुष्ठान।</li><li>नित्य नियमित संख्या से अनुष्ठान: जैसे रोज 11 माला (1188) × 106 दिन ≈ सवा लाख।</li><li>दशांश हवन, उसका दशांश तर्पण, उसका दशांश मार्जन व ब्राह्मण भोजन।</li></ul>', 0],
+ ['माला व आसन', '<ul><li>रुद्राक्ष माला, 108 मनके; सुमेरु को न लांघें।</li><li>ऊनी/कुश आसन, उत्तर या पूर्व मुख; शिवलिंग/महामृत्युंजय यंत्र सामने।</li><li>एक ही समय, एक ही स्थान पर जप।</li></ul>', 0],
+ ['विधि का क्रम', '<ol style="padding-left:18px"><li>स्नान, शुद्ध वस्त्र, पवित्रीकरण-आचमन</li><li>गणेश-गौरी पूजन, संकल्प (संकल्प पेज में देश-काल स्वतः भरा मिलेगा)</li><li>न्यास, ध्यान, भगवान शिव का षोडशोपचार पूजन</li><li>निश्चित संख्या में मंत्र जप</li><li>दशांश हवन, तर्पण, मार्जन, ब्राह्मण भोजन, दक्षिणा, क्षमा-प्रार्थना</li></ol>', 0],
+ ['सावधानी', '<ul><li>जप के दिनों में सात्विक आहार, ब्रह्मचर्य, सत्य-वचन; क्रोध न करें।</li><li>बीमारी में अनुष्ठान चिकित्सा का विकल्प नहीं — दवा/डॉक्टर की सलाह जारी रखें।</li><li>विशेष अनुष्ठान किसी योग्य आचार्य के मार्गदर्शन में करें।</li></ul>', 0]
+].map(x => `<details${x[2] ? ' open' : ''}><summary>${x[0]}</summary>${x[1]}</details>`).join('');
+
+/* ---- स्थायी जानकारी ---- */
+$('stat').innerHTML = [
+ ['पंचांग के पाँच अंग', '<ul><li><b>तिथि</b> — चंद्र-सूर्य के बीच 12° की दूरी; 30 तिथियाँ (शुक्ल व कृष्ण 15-15)।</li><li><b>वार</b> — सूर्योदय से अगले सूर्योदय तक का दिन।</li><li><b>नक्षत्र</b> — चंद्रमा का 27 तारा-समूहों में स्थान (प्रत्येक 13°20′)।</li><li><b>योग</b> — सूर्य+चंद्र के देशांतर का योग; 27 योग।</li><li><b>करण</b> — आधी तिथि; 11 करण।</li></ul>'],
+ ['चौघड़िया के नाम व फल', '<p>शुभ, अमृत, लाभ — श्रेष्ठ; चल — सामान्य (यात्रा हेतु ठीक); उद्वेग, काल, रोग — शुभ कार्य के लिए त्याज्य। दिन व रात के आठ-आठ भाग।</p>'],
+ ['राहुकाल, यमगण्ड, गुलिक', '<p>दिनमान के 8 भागों में वार अनुसार निश्चित भाग। राहुकाल में नया कार्य आरंभ न करें; यमगण्ड में शुभ कार्य वर्जित; गुलिक में किया काम बार-बार दोहराता है।</p>'],
+ ['हिंदू मास व पक्ष', '<p>पूर्णिमांत (काशी/उत्तर भारत) में मास पूर्णिमा से पूर्णिमा तक, अमांत (दक्षिण/गुजरात, दृक् पंचांग) में अमावस्या से अमावस्या तक। इसीलिए कृष्ण पक्ष में दो परंपराओं के मास नाम अलग दिखते हैं; शुक्ल पक्ष में एक जैसे।</p>'],
+ ['ऋषिकेश व महावीर पंचांग में अंतर', '<p>दोनों काशी की परंपरा मानते हैं। ऋषिकेश वाला आधुनिक सटीक गणित से, महावीर पंचांग सूर्य-सिद्धान्त से सूर्य-चंद्र निकालता है, इसलिए तिथि-नक्षत्र के समाप्ति-समय में कुछ घंटे का अंतर आ सकता है। पर्व-निर्णय का आधार वही पंचांग रखें जो आपके क्षेत्र/परिवार में चलता है।</p>'],
+ ['संकल्प में काम आने वाली बातें', '<p>संवत्सर, अयन, ऋतु, मास, पक्ष, तिथि, वार, नक्षत्र, योग, करण — संकल्प के काल-भाग हैं; "संकल्प" पेज में ये स्वतः भरे मिलते हैं।</p>']
+].map(x => `<details><summary>${x[0]}</summary>${x[1]}</details>`).join('');
+
+/* ---- लाइव पंचांग ---- */
+const pf = AVUI.placeField($('pl'), { onPick: () => run(), hint: 'स्थान चुनें (डिफ़ॉल्ट: वाराणसी)' });
+let SEL = new Date();
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+$('dt').value = ymd(SEL);
+$('dt').onchange = () => { const v = $('dt').value; if (!/^\d{4}-\d\d-\d\d$/.test(v)) return; const [y, m, d] = v.split('-').map(Number); SEL = new Date(y, m - 1, d, 12); run(); };
+$('dP').onclick = () => { SEL.setDate(SEL.getDate() - 1); $('dt').value = ymd(SEL); run(); };
+$('dN').onclick = () => { SEL.setDate(SEL.getDate() + 1); $('dt').value = ymd(SEL); run(); };
+$('dT').onclick = () => { SEL = new Date(); $('dt').value = ymd(SEL); run(); };
+
+function run() {
+  try {
+  const P = pf.get() || { name: 'वाराणसी', lat: 25.31, lon: 83.01, tz: 5.5 };
+  const y = SEL.getFullYear(), m = SEL.getMonth() + 1, d = SEL.getDate(), tz = pf.tz(ymd(SEL)), L = { lat: P.lat, lon: P.lon, tz };
+  const I = A.dayInfo(y, m, d, L), nd = new Date(y, m - 1, d + 1), I2 = A.dayInfo(nd.getFullYear(), nd.getMonth() + 1, nd.getDate(), L);
+  const jR = I.jdRise, jN = I2.jdRise, rise = I.rise, set = I.set, nrise = I2.rise + 24, V = I.vaar;
+  const dayL = set - rise, nightL = nrise - set, dm = dayL / 15, nm = nightL / 15;
+  const lk = jd => A.localOf(jd, tz);
+  const T = jd => { if (jd == null) return '—'; const l = lk(jd), dd = Math.round((Date.UTC(l.y, l.m - 1, l.d) - Date.UTC(y, m - 1, d)) / 864e5); return A.fmtH(l.h) + (dd === 0 ? '' : dd === 1 ? ' (+1)' : dd === -1 ? ' (−1)' : ', ' + l.d + ' ' + MON[l.m - 1]); };
+  const jOfH = h => A.jdOf(y, m, d, h - tz), TH = h => T(jOfH(h)), rngH = (a, b) => TH(a) + ' – ' + TH(b);
+  const isToday = ymd(SEL) === ymd(new Date()), nowJd = isToday ? A.jdFromDate(new Date()) : jR + 0.02;
+  const tFn = A.tithiNo, nFn = A.nakNo, yFn = A.yogaNo, kFn = A.karanaNo;
+  /* वर्तमान (आज हो तो अभी, नहीं तो सूर्योदय) अंग व उनके अंत */
+  const at = nowJd, tN = tFn(at), nN = nFn(at), yN = yFn(at), kN = kFn(at);
+  const eT = A.nextChange(at, tFn, 0.02), eN = A.nextChange(at, nFn, 0.02), eY = A.nextChange(at, yFn, 0.02), eK = A.nextChange(at, kFn, 0.01);
+  const frac = (fn, step, v, e) => { /* बीता हिस्सा (%) */ let s = null; for (let i = 1; i < 120; i++) { if (fn(at - i * step) !== v) { let lo = at - i * step, hi = at - (i - 1) * step; for (let k = 0; k < 22; k++) { const md = (lo + hi) / 2; if (fn(md) === v) hi = md; else lo = md; } s = hi; break; } } return s && e ? Math.max(2, Math.min(98, (at - s) / (e - s) * 100)) : 50; };
+  const sm = A.sunMoon(at), lm = A.lunarMonth(jR), MI = A.maasOf(lm.maas, I.tithi, lm.adhik);
+  const vs = A.vsOf(y, m, lm.maas), shaka = vs - 135, sv = SAMV[((shaka - 1909 + 14) % 60 + 60) % 60];
+  const krish = tN > 15, tIdx = (tN - 1) % 15, tName = A.tithiName(tN);
+  const sS = Math.floor(sm.sun / 30), mS = Math.floor(sm.moon / 30);
+  const ayan = (sm.sun >= 270 || sm.sun < 90) ? 'उत्तरायण' : 'दक्षिणायन';
+  /* लग्न */
+  const lg = A.ascendant(at, P.lat, P.lon), lgS = Math.floor(lg / 30), lgNext = (() => { let t = at; for (let i = 0; i < 400; i++) { t += 0.002; if (Math.floor(A.ascendant(t, P.lat, P.lon) / 30) !== lgS) { let lo = t - 0.002, hi = t; for (let k = 0; k < 20; k++) { const md = (lo + hi) / 2; if (Math.floor(A.ascendant(md, P.lat, P.lon) / 30) === lgS) lo = md; else hi = md; } return hi; } } return null; })();
+  /* चौघड़िया व होरा (अभी) */
+  const nowH = isToday ? (() => { const l = lk(nowJd); return l.h; })() : rise + 0.01;
+  let cho = '', choEnd = '', choGood = 0, hor = '', horEnd = '';
+  { const nj = nowJd; const jo = h => A.jdOf(y, m, d, h - tz);
+    const dayPart = [[rise, dayL, CDAY[V]], [set, nightL, CNIGHT[V]]];
+    dayPart.forEach(([st, len, s0]) => { for (let i = 0; i < 8; i++) { const a = jo(st + i * len / 8), bb = jo(st + (i + 1) * len / 8); if (nj >= a && nj < bb) { cho = CHO[(s0 + i) % 7]; choGood = CGOOD[cho] || 0; choEnd = T(bb); } } });
+    const HS = ['सूर्य','शुक्र','बुध','चंद्र','शनि','गुरु','मंगल'], PSV = ['सूर्य','चंद्र','मंगल','बुध','गुरु','शुक्र','शनि'], hs = HS.indexOf(PSV[V]);
+    for (let i = 0; i < 24; i++) { const a = i < 12 ? rise + i * dayL / 12 : set + (i - 12) * nightL / 12, bb = i < 12 ? a + dayL / 12 : a + nightL / 12; if (nj >= jo(a) && nj < jo(bb)) { hor = HS[(hs + i) % 7]; horEnd = T(jo(bb)); } }
+    if (!cho) { cho = 'अर्ध-रात्रि पश्चात्'; choEnd = TH(rise); } if (!hor) { hor = '—'; horEnd = ''; } }
+  const seg8 = k => [rise + (k - 1) * dayL / 8, rise + k * dayL / 8];
+  const abh = V === 3 ? null : [rise + 7 * dm, rise + 8 * dm];
+  const D2 = I.tithi;
+  const ph = i => ({ r: I.rise, s: I.set });
+  const shiv = null;
+  /* आने वाले पर्व (अगले 45 दिन) */
+  let fest = '';
+  try {
+    const out = [], today0 = new Date(y, m - 1, d);
+    for (let k = 0; k < 3 && out.length < 7; k++) { const mm = new Date(y, m - 1 + k, 1), dl = AVCal.month(mm.getFullYear(), mm.getMonth() + 1, L);
+      dl.forEach((x, i) => { const dd = new Date(mm.getFullYear(), mm.getMonth(), i + 1); if (dd >= today0 && out.length < 7) (x.events || []).slice(0, 2).forEach(e => out.push([dd, e[0] + ' ' + e[1]])); }); }
+    fest = out.slice(0, 7).map(o => `<div class="pn-fest"><div class="dt">${o[0].getDate()}<small>${MON[o[0].getMonth()]}</small></div><div>${esc(o[1])}</div></div>`).join('');
+  } catch (e) { fest = ''; }
+
+  const H = `
+<div class="pn-hero ${IS_MV ? 'mv' : ''}">
+  <div class="k">${esc(P.name)} • ${isToday ? 'आज' : 'चुनी तिथि'}</div>
+  <div class="d">${N.VAAR[V]}, ${d} ${MON[m - 1]} ${y}</div>
+  <div class="s">${MI.name} मास • ${krish ? 'कृष्ण' : 'शुक्ल'} पक्ष • विक्रम संवत् ${vs} • शक ${shaka} • ${sv} संवत्सर</div>
+  <div class="pn-ev"><span>ऋतु: ${RITU[sS]}</span><span>${ayan}</span><span>सूर्य ${N.SIGN[sS]} में</span><span>चंद्र ${N.SIGN[mS]} में</span>${lm.adhik ? '<span>अधिक मास</span>' : ''}</div>
+  <div class="pn-sun"><div><i>🌅</i><small>सूर्योदय</small><b>${A.fmtH(rise)}</b></div><div><i>🌇</i><small>सूर्यास्त</small><b>${A.fmtH(set)}</b></div><div><i>☀️</i><small>दिनमान</small><b>${Math.floor(dayL)}:${String(Math.round((dayL % 1) * 60)).padStart(2, '0')}</b></div><div><i>⬆️</i><small>लग्न (अभी)</small><b>${N.SIGN[lgS]}</b></div></div>
+</div>
+<div class="pn-5">
+  <div style="--c:#ee6f16"><small>तिथि</small><b>${tName}</b><div class="pn-bar"><i style="width:${frac(tFn, 0.02, tN, eT)}%"></i></div><em>${eT ? T(eT) + ' तक' : ''}</em></div>
+  <div style="--c:#1d7d4b"><small>नक्षत्र</small><b>${N.NAK[nN]}</b><div class="pn-bar"><i style="width:${frac(nFn, 0.02, nN, eN)}%"></i></div><em>${eN ? T(eN) + ' तक' : ''}</em></div>
+  <div style="--c:#1d4ed8"><small>योग</small><b>${YOGA[yN]}</b><div class="pn-bar"><i style="width:${frac(yFn, 0.02, yN, eY)}%"></i></div><em>${eY ? T(eY) + ' तक' : ''}</em></div>
+  <div style="--c:#be185d"><small>करण</small><b>${kName(kN)}</b><div class="pn-bar"><i style="width:${frac(kFn, 0.01, kN, eK)}%"></i></div><em>${eK ? T(eK) + ' तक' : ''}</em></div>
+  <div style="--c:#a16207"><small>वार</small><b>${N.VAAR[V]}</b><em>स्वामी: ${['सूर्य','चंद्र','मंगल','बुध','गुरु','शुक्र','शनि'][V]}</em></div>
+  <div style="--c:#6b21a8"><small>चंद्र राशि</small><b>${N.SIGN[mS]}</b><em>सूर्य राशि: ${N.SIGN[sS]}</em></div>
+  <div style="--c:${choGood === 1 ? '#1d7d4b' : choGood === 2 ? '#c99a2e' : '#b91c1c'}"><small>अभी की चौघड़िया</small><b>${cho}</b><em>${choEnd} तक</em></div>
+  <div style="--c:#c2410c"><small>अभी का होरा</small><b>${hor}</b><em>${horEnd} तक</em></div>
+  <div class="w" style="--c:#b91c1c"><small>अशुभ समय</small><em style="color:#7f1d1d;font-size:13.5px">राहुकाल ${rngH(...seg8(RAHU[V]))} &nbsp;•&nbsp; यमगण्ड ${rngH(...seg8(YAMA[V]))} &nbsp;•&nbsp; गुलिक ${rngH(...seg8(GULI[V]))}</em></div>
+  <div class="w" style="--c:#1d7d4b"><small>शुभ समय</small><em style="color:#14532d;font-size:13.5px">${abh ? 'अभिजित् ' + rngH(abh[0], abh[1]) + ' &nbsp;•&nbsp; ' : ''}ब्रह्म मुहूर्त ${rngH(rise - 2 * nm, rise - nm)}</em></div>
+  <div class="w" style="--c:#ee6f16"><small>लग्न (अभी)</small><b>${N.SIGN[lgS]} लग्न</b><em>${lgNext ? T(lgNext) + ' तक' : ''}</em></div>
+</div>
+${fest ? `<div class="av-card" style="padding:8px 14px 6px"><h3 style="font-size:17px;margin-bottom:2px">🎉 आने वाले व्रत-त्योहार</h3>${fest}</div>` : ''}`;
+  $('live').innerHTML = H;
+  } catch (e) { $('live').innerHTML = '<div class="av-card">गणना में त्रुटि: ' + esc(String(e && e.message || e)) + '</div>'; }
+}
+run(); route();
+if (isFinite(0)) setInterval(() => { if (ymd(SEL) === ymd(new Date()) && !document.hidden && !$('v-home').classList.contains('hide')) run(); }, 60000);
+</script>
+</body>
+</html>
