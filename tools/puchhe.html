@@ -352,10 +352,14 @@ const ASP = [['faq', /मासिक धर्म|पीरियड|period|\bm
   ['time', /मुहूर्त|समय|कब|टाइम|तारीख|तिथि|muhurat|mahurat|muhurt|samay|time|kab|date|tithi|चंद्रोदय|chand|chandrodaya|moon/i]];
 const MC = {};
 function monthC(y, m, L) { const k = y + '-' + m + '-' + L.lat; return MC[k] || (MC[k] = AVCal.month(y, m, L)); }
+const EKN = [['उत्पन्ना', /utpann|utpan|उत्पन्ना|उत्पन्न/i], ['मोक्षदा', /moksh?d|mokshd|मोक्षदा/i], ['सफला', /safala|saphala|safla|सफला/i], ['पौष पुत्रदा', /paush|poush|पौष/i], ['श्रावण पुत्रदा', /shravan putrada|श्रावण पुत्रदा/i], ['षटतिला', /shat ?tila|षटतिला/i], ['जया', /\bjaya\b|\bjya\b|जया/i], ['विजया', /vijaya|विजया/i], ['आमलकी', /amalaki|amlaki|आमलकी/i], ['पापमोचनी', /papmochani|paapmochani|पापमोचनी/i], ['कामदा', /kamada|कामदा/i], ['वरूथिनी', /varuthini|वरूथिनी/i], ['मोहिनी', /mohini|मोहिनी/i], ['अपरा', /\bapara\b|अपरा/i], ['निर्जला', /nirjala|निर्जला/i], ['योगिनी', /yogini|योगिनी/i], ['देवशयनी', /devshayani|devshayni|देवशयनी/i], ['कामिका', /kamika|कामिका/i], ['अजा', /\baja\b|अजा/i], ['परिवर्तिनी', /parivartini|परिवर्तिनी/i], ['इंदिरा', /indira|इंदिरा/i], ['पापांकुशा', /papankusha|पापांकुशा/i], ['रमा', /\brama\b|रमा/i]];
+const NEG = /(?:\s+\S+){0,2}\s+(?:nahi|nahin|nhi|नहीं|नही)(?:\s|$)/i;
+function ekName(q) { for (const [n, re] of EKN) { const m = q.match(re); if (!m) continue; const after = q.slice(m.index + m[0].length, m.index + m[0].length + 30); if (!NEG.test(after)) return n; } return null; }
 function nextVrat(id, q, L) {
+  const eName = id === 'ekadashi' ? ekName(q) : null;
   const n = new Date(); let y = n.getFullYear(), m = n.getMonth() + 1; const yq = (q.match(/\b(19|20|21)\d\d\b/) || [])[0];
   let from = y * 1e4 + m * 100 + n.getDate(); if (yq && +yq !== y) { y = +yq; m = 1; from = y * 1e4 + 101; }
-  for (let i = 0; i < 14; i++) { const ds = monthC(y, m, L); for (const D0 of ds) { const k = D0.y * 1e4 + D0.m * 100 + D0.d; if (k >= from && (D0.events || []).some(e => AVVrat.idOf(e[1]) === id)) return { I: D0, nm: D0.events.find(e => AVVrat.idOf(e[1]) === id)[1] }; } m++; if (m > 12) { m = 1; y++; } }
+  for (let i = 0; i < 14; i++) { const ds = monthC(y, m, L); for (const D0 of ds) { const k = D0.y * 1e4 + D0.m * 100 + D0.d; if (k >= from && (D0.events || []).some(e => AVVrat.idOf(e[1]) === id && (!eName || e[1].includes(eName)))) return { I: D0, nm: D0.events.find(e => AVVrat.idOf(e[1]) === id && (!eName || e[1].includes(eName)))[1] }; } m++; if (m > 12) { m = 1; y++; } }
   return null;
 }
 const locP = () => { const L = AVPlaces.load() || { name: 'वाराणसी', lat: 25.31, lon: 83.01, tz: 5.5 }; return { name: L.name, lat: L.lat, lon: L.lon, tz: L.tz || 5.5 }; };
@@ -437,6 +441,8 @@ function kbAns(q) {
 
 const fmtA = t => t.replace(/\n/g, '<br>');
 let busy = false;
+const HIST = [];
+const FU = /^(नहीं|नही|nahi|nahin|nhi|और|aur|iska|isko|uska|isse|wo\b|vo\b|वो|उसका|इसका|मतलब|matlab|फिर|fir|phir|ye\b|yeh|यह|यही)|गलत|galat/i;
 const PERS = /मेरी|मेरा|मेरे|मुझे|मैं|हमारी|हमारा|meri|mera|mere|mujhe|main\b|hamari|hamara|my\b|mine|कुंडली|kundli|kundali|लग्न|lagna|दशा|dasha|रत्न|ratna|ratn|इष्ट|isht|दोष|dosh|मांगलिक|manglik/i;
 function done(w, a, cls) { if (cls) w.classList.add(cls); w.innerHTML = fmtA(a.h) + (a.src || ''); down(); busy = false; $('go').disabled = false; }
 /* ===================== कार्य-मुहूर्त (गृह प्रवेश, विवाह…) — muhurat.html का पूरा इंजन ===================== */
@@ -507,29 +513,37 @@ async function muAns(q) {
   return { h, src: `<div class="src"><a href="muhurat.html?ev=${I.k}&ym=${first.y}-${String(first.m).padStart(2, '0')}">🕉️ ${T} — पूरा मुहूर्त पेज खोलें</a></div>` };
 }
 async function ask(qq, quick) {
+  const q0 = (qq || $('q').value).trim(); if (!q0 || busy) return;
+  await ask0(qq, quick);
+  try { const b = [...chat.querySelectorAll('.msg.b')].pop(); if (b) HIST.push([q0, (b.innerText || '').replace(/\s+/g, ' ').slice(0, 450)]); while (HIST.length > 4) HIST.shift(); } catch (e) { }
+}
+async function ask0(qq, quick) {
   const q = (qq || $('q').value).trim(); if (!q || busy) return;
+  const hist = HIST.slice(), follow = hist.length && q.split(/\s+/).length <= 7 && FU.test(q);
   try { AVTRK('search', '🙏 सिद्धांत से प्रश्न: ' + q); } catch (e) { }
   busy = true; $('go').disabled = true; $('q').value = ''; $('q').style.height = 'auto';
   add('u', esc(q)); const w = add('b', '<span class="dots"><i></i><i></i><i></i></span>');
   await new Promise(r => setTimeout(r, 30));
   let a = null;
   try {
-    if (/^(आज|कल)(\s|$)/.test(q)) a = todayAns(q);          // ‘आज …/कल …’ ➜ पहले आज का पंचांग
-    if (!a) a = await muAns(q).catch(() => null);                    // 1. कार्य-मुहूर्त (गृह प्रवेश, विवाह, मुंडन… की असली तारीखें)
-    if (!a) a = vratAns(q);                                          // 1. व्रत-त्योहार (तिथि, मुहूर्त, विधि, कथा…)
+    if (follow) a = null; else if (/^(आज|कल)(\s|$)/.test(q)) a = todayAns(q);          // ‘आज …/कल …’ ➜ पहले आज का पंचांग
+    if (!a && !follow) a = await muAns(q).catch(() => null);                    // 1. कार्य-मुहूर्त (गृह प्रवेश, विवाह, मुंडन… की असली तारीखें)
+    if (!a && !follow) a = vratAns(q);                                          // 1. व्रत-त्योहार (तिथि, मुहूर्त, विधि, कथा…)
     if (!a || a.I) { a = a || todayAns(q); if (a && /चौघड़िया|choghadiya|chaughadiya|choghdiya/i.test(q)) a.h = chogTxt(a.I) + '\n\n' + a.h.split('\n').slice(0, 1).join(''); }   // 2. आज/कल का पंचांग
     if (!a && !KD && /मेरी|मेरा|मेरे|मुझे|meri|mera|mere|mujhe/i.test(q) && /कुंडली|kundli|kundali|लग्न|lagna|दशा|dasha|रत्न|ratna|ratn|इष्ट|isht|दोष|dosh|मांगलिक|manglik/i.test(q)) a = { h: '🪔 आपकी व्यक्तिगत जानकारी (रत्न, दशा, दोष, इष्ट) के लिए पहले अपनी कुंडली बनाएं — फिर मैं उसी से सटीक उत्तर दूँगा।', src: '<div class="src"><a href="../kundli/?embed=1">🪔 कुंडली बनाएं</a></div>' };
     if (!a && KD && useK) { const KFa = (PERS.test(q) || /जन्म|janm|janam|birth|\bdob\b|पैदा|paida/i.test(q)) ? kFacts(q) : null, LA = PERS.test(q) && (!KFa || /रत्न|ratn|इष्ट|isht|उपाय|upay|दशा|dasha|दोष|dosh/i.test(q)) ? localAns(q) : null;   // 3. अपनी कुंडली — जो पूछा वही तथ्य
       let h = [KFa, LA].filter(Boolean).join('\n\n━━━━━━\n\n'); if (!h && PERS.test(q)) h = kSearch(q);
       if (h) a = { h, src: '<div class="src"><a href="../kundli/?embed=1">🪔 ' + esc(KD.n) + ' की कुंडली से गणना</a></div>' }; }
-    if (!a) { await kbLoad().catch(() => { }); a = kbAns(q); } // 4. साइट का ज्ञान भंडार (सटीक मेल)
+    if (!a && !follow) { await kbLoad().catch(() => { }); a = kbAns(q); } // 4. साइट का ज्ञान भंडार (सटीक मेल)
   } catch (e) { a = null; }
   // बटन वाले प्रश्न ➜ तुरंत गणना से। लिखे गए प्रश्न ➜ AI स्वाभाविक भाषा में (गणना के तथ्य साथ भेजकर); AI न चले तो गणना वाला उत्तर।
   const aiOff = +store.get('ai_off_until', 0) > Date.now();
-  if (a && (quick || aiOff)) return done(w, a);
+  if (a && (quick || aiOff) && !follow) return done(w, a);
   w.innerHTML = '<span class="dots"><i></i><i></i><i></i></span> <small>सिद्धांत विचार कर रहे हैं…</small>';
   const R = retrieve(q), kq = useK && KD && PERS.test(q);
-  let ctx = '### निर्देश: आप Astro Vikass के ज्योतिषाचार्य “सिद्धांत” हैं। प्रश्न को ध्यान से समझें और केवल वही उत्तर दें जो पूछा गया है — स्वाभाविक, आत्मीय हिंदी में, बिंदुवार और संक्षिप्त। नीचे दिए तथ्यों में से असंबंधित बातें न लिखें। तिथि, समय, मुहूर्त, ग्रह-स्थिति और कुंडली के तथ्य केवल नीचे की गणना से लें, अपनी ओर से न गढ़ें। किसी दूसरे ज्योतिषी से मिलने को न कहें — स्वयं पूरा मार्गदर्शन दें। स्वास्थ्य, कानून या धन के गंभीर प्रश्न में विशेषज्ञ (डॉक्टर/वकील) की सलाह भी जोड़ें।\n\n';
+  let ctx = '### निर्देश: आप Astro Vikass के ज्योतिषाचार्य “सिद्धांत” हैं — एक समझदार, आत्मीय सहायक जो Google/ChatGPT की तरह हर प्रश्न का सीधा, पूरा उत्तर देता है। (1) पहले “पिछली बातचीत” पढ़ें; प्रश्न उसका सुधार या अगला सवाल हो (जैसे “नहीं, मैं उत्पन्ना पूछ रहा हूँ”) तो उसी के अनुसार उत्तर दें, पिछला उत्तर न दोहराएँ। (2) तिथि, समय, मुहूर्त, ग्रह-स्थिति और कुंडली के तथ्य केवल नीचे की गणना से लें, अपनी ओर से न गढ़ें; वे संदर्भ में न हों तभी “उपलब्ध नहीं” कहें। (3) बाकी हर प्रश्न — भजन/आरती/कविता/कहानी लिखना, मंत्र या शब्द का अर्थ, देवी-देवता, पूजा-परंपरा, सामान्य ज्ञान, सलाह — अपनी जानकारी से पूरा उत्तर दें; ऐसे प्रश्न पर “उपलब्ध नहीं” कभी न लिखें। भजन माँगा जाए तो भावपूर्ण हिंदी भजन (मुखड़ा और 3-4 अंतरे) लिखें। (4) “आज कौन सा दिन है” जैसे प्रश्न में वार, तारीख, तिथि, नक्षत्र और आज के व्रत-त्योहार बताएँ। (5) प्रश्न की वर्तनी/हिंग्लिश समझकर उत्तर हिंदी में दें; किसी दूसरे ज्योतिषी से मिलने को न कहें। गंभीर स्वास्थ्य, कानून या धन के प्रश्न में विशेषज्ञ की सलाह भी जोड़ें।\n\n';
+  if (hist.length) ctx += '### पिछली बातचीत (पुरानी से नई):\n' + hist.map(h => 'यूज़र: ' + h[0] + '\nसिद्धांत: ' + h[1]).join('\n') + '\n\n';
+
   if (a) ctx += '### सिस्टम की गणना से तथ्य (मुख्य आधार):\n' + (a.h || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').slice(0, 3500) + '\n\n';
   const P = panchangCtx(); if (P) ctx += '### ' + P + '\n\n';
   if (kq) ctx += `### यजमान की कुंडली (${KD.n}, ${KD.d} ${KD.t}, ${KD.p || ''}):\n${kSel(q)}\n\n`;
