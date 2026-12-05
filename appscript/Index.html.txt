@@ -77,6 +77,7 @@ label.l{display:block;font-size:12.5px;font-weight:600;color:var(--mar);margin:1
 .livedot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16a34a;margin-right:5px;animation:flick 1s infinite alternate}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,40px);opacity:0;background:var(--mar2);color:#fff;padding:11px 18px;border-radius:14px;z-index:99;transition:.25s;max-width:90%;text-align:center;font-size:14px;box-shadow:0 10px 30px #0005;pointer-events:none}
 #toast.on{transform:translate(-50%,0);opacity:1}#toast.err{background:var(--bad)}
+#admBar{position:fixed;left:0;right:0;top:0;height:3px;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s;overflow:hidden}#admBar.on{opacity:1}#admBar i{display:block;width:35%;height:100%;border-radius:3px;background:linear-gradient(90deg,transparent,#f6b94a,#ee6f16,transparent);animation:admBarMv 1s linear infinite}@keyframes admBarMv{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 #loader{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(58,13,40,.93),rgba(17,6,30,.96) 70%);backdrop-filter:blur(3px);animation:ldIn .25s ease}
 #loader::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#ffe9b0,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 30% 72%,#ffd98a,transparent),radial-gradient(1px 1px at 88% 66%,#fff,transparent),radial-gradient(1.6px 1.6px at 60% 88%,#ffe9b0,transparent),radial-gradient(1px 1px at 8% 52%,#fff,transparent),radial-gradient(1.2px 1.2px at 48% 8%,#fff,transparent),radial-gradient(1px 1px at 92% 36%,#ffd98a,transparent);animation:twk 3s ease-in-out infinite alternate;pointer-events:none}
 #loader .lb{position:relative;text-align:center;color:#ffe6a8}
@@ -768,7 +769,12 @@ function api(a,p){return new Promise((res,rej)=>{google.script.run
   .api(a,S.token,p||{});});}
 let tt;function toast(m,err){const t=$('toast');t.textContent=m;t.className='on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',err?4000:2600);}
 let bz=0,LDL='';function ldBrand(){const P=S.pub||{},u=P.logo||'';if(u!==LDL){LDL=u;$('ldLogo').innerHTML=u?'<img src="'+esc(u)+'" alt="">':'<span>ॐ</span>';}if(P.agency)$('ldAg').textContent=P.agency;}
-function busy(on,txt){bz+=on?1:-1;if(bz<0)bz=0;if(bz)try{ldBrand();}catch(e){}$('loader').classList.toggle('hide',!bz);$('ldTxt').textContent=txt||'कृपया प्रतीक्षा करें…';}
+/* एडमिन पैनल में बड़ा प्रीलोडर नहीं — सिर्फ़ ऊपर पतली चलती पट्टी (काम रुकता नहीं) */
+function isAdm(){try{return !!(S&&S.me&&S.me.Role==='Admin');}catch(e){return false;}}
+function busy(on,txt){bz+=on?1:-1;if(bz<0)bz=0;
+  if(isAdm()){$('loader').classList.add('hide');let b=$('admBar');if(!b){b=document.createElement('div');b.id='admBar';b.innerHTML='<i></i>';document.body.appendChild(b);}b.classList.toggle('on',!!bz);return;}
+  const ab=$('admBar');if(ab)ab.classList.remove('on');
+  if(bz)try{ldBrand();}catch(e){}$('loader').classList.toggle('hide',!bz);$('ldTxt').textContent=txt||'कृपया प्रतीक्षा करें…';}
 async function run(fn,txt){busy(1,txt);try{return await fn();}catch(e){toast(e.message||'Error',1);return undefined;}finally{busy(0);}}
 function show(id){['home','app','admin'].forEach(x=>$(x).classList.toggle('hide',x!==id));window.scrollTo(0,0);}
 function modal(html,wide){if(!(NAV.length&&NAV[NAV.length-1].k==='d'))navPush({k:'d'});$('modalHost').innerHTML='<div class="modal" id="mdl"><div class="box'+(wide?' wide':'')+'"><div class="grab"></div>'+html+'</div></div>';$('mdl').addEventListener('click',e=>{if(e.target.id==='mdl')closeModal();});}
@@ -860,6 +866,12 @@ function renderLanding(){setTimeout(welcome,900);
   $('ombN').textContent=ab&&ab.title||'';
   $('aboutSec').classList.toggle('hide',!(ab&&ab.quote));
   if(ab&&ab.quote)$('aboutSec').innerHTML='<div class="qbox"><q>'+esc(ab.quote)+'</q><small>— '+esc(ab.title)+'</small></div>';
+}
+/* 📲 ऐप स्टोर — कंपनी के सभी ऐप; टैप करते ही ऐप की फ़ाइल (APK) शेयर। पेज Vercel पर है, इसलिए नया ऐप जोड़ने पर Apps Script छूने की ज़रूरत नहीं */
+function openAppStore(){
+  $('mvT').textContent='📲 ऐप स्टोर';
+  if(!(NAV.length&&NAV[NAV.length-1].k==='m'))navPush({k:'m'});
+  $('mvB').innerHTML='<iframe src="https://sidtech366.vercel.app/app-store/?v='+Date.now()+'"></iframe>';$('modView').classList.remove('hide');document.body.style.overflow='hidden';
 }
 function openAboutApp(){
   // पूरा सिस्टम + वर्ज़न व अंतिम अपडेट — GitHub पेज से (आगे बदलाव के लिए Apps Script छूने की ज़रूरत नहीं)
@@ -1831,6 +1843,7 @@ const AMENU=[['📊 सामान्य',[['h','🏠','डैशबोर्�
  ['👥 क्लाइंट',[['c','👥','सभी क्लाइंट'],['n','➕','नया क्लाइंट'],['r','🔐','रिक्वेस्ट','req'],['p','💳','भुगतान','upi']]],
  ['🧩 सेवाएँ',[['m','🧩','कार्ड (मॉड्यूल)'],['s:cat','🗂️','कार्ड की कैटेगरी'],['l','📜','सूचियाँ'],['i','🧺','मास्टर आइटम'],['T','⭐','एजेंसी टेम्पलेट']]],
  ['💰 कमाई',[['s:pack','👑','तीन पैक व कीमत'],['s:tier','🎚️','पैक में कार्ड'],['s:spc','💎','विशेष चार्ज'],['s:coupon','🎟️','कूपन'],['s:pay','💳','पेमेंट — UPI / Razorpay']]],
+ ['📲 ऐप्स',[['apps','📲','ऐप स्टोर']]],
  ['⚙️ ऐप सेटिंग',[['s:agency','🏢','एजेंसी व रजिस्ट्रेशन'],['s:about','🙏','परिचय कार्ड'],['s:voice','🔊','स्वागत आवाज़'],['s:ai','🤖','AI सहायक'],['s:more','🧭','और'],['s','⚙️','पूरी सेटिंग (एक पेज)']]]];
 function aMenuDraw(){const p=$('adrwP');if(!p)return;const B=A.badge||{},cur=A.tab==='s'?'s'+(A.ssec?':'+A.ssec:''):A.tab==='a_act'||S.view==='a_act'?'act':A.tab;
   p.innerHTML='<div class="adrw-h"><div class="av">🛕</div><div><b>एजेंसी एडमिन</b><small>'+esc(S.pub.agency||'')+'</small></div><button class="adrw-x" data-act="aMenu" data-a="0" aria-label="बंद">✕</button></div><div class="adrw-b">'
@@ -1838,7 +1851,7 @@ function aMenuDraw(){const p=$('adrwP');if(!p)return;const B=A.badge||{},cur=A.t
    +'<button class="adrw-i out"'+act('logout')+'><i>🚪</i><span>लॉगआउट</span></button></div>';}
 function aMenu(v){const d=$('adrw');if(!d)return;const on=v==='0'?false:!d.classList.contains('on');if(on)aMenuDraw();d.classList.toggle('on',on);document.body.classList.toggle('noscroll',on&&innerWidth<1000);}
 function aMenuMark(d){if(d)A.badge={on:d.on.now,req:d.req+d.unb,upi:d.pendUpi};if($('adrw')&&($('adrw').classList.contains('on')||innerWidth>=1000))aMenuDraw();}
-async function aNav(k){aMenu('0');if(k==='act')return aAct('');if(k==='T')return aNewTpl();if(k==='upi')return aPayGo();if(k==='soon')return aFilt('soon');
+async function aNav(k){aMenu('0');if(k==='apps')return openAppStore();if(k==='act')return aAct('');if(k==='T')return aNewTpl();if(k==='upi')return aPayGo();if(k==='soon')return aFilt('soon');
   if(k.indexOf('s')===0&&(k==='s'||k[1]===':')){A._ss=k.slice(2);return aTab('s');}return aTab(k);}
 const SSEC=[['agency','🏢 एजेंसी व रजिस्ट्रेशन',/🏢 एजेंसी/],['about','🙏 परिचय कार्ड',/परिचय कार्ड/],['voice','🔊 स्वागत आवाज़',/स्वागत आवाज़/],['ai','🤖 AI सहायक',/AI सहायक/],['pay','💳 पेमेंट — UPI / Razorpay',/UPI \/ QR|Razorpay/],['pack','👑 तीन पैक व कीमत',/तीन पैक/],['tier','🎚️ पैक में कार्ड',/^tierBox$/],['cat','🗂️ कार्ड की कैटेगरी',/^cmBox$/],['coupon','🎟️ कूपन कोड',/कूपन कोड/],['spc','💎 विशेष चार्ज',/विशेष चार्ज/],['more','🧭 और',/🧭 और/]];
 function sSecApply(){const v=$('aview'),sec=A.ssec;if(!v)return;const cards=[...v.children].filter(e=>e.classList.contains('card'));
