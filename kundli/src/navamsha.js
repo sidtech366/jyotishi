@@ -7,6 +7,7 @@ const NAVA = (() => {
   const FR = { Sun: ['Moon', 'Mars', 'Jupiter'], Moon: ['Sun', 'Mercury'], Mars: ['Sun', 'Moon', 'Jupiter'], Mercury: ['Sun', 'Venus'], Jupiter: ['Sun', 'Moon', 'Mars'], Venus: ['Mercury', 'Saturn'], Saturn: ['Mercury', 'Venus'], Rahu: ['Mercury', 'Venus', 'Saturn'], Ketu: ['Mars', 'Jupiter'] };
   const EN = { Sun: ['Venus', 'Saturn'], Moon: [], Mars: ['Mercury'], Mercury: ['Moon'], Jupiter: ['Mercury', 'Venus'], Venus: ['Sun', 'Moon'], Saturn: ['Sun', 'Moon', 'Mars'], Rahu: ['Sun', 'Moon', 'Mars'], Ketu: ['Moon', 'Venus'] };
   const DIR = ['पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर', 'पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर', 'पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर'];
+  const DN0 = 0;
   const DN = { uchch: ['उच्च', 5], swa: ['स्वराशि', 5], mitra: ['मित्र राशि', 4], sam: ['सम', 3], shatru: ['शत्रु राशि', 2], neech: ['नीच', 1] };
   const hi = p => K.P[p].hi, B = p => `<b style="color:${K.P[p].c}">${K.P[p].em} ${K.P[p].hi}</b>`;
   const dig = (p, s) => { const L = Astro.SIGN_LORD[s]; if (Astro.EXALT[p] === s) return 'uchch'; if ((Astro.EXALT[p] + 6) % 12 === s) return 'neech'; if (Astro.OWN[p].includes(s) || L === p) return 'swa'; if (FR[p].includes(L)) return 'mitra'; if (EN[p].includes(L)) return 'shatru'; return 'sam'; };
@@ -65,9 +66,35 @@ const NAVA = (() => {
     const rk = Astro.PLANETS.slice(0, 7).map(p => [p, pw(p, D, k)]).sort((a, b) => b[1] - a[1] || sc(D.pl[b[0]].d9) - sc(D.pl[a[0]].d9));
     pts.push(`<b>D1+D9 मिलाकर सबसे बलवान:</b> ${rk.filter(x => x[1] === rk[0][1]).slice(0, 3).map(x => B(x[0])).join(', ')} • <b>सबसे कमज़ोर:</b> ${rk.filter(x => x[1] === rk[rk.length - 1][1]).slice(0, 3).map(x => B(x[0])).join(', ')} — कमज़ोर ग्रह के उपाय पहले, बलवान ग्रह के क्षेत्र में पुरुषार्थ।`);
 
+    /* ---- जीवनसाथी का संपूर्ण विवरण ---- */
+    const Dm = { lag: D.lag, pl: {} }; Astro.PLANETS.forEach(p => Dm.pl[p] = { sign: D.pl[p].sign, house: D.pl[p].house, d: D.pl[p].d9, varg: D.pl[p].varg });
+    const L7 = Astro.SIGN_LORD[sd1], occ7 = Astro.PLANETS.filter(p => q[p].house === 7);
+    const SP7 = { Sun: 'तेजस्वी, स्वाभिमानी, नेतृत्व वाला; अहं का टकराव संभव', Moon: 'भावुक, कोमल, देखभाल करने वाला; मूड बदलता रहता है', Mars: 'ऊर्जावान, साहसी, तेज़ स्वभाव का', Mercury: 'चतुर, बातूनी, पढ़ा-लिखा, हँसमुख', Jupiter: 'ज्ञानी, धार्मिक, उदार और संस्कारी', Venus: 'सुंदर, आकर्षक, प्रेमपूर्ण और कलाप्रेमी', Saturn: 'गंभीर, ज़िम्मेदार, अनुशासित और मेहनती', Rahu: 'अलग सोच वाला, आधुनिक, रहस्यमय', Ketu: 'शांत, आध्यात्मिक, कुछ विरक्त' };
+    const LOOK = ['तेजस्वी चेहरा, फुर्तीला व साहसी शरीर, मध्यम कद', 'सुंदर-आकर्षक चेहरा, भरी-भरी बनावट, मधुर वाणी', 'दुबला-लचकदार शरीर, मुस्कुराता चेहरा, ऊँचा या सीधा कद', 'कोमल चेहरा, गोल मुख, भावुक आँखें', 'प्रभावशाली व्यक्तित्व, चौड़ा माथा, गरिमामय चाल', 'सुगठित शरीर, साफ-सुथरा, सौम्य चेहरा', 'आकर्षक व संतुलित चेहरा, मनमोहक मुस्कान', 'गहरी आँखें, तीखा आकर्षण, मजबूत शरीर', 'लंबा-छरहरा शरीर, खुला व्यवहार, चमकदार चेहरा', 'दुबला-पतला शरीर, गंभीर चेहरा, मध्यम कद', 'ऊँचा कद, आकर्षक आँखें, बौद्धिक चेहरा', 'कोमल, बड़ी आँखें, सरल चेहरा'];
+    const kp = g === 'F' ? 'Jupiter' : 'Venus';
+    const sset = [...new Set([L7, ...occ7, sL, kp])];
+    const fields = sset.filter(p => PHAL.FIELD[p]).slice(0, 3);
+    const edu = (sset.includes('Jupiter') && sc(D.pl.Jupiter.d9) >= 3) || (sset.includes('Mercury') && sc(D.pl.Mercury.d9) >= 3) ? 'उच्च शिक्षित (स्नातक या उससे अधिक) होने की संभावना' : 'सामान्य से अच्छी शिक्षा; व्यावहारिक समझ अधिक';
+    const hasM = occ7.includes('Moon'), hasV = occ7.includes('Venus'), hasS = occ7.includes('Saturn');
+    const love = (hasM || hasV || hasS) ? `${[hasS ? 'शनि' : '', hasV ? 'शुक्र' : '', hasM ? 'चंद्र' : ''].filter(Boolean).join(' + ')} के सप्तम में होने से प्रेम ${hasS ? 'धीरे शुरू होता है पर जड़ें बहुत गहरी होती हैं' : 'कोमल व भावनात्मक होता है'}${hasM && hasV ? '; जीवनसाथी का स्नेह और सुंदरता दोनों मिलती हैं' : ''}। जीवनसाथी आपके उद्देश्यों में सहयोगी बनेगा/बनेगी।` : (sc(D.pl[kp].d9) >= 4 ? 'प्रेम संबंध में स्थिरता और सम्मान; आपसी समझ से रिश्ता मज़बूत रहेगा।' : 'प्रेम में धैर्य व संवाद आवश्यक; छोटी बातों को बड़ा न बनने दें।');
+    const moonFr = Astro.PLANETS.includes(L7) && (FR.Moon || []).includes(L7);
+    const mother = hasM ? 'चंद्र सप्तम में होने से माता और जीवनसाथी के बीच भावनात्मक/आर्थिक मतभेद संभव; माता की बात का सम्मान करने और बीच का रास्ता रखने से तनाव घटेगा।' : (L7 === 'Moon' || moonFr) ? 'जीवनसाथी और परिवार (विशेषकर माता) के बीच प्रायः अच्छा तालमेल रहेगा।' : 'माता-परिवार और जीवनसाथी के बीच शुरू में छोटे-मोटे मतभेद संभव; संवाद और समय के साथ संतुलन बनेगा।';
+    const mwin = PHAL.windows(k, [...new Set([L7, kp, ...occ7, sL])], 10, 6);
+    const pr = ['Moon', 'Venus', ...occ7.filter(p => !['Moon', 'Venus'].includes(p)), L7].filter((p, i, a) => a.indexOf(p) === i && (occ7.includes(p) || p === L7)).slice(0, 2), nkS = pr.map(p => q[p].nak), nkL = (nkS.length ? [...new Set(nkS)].map(n => NAMAK[n].join(', ')).join(' / ') : NAMAK[nk7].join(', ')), nkN = (nkS.length ? [...new Set(nkS)] : [nk7]).map(n => K.NAK[n][0]).join(' / ');
+    const sp = `<h5 class="ph-h">💑 जीवनसाथी का संपूर्ण विवरण</h5><div class="tlw"><table class="lg-t">
+      <tr><td>नाम का संभावित पहला अक्षर</td><td><b>${nkL}</b> <small>(सप्तम भाव के ग्रहों/स्वामी का नक्षत्र ${nkN})</small><br>अन्य संभावना: ${[...new Set([...rashiAk(sd1), ...rashiAk(s7)])].slice(0, 9).join(', ')}</td></tr>
+      <tr><td>शारीरिक रूप</td><td>${LOOK[sd1]}${hasV ? '; शुक्र के प्रभाव से सुंदर, आकर्षक और सुडौल शरीर' : ''}${hasM ? '; चंद्र के प्रभाव से आकर्षक आँखें व मनमोहक मुस्कान' : ''}।</td></tr>
+      <tr><td>स्वभाव व व्यक्तित्व</td><td>${[...new Set([...occ7, L7])].slice(0, 3).map(p => B(p) + ': ' + SP7[p]).join('<br>')}</td></tr>
+      <tr><td>शिक्षा व करियर</td><td>${edu}। संभावित क्षेत्र:<br>${fields.map(p => B(p) + ' — ' + PHAL.FIELD[p]).join('<br>')}</td></tr>
+      <tr><td>प्रेम की गहराई</td><td>${love}</td></tr>
+      <tr><td>जीवनसाथी व माता</td><td>${mother}</td></tr>
+      <tr><td>जीवनसाथी की दिशा</td><td>${DIR[sd1]} (सप्तम भाव ${K.SIGN[sd1]})</td></tr>
+      <tr><td>विवाह का स्वरूप</td><td>${hasS ? 'शनि का प्रभाव पारंपरिक/व्यवस्थित (अरेंज) विवाह की ओर ले जाता है' : hasV || hasM ? 'प्रेम-विवाह की संभावना भी; परिवार की सहमति से सुंदर रूप' : 'अरेंज या परिचय से विवाह — दोनों संभव'}।</td></tr></table></div>
+      <h5 class="ph-h">⏳ विवाह के अनुकूल कालखंड (अगले 10 वर्ष)</h5>${mwin.length ? '<ul class="nv-l">' + mwin.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="vg-n">आगामी 10 वर्षों में सप्तमेश/शुक्र की विशेष दशा नहीं दिखती; विवाह परिस्थितियों व प्रयास के अनुसार।</p>'}`;
     return `<div class="nv-wrap"><div class="nv-ch">${chart(k, D)}<small>नवमांश (D9) कुंडली — उत्तर भारतीय शैली</small></div>
     <div class="nv-note">📖 <b>नवमांश क्यों देखें?</b> D1 (लग्न कुंडली) बताती है "क्या मिलेगा", और नवमांश बताता है "कितना टिकेगा/निभेगा"। विवाह, जीवनसाथी और ग्रहों का वास्तविक बल नवमांश से परखा जाता है; वर्गोत्तम ग्रह सबसे पक्के माने जाते हैं।</div>
-    ${tbl}<h4 class="nv-h">🔎 नवमांश से फलादेश</h4><ul class="nv-l">${pts.map(x => '<li>' + x + '</li>').join('')}</ul></div>`;
+    ${tbl}<h4 class="nv-h">🔎 नवमांश से फलादेश</h4><ul class="nv-l">${pts.map(x => '<li>' + x + '</li>').join('')}</ul>
+    <h4 class="nv-h">📖 विवाह व धर्म-भाग्य का विस्तृत विश्लेषण</h4>${PHAL.render({ fam: 'MAR', name: 'नवमांश', dom: 'विवाह व जीवनसाथी', intro: 'नवमांश में लग्न, सप्तम (जीवनसाथी), द्वितीय (परिवार) तथा विवाह-कारक ग्रह का बल देखा गया है।', houses: [7, 2], kar: [kar], D: Dm })}${sp}</div>`;
   }
   /* सार के लिए एक पंक्ति */
   function brief(k, u) {
