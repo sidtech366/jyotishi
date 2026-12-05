@@ -416,7 +416,7 @@ function buildReport(k, u) {
   const l7 = lordOf(k, 7), in7 = inHouse(k, 7), l5 = lordOf(k, 5);
   const delay = in7.some(p => ['Saturn', 'Rahu', 'Ketu', 'Sun'].includes(p)) || q.Venus.dignity === 'neech' || q.Venus.combust || q.Saturn.house === 1;
   let s5 = `<h4>💍 विवाह एवं जीवनसाथी</h4><p>सप्तम भाव में ${K.SIGN[(ln + 6) % 12]} राशि है; स्वामी ${pn(l7)} ${ord(q[l7].house)} भाव में। ${K.SPOUSE[l7]}</p>
-  ${in7.length ? `<p>सप्तम भाव में ${in7.map(p => pn(p)).join(' + ')}: ${in7.map(p => K.SPOUSE[p]).join(' ')}</p>` : ''}
+  ${in7.length ? `<p>सप्तम भाव में ${in7.map(p => pn(p)).join(' + ')}: ${in7.filter(p => p !== l7).map(p => K.SPOUSE[p]).join(' ') || 'सप्तमेश स्वयं यहाँ — ऊपर का फल दोगुना पक्का।'}</p>` : ''}
   <p>प्रेम कारक शुक्र ${K.SIGN[q.Venus.sign]} में ${K.DIG[q.Venus.dignity]} (${ord(q.Venus.house)} भाव) — ${stars('Venus', q.Venus) >= 4 ? 'वैवाहिक सुख और आकर्षण उत्तम।' : 'संबंधों में धैर्य और सम्मान से सुख बढ़ेगा।'}</p>
   <div class="finding"><b>⏳ विवाह का समय</b><p>${delay ? 'ग्रह स्थिति के अनुसार विवाह में कुछ देरी संभव है — किंतु देर से हुआ विवाह अधिक स्थिर और सुखद रहेगा।' : 'ग्रह स्थिति सामान्य आयु में विवाह का संकेत देती है।'} शुक्र, गुरु या सप्तमेश ${K.P[l7].hi} की दशा-अंतर्दशा विवाह के लिए सबसे अनुकूल समय है।</p></div>
   <h4>👶 संतान</h4><p>पंचम भाव के स्वामी ${pn(l5)} ${ord(q[l5].house)} भाव में; संतान कारक गुरु ${K.DIG[q.Jupiter.dignity]} में ${ord(q.Jupiter.house)} भाव में। ${stars('Jupiter', q.Jupiter) >= 4 ? 'संतान सुख उत्तम, संतान बुद्धिमान और भाग्यशाली होगी।' : 'संतान सुख मिलेगा; गुरुवार को पीली वस्तुओं का दान शुभ रहेगा।'} ${inHouse(k, 5).length ? '5वें भाव में ' + inHouse(k, 5).map(p => K.P[p].hi).join(', ') + ' — ' + inHouse(k, 5).map(p => K.LK[p][4][0]).join(' ') : ''}</p>`;

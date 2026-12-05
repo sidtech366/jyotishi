@@ -488,7 +488,7 @@ details.pz{margin:6px 0;border-radius:12px;border:1px dashed rgba(245,185,66,.35
 details.pz>summary{cursor:pointer;list-style:none;padding:7px 11px;font-size:13px;font-weight:700;color:#f5b942}
 details.pz>summary::-webkit-details-marker{display:none}details.pz>summary small{font-weight:400;opacity:.6}
 details.pz[open]>summary{border-bottom:1px dashed rgba(245,185,66,.3)}details.pz[open]{padding-bottom:4px}details.pz>*:not(summary){margin-left:6px;margin-right:6px}
-#report.pdfmode .kpz{display:none!important}
+#report.pdfmode .kpz{display:none!important}#report.pzon.pdfmode details.pz{display:none!important}
 /* 🧭 नाड़ी दर्पण */
 .nd-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 6px}
 .nd-d{padding:8px 9px;border-radius:14px;background:rgba(124,108,255,.09);border:1px solid rgba(124,108,255,.35)}
@@ -2248,7 +2248,7 @@ function buildReport(k, u) {
   const l7 = lordOf(k, 7), in7 = inHouse(k, 7), l5 = lordOf(k, 5);
   const delay = in7.some(p => ['Saturn', 'Rahu', 'Ketu', 'Sun'].includes(p)) || q.Venus.dignity === 'neech' || q.Venus.combust || q.Saturn.house === 1;
   let s5 = `<h4>💍 विवाह एवं जीवनसाथी</h4><p>सप्तम भाव में ${K.SIGN[(ln + 6) % 12]} राशि है; स्वामी ${pn(l7)} ${ord(q[l7].house)} भाव में। ${K.SPOUSE[l7]}</p>
-  ${in7.length ? `<p>सप्तम भाव में ${in7.map(p => pn(p)).join(' + ')}: ${in7.map(p => K.SPOUSE[p]).join(' ')}</p>` : ''}
+  ${in7.length ? `<p>सप्तम भाव में ${in7.map(p => pn(p)).join(' + ')}: ${in7.filter(p => p !== l7).map(p => K.SPOUSE[p]).join(' ') || 'सप्तमेश स्वयं यहाँ — ऊपर का फल दोगुना पक्का।'}</p>` : ''}
   <p>प्रेम कारक शुक्र ${K.SIGN[q.Venus.sign]} में ${K.DIG[q.Venus.dignity]} (${ord(q.Venus.house)} भाव) — ${stars('Venus', q.Venus) >= 4 ? 'वैवाहिक सुख और आकर्षण उत्तम।' : 'संबंधों में धैर्य और सम्मान से सुख बढ़ेगा।'}</p>
   <div class="finding"><b>⏳ विवाह का समय</b><p>${delay ? 'ग्रह स्थिति के अनुसार विवाह में कुछ देरी संभव है — किंतु देर से हुआ विवाह अधिक स्थिर और सुखद रहेगा।' : 'ग्रह स्थिति सामान्य आयु में विवाह का संकेत देती है।'} शुक्र, गुरु या सप्तमेश ${K.P[l7].hi} की दशा-अंतर्दशा विवाह के लिए सबसे अनुकूल समय है।</p></div>
   <h4>👶 संतान</h4><p>पंचम भाव के स्वामी ${pn(l5)} ${ord(q[l5].house)} भाव में; संतान कारक गुरु ${K.DIG[q.Jupiter.dignity]} में ${ord(q.Jupiter.house)} भाव में। ${stars('Jupiter', q.Jupiter) >= 4 ? 'संतान सुख उत्तम, संतान बुद्धिमान और भाग्यशाली होगी।' : 'संतान सुख मिलेगा; गुरुवार को पीली वस्तुओं का दान शुभ रहेगा।'} ${inHouse(k, 5).length ? '5वें भाव में ' + inHouse(k, 5).map(p => K.P[p].hi).join(', ') + ' — ' + inHouse(k, 5).map(p => K.LK[p][4][0]).join(' ') : ''}</p>`;
@@ -4363,20 +4363,21 @@ const KPZ = (() => {
     P: [['.sp-u', 2], ['.sp-l > .sp-i', 4]],
     Q: [['.qa-all > .qa-a', 3]],
     '1': [['.tbl-wrap', 0]],
-    '2': [['.ds-g', 1]],
+    '2': [['.yd-ssw', -1], ['.ds-g', 1]],
     ratna: [['.rt-c', 1], ['p.dim', 0]],
-    N: [['.nv-note', 0], ['.ph', 0]],
+    N: [['.tlw', 1], ['ul.nv-l', -1, /\((गुरु|शनि|बुध|केतु|शुक्र|सूर्य|चंद्र|मंगल|राहु)–/, 1], ['.nv-note', 0], ['.ph', 0]],
     L: [['.tlw', 1]],
-    V: [['.ph', 0]],
+    V: [['.ph', 0], ['.tlw', 0]],
     J: [['.tlw', 1], ['ul.nv-l', 3]],
     '3': [['.finding', 1], ['.two', 0]],
     W: [['.nv-note', 0], ['p.vg-n', 0]],
-    K: [['#sv-lin .sv-m', 0], ['#sv-yog .sv-m', 0], ['#sv-jan', 0], ['#sv-goc', 0], ['#sv-swr', 0], ['#sv-upy .sv-uc', 1], ['#sv-kar .sv-m', 0], ['#sv-bhv .sv-m', 0]],
-    '5': [['p.dim', 0], ['.qa-a', 1]],
+    K: [['#sv-mng', -1], ['#sv-goc', -1], ['#sv-kar', 0], ['#sv-bhv', 0], ['#sv-lin .sv-m', 0], ['#sv-yog .sv-m', 0], ['#sv-jan', 0], ['#sv-goc', 0], ['#sv-swr', 0], ['#sv-upy .sv-uc', 1], ['#sv-kar .sv-m', 0], ['#sv-bhv .sv-m', 0]],
+    '5': [['.finding', -1, /दिशा/], ['.avg', -1], ['ul.avl', -1], ['p.dim', -1]],
+    '4': [['.pills', -1]],
     '7': [['.finding', 0], ['.bhw .avp', 1]],
     '8': [['.antar', 0], ['.timeline', 0], ['.mw > .mw-r', 4], ['.tbl-wrap', 0], ['.avp', 3], ['.avds', 0]],
     G: [['.dflag', 3], ['.tbl-wrap', 0]],
-    '10': [['.finding', 1]]
+    '10': [['.finding', -1]]
   };
   function fold(els, label) {
     if (!els.length) return;
@@ -4389,11 +4390,15 @@ const KPZ = (() => {
   function apply(r) {
     r = r || document.getElementById('report'); if (!r) return;
     bar(r);
+    r.classList.toggle('pzon', on());
     if (!on()) return;
     r.querySelectorAll('section.sec').forEach(sec => {
       const k = (sec.dataset.k || '').replace(/^[sa]/, ''), rules = R[k] || R[sec.dataset.k] || [];
-      rules.forEach(([sel, keep]) => {
-        const all = [...sec.querySelectorAll(sel)].filter(e => !e.closest('details.pz'));
+      rules.forEach(([sel, keep, rx, hd]) => {
+        const all = [...sec.querySelectorAll(sel)].filter(e => !e.closest('details.pz') && (!rx || rx.test(e.textContent || '')));
+        if (keep === -1) {   // दोहराव — यही बात रिपोर्ट में दूसरी जगह है
+          all.forEach(e => { const pv = e.previousElementSibling; if (hd && pv && /^H[3-5]$/.test(pv.tagName)) pv.remove(); e.remove(); }); return;
+        }
         if (keep === 0) {   // लगातार भाई-तत्वों को एक साथ मोड़ें
           let grp = [];
           all.forEach((e, i) => { grp.push(e); const nx = all[i + 1]; if (!nx || e.nextElementSibling !== nx) { fold(grp, grp.length > 1 ? `विस्तार देखें (${grp.length})` : 'विस्तार देखें'); grp = []; } });
