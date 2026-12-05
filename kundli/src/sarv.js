@@ -353,10 +353,14 @@ const SARV = (() => {
     return h;
   }
 
-  function build(k, u) {
+  function collect(k, u) {
     const c = ctx(k, u), B = bag();
     [nakshatra, janma, karak, bhava, yogas, mangal].forEach(f => { try { f(k, c, B); } catch (e) { console.error('SARV', f.name, e); } });
     try { if (c.g === 'F') stri(k, c, B); else if (c.g === 'M') purush(k, c, B); } catch (e) { console.error('SARV lin', e); }
+    return { c, B };
+  }
+  function build(k, u) {
+    const { c, B } = collect(k, u);
     const all = Object.values(B.G).flat(), ng = all.filter(x => x.t === 'g').length, nb = all.filter(x => x.t === 'b').length;
     const gl = c.g === 'F' ? '👩 स्त्री-कुंडली' : c.g === 'M' ? '👨 पुरुष-कुंडली' : '⚧ सामान्य';
     const IDX = [['nak', '🌟', 'नक्षत्र'], ['jan', '🕯', 'जन्म-संकेत'], ['kar', '👪', 'कारक'], ['bhv', '🏛', 'भाव-फल'], ['yog', '✨', 'योग'], ['lin', c.g === 'F' ? '👩' : '👨', c.g === 'F' ? 'स्त्री-फल' : 'पुरुष-फल'], ['mng', '🔴', 'मंगली'], ['ar', '⚠️', 'अरिष्ट'], ['goc', '🪐', 'गोचर'], ['upy', '🙏', 'उपाय'], ['swr', '🎨', 'स्वरूप']].filter(x => x[0] !== 'lin' || c.g === 'F' || c.g === 'M');
@@ -378,5 +382,5 @@ const SARV = (() => {
     h += `<p class="sv-foot">📖 ऋषि-परंपरा के जातक-सूत्रों का भावार्थ — एस्ट्रो विकास अनुसंधान। शास्त्रीय संकेत हैं — अंतिम निर्णय दशा व समग्र कुंडली से।</p>`;
     return h;
   }
-  return { build, ctx };
+  return { build, ctx, collect, ST, UP: { DAAN, JAP, DT, RATNA } };
 })();

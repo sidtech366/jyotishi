@@ -309,6 +309,7 @@ function avModeReport(h, heroH, k, u) {
   return hero + toc + intro + a;
 }
 function buildReport(k, u) {
+  if (!AVMODE && typeof TOC_FULL0 !== 'undefined') TOC = TOC_FULL0.slice();
   const q = k.planets, ln = k.lagnaSign, ms = q.Moon.sign, now = new Date();
   const lagnaLord = Astro.SIGN_LORD[ln], rashiLord = Astro.SIGN_LORD[ms];
   const nak = K.NAK[q.Moon.nak];
@@ -466,7 +467,9 @@ function buildReport(k, u) {
   s10 += ANB.upay(k);
   h += sec(10, 'GUIDANCE & CONCLUSION', 'मार्गदर्शिका एवं अंतिम निष्कर्ष', "Do's & Don'ts, मंत्र, शुभ तत्व", '🎓', s10, 280);
 
-  if (AVMODE) h = avModeReport(h, heroH, k, u);
+  let smartOn = false;
+  try { if (typeof KPZ !== 'undefined' && KPZ.on() && typeof SMART !== 'undefined') { const hH = AVMODE ? heroH.replace('लाल किताब • वैदिक ज्योतिष • अंक ज्योतिष', 'एस्ट्रो विकास ज्योतिष • लाल किताब • वैदिक').replace('लाल किताब संपूर्ण विश्लेषण', '📕 एस्ट्रो विकास ज्योतिष — संपूर्ण विश्लेषण') : heroH; const r = SMART.build(k, u, { h, heroH: hH, Y, Dsh, ss }); if (r && r.html) { h = r.html; TOC = r.toc; smartOn = true; } } } catch (e) { console.error('SMART', e); }
+  if (!smartOn && AVMODE) h = avModeReport(h, heroH, k, u);
   const share = `${u.name} की कुंडली: ${K.SIGN[ln]} लग्न, ${K.SIGN[ms]} राशि, ${nak[0]} नक्षत्र, ${K.P[curMaha.lord].hi} महादशा। Astro Vikass • ☎ 7069492135`;  /* वेबसाइट URL अभी नहीं दिखाना (डोमेन तय होने पर जोड़ें) */
   h += `<div class="kpager" id="kpager"></div>`;
   h += `<div class="actions"><button class="btn sup-only" onclick="doPrint()">📄 PDF डाउनलोड</button><a class="btn wa sup-only" href="https://api.whatsapp.com/send?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">💬 WhatsApp पर शेयर</a><a class="btn ask" href="../tools/puchhe.html?k=1">🙏 सिद्धांत से पूछें</a><button class="btn ghost" onclick="showForm()">🔄 नई कुंडली</button></div>
@@ -509,6 +512,7 @@ const BHAV_EVT = [null,
 const AVMODE = /[?&]av=1\b/.test(location.search);
 const TOC_AV = [['info', '🪔', 'कुंडली व विवरण'], ['sP', '🎯', 'सार (एक नज़र में)'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['a1', '🪐', 'ग्रह बल-फल'], ['a2', '⚡', 'योग-दोष-ऋण'], ['aN', '🌀', 'नवमांश (D9)'], ['aV', '🔬', 'दशमांश • सप्तांश'], ['aW', '🔭', 'सभी वर्ग (D2–D60)'], ['aJ', '🔢', 'अष्टकवर्ग • जैमिनि • योगिनी'], ['aK', '📖', 'शास्त्र-सूत्र दर्पण'], ['aT', '🧭', 'नाड़ी दर्पण'], ['aL', '🧭', 'मार्गदर्शन तालिका'], ['a3', '🧬', 'स्वभाव'], ['a4', '💼', 'करियर-धन'], ['a5', '💞', 'विवाह-संतान'], ['a6', '🌿', 'स्वास्थ्य'], ['s7', '🏠', 'भाव-फल व उपाय'], ['a8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['a10', '🎓', 'उपाय-मार्गदर्शन']];
 let TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sP', '🎯', 'सार (एक नज़र में)'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग एवं दोष'], ['sN', '🌀', 'नवमांश (D9)'], ['sV', '🔬', 'दशमांश • सप्तांश'], ['sW', '🔭', 'सभी वर्ग (D2–D60)'], ['sJ', '🔢', 'अष्टकवर्ग • जैमिनि • योगिनी'], ['sK', '📖', 'शास्त्र-सूत्र दर्पण'], ['sT', '🧭', 'नाड़ी दर्पण'], ['sL', '🧭', 'मार्गदर्शन तालिका'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
+const TOC_FULL0 = TOC.slice();
 function kTab(key, scroll) {
   const r = document.getElementById('report'); if (!r) return;
   r.classList.add('tabbed');

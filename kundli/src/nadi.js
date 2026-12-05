@@ -103,5 +103,6 @@ const NADI = (() => {
     h += `<p class="nd-tip">नाड़ी में समय दशा से नहीं, गुरु-शनि के गोचर से देखा जाता है — गुरु जिस कारक के त्रिकोण में आता है, वही विषय उस वर्ष फलता है।</p>`;
     return h;
   }
-  return { build };
+  const an = (k, P) => { const PL = places(k); return { st: strength(k, P, PL), ln: links(k, P, PL), kt: kartari(k, P, PL), gu: nextT(k, P, 'Jupiter') }; };
+  return { build, an, J, jk, places, dirOf, DIR };
 })();

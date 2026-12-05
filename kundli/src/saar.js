@@ -6,6 +6,7 @@
    फ़ेसबुक लाइव / जल्दी परामर्श में केवल यही खंड देखकर पूरा विश्लेषण बताया जा सके।
    ============================================================ */
 const SAAR = (() => {
+  let LAST = null;
   const hi = p => K.P[p].hi;
   const B = p => `<b style="color:${K.P[p].c}">${K.P[p].em} ${K.P[p].hi}</b>`;
   const txt = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -110,6 +111,7 @@ const SAAR = (() => {
       if (wp) lkU = { p: wp, h: HM[wp], u: LKX.PH[wp][HM[wp] - 1][2] };
     }
     let pl = null; try { pl = ratnaPlan(k); } catch (e) { }
+    LAST = { S, I, pickR, covN, lkU, pl, act: [...act] };
 
     /* ---------- 4. जीवन के मुख्य प्रश्न ---------- */
     const l10 = Astro.SIGN_LORD[(k.lagnaSign + 9) % 12], in10 = P.filter(p => q[p].house === 10), strong = P.filter(p => ['uchch', 'swa'].includes(q[p].dignity) && !['Rahu', 'Ketu'].includes(p));
@@ -173,5 +175,5 @@ const SAAR = (() => {
     h += `<p class="dim">उपाय दिन में (सूर्योदय से सूर्यास्त), एक समय में एक ही ग्रह का, 40–43 दिन बिना रुके करें। पूरी जानकारी — योग-दोष, भाव-फल व दशा — आगे के खंडों में।</p>`;
     return h;
   }
-  return { build: (...a) => { try { return build(...a); } catch (e) { console.error('SAAR', e); return ''; } } };
+  return { data: () => LAST, build: (...a) => { try { return build(...a); } catch (e) { console.error('SAAR', e); return ''; } } };
 })();

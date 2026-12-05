@@ -32,5 +32,17 @@ const MONTHW = (() => {
     if (!rows.length) return '';
     return `<h4>🗓️ चालू दशा — अगले 12 महीने, माह-वार</h4><p class="dim">महादशा ${B(m.lord)} (${mon(m.start)} – ${mon(m.end)}) के भीतर हर माह की अंतर्दशा व प्रत्यंतर का फल। रंग-संकेत: 🌟 बहुत शुभ • 🟢 शुभ • 🟡 मिला-जुला • 🟠 सावधानी।</p><div class="mw">${rows.map(r => `<div class="mw-r">${r.text}</div>`).join('')}</div>`;
   }
-  return { build: (...a) => { try { return build(...a); } catch (e) { console.error('MONTHW', e); return ''; } } };
+  function data(k) {
+    const now = new Date(), out = [];
+    for (let i = 0; i < 12; i++) {
+      const a0 = new Date(now.getFullYear(), now.getMonth() + i, 1), mid = new Date(a0.getFullYear(), a0.getMonth(), 15);
+      const mh = k.dasha.list.find(d => d.start <= mid && d.end > mid); if (!mh) continue;
+      const an = mh.antar.find(a => a.start <= mid && a.end > mid); if (!an) continue;
+      const pr = prat(an).find(p => p.start <= mid && p.end > mid) || { lord: an.lord };
+      const tot = score(k, mh.lord) * 0.3 + score(k, an.lord) * 0.45 + score(k, pr.lord) * 0.25;
+      out.push({ a0, T: tone(Math.round(tot)), md: mh.lord, ad: an.lord, pd: pr.lord });
+    }
+    return out;
+  }
+  return { data: (...a) => { try { return data(...a); } catch (e) { console.error('MONTHW', e); return []; } }, build: (...a) => { try { return build(...a); } catch (e) { console.error('MONTHW', e); return ''; } } };
 })();
