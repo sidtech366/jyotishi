@@ -69,6 +69,8 @@ var u=location.search.replace(/([?&])avm=[^&#]*&?/,'$1').replace(/[?&]$/,'');if(
     <div id="pl"></div>
     <div class="pn-dt"><button class="btn sm ghost" id="dP" aria-label="पिछला दिन">◀</button><input class="in" type="date" id="dt" min="1900-01-01" max="2200-12-31"><button class="btn sm ghost" id="dN" aria-label="अगला दिन">▶</button><button class="btn sm" id="dT">आज</button></div>
   </div>
+  <div class="pn-gr">📖 पंचांग-पत्रा — खंड</div>
+  <div class="pn-ch" id="ptIdx"><a href="#" data-pt="tbl">📋 दैनिक पंचांग सारणी</a><a href="#" data-pt="grh">🪐 ग्रह-स्पष्ट</a><a href="#" data-pt="parv">🎉 व्रत-पर्व माह-वार</a><a href="#" data-pt="pnk">⛔ पंचक • भद्रा</a><a href="#" data-pt="snk">☀️ संक्रांति</a><a href="#" data-pt="vkr">🔄 वक्री-मार्गी</a><a href="#" data-pt="shr">🕯️ पितृपक्ष-श्राद्ध</a><a href="#" data-pt="grn">🌑 ग्रहण</a><a href="#" data-pt="var">👑 वर्ष विचार</a><a href="#" data-l="lagna.html">🌅 लग्न सारणी</a><a href="#" data-l="hora.html">⏳ होरा-चौघड़िया</a><a href="#" data-l="rashifal.html">♈ राशिफल</a><a href="#" data-l="gochar.html">🌌 गोचर</a><a href="#" data-l="bhadra.html">🚫 भद्रा-निवास</a></div>
   <div id="live"><div class="av-card">गणना हो रही है…</div></div>
 
   <div class="pn-gr">🌞 आज का पंचांग</div>
@@ -145,6 +147,15 @@ var u=location.search.replace(/([?&])avm=[^&#]*&?/,'$1').replace(/[?&]$/,'');if(
     <div id="mG"></div></div>
 </div>
 
+<!-- ========= पंचांग-पत्रा (छपे पंचांग के खंड) ========= -->
+<div id="v-patra" class="hide">
+  <button class="pn-back" data-back>← पंचांग होम</button>
+  <div class="av-card"><h3 id="ptH">📖 पंचांग-पत्रा</h3>
+    <div class="pn-ch" id="ptTabs" style="margin:8px 0"></div>
+    <div class="pn-mn" id="ptMn"><button class="btn sm ghost" id="pP">◀</button><b id="pT"></b><button class="btn sm ghost" id="pNx">▶</button></div>
+    <div id="ptB" class="tlw"></div></div>
+</div>
+
 <!-- ========= अनुष्ठान ========= -->
 <div id="v-anushthan" class="hide">
   <button class="pn-back" data-back>← पंचांग होम</button>
@@ -195,9 +206,89 @@ $('note').innerHTML = IS_MV
   ? '🚩 <b>महावीर पंचांग</b> — सूर्य-सिद्धान्त से सूर्य-चंद्र की गणना; सूर्योदय परंपरागत (मध्यम मान, बिना वायुमंडलीय अपवर्तन)। छपे श्री महावीर पंचांग से तिथि, नक्षत्र, योग प्रायः 1–7 मिनट के भीतर मिलते हैं (कुछ दिन 13–18 मिनट तक का अंतर संभव)।'
   : '📖 <b>ऋषिकेश पंचांग</b> — काशी की परंपरा (पूर्णिमांत मास, विवाह-नियम) के अनुसार; गणना आधुनिक सटीक खगोलीय सूत्रों से। पंचांगों में समय का थोड़ा अंतर सामान्य है।';
 
+
+/* ---- पंचांग-पत्रा: छपे पंचांग के खंड (माह-वार सारणियाँ) ---- */
+const PT = { k: 'tbl', y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
+const PTS = { tbl:['📋','दैनिक पंचांग सारणी','mon'], grh:['🪐','ग्रह-स्पष्ट (सूर्योदय पर)','mon'], parv:['🎉','व्रत-पर्व माह-वार','mon'], pnk:['⛔','पंचक • भद्रा','mon'], snk:['☀️','संक्रांति (वर्ष)','yr'], vkr:['🔄','वक्री-मार्गी (वर्ष)','yr'], shr:['🕯️','पितृपक्ष-श्राद्ध तिथियाँ','yr'], grn:['🌑','ग्रहण (वर्ष)','yr'], var:['👑','वर्ष विचार — राजा-मंत्री','yr'] };
+const gp = x => { const t = x * 60, g = Math.floor(t), p = Math.floor((t - g) * 60); return g + '.' + String(p).padStart(2, '0'); };
+const dm = x => { const d = Math.floor(x), m = Math.round((x - d) * 60); return d + '°' + String(m === 60 ? 0 : m).padStart(2, '0') + '′'; };
+function ptLoc() { const P = pf.get() || { name: 'वाराणसी', lat: 25.31, lon: 83.01, tz: 5.5 }; return { lat: P.lat, lon: P.lon, tz: pf.tz(PT.y + '-' + String(PT.m).padStart(2, '0') + '-15') }; }
+function ptTable(head, rows) { return `<table class="tl" style="font-size:12px;min-width:100%;white-space:nowrap"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`; }
+function ptTab() {
+  const k = PT.k, L = ptLoc(), y = PT.y, m = PT.m, nd = new Date(y, m, 0).getDate(), body = $('ptB'), tz = L.tz;
+  const lk = jd => A.localOf(jd, tz), hm = jd => jd == null ? '—' : A.fmtH(lk(jd).h);
+  const TN = t => N.TITHI[(t - 1) % 15] === undefined ? '' : (t === 30 ? N.TITHI[15] : N.TITHI[(t - 1) % 15]);
+  let out = '';
+  if (k === 'tbl' || k === 'grh' || k === 'pnk') {
+    const rows = [], pk = [], bh = [];
+    for (let d = 1; d <= nd; d++) {
+      const I = A.dayInfo(y, m, d, L), jR = I.jdRise, V = N.VAAR[I.vaar].replace('वार', ''), sun = I.vaar === 0 ? ' style="background:#fff3e0"' : '';
+      if (k === 'tbl') {
+        const eT = A.nextChange(jR, A.tithiNo, 0.02), eN = A.nextChange(jR, A.nakNo, 0.02), eY = A.nextChange(jR, A.yogaNo, 0.02), eK = A.nextChange(jR, A.karanaNo, 0.01), eM = A.nextChange(jR, j => Math.floor(A.sunMoon(j).moon / 30), 0.05);
+        const gh = e => { if (!e) return '—'; const t = (e - jR) * 60, g = Math.floor(t), p = Math.floor((t - g) * 60); return g + '/' + String(p).padStart(2, '0'); };
+        const sm = A.sunMoon(jR);
+        rows.push(`<tr${sun}><td><b>${d}</b></td><td>${V}</td><td>${(I.tithi > 15 ? 'कृ.' : 'शु.')} ${TN(I.tithi)}<br><small>${gh(eT)} घ.प. • ${hm(eT)}</small></td><td>${N.NAK[I.nak - 1] || N.NAK[I.nak]}<br><small>${gh(eN)} • ${hm(eN)}</small></td><td>${YOGA[I.yoga - 1] || YOGA[I.yoga]}<br><small>${gh(eY)} • ${hm(eY)}</small></td><td>${kName(I.karana)}<br><small>${hm(eK)}</small></td><td>${N.SIGN[Math.floor(sm.moon / 30)]}<br><small>${hm(eM)} तक</small></td><td>${A.fmtH(I.rise)}<br><small>${A.fmtH(I.set)}</small></td><td>${N.SIGN[Math.floor(sm.sun / 30)].slice(0,4)} ${dm(sm.sun % 30)}</td></tr>`);
+      } else if (k === 'grh') {
+        const pl = A.planets(jR);
+        rows.push(`<tr${sun}><td><b>${d}</b></td><td>${V}</td>${['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'].map(p => { const l = p === 'Ketu' ? (pl.Rahu + 180) % 360 : pl[p]; return `<td>${N.SIGN[Math.floor(l / 30)].slice(0,4)}<br><small>${dm(l % 30)}</small></td>`; }).join('')}</tr>`);
+      }
+    }
+    if (k === 'tbl') out = `<p class="dim" style="font-size:12.5px;margin:0 0 6px">घ.प. = सूर्योदय से बीता समय (घटी/पल) — छपे पंचांग की तरह; साथ में घड़ी-समय। स्थान: ${esc((pf.get() || {name:'वाराणसी'}).name)}</p>` + ptTable(['दि.', 'वार', 'तिथि (अंत)', 'नक्षत्र (अंत)', 'योग (अंत)', 'करण', 'चंद्र राशि', 'उदय/अस्त', 'स्पष्ट सूर्य'], rows);
+    else if (k === 'grh') out = ptTable(['दि.', 'वार', 'सूर्य', 'चंद्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'राहु', 'केतु'], rows);
+    else {
+      /* पंचक: चंद्र धनिष्ठा उत्तरार्ध (≥ 293°20′) से रेवती तक; भद्रा: विष्टि करण */
+      const j0 = A.jdOf(y, m, 1, -tz), j1 = A.jdOf(y, m + 1, 1, -tz), inPk = j => { const l = A.sunMoon(j).moon; return l >= 293.3333 && l < 360; };
+      const seg = (fn, a, b, st) => { const r = []; let t = a, v = fn(t), s = v ? t : null; while (t < b) { const nv = fn(t + st); if (nv !== v) { let lo = t, hi = t + st; for (let q = 0; q < 28; q++) { const mid = (lo + hi) / 2; if (fn(mid) === v) lo = mid; else hi = mid; } if (nv) s = hi; else if (s != null) { r.push([s, hi]); s = null; } v = nv; } t += st; } if (s != null) r.push([s, b]); return r; };
+      const fmt = j => { const l = lk(j); return l.d + ' ' + MON[l.m - 1].slice(0, 5) + ' ' + A.fmtH(l.h); };
+      const P1 = seg(inPk, j0 - 6, j1, 0.1).filter(r => r[1] > j0 && r[0] < j1), B1 = seg(j => { const kn = A.karanaNo(j); return kn >= 2 && kn <= 57 && (kn - 2) % 7 === 6; }, j0 - 1, j1, 0.02).filter(r => r[1] > j0 && r[0] < j1);
+      out = `<h4 style="margin:6px 0">⛔ पंचक (चंद्र धनिष्ठा उत्तरार्ध → रेवती)</h4>` + (P1.length ? ptTable(['आरंभ', 'समाप्ति'], P1.map(r => `<tr><td>${fmt(r[0])}</td><td>${fmt(r[1])}</td></tr>`)) : '<p>इस माह कोई पंचक नहीं।</p>') + `<p class="dim" style="font-size:12.5px">पंचक में दक्षिण यात्रा, लकड़ी-तृण संग्रह, शव-दाह (विधि बिना), चारपाई/छत ढलाई निषिद्ध मानी जाती है।</p><h4 style="margin:12px 0 6px">🚫 भद्रा (विष्टि करण)</h4>` + (B1.length ? ptTable(['आरंभ', 'समाप्ति', 'अवधि'], B1.map(r => { const mi = Math.round((r[1] - r[0]) * 1440); return `<tr><td>${fmt(r[0])}</td><td>${fmt(r[1])}</td><td>${Math.floor(mi / 60)} घं ${mi % 60} मि</td></tr>`; })) : '<p>इस माह भद्रा नहीं।</p>') + `<p class="dim" style="font-size:12.5px">भद्रा में विवाह, गृहप्रवेश, रक्षाबंधन, होलिका-दहन जैसे शुभ कार्य वर्जित हैं (निवास-फल के लिए "भद्रा-निवास" देखें)।</p>`;
+    }
+  } else if (k === 'parv') {
+    const dl = AVCal.month(y, m, L); out = dl.map((x, i) => (x.events || []).length ? `<div class="pn-fest"><div class="dt">${i + 1}<small>${N.VAAR[x.vaar].slice(0, 3)}</small></div><div>${x.events.map(e => esc(e[0] + ' ' + e[1])).join(' • ')}<br><small style="color:var(--mut)">${(x.tithi > 15 ? 'कृ.' : 'शु.')} ${TN(x.tithi)} • ${N.NAK[x.nak - 1] || ''}</small></div></div>` : '').join('') || '<p>इस माह कोई विशेष पर्व नहीं।</p>';
+  } else if (k === 'snk') {
+    const rows = [], a = A.jdOf(y, 1, 1, -tz), b = A.jdOf(y + 1, 1, 1, -tz), f = j => Math.floor(A.sunMoon(j).sun / 30);
+    let t = a, v = f(t); while (t < b) { const nv = f(t + 0.5); if (nv !== v) { let lo = t, hi = t + 0.5; for (let q = 0; q < 28; q++) { const mid = (lo + hi) / 2; if (f(mid) === v) lo = mid; else hi = mid; } const l = lk(hi); rows.push(`<tr><td><b>${N.SIGN[nv]} संक्रांति</b></td><td>${l.d} ${MON[l.m - 1]}, ${N.VAAR[new Date(Date.UTC(l.y, l.m - 1, l.d)).getUTCDay()]}</td><td>${A.fmtH(l.h)}</td></tr>`); v = nv; } t += 0.5; }
+    out = ptTable(['संक्रांति', 'तिथि', 'समय'], rows) + `<p class="dim" style="font-size:12.5px">मकर संक्रांति व कर्क संक्रांति (उत्तरायण/दक्षिणायन) विशेष पुण्यकाल हैं; पुण्यकाल संक्रांति से पूर्व-पश्चात ~16 घटी माना जाता है।</p>`;
+  } else if (k === 'vkr') {
+    const rows = [], a = A.jdOf(y, 1, 1, -tz), b = A.jdOf(y + 1, 1, 1, -tz);
+    ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].forEach(p => { let t = a, v = A.retro(p, t); if (v) rows.push([a, p, 'वक्री (वर्ष के आरंभ में)']); while (t < b) { const nv = A.retro(p, t + 1); if (nv !== v) { rows.push([t + 0.5, p, nv ? 'वक्री आरंभ' : 'मार्गी (सीधी चाल)']); v = nv; } t += 1; } });
+    rows.sort((x, z) => x[0] - z[0]); out = ptTable(['ग्रह', 'स्थिति', 'तिथि'], rows.map(r => { const l = lk(r[0]); return `<tr><td>${N.PIC[r[1]]} <b>${N.P[r[1]]}</b></td><td>${r[2]}</td><td>${l.d} ${MON[l.m - 1]}</td></tr>`; })) + `<p class="dim" style="font-size:12.5px">वक्री ग्रह में नए आरंभ, बड़े क्रय-विक्रय व शुभ कार्य टालना श्रेयस्कर; पुराने काम निपटाने का समय।</p>`;
+  } else if (k === 'shr') {
+    const pit = []; [9, 10].forEach(mm => AVCal.month(y, mm, L).forEach((x, i) => (x.events || []).forEach(e => { if (/श्राद्ध|पितृ|अमावस्या|पूर्णिमा/.test(e[1])) pit.push([mm, i + 1, x, e]); })));
+    out = pit.length ? pit.map(r => `<div class="pn-fest"><div class="dt">${r[1]}<small>${MON[r[0] - 1].slice(0, 4)}</small></div><div>${esc(r[3][0] + ' ' + r[3][1])}<br><small style="color:var(--mut)">${(r[2].tithi > 15 ? 'कृ.' : 'शु.')} ${TN(r[2].tithi)}</small></div></div>`).join('') : '<p>इस वर्ष के सितंबर-अक्टूबर में पितृपक्ष की प्रविष्टियाँ पर्व-सूची में उपलब्ध नहीं।</p>';
+    out += `<p class="dim" style="font-size:12.5px">पितृपक्ष भाद्रपद पूर्णिमा से आश्विन अमावस्या तक (16 तिथियाँ); जिस तिथि को पितर का देहांत हुआ, उसी तिथि का श्राद्ध करें।</p>`;
+  } else if (k === 'var') {
+    /* नव-संवत्सर (चैत्र शुक्ल प्रतिपदा) का वार = राजा; मेष संक्रांति का वार = मंत्री (सामान्य नियम) */
+    const a = A.jdOf(y, 3, 1, -tz), b = A.jdOf(y, 4, 30, -tz), nms = AVCal.newMoons ? AVCal.newMoons(a, b) : [];
+    const pis = nms.filter(j => Math.floor(A.sunMoon(j).sun / 30) === 11)[0];
+    let row = '';
+    if (pis) { let dd = lk(pis); let found = null; for (let q = 0; q < 3 && !found; q++) { const t = new Date(Date.UTC(dd.y, dd.m - 1, dd.d + q)), I = A.dayInfo(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), L); if (I.jdSet > pis && (A.tithiNo(I.jdRise) === 1 || A.tithiNo(I.jdSet) === 1 || A.tithiNo((I.jdRise + I.jdSet) / 2) === 1)) found = I; } if (!found) { const t = new Date(Date.UTC(dd.y, dd.m - 1, dd.d + 1)); found = A.dayInfo(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), L); }
+      let ms = null, t0 = A.jdOf(y, 4, 1, -tz); const f = j => Math.floor(A.sunMoon(j).sun / 30); const v0 = f(t0 - 20); for (let q = -20; q < 20 && ms == null; q += 0.25) if (f(t0 + q) === 0 && f(t0 + q - 0.25) !== 0) { let lo = t0 + q - 0.25, hi = t0 + q; for (let z = 0; z < 28; z++) { const mid = (lo + hi) / 2; if (f(mid) === 0) hi = mid; else lo = mid; } ms = hi; }
+      const raja = N.VAAR[found.vaar], msv = ms != null ? lk(ms) : null, mant = msv ? N.VAAR[new Date(Date.UTC(msv.y, msv.m - 1, msv.d)).getUTCDay()] : '—';
+      const G = { 'रविवार': 'सूर्य', 'सोमवार': 'चंद्र', 'मंगलवार': 'मंगल', 'बुधवार': 'बुध', 'गुरुवार': 'गुरु', 'शुक्रवार': 'शुक्र', 'शनिवार': 'शनि' };
+      const FR = { 'सूर्य': 'राजा सूर्य: उग्रता, युद्ध/तनाव और सरकारी कठोरता; अनाज में तेज़ी-मंदी', 'चंद्र': 'राजा चंद्र: जल-वृष्टि अच्छी, प्रजा में सुख-शांति, कृषि लाभ', 'मंगल': 'राजा मंगल: अग्नि-भय, उपद्रव, राजनीतिक उथल-पुथल; वर्षा कम-अधिक', 'बुध': 'राजा बुध: व्यापार-शिक्षा में उन्नति, बुद्धि-बल से कार्य, अच्छी फसल', 'गुरु': 'राजा गुरु: धर्म, न्याय, शांति, समृद्धि; वर्ष अत्यंत शुभ', 'शुक्र': 'राजा शुक्र: सुख-वैभव, कला, वर्षा श्रेष्ठ, सुभिक्ष', 'शनि': 'राजा शनि: कठोरता, अशांति, प्राकृतिक आपदा/महँगाई; धैर्य आवश्यक' };
+      const l1 = lk(found.jdRise);
+      row = ptTable(['विषय', 'विवरण'], [`<tr><td>नव-संवत्सर आरंभ</td><td>चैत्र शुक्ल प्रतिपदा — ${l1.d} ${MON[l1.m - 1]} ${l1.y}, ${raja}</td></tr>`, `<tr><td>राजा (वर्ष का स्वामी)</td><td><b>${G[raja]}</b> (${raja} को संवत् प्रारंभ)</td></tr>`, `<tr><td>मेष संक्रांति</td><td>${msv ? msv.d + ' ' + MON[msv.m - 1] + ' ' + A.fmtH(msv.h) : '—'}</td></tr>`, `<tr><td>मंत्री</td><td><b>${G[mant] || '—'}</b> (${mant} को मेष संक्रांति)</td></tr>`]) + `<p style="font-size:14px;line-height:1.7">${FR[G[raja]] || ''}।</p><p class="dim" style="font-size:12.5px">यह वर्ष-विचार का सामान्य शास्त्रीय नियम है (राजा = संवत् आरंभ का वार, मंत्री = मेष-संक्रांति का वार); छपे पंचांगों में अन्य अधिकारी (सस्येश, धान्येश, मेघेश आदि) भी दिए जाते हैं।</p>`;
+    } else row = '<p>इस वर्ष की चैत्र-प्रतिपदा गणना में नहीं मिली।</p>';
+    out = row;
+  } else if (k === 'grn') { out = `<p>सूर्य व चंद्र ग्रहण की तिथि, स्पर्श-मोक्ष, सूतक व उपाय देखने के लिए नीचे का बटन दबाएँ।</p><a class="btn" href="#" data-l="grahan.html">🌑 ग्रहण व सूतक खोलें</a>`; }
+  body.innerHTML = out;
+  const tabs = PTS[k][2];
+  $('ptMn').style.display = ''; $('pT').textContent = tabs === 'yr' ? 'वर्ष ' + y : MON[m - 1] + ' ' + y;
+}
+function drawPt() {
+  $('ptTabs').innerHTML = Object.keys(PTS).map(k => `<a href="#" data-pt2="${k}" style="${k === PT.k ? 'background:var(--mar);color:#fff' : ''}">${PTS[k][0]} ${PTS[k][1].split(' (')[0]}</a>`).join('');
+  $('ptH').textContent = PTS[PT.k][0] + ' ' + PTS[PT.k][1];
+  $('ptB').innerHTML = '<p>गणना हो रही है…</p>'; setTimeout(() => { try { ptTab(); } catch (e) { console.error(e); $('ptB').innerHTML = '<p>गणना में त्रुटि — पुनः प्रयास करें।</p>'; } }, 30);
+}
+document.addEventListener('click', ev => { const a = ev.target.closest('[data-pt],[data-pt2]'); if (!a) return; ev.preventDefault();
+  if (a.dataset.pt) { PT.k = a.dataset.pt; location.hash = '#patra'; } else { PT.k = a.dataset.pt2; drawPt(); } });
+$('pP').onclick = () => { const st = PTS[PT.k][2]; if (st === 'yr') PT.y--; else { PT.m--; if (PT.m < 1) { PT.m = 12; PT.y--; } } drawPt(); };
+$('pNx').onclick = () => { const st = PTS[PT.k][2]; if (st === 'yr') PT.y++; else { PT.m++; if (PT.m > 12) { PT.m = 1; PT.y++; } } drawPt(); };
+
 /* ---- नेविगेशन: होम ↔ उप-पृष्ठ (ब्राउज़र बैक = पंचांग होम) ---- */
-const VIEWS = ['home','muhurat','anushthan'];
-function show(v) { VIEWS.forEach(x => $('v-' + x).classList.toggle('hide', x !== v)); window.scrollTo(0, 0); if (v === 'muhurat') drawMu(); }
+const VIEWS = ['home','muhurat','anushthan','patra'];
+function show(v) { VIEWS.forEach(x => $('v-' + x).classList.toggle('hide', x !== v)); window.scrollTo(0, 0); if (v === 'muhurat') drawMu(); if (v === 'patra') drawPt(); }
 function route() { const h = (location.hash || '').replace('#', ''); show(VIEWS.includes(h) ? h : 'home'); }
 window.addEventListener('hashchange', route);
 const SUF = () => { const j = location.search.replace(/^\?/, '').split('&').filter(x => x && !/^(pn|avm)=/.test(x)); return j; };
