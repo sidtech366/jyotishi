@@ -49,5 +49,5 @@ const VARGA = (() => {
   }
   const build = (k, u) => `<h3 class="nv-h" style="font-size:18px">💼 दशमांश (D10) — करियर</h3>${dashamsha(k)}<h3 class="nv-h" style="font-size:18px;margin-top:18px">👶 सप्तांश (D7) — संतान</h3>${saptamsha(k, u)}`;
   const brief = k => { const a = calc(k, d10, 10), b = calc(k, d7, 7), l10 = lordH(a, 10); return `दशमांश दशमेश ${hi_(l10)} (${nm(a.pl[l10].d)}); संतान-कारक गुरु सप्तांश में ${nm(b.pl.Jupiter.d)}`; };
-  return { build, brief };
+  return { build, brief, d10, d7 };
 })();

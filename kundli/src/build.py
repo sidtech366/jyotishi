@@ -1,6 +1,6 @@
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-js = "\n".join(open(f).read() for f in ["../../tools/lib/astro.js","../../tools/lib/lalkitab.js","engine.js","data1.js","data2.js","cities.js","dosh.js","ratna.js","app.js","avj.js","anubhav.js","saar.js","navamsha.js","lifeguide.js","vargas.js"])
+js = "\n".join(open(f).read() for f in ["../../tools/lib/astro.js","../../tools/lib/lalkitab.js","engine.js","data1.js","data2.js","cities.js","dosh.js","ratna.js","app.js","avj.js","anubhav.js","saar.js","navamsha.js","lifeguide.js","vargas.js","varga2.js"])
 html = open("template.html").read().replace("/*__SCRIPTS__*/", js)
 open("../index.html","w").write(html)
 print(len(html))
