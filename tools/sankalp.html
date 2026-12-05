@@ -58,6 +58,7 @@ details.av-card summary:after{content:'▾';float:right}details[open].av-card su
 <script src="lib/places.js"></script>
 <script src="lib/astro.js"></script>
 <script src="lib/ui.js"></script>
+<script src="lib/deshkaal.js"></script>
 <script>
 const { $, share, store, esc } = AVUI, A = AVAstro, N = A.N;
 const SAMV = ['प्रभव','विभव','शुक्ल','प्रमोद','प्रजापति','अङ्गिरा','श्रीमुख','भाव','युवा','धाता','ईश्वर','बहुधान्य','प्रमाथी','विक्रम','वृष','चित्रभानु','सुभानु','तारण','पार्थिव','व्यय','सर्वजित्','सर्वधारी','विरोधी','विकृति','खर','नन्दन','विजय','जय','मन्मथ','दुर्मुख','हेमलम्ब','विलम्ब','विकारी','शार्वरी','प्लव','शुभकृत्','शोभकृत्','क्रोधी','विश्वावसु','पराभव','प्लवङ्ग','कीलक','सौम्य','साधारण','विरोधकृत्','परिधावी','प्रमादी','आनन्द','राक्षस','नल','पिङ्गल','कालयुक्त','सिद्धार्थी','रौद्र','दुर्मति','दुन्दुभि','रुधिरोद्गारी','रक्ताक्षी','क्रोधन','अक्षय'];
@@ -71,10 +72,7 @@ const F = ['name', 'up', 'gotra', 'pravar', 'veda', 'bhag', 'kar', 'desh', 'rajy
 F.forEach(k => { const el = $('f_' + k); if (S.f[k] != null) el.value = S.f[k]; el.addEventListener('input', () => { S.f[k] = el.value; save(); draw(); }); el.addEventListener('change', () => { S.f[k] = el.value; save(); draw(); }); });
 function save() { store.set('sk_s', S); }
 function fillPlace(L, force) {
-  const parts = String(L.st || '').split(',').map(x => x.trim()).filter(Boolean);
-  const nm = String(L.name || '').replace(/^मेरा स्थान \(?/, '').replace(/ के पास\)?$/, '').replace(/\)$/, '') || '';
-  const CN = { India: 'भारत', Nepal: 'नेपाल', Bhutan: 'भूटान', 'Sri Lanka': 'श्रीलंका', Bangladesh: 'बांग्लादेश', Mauritius: 'मॉरीशस', Fiji: 'फिजी' };
-  const v = { desh: parts.length >= 3 ? (CN[parts[parts.length - 1]] || parts[parts.length - 1]) : 'भारत', rajya: parts.length >= 2 ? parts[parts.length - 2] : (parts[0] || ''), mandal: parts.length >= 3 ? parts[0] : nm, gram: nm };
+  const v = AVDK.placeF(L);
   Object.keys(v).forEach(k => { if (force || !S.f[k]) { S.f[k] = v[k]; $('f_' + k).value = v[k]; } });
   save();
 }
@@ -93,33 +91,19 @@ $('sv').value = S.sv || 'n'; $('sv').onchange = () => { S.sv = $('sv').value; sa
 $('dk').checked = S.dk !== false; $('dk').onchange = () => { S.dk = $('dk').checked; save(); draw(); };
 $('fm').onclick = () => { S.fs = Math.max(14, S.fs - 2); save(); draw(); }; $('fp').onclick = () => { S.fs = Math.min(30, S.fs + 2); save(); draw(); };
 if (pf.get() && !S.f.desh) fillPlace(pf.get());
+if (pf.get() && S.f.rajya && S.f.rajya === String(pf.get().st || '').split(',')[0].trim()) { S.f.rajya = AVDK.placeF(pf.get()).rajya; $('f_rajya').value = S.f.rajya; save(); }   // पुराना गलत राज्य (शहर का नाम) सुधारें
 
 function kaal() {
   const L = pf.get(); if (!L) return null;
   const [y, m, d] = $('d').value.split('-').map(Number), [hh, mm] = ($('tm').value || '12:00').split(':').map(Number), tz = pf.tz($('d').value);
-  const st = A.sunTimes(y, m, d, L.lat, L.lon, tz), ud = (S.md2 || 'time') === 'udaya', hr = ud ? (st.rise == null ? 6 : st.rise) + 1 / 60 : hh + mm / 60;
-  const jd = A.jdOf(y, m, d, hr - tz);
-  let w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); if (!ud && st.rise != null && hr < st.rise) w = (w + 6) % 7;   // सूर्योदय से पहले = पिछला वार
-  const sm = A.sunMoon(jd), pl = A.planets(jd), lm = A.lunarMonth(jd), t = A.tithiNo(jd), yo = A.yogaNo(jd), kr = A.karanaNo(jd), nk = A.nakNo(jd);
-  const vs = A.vsOf(y, m, lm.maas), sun = Math.floor(sm.sun / 30), MI = A.maasOf(lm.maas, t, lm.adhik);
-  const uI = A.dayInfo(y, m, d, { lat: L.lat, lon: L.lon, tz }), uT = uI.tithi;
-  const hm = j => { const l = A.localOf(j, tz); let H = Math.floor(l.h), M = Math.round((l.h - H) * 60); if (M === 60) { M = 0; H++; } return (l.d !== d ? l.d + '/' + l.m + ' ' : '') + String(H % 24).padStart(2, '0') + ':' + String(M).padStart(2, '0'); };
-  return { vs, shaka: vs - 135, samv: SAMV[(vs + (S.sv === 's' ? 56 : 10)) % 60], ayana: sun >= 9 || sun <= 2 ? 'उत्तरायणे' : 'दक्षिणायने', ritu: A.rituOf(sm.sun).replace('वसंत', 'वसन्त').replace('हेमंत', 'हेमन्त'), maas: MI.name, msys: MI.sys, udT: (uT <= 15 ? 'शुक्ल ' : 'कृष्ण ') + (uT === 30 ? 'अमावस्या' : uT === 15 ? 'पूर्णिमा' : N.TITHI[(uT - 1) % 15]),
-    paksha: t <= 15 ? 'शुक्ल' : 'कृष्ण', tithi: t === 30 ? 'अमावस्या' : N.TITHI[(t - 1) % 15], vaar: N.VAAR[w].replace('वार', ''), rise: A.fmtH(st.rise), ud, nak: N.NAK[nk], nakE: hm(A.nextChange(jd, A.nakNo, 0.02)), tE: hm(A.nextChange(jd, A.tithiNo, 0.02)),
-    yoga: YOGA[yo], yE: hm(A.nextChange(jd, A.yogaNo, 0.02)), karana: karName(kr), sunR: RASHI[sun], moonR: RASHI[Math.floor(sm.moon / 30)], guruR: RASHI[Math.floor(pl.Jupiter / 30)], L, y, m, d };
+  return AVDK.core(L, tz, y, m, d, hh + mm / 60, (S.md2 || 'time') === 'udaya', S.sv || 'n');
 }
 const H = x => '<span class="h">' + esc(x) + '</span>', fv = (k, def) => H((S.f[k] || '').trim() || def);
-function deshTxt() { return fv('desh', 'भारत') + 'देशे, ' + fv('rajya', 'अमुक') + ' राज्ये, ' + fv('mandal', 'अमुक') + ' मण्डले, ' + fv('gram', 'अमुक') + ' ग्रामान्तर्गते, ' + fv('gram', 'अमुक') + ' क्षेत्रे, इह पुण्यभूमौ, '; }
-function kaalTxt(K) {
-  return H(K.vs + ' (' + K.samv + ')') + ' नाम संवत्सरे, श्रीसूर्यनारायणभगवतः ' + H(K.ayana) + ', ' + H(K.ritu) + ' ऋतौ, ' + H(K.maas) + ' मासे, ' + H(K.paksha) + ' पक्षे, ' + H(K.tithi) + ' शुभपुण्यतिथौ, ' + H(K.vaar + 'वासरे') + ', ' + H(K.nak) + ' नक्षत्रे, ' + H(K.yoga + ' (' + K.yE + ')') + ' योगे, ' + H(K.karana) + ' करणे, '
-    + H(K.sunR) + ' राशिस्थिते श्रीसूर्ये, ' + H(K.moonR) + ' राशिस्थिते श्रीचन्द्रे, ' + H(K.guruR) + ' राशिस्थिते श्रीदेवगुरौ, अन्येषु शेषेषु ग्रहेषु यथायथं राशिस्थानस्थितेषु सत्सु एवं ग्रहगुणगणविशेषणविशिष्टायां शुभपुण्यतिथौ';
-}
+function deshTxt() { return AVDK.desh(S.f, H); }
+function kaalTxt(K) { return AVDK.kaal(K, H); }
 const UP = { 'शर्मा': 'शर्माऽहं', 'वर्मा': 'वर्माऽहं', 'गुप्त': 'गुप्तोऽहं', 'दास': 'दासोऽहं', '': 'अहं' };
-function me() { const u = S.f.up == null ? 'शर्मा' : S.f.up; return fv('name', 'अमुक') + ' ' + (UP[u] || 'अहं'); }
-function laghuHead(K) {
-  return 'हरिः ॐ तत्सत् तत्सत् तत्सत्। विष्णुः विष्णुः विष्णुः। स्वस्ति श्रीमद्भगवतो महापुरुषस्य विष्णोराज्ञया प्रवर्तमानस्य सकलजगत्सृष्टिकारिणो ब्रह्मणोऽह्नि द्वितीयपरार्धे, एकपञ्चाशत्तमे वर्षे, रथन्तरादि द्वात्रिंशत्कल्पानां मध्ये, श्रीश्वेतवराहकल्पे, वैवस्वतमन्वन्तरे, अष्टाविंशतितमे कलियुगे, कलिप्रथमचरणे, जम्बूद्वीपे, भारतवर्षे, भरतखण्डे, आर्यावर्तैकदेशान्तर्गते '
-    + deshTxt() + 'विक्रमशके, बौद्धावतारे, षष्टिसंवत्सराणां मध्ये, ' + kaalTxt(K);
-}
+function me() { return AVDK.me(S.f, H); }
+function laghuHead(K) { return AVDK.head(K, S.f, H); }
 const TPL = {
   laghu: K => '<span class="ttl">॥ लघु संकल्प ॥</span>' + laghuHead(K) + ', सर्वमङ्गलसिद्ध्यर्थम्, ' + fv('gotra', 'अमुक') + ' गोत्रः, ' + fv('pravar', 'त्रिप्रवर') + ' प्रवरान्वितः, ' + fv('veda', 'यजुर्वेद') + ' वेदाध्यायी, ' + me() + ' पूजाकर्म श्रीपरमेश्वरप्रीत्यर्थं करिष्ये॥',
   dirgh: K => '<span class="ttl">॥ दीर्घ संकल्प ॥</span>' + laghuHead(K) + ',\n\n' + fv('gotra', 'अमुक') + ' गोत्रः, ' + fv('pravar', 'त्रिप्रवर') + ' प्रवरान्वितः, ' + fv('veda', 'यजुर्वेद') + ' वेदाध्यायी, ' + me() + ', सकुटुम्बस्य मम,\n\n'
