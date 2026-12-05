@@ -504,6 +504,12 @@ function scanDay(d, nextRise, e, L, ctx) {
         const ss = Math.floor(sm.sun / 30), mz = Math.floor(sm.moon / 30);
         if (t > 15 && pt === ({ 11: 2, 8: 2, 1: 4, 10: 4, 0: 6, 3: 6, 5: 8, 2: 8, 7: 10, 4: 10, 9: 12, 6: 12 })[ss]) return W('दग्धा तिथि (कृष्ण पक्ष)');
         if (({ 11: 5, 6: 10, 3: 7, 2: 8, 9: 1, 0: 4 })[ss] === mz) return W('क्रान्तिसाम्य');
+        const bg = Math.floor(sm.sun % 30) % 9, dyt = jd >= d.jdRise && jd < d.jdSet;          // बाण-पंचक: संक्रांति से बीते अंश (सर्व संग्रह पृ. 67-68)
+        if (bg === 8 && (d.vaar === 0 || !dyt)) return W('रोग-पंचक (' + (d.vaar === 0 ? 'रविवार' : 'रात्रि') + ')');
+        if (bg === 2 && (d.vaar === 2 || dyt)) return W('अग्नि-पंचक (' + (d.vaar === 2 ? 'मंगलवार' : 'दिन') + ')');
+        if (bg === 4 && (d.vaar === 1 || dyt)) return W('राज-पंचक (' + (d.vaar === 1 ? 'सोमवार' : 'दिन') + ')');
+        if (bg === 6 && (d.vaar === 5 || !dyt)) return W('चोर-पंचक (' + (d.vaar === 5 ? 'शुक्रवार' : 'रात्रि') + ')');
+        if (ctx.bjn != null) for (const P of ['Sun', 'Mars', 'Saturn', 'Rahu']) if (Math.floor((P === 'Sun' ? sm.sun : DP[P]) / NK) === ctx.bjn) return W('कन्या के जन्म-नक्षत्र पर ' + PHN[P]);
       }
     }
     if (RKV) {          // युति, सप्तशलाका वेध, सूर्यभोग्य — विवाह के दश दोष, केवल विवाह/वाग्दान में
@@ -562,8 +568,16 @@ function scanDay(d, nextRise, e, L, ctx) {
     if (RKV && e.g === 'viv') {   // लग्न में प्राणनाशक ग्रह-स्थिति (सर्व संग्रह: शनि-सूर्य 7, चंद्र 1/6/8, मंगल 1/7/8, शुक्र 6/7/8, गुरु 8, राहु-केतु 1/4/7, बुध 7/8)
       const mo = SM((s.a + s.b) / 2).moon, sn = SM((s.a + s.b) / 2).sun, h = x => ((Math.floor(x / 30) - s.lg + 12) % 12) + 1;
       const PN = { Sun: [7], Moon: [1, 6, 8], Mars: [1, 7, 8], Mercury: [7, 8], Jupiter: [8], Venus: [6, 7, 8], Saturn: [7], Rahu: [1, 4, 7], Ketu: [1, 4, 7] };
-      for (const P in PN) { const x = P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]; if (PN[P].includes(h(x))) { ctx.why['प्राणनाशक ग्रह-स्थिति (' + P + ')'] = 1; return null; } }
+      for (const P in PN) { const x = P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]; if (PN[P].includes(h(x))) { ctx.why['प्राणनाशक ग्रह-स्थिति (' + ({ Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' })[P] + ' ' + h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) + 'वें)'] = 1; return null; } }
+      const ms7 = (Math.floor(mo / 30) + 6) % 12, sgn = P => Math.floor((P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) / 30);   // सप्तम-शुद्धि: लग्न व चंद्र दोनों से 7वाँ खाली (पृ. 66)
+      if (PL9.some(P => h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) === 7)) { ctx.why['लग्न से सप्तम में ग्रह'] = 1; return null; }
       s.notes = lagnaNotes(DP, mo, s.lg);
+      { const mn = Math.floor(mo / NK), nk = x => Math.floor(x / NK), LT = [['Sun', 12, 1], ['Mars', 3, 1], ['Jupiter', 6, 1], ['Saturn', 8, 1], ['Moon', 22, -1], ['Mercury', 7, -1], ['Venus', 5, -1], ['Rahu', 9, -1]];
+        const lt = LT.filter(([P, n, dr]) => (nk(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) + dr * (n - 1) + 270) % 27 === mn).map(x => ({ Sun: 'सूर्य', Mars: 'मंगल', Jupiter: 'गुरु', Saturn: 'शनि', Moon: 'चंद्र', Mercury: 'बुध', Venus: 'शुक्र', Rahu: 'राहु' })[x[0]]);
+        if (lt.length) s.notes.push('लत्ता (' + lt.join(', ') + ') — क्षेत्रीय दोष'); }
+      { const m7 = PL9.filter(P => P !== 'Moon' && sgn(P) === ms7); if (m7.length) s.notes.push('चंद्र से सप्तम में ' + m7.map(P => PHN[P] || ({ Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र' })[P]).join(', '));
+        const yn = (Math.floor(A.ascendant((s.a + s.b) / 2, L.lat, L.lon) / NK) + 13) % 27, ym = PAP.filter(P => Math.floor((P === 'Sun' ? sn : DP[P]) / NK) === yn);
+        if (ym.length) s.notes.push('यामित्र (' + ym.map(P => PHN[P]).join(', ') + ') — क्षेत्रीय दोष'); }
       const dy = (s.a + s.b) / 2 > d.jdRise && (s.a + s.b) / 2 < d.jdSet;
       if (dy && [0, 1, 4].includes(s.lg)) s.notes.push('दिवान्ध लग्न (वर-हानि)');
       if (!dy && [2, 3, 5].includes(s.lg)) s.notes.push('रात्र्यन्ध लग्न (धन-हानि)');
@@ -592,6 +606,7 @@ function run() {
   setTimeout(() => {
     const L = loc(), days = AVCal.month(Y, M, L), nx = A.dayInfo(...(M === 12 ? [Y + 1, 1, 1] : [Y, M + 1, 1]), L), blocks = {}; res = [];
     const sv = SPV[e.sp], gv = id => $(id).value === '' ? null : +$(id).value, VV = e.g === 'viv', ctx = { P: [{ jr: gv('jr'), jn: gv('jn'), who: $('pn1').value.trim() || role(e)[0] }].concat(VV ? [{ jr: gv('jr2'), jn: gv('jn2'), who: $('pn2').value.trim() || 'वधू' }] : []).filter(p => p.jr != null || p.jn != null), dir: e.sp === 'dir' ? +(sv || 0) : 0, ang: e.sp === 'ang' && sv !== '' && sv != null ? ANG[+sv][1] : null };
+    ctx.bjn = VV ? gv('jn2') : null;
     if (e.sp === 'dw') { const gn = v => v === '' || v == null ? null : +v; ctx.P = [{ jr: gn(DW.br), jn: gn(DW.bk), who: DW.bn || 'बहू' }, { jr: gn(DW.cr), jn: gn(DW.ck), who: DW.cn || 'बच्ची', soft: 1 }].filter(p => p.jr != null || p.jn != null); ctx.d8 = DW.d8; }
     let ritu = null; if (e.sp === 'garbh' && sv) { const [ry, rm, rd] = sv.split('-').map(Number); ritu = Date.UTC(ry, rm - 1, rd); }
     let gemV = null; if (e.sp === 'ratna') { const g = GEMS[+(sv || 0)]; gemV = g[1]; ctx.gemP = g[2]; }

@@ -185,6 +185,9 @@ function kutaEff(n, got, max, B, G) {
 /* ---------- बल (गोचर) ---------- */
 const hFrom = (s, r) => ((s - r + 12) % 12) + 1;
 const suryaBal = h => [3, 6, 10, 11].includes(h) ? ['शुभ', 'g'] : [4, 8, 12].includes(h) ? ['अशुभ', 'b'] : ['मध्यम (पूजा से शुभ)', 'm'];
+/* सर्व संग्रह पृ. 72: उच्च/स्व/मित्र-राशि का सूर्य-गुरु 4/8/12 में भी दोष नहीं देता; नीच का हो तो शुभ स्थान भी अशुभ, शत्रु-राशि में फल घटता */
+const BALX = { Sun: { ok: [0, 3, 4, 7, 8, 11], ne: 6, en: [1, 9, 10], n: 'सूर्य' }, Jupiter: { ok: [0, 3, 4, 7, 8, 11], ne: 9, en: [1, 2, 5, 6], n: 'गुरु' } };
+const balAdj = (r, P, sg) => { const x = BALX[P]; if (r[1] === 'b' && x.ok.includes(sg)) return ['शुभ (उच्च/स्व/मित्र-राशि का ' + x.n + ' — 4/8/12 का दोष नहीं)', 'g']; if (sg === x.ne && r[1] !== 'b') return ['अशुभ (नीच राशि का ' + x.n + ')', 'b']; if (x.en.includes(sg) && r[1] === 'g') return ['मध्यम (शत्रु-राशि का ' + x.n + ' — पूजा से शुभ)', 'm']; return r; };
 const guruBal = h => [2, 5, 7, 9, 11].includes(h) ? ['शुभ', 'g'] : [4, 8, 12].includes(h) ? ['अशुभ', 'b'] : ['मध्यम (पूजा से शुभ)', 'm'];
 const chBal = h => [1, 3, 6, 7, 10, 11].includes(h) ? ['शुभ', 'g'] : [4, 8, 12].includes(h) ? ['अशुभ', 'b'] : ['मध्यम', 'm'];
 const badge = (t, x) => `<span class="bal ${x[1]}">${t}: ${x[0]}</span>`;
@@ -258,7 +261,7 @@ function nightScan(s, L, B, G) {
   if (!W.length) { if (wins.length) why.add('शुद्ध लग्न का समय 20 मिनट से कम'); return { date: s, bad: 1, why: [...why].join(' • ') || 'शुद्ध लग्न नहीं मिला', nak: nakT }; }
   const w = W[0], jS = jdLocal(y, m, d, w.s, L), jE = jdLocal(y, m, d, w.e + 1 / 6, L), Pm = A.planets((jS + jE) / 2);
   const hS = hFrom(Math.floor(Pm.Sun / 30), B.sign), hG = hFrom(Math.floor(Pm.Jupiter / 30), G.sign), hMV = hFrom(Math.floor(Pm.Moon / 30), B.sign), hMK = hFrom(Math.floor(Pm.Moon / 30), G.sign);
-  const sb = suryaBal(hS), gb = guruBal(hG), cbV = chBal(hMV), cbK = chBal(hMK);
+  const sb = balAdj(suryaBal(hS), 'Sun', Math.floor(Pm.Sun / 30)), gb = balAdj(guruBal(hG), 'Jupiter', Math.floor(Pm.Jupiter / 30)), cbV = chBal(hMV), cbK = chBal(hMK);
   const chOk = cbV[1] !== 'b' && cbK[1] !== 'b';
   const bw = [];
   if (sb[1] === 'b') bw.push('वर का सूर्यबल अशुभ (सूर्य वर की राशि से ' + hS + 'वें)');
