@@ -33,13 +33,22 @@ function calcP() {
   while (jd < end) { const on = inP(jd), nx = A.nextChange(jd, inP, 0.1); if (!nx) break; if (on) out.push({ a: jd, b: nx }); jd = nx + 1e-5; }
   return out.filter(x => x.b > A.jdFromDate(new Date()));
 }
+/* सर्व संग्रह पृ. 55: भद्रा मुख (प्रहर की पहली 5 घटी — त्याज्य) व पुच्छ (प्रहर की अंतिम 3 घटी — शुभ कार्य में ग्राह्य); प्रहर तिथि-आरंभ से */
+const MPU = { 4: [5, 8], 8: [2, 1], 11: [7, 6], 15: [4, 3], 18: [8, 7], 22: [3, 2], 25: [6, 5], 29: [1, 4] };
+function mukhPuchh(x) {
+  const mid = (x.a + x.b) / 2, t = A.tithiNo(mid), r = MPU[t]; if (!r) return '';
+  let s0 = mid; for (let i = 0; i < 40; i++) { if (A.tithiNo(s0 - 0.05) !== t) break; s0 -= 0.05; } let lo = s0 - 0.05, hi = s0; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (A.tithiNo(m) === t) hi = m; else lo = m; } s0 = hi;
+  const e0 = A.nextChange(mid, A.tithiNo, 0.04) || x.b, gh = (e0 - s0) / 60, pr = (e0 - s0) / 8;
+  const mA = s0 + (r[0] - 1) * pr, pE = s0 + r[1] * pr;
+  return `<br><small>🐍 मुख (त्याज्य): ${A.fmtJd(mA, TZ, false)}–${A.fmtJd(mA + 5 * gh, TZ, false)} • 🌿 पुच्छ (ग्राह्य): ${A.fmtJd(pE - 3 * gh, TZ, false)}–${A.fmtJd(pE, TZ, false)}</small>`;
+}
 const LOK = ms => [3, 4, 10, 11].includes(ms) ? ['पृथ्वी लोक', 'bad', 'अशुभ — शुभ कार्य न करें'] : [0, 1, 2, 7].includes(ms) ? ['स्वर्ग लोक', 'good', 'पृथ्वी पर प्रभाव नहीं — कार्य कर सकते हैं'] : ['पाताल लोक', 'good', 'पृथ्वी पर प्रभाव नहीं — कार्य कर सकते हैं'];
 const PTYPE = ['रोग पंचक', 'राज पंचक', 'अग्नि पंचक', 'सामान्य पंचक', 'सामान्य पंचक', 'चोर पंचक', 'मृत्यु पंचक'];
 function render() {
   const now = A.jdFromDate(new Date());
   if (tab === 'b') {
     B = B || calcB();
-    $('out').className = ''; $('out').innerHTML = `<div class="tbl-wrap"><table class="tbl"><tr><th>भद्रा का समय</th><th>वास</th></tr>${B.map(x => { const l = LOK(x.ms); return `<tr class="${now >= x.a && now < x.b ? 'now' : ''}"><td>${A.fmtJd(x.a, TZ)}<br>→ ${A.fmtJd(x.b, TZ)}${now >= x.a && now < x.b ? '<br><b class="t-bad">अभी चल रही है</b>' : ''}</td><td class="${l[1] === 'bad' ? 't-bad' : 't-good'}"><b>${l[0]}</b><br><small>${l[2]}</small></td></tr>`; }).join('')}</table></div>
+    $('out').className = ''; $('out').innerHTML = `<div class="tbl-wrap"><table class="tbl"><tr><th>भद्रा का समय</th><th>वास</th></tr>${B.map(x => { const l = LOK(x.ms); return `<tr class="${now >= x.a && now < x.b ? 'now' : ''}"><td>${A.fmtJd(x.a, TZ)}<br>→ ${A.fmtJd(x.b, TZ)}${now >= x.a && now < x.b ? '<br><b class="t-bad">अभी चल रही है</b>' : ''}${mukhPuchh(x)}</td><td class="${l[1] === 'bad' ? 't-bad' : 't-good'}"><b>${l[0]}</b><br><small>${l[2]}</small></td></tr>`; }).join('')}</table></div>
       <p class="note">भद्रा (विष्टि करण) में विवाह, गृह प्रवेश, नया व्यापार, यात्रा व राखी जैसे शुभ कार्य वर्जित माने जाते हैं — विशेषकर जब भद्रा पृथ्वी लोक में हो (चंद्रमा कर्क, सिंह, कुंभ, मीन में)। समय भारतीय समयानुसार।</p>${AVUI.kb([
         ['❌ भद्रा में क्या न करें', ['विवाह, सगाई, मुंडन, जनेऊ, गृह प्रवेश, नींव, नया व्यापार-दुकान उद्घाटन।', 'शुभ यात्रा आरंभ, वाहन-आभूषण खरीद।', 'रक्षाबंधन (राखी बाँधना) व होलिका दहन — भद्रा समाप्त होने के बाद ही।'], 1],
         ['✅ भद्रा में क्या कर सकते हैं', ['उग्र व कठोर कर्म — शत्रु पर कार्रवाई, मुकदमा दाखिल करना, ऑपरेशन/शल्य, शस्त्र-अग्नि से जुड़े काम।', 'पशु-संबंधी काम, विवाद निपटाना, पुराना कर्ज़ वसूलना।', 'नित्य पूजा, जप, दान — इनमें भद्रा का दोष नहीं।']],
