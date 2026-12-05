@@ -14,7 +14,7 @@ import java.io.FileNotFoundException;
 /** वेबसाइट से बनी फ़ाइलें (लग्न पत्रिका, सामग्री सूची की इमेज/PDF) WhatsApp आदि को पढ़ने देता है।
     फ़ाइलें ऐप के cache/files फ़ोल्डर में ही रहती हैं — केवल नाम से, फ़ोल्डर के बाहर कुछ नहीं। */
 public class ShareProvider extends ContentProvider {
-    static final String AUTH = "com.astrovikass.app.files";
+    static final String AUTH = BuildConfig.APPLICATION_ID + ".files";
 
     static File dir(android.content.Context c) { File d = new File(c.getCacheDir(), "files"); d.mkdirs(); return d; }
 

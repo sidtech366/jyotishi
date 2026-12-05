@@ -13,8 +13,8 @@ import java.io.FileNotFoundException;
 
 /** Share karte samay ye ek hi file (AstroVikass.apk) dusre app (WhatsApp wagairah) ko padhne deta hai. */
 public class ApkProvider extends ContentProvider {
-    static final String AUTH = "com.astrovikass.app.apk";
-    static final String NAME = "AstroVikass.apk";
+    static final String AUTH = BuildConfig.APPLICATION_ID + ".apk";
+    static final String NAME = BuildConfig.APK_NAME;
 
     static File file(android.content.Context c) { return new File(new File(c.getCacheDir(), "share"), NAME); }
 

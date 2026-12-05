@@ -27,7 +27,7 @@ import java.util.Arrays;
 /** ऐप के अंदर से अपडेट: GitHub पर नया वर्ज़न ➜ पॉपअप ➜ ऐप में डाउनलोड ➜ इंस्टॉल स्क्रीन (पुराने के ऊपर, डेटा सुरक्षित) */
 public class Updater {
     static final String API = "https://api.github.com/repos/sidtech366/jyotishi/releases/latest";
-    static final String APK = "https://github.com/sidtech366/jyotishi/releases/latest/download/AstroVikass.apk";
+    static final String APK = "https://github.com/sidtech366/jyotishi/releases/latest/download/" + BuildConfig.APK_NAME;
     static final String FILE = "AstroVikass-update.apk";
 
     final Activity a;

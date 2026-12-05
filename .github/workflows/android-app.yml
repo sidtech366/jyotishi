@@ -1,7 +1,8 @@
 name: Build Astro Vikass APK
 
 # Builds the Android app and publishes it at a fixed link:
-#   https://github.com/sidtech366/jyotishi/releases/latest/download/AstroVikass.apk
+#   https://github.com/sidtech366/jyotishi/releases/latest/download/AstroVikass.apk       (user app)
+#   https://github.com/sidtech366/jyotishi/releases/latest/download/AstroVikassAdmin.apk  (admin app)
 on:
   push:
     branches: [main]
@@ -57,13 +58,17 @@ jobs:
           BODY=$(printf 'APK build failed.\n\nError lines:\n```\n%s\n```\n\nLast lines:\n```\n%s\n```' "$ERR" "$TAIL")
           gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -f body="$BODY"
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk AstroVikass.apk
+      - name: Rename APKs
+        run: |
+          cp android/app/build/outputs/apk/user/release/app-user-release.apk AstroVikass.apk
+          cp android/app/build/outputs/apk/admin/release/app-admin-release.apk AstroVikassAdmin.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: AstroVikass
-          path: AstroVikass.apk
+          path: |
+            AstroVikass.apk
+            AstroVikassAdmin.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -74,5 +79,7 @@ jobs:
             Astro Vikass — लाल किताब, वैदिक ज्योतिष, वास्तु, कुंडली, राशिफल।
             नीचे **AstroVikass.apk** डाउनलोड करके फ़ोन में इंस्टॉल करें।
             ${{ env.KEYSTORE_B64 == '' && '⚠️ Signing key secret not set — test build only (shows URL bar, update needs reinstall).' || '' }}
-          files: AstroVikass.apk
+          files: |
+            AstroVikass.apk
+            AstroVikassAdmin.apk
           make_latest: true

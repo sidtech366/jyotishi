@@ -62,8 +62,11 @@ public class MainActivity extends Activity {
     static final int REQ_FILE = 11, REQ_CAM = 12, REQ_LOC = 13, REQ_NOTIF = 14;
 
     Updater upd;
+    AppLock lock;
 
-    @Override protected void onResume() { super.onResume(); if (upd != null) upd.onResume(); }
+    @Override protected void onResume() { super.onResume(); if (upd != null) upd.onResume(); if (lock != null) lock.onResume(); }
+
+    @Override protected void onStop() { if (lock != null) lock.onStop(); super.onStop(); }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -83,9 +86,13 @@ public class MainActivity extends Activity {
         splash.setPadding(80, 80, 80, 80);
         root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        lock = new AppLock(this, root);
+        final FrameLayout rootF = root;
+        if (lock.enabled()) { lock.show(); rootF.post(new Runnable() { @Override public void run() { lock.prompt(); } }); }
+        else if (!BuildConfig.IS_ADMIN && !lock.asked() && AppLock.secure(this)) rootF.postDelayed(new Runnable() { @Override public void run() { askLock(); } }, 2500);
 
         setup();
-        DailyReceiver.schedule(this);
+        if (!BuildConfig.IS_ADMIN) DailyReceiver.schedule(this);
         watchNetwork();
         upd = new Updater(this);
         web.postDelayed(new Runnable() { @Override public void run() { upd.check(false); } }, 5000);   // नया वर्ज़न ➜ पॉपअप
@@ -111,7 +118,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setTextZoom(100);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString() + " AstroVikassApp/1");
+        s.setUserAgentString(s.getUserAgentString() + " AstroVikassApp/1" + (BuildConfig.IS_ADMIN ? " AstroVikassAdmin/1" : ""));
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
         cm.setAcceptThirdPartyCookies(web, true);   // site Apps Script ko iframe me kholti hai
@@ -252,7 +259,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void shareFile(final String name, final String mime, final String b64, final String phone, final String text) {
             new Thread(new Runnable() { @Override public void run() { doShareFile(name, mime, b64, phone, text); } }).start();
         }
-        @JavascriptInterface public int ver() { return 3; }
+        @JavascriptInterface public int ver() { return 4; }
+        @JavascriptInterface public boolean isAdmin() { return BuildConfig.IS_ADMIN; }
+        @JavascriptInterface public boolean lockAvail() { return AppLock.secure(MainActivity.this); }
+        @JavascriptInterface public boolean lockOn() { return lock != null && lock.enabled(); }
+        @JavascriptInterface public void setLock(final boolean on) { runOnUiThread(new Runnable() { @Override public void run() { if (lock != null) { lock.set(on); toast(on ? "फिंगरप्रिंट लॉक चालू" : "फिंगरप्रिंट लॉक बंद"); } } }); }
         /** वेबसाइट से "अपडेट देखें" बटन — window.AVApp.checkUpdate() */
         @JavascriptInterface public void checkUpdate() { runOnUiThread(new Runnable() { @Override public void run() { if (upd != null) upd.check(true); } }); }
         @JavascriptInterface public String appVer() { return upd != null ? upd.myName() : ""; }
@@ -351,9 +362,21 @@ public class MainActivity extends Activity {
         } catch (Exception e) { toast("यह लिंक खुल नहीं सका"); }
     }
 
+    /** यूज़र ऐप: पहली बार एक बार पूछें */
+    void askLock() {
+        if (isFinishing() || lock.asked()) return;
+        new android.app.AlertDialog.Builder(this).setTitle("🔒 फिंगरप्रिंट लॉक")
+                .setMessage("ऐप खोलते समय फिंगरप्रिंट (या फ़ोन पिन) लगाना चाहेंगे? बाद में बदल सकते हैं।")
+                .setCancelable(false)
+                .setPositiveButton("हाँ, चालू करें", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { lock.set(true); toast("फिंगरप्रिंट लॉक चालू"); } })
+                .setNegativeButton("अभी नहीं", new android.content.DialogInterface.OnClickListener() { @Override public void onClick(android.content.DialogInterface d, int w) { lock.set(false); } })
+                .show();
+    }
+
     void toast(String t) { Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
+        if (lock != null && lock.onResult(req, res)) return;
         if (req == REQ_FILE && filePicker != null) {
             Uri[] r = null;
             if (res == RESULT_OK && data != null) {
@@ -386,6 +409,7 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (lock != null && lock.showing) { moveTaskToBack(true); return; }
         if (web.canGoBack()) web.goBack();
         else if (web.getUrl() != null && !web.getUrl().startsWith(HOME)) web.loadUrl(HOME);   // नोटिफ़िकेशन से खुला राशिफल ➜ पीछे = होम
         else super.onBackPressed();

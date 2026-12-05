@@ -32,6 +32,7 @@ public class DailyReceiver extends BroadcastReceiver {
 
     /** Aaj/kal ke 6 baje se roz-roz ka alarm lagata hai (dobara lagane par purana badal jata hai). */
     static void schedule(Context c) {
+        if (BuildConfig.IS_ADMIN) return;   // एडमिन ऐप में रोज़ का राशिफल नोटिफ़िकेशन नहीं
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         Calendar t = Calendar.getInstance();

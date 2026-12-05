@@ -11,11 +11,33 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.astrovikass.app'
         minSdk 23
         targetSdk 34
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
         versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    buildFeatures { buildConfig true }
+
+    // दो ऐप एक ही कोड से: user = Astro Vikass (ग्राहक/ज्योतिषी), admin = Astro Vikass Admin (सिर्फ़ एडमिन लॉगिन)
+    flavorDimensions 'who'
+    productFlavors {
+        user {
+            dimension 'who'
+            applicationId 'com.astrovikass.app'
+            resValue 'string', 'app_name', 'Astro Vikass'
+            buildConfigField 'boolean', 'IS_ADMIN', 'false'
+            buildConfigField 'String', 'APK_NAME', '"AstroVikass.apk"'
+            manifestPlaceholders = [ appLabel: 'Astro Vikass' ]
+        }
+        admin {
+            dimension 'who'
+            applicationId 'com.astrovikass.admin'
+            resValue 'string', 'app_name', 'Astro Vikass Admin'
+            buildConfigField 'boolean', 'IS_ADMIN', 'true'
+            buildConfigField 'String', 'APK_NAME', '"AstroVikassAdmin.apk"'
+            manifestPlaceholders = [ appLabel: 'Astro Vikass Admin' ]
+        }
     }
 
     signingConfigs {
