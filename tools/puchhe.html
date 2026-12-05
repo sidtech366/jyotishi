@@ -580,12 +580,14 @@ async function ask0(qq, quick) {
     if (!/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) store.set('ai_off_until', Date.now() + 10 * 60000);   // AI बंद/त्रुटि ➜ 10 मिनट गणना वाले उत्तर
     if (a) { if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) a = { h: a.h, src: (a.src || '') + '<div class="src"><small>🙏 आज के AI प्रश्न पूरे — यह उत्तर सीधे गणना से है</small></div>' }; return done(w, a); }
     w.classList.add('sys');
-    if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) { w.innerHTML = '🙏 ' + esc(em.replace(/^🙏\s*/, '')) + '\n\n<small>व्रत, पंचांग, आपकी कुंडली और ज्ञान भंडार वाले प्रश्नों के उत्तर बिना सीमा मिलते रहेंगे।</small>'; down(); busy = false; $('go').disabled = false; return; }
-    w.innerHTML = esc(NOINFO) + '\n\n<small>प्रश्न ऐसे पूछें: “करवा चौथ की पूजा विधि”, “अगली एकादशी का पारण कब है”, “आज राहुकाल”, “मेरी कुंडली के दोष”, “पूजा घर किस दिशा में”</small>';
+    if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) { w.innerHTML = '🙏 ' + esc(em.replace(/^🙏\s*/, '')) + '\n\n<small>व्रत, पंचांग, आपकी कुंडली और ज्ञान भंडार वाले प्रश्नों के उत्तर बिना सीमा मिलते रहेंगे।</small><div style="margin-top:8px"><button type="button" class="btn sm" data-retry="' + esc(q).replace(/"/g, '&quot;') + '">🔄 फिर से प्रयास करें</button></div>'; down(); busy = false; $('go').disabled = false; return; }
+    w.innerHTML = esc(NOINFO) + '\n\n<small>प्रश्न ऐसे पूछें: “करवा चौथ की पूजा विधि”, “अगली एकादशी का पारण कब है”, “आज राहुकाल”, “मेरी कुंडली के दोष”, “पूजा घर किस दिशा में”</small><div style="margin-top:8px"><button type="button" class="btn sm" data-retry="' + esc(q).replace(/"/g, '&quot;') + '">🔄 फिर से प्रयास करें</button></div>';
   }
   down(); busy = false; $('go').disabled = false;
 }
 $('go').onclick = () => ask();
+chat.addEventListener('click', e => { const r = e.target.closest('[data-retry]'); if (!r || busy) return; e.preventDefault(); const q = r.dataset.retry, bub = r.closest('.msg'), prev = bub && bub.previousElementSibling;
+  store.set('ai_off_until', 0); if (prev && prev.classList.contains('u')) prev.remove(); if (bub) bub.remove(); ask(q.replace(/&quot;/g, '"'), 0); });
 chat.addEventListener('click', e => { const a = e.target.closest('[data-ask]'); if (!a) return; e.preventDefault(); ask(a.dataset.ask, 1); });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
 $('q').addEventListener('input', () => { $('q').style.height = 'auto'; $('q').style.height = Math.min(120, $('q').scrollHeight) + 'px'; });
