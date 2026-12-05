@@ -468,6 +468,11 @@ html:not(.av-sup) .sup-only{display:none!important}
 .sp-dn{margin-top:12px;padding:10px 14px;border-radius:12px;background:#dc262612;border:1px dashed #dc262666}.sp-dn p{margin:3px 0 0;font-size:14.5px}
 html.embed .sp-sum{background:linear-gradient(135deg,#f3e8ff,#fff4dc)}html.embed .sp-sh b{color:#8a5a00}html.embed .sp-i{background:#fff}html.embed .sp-i.g{background:#f0fdf4}html.embed .sp-i.r{background:#fef2f2}html.embed .sp-i.r.m{background:#fffbeb}
 html.embed .sp-q{background:#f0f9ff}html.embed .sp-u{background:#faf5ff}html.embed .sp-u.lk{background:#fef2f2}html.embed .sp-u.rt{background:#f0f9ff}html.embed .sp-dn{background:#fef2f2}
+.nv-wrap{padding:6px 2px}.nv-ch{text-align:center;margin:6px auto 10px;max-width:340px}.nv-ch small{display:block;opacity:.8;font-size:12.5px;margin-top:4px}
+.nv-note{background:rgba(255,196,0,.1);border:1px solid rgba(255,196,0,.35);border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.6;margin:8px 0}
+.nv-t{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.nv-t th{text-align:left;padding:7px 6px;font-size:12.5px;border-bottom:1.5px solid rgba(150,150,150,.4)}.nv-t td{padding:7px 6px;border-bottom:1px solid rgba(150,150,150,.22);vertical-align:top}.nv-t small{opacity:.75;font-size:11.5px}
+.nv-h{margin:14px 0 6px;font-size:16px}.nv-l{padding-left:18px}.nv-l li{margin:0 0 9px;line-height:1.7;font-size:14.5px}
+.lg-t{width:100%;border-collapse:collapse;font-size:14px}.lg-t td{padding:8px 6px;border-bottom:1px solid rgba(150,150,150,.25);vertical-align:top}.lg-t td:first-child{width:38%;font-weight:700;opacity:.9}
 </style>
 </head>
 <body>
@@ -629,14 +634,17 @@ html.embed .sp-q{background:#f0f9ff}html.embed .sp-u{background:#faf5ff}html.emb
   const shighraEq = (pl, sh, P) => { const k = n360(sh - pl), r = (P[1] + (P[0] - P[1]) * Math.abs(sin(k))) / 360; return Math.atan2(r * sin(k), 1 + r * cos(k)) * D; };
   function ssStar(nm, d, ms) { const m = smean(SREV[nm], d), P = SMP[nm], S = SSP[nm], apo = SAPO[nm]; let x = m + shighraEq(m, ms, S) / 2; x = x - mandaEq(x, apo, P) / 2; const mm = m - mandaEq(x, apo, P); return n360(mm + shighraEq(mm, ms, S)); }
   function ssSunMoon(jd) { const d = jd - KALI, ms = smean(SREV.Sun, d), mm = smean(SREV.Moon, d), ma = n360(90 + smean(SREV.MoonApo, d)); return { sun: n360(ms - mandaEq(ms, SAPO.Sun, SMP.Sun)), moon: n360(mm - mandaEq(mm, ma, SMP.Moon)), d, ms }; }
-  let MODE = 'rk'; try { MODE = JSON.parse(localStorage.getItem('av_mode') || '"rk"') === 'drik' ? 'drik' : 'rk'; } catch (e) { }
+  /* तीन पंचांग: 'rk' = ऋषिकेश (डिफ़ॉल्ट; दृक् गणना + काशी परंपरा), 'mv' = श्री महावीर (काशी; सूर्य-सिद्धान्त गणना — तिथि/नक्षत्र/योग व सूर्योदय छपे महावीर पंचांग से मिलते हैं), 'drik' = दृक् (आधुनिक, अमांत) */
+  const MODES = { rk: 'ऋषिकेश पंचांग', mv: 'श्री महावीर पंचांग', drik: 'दृक् पंचांग' }, okM = m => MODES[m] ? m : 'rk';
+  let MODE = 'rk'; try { MODE = okM(JSON.parse(localStorage.getItem('av_mode') || '"rk"')); } catch (e) { }
+  try { const um = (location.search.match(/[?&]avm=(rk|mv|drik)\b/) || location.hash.match(/[#&]avm=(rk|mv|drik)\b/) || [])[1]; if (um) { MODE = um; localStorage.setItem('av_mode', JSON.stringify(um)); } } catch (e) { }
   const sunMoonDrik = sunMoon, planetsDrik = planets;
   /* ग्रह-स्थिति दोनों पद्धतियों में दृक् (आधुनिक) + लाहिड़ी अयनांश से — छपा हुआ हृषीकेश (काशी विश्वनाथ) पंचांग भी दृक् गणना ही देता है।
      पुराना शुद्ध सूर्य सिद्धान्त चंद्र 3-4° तक खिसकता था (राशि/नक्षत्र/तिथि 5-7 घंटे गलत) — केवल ssSunMoon() संदर्भ हेतु रखा है।
      ‘ऋषिकेश’ चुनने पर काशी की परंपरा लागू: पूर्णिमांत मास, मुहूर्त में विवाह के दश दोष/पञ्चेष्ट आदि नियम। */
-  sunMoon = function (jd) { return sunMoonDrik(jd); };
-  planets = function (jd) { return planetsDrik(jd); };
-  const mode = () => MODE, setMode = m => { MODE = m === 'drik' ? 'drik' : 'rk'; try { localStorage.setItem('av_mode', JSON.stringify(MODE)); } catch (e) { } };
+  sunMoon = function (jd) { const r = sunMoonDrik(jd); if (MODE !== 'mv') return r; const s = ssSunMoon(jd); return Object.assign({}, r, { sun: s.sun, moon: s.moon }); };
+  planets = function (jd) { const p = planetsDrik(jd); if (MODE !== 'mv') return p; const s = ssSunMoon(jd); return Object.assign({}, p, { Sun: s.sun, Moon: s.moon }); };
+  const mode = () => MODE, kashi = () => MODE !== 'drik', modeName = m => MODES[m || MODE], setMode = m => { MODE = okM(m); try { localStorage.setItem('av_mode', JSON.stringify(MODE)); } catch (e) { } };
   function retro(p, jd) { if (p === 'Rahu' || p === 'Ketu') return true; if (p === 'Sun' || p === 'Moon') return false; const a = planets(jd - 0.5)[p], b = planets(jd + 0.5)[p]; return ((b - a + 540) % 360) - 180 < 0; }
   function ascendant(jd, lat, lonE) {
     const T = (jd - 2451545) / 36525, gmst = n360(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T), lst = n360(gmst + lonE), eps = 23.439291 - 0.0130042 * T;
@@ -661,8 +669,9 @@ html.embed .sp-q{background:#f0f9ff}html.embed .sp-u{background:#faf5ff}html.emb
         const om = 125.04 - 1934.136 * T, lam = L0 + C - 0.00569 - 0.00478 * sin(om), eps = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * cos(om);
         const dec = Math.asin(sin(eps) * sin(lam)) * D, yv = Math.tan(eps / 2 * R) ** 2;
         const eqt = 4 * D * (yv * sin(2 * L0) - 2 * e * sin(M) + 4 * e * yv * sin(M) * cos(2 * L0) - 0.5 * yv * yv * sin(4 * L0) - 1.25 * e * e * sin(2 * M));
-        const cosH = (cos(90.833) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec)); if (cosH > 1 || cosH < -1) return null;
-        const H = Math.acos(cosH) * D, noon = 720 - 4 * lon - eqt + tz * 60;
+        const mv = MODE === 'mv';   // महावीर: पारंपरिक — मध्यम मध्याह्न (समय-समीकरण नहीं) व सूर्य-केंद्र क्षितिज पर (अपवर्तन नहीं)
+        const cosH = (cos(mv ? 90 : 90.833) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec)); if (cosH > 1 || cosH < -1) return null;
+        const H = Math.acos(cosH) * D, noon = 720 - 4 * lon - (mv ? 0 : eqt) + tz * 60;
         h = (rise ? noon - 4 * H : noon + 4 * H) / 60;
       }
       return h;
@@ -709,6 +718,15 @@ html.embed .sp-q{background:#f0f9ff}html.embed .sp-u{background:#faf5ff}html.emb
     const s1 = Math.floor(sunMoon(nmPrev).sun / 30), s2 = Math.floor(sunMoon(nmNext).sun / 30);
     return { maas: (s1 + 1) % 12, adhik: s1 === s2, start: nmPrev, end: nmNext };
   }
+  /* एक ही नियम हर टूल में: ऋषिकेश (काशी) पद्धति = पूर्णिमांत मास (कृष्ण पक्ष अगले मास का), दृक् = अमांत */
+  function maasOf(am, tithi, adhik) {
+    const pm = tithi > 15 ? (am + 1) % 12 : am, rk = MODE !== 'drik', adh = adhik ? 'अधिक ' : '';
+    const pmName = (pm === am ? adh : '') + N.MAAS[pm], amName = adh + N.MAAS[am];
+    return { i: rk ? pm : am, name: rk ? pmName : amName, am, pm, pmName, amName, rk, sys: rk ? 'पूर्णिमांत' : 'अमांत', paksha: tithi > 15 ? 'कृष्ण' : 'शुक्ल' };
+  }
+  const RITU6 = ['वसंत', 'ग्रीष्म', 'ग्रीष्म', 'वर्षा', 'वर्षा', 'शरद', 'शरद', 'हेमंत', 'हेमंत', 'शिशिर', 'शिशिर', 'वसंत'];
+  const rituOf = sunLon => RITU6[Math.floor(n360(sunLon) / 30)];   // सौर ऋतु (सूर्य राशि से) — पंचांग व संकल्प दोनों में यही
+  const vsOf = (y, m, am) => (m <= 4 && am >= 9) ? y + 56 : y + 57;   // विक्रम संवत (चैत्र शुक्ल से नया)
   function findNewMoon(a, b) { // a..b में अमावस्या (tithi कोण 360→0)
     let prev = tithiAng(a), t = a;
     for (let x = a + 0.25; x <= b + 0.26; x += 0.25) { const c = tithiAng(x); if (c < prev - 180) { let lo = t, hi = x; for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (tithiAng(mid) > 180) lo = mid; else hi = mid; } return hi; } prev = c; t = x; }
@@ -727,11 +745,11 @@ html.embed .sp-q{background:#f0f9ff}html.embed .sp-u{background:#faf5ff}html.emb
     const b = document.createElement('div'); b.id = 'avModeBar';
     b.style.cssText = 'display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px auto 0;max-width:760px;padding:0 14px;font:600 13px "Noto Sans Devanagari",sans-serif';
     const btn = (m, t) => `<button type="button" data-m="${m}" style="border:1.5px solid ${MODE === m ? '#6b1418' : '#e6cf9f'};background:${MODE === m ? '#6b1418' : '#fff'};color:${MODE === m ? '#fff' : '#6b1418'};border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer">${t}</button>`;
-    b.innerHTML = '<span style="color:#86664f">गणना:</span>' + btn('rk', '📖 ऋषिकेश पंचांग (काशी)') + btn('drik', '🔭 दृक् (आधुनिक)');
-    b.onclick = e => { const x = e.target.closest('button'); if (!x || x.dataset.m === MODE) return; setMode(x.dataset.m); location.reload(); };
+    b.innerHTML = '<span style="color:#86664f">पंचांग:</span>' + btn('rk', '📖 ऋषिकेश') + btn('mv', '🚩 महावीर') + btn('drik', '🔭 दृक्');
+    b.onclick = e => { const x = e.target.closest('button'); if (!x || x.dataset.m === MODE) return; setMode(x.dataset.m); const u = location.href.replace(/([?&#])avm=(rk|mv|drik)&?/, '$1').replace(/[?&#]$/, ''); if (u !== location.href) location.replace(u); else location.reload(); };
     const h = document.querySelector('.av-head, header'); if (h && h.parentNode) h.parentNode.insertBefore(b, h.nextSibling); else document.body.insertBefore(b, document.body.firstChild);
   });
-  window.AVAstro = { mode, setMode, sunMoonDrik, planetsDrik, ssSunMoon, n360, jdOf, jdFromDate, dateFromJd, planets, sunMoon, retro, ascendant, altitude, sunTimes, tithiAng, tithiNo, nakNo, yogaNo, karanaNo, nextChange, fmtH, fmtJd, fmtDate, localOf, N, tithiName, lunarMonth, findNewMoon, dayInfo, ayanamsa, PL };
+  window.AVAstro = { MODES, kashi, modeName, maasOf, rituOf, vsOf, mode, setMode, sunMoonDrik, planetsDrik, ssSunMoon, n360, jdOf, jdFromDate, dateFromJd, planets, sunMoon, retro, ascendant, altitude, sunTimes, tithiAng, tithiNo, nakNo, yogaNo, karanaNo, nextChange, fmtH, fmtJd, fmtDate, localOf, N, tithiName, lunarMonth, findNewMoon, dayInfo, ayanamsa, PL };
 })();
 
 /* ===== एस्ट्रो विकास ज्योतिष — लाल किताब इंजन =====
@@ -2022,6 +2040,8 @@ function avModeReport(h, heroH, k, u) {
   let a = pick('info') + pick('sP') + pick('sQ');
   a += pick('s1', 'a1', 'GRAHA BAL');
   a += pick('s2', 'a2', 'YOGA, DOSHA & RIN');
+  a += pick('sN', 'aN', 'NAVAMSHA D9');
+  a += pick('sL', 'aL', 'LIFE GUIDE');
   a += pick('s3', 'a3', 'SWABHAV');
   a += pick('s4', 'a4', 'CAREER & DHAN');
   a += pick('s5', 'a5', 'VIVAH & SANTAN');
@@ -2120,6 +2140,8 @@ function buildReport(k, u) {
   <div class="two"><div class="good"><b>सकारात्मक गुण</b><ul>${L.plus.map(x => `<li>🔱 ${x}</li>`).join('')}<li>🔱 ${K.P[q.Moon.sign === ms ? nak[1] : nak[1]].key} में स्वाभाविक रुचि</li></ul></div><div class="bad"><b>चुनौतियां</b><ul>${L.minus.map(x => `<li>🔱 ${x}</li>`).join('')}${weak.slice(0, 2).map(p => `<li>🔱 ${K.P[p].hi} कमजोर — ${AVOID[p]} से बचें</li>`).join('')}</ul></div></div>
   <h4>🧍 शारीरिक बनावट</h4><p>${L.body} ${inHouse(k, 1).length ? 'लग्न में ' + inHouse(k, 1).map(p => K.P[p].hi).join(', ') + ' होने से व्यक्तित्व पर इनका गहरा प्रभाव।' : ''}</p>`;
   s3 += ANB.swabhav(k);
+  try { h += sec('N', 'NAVAMSHA D9', 'नवमांश कुंडली (D9) — ग्रहों का असली बल व विवाह', 'वर्गोत्तम ग्रह, D1+D9 कुल बल, सप्तम भाव, जीवनसाथी का स्वरूप-दिशा-नामाक्षर, चालू दशा का नवमांश बल', '🌀', NAVA.build(k, u), 275); } catch (e) { console.error(e); }
+  try { h += sec('L', 'LIFE GUIDE', 'जीवन-मार्गदर्शन — शुभ तत्व, आयु के मोड़, मुंथा, आहार', 'शुभ रत्न-रंग-दिन-दिशा-धातु-वर्ष, ग्रह परिपक्वता की उम्र, मुंथा वर्षफल और आहार-आयुर्वेद', '🧭', LIFEG.build(k, u), 150); } catch (e) { console.error(e); }
   h += sec(3, 'PERSONAL DNA', 'व्यक्तिगत DNA एवं स्वरूप', 'व्यक्तित्व, शारीरिक बनावट, आंतरिक ऊर्जा', '🧬', s3, 260);
 
   /* SECTION 4 */
@@ -2228,8 +2250,8 @@ const BHAV_EVT = [null,
   ['व्यय, विदेश, शयन-सुख, मोक्ष, अस्पताल, दान', 'विदेश यात्रा या विदेश में बसना, बड़े खर्च/निवेश, आध्यात्मिक साधना और दूर स्थान से लाभ']];
 /* 📕 एस्ट्रो विकास ज्योतिष मोड (कार्ड: kundli/?av=1) — लाल किताब + एस्ट्रो विकास अनुभव सूत्र पर केंद्रित रिपोर्ट */
 const AVMODE = /[?&]av=1\b/.test(location.search);
-const TOC_AV = [['info', '🪔', 'कुंडली व विवरण'], ['sP', '🎯', 'सार (एक नज़र में)'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['a1', '🪐', 'ग्रह बल-फल'], ['a2', '⚡', 'योग-दोष-ऋण'], ['a3', '🧬', 'स्वभाव'], ['a4', '💼', 'करियर-धन'], ['a5', '💞', 'विवाह-संतान'], ['a6', '🌿', 'स्वास्थ्य'], ['s7', '🏠', 'भाव-फल व उपाय'], ['a8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['a10', '🎓', 'उपाय-मार्गदर्शन']];
-let TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sP', '🎯', 'सार (एक नज़र में)'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग एवं दोष'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
+const TOC_AV = [['info', '🪔', 'कुंडली व विवरण'], ['sP', '🎯', 'सार (एक नज़र में)'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['a1', '🪐', 'ग्रह बल-फल'], ['a2', '⚡', 'योग-दोष-ऋण'], ['aN', '🌀', 'नवमांश (D9)'], ['aL', '🧭', 'मार्गदर्शन तालिका'], ['a3', '🧬', 'स्वभाव'], ['a4', '💼', 'करियर-धन'], ['a5', '💞', 'विवाह-संतान'], ['a6', '🌿', 'स्वास्थ्य'], ['s7', '🏠', 'भाव-फल व उपाय'], ['a8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['a10', '🎓', 'उपाय-मार्गदर्शन']];
+let TOC = [['info', '🪔', 'कुंडली चार्ट'], ['sP', '🎯', 'सार (एक नज़र में)'], ['sQ', '❓', 'सिद्धांत से पूछें'], ['graha', '🪐', 'ग्रह स्पष्ट'], ['s1', '🔭', 'ग्रह शक्ति'], ['s2', '⚡', 'योग एवं दोष'], ['sN', '🌀', 'नवमांश (D9)'], ['sL', '🧭', 'मार्गदर्शन तालिका'], ['ratna', '💎', 'रत्न-इष्ट'], ['s3', '🧬', 'व्यक्तित्व'], ['s4', '💼', 'करियर-धन'], ['s5', '💞', 'विवाह-संतान'], ['s6', '🌿', 'स्वास्थ्य'], ['s7', '📕', 'भाव-फल व उपाय'], ['s8', '⏳', 'दशा व वर्षफल'], ['sG', '🔴', 'गहन फलादेश'], ['s9', '🔢', 'अंक ज्योतिष'], ['s10', '🎓', 'मार्गदर्शन']];
 function kTab(key, scroll) {
   const r = document.getElementById('report'); if (!r) return;
   r.classList.add('tabbed');
@@ -3383,6 +3405,7 @@ const SAAR = (() => {
       `अभी <b>${hi(cm.lord)} महादशा – ${hi(ca.lord)} अंतर्दशा</b>${nowV ? ': ' + esc(nowV) : ''}।`,
       `करियर: <b>${car.slice(0, 3).map(c => c.replace(/^\S+\s/, '')).join(', ')}</b>।`,
       sv('marriage') ? `विवाह: ${esc(sv('marriage'))}।` : '',
+      (() => { try { return 'नवमांश: ' + NAVA.brief(k, u).line + '।'; } catch (e) { return ''; } })(),
       pickR.length ? `मुख्य उपाय: <b>${pickR.map(r => r.t).join(' + ')}</b>${lkU ? ` और लाल किताब का ${hi(lkU.p)} उपाय` : ''}।` : ''
     ].filter(Boolean);
     let h = `<div class="sp-sum"><div class="sp-sh"><b>⚡ 30 सेकंड में पूरी कुंडली</b><span class="sp-sc" style="--v:${score}">कुंडली बल ${score}%</span></div><p>${sumL.join(' ')}</p></div>`;
@@ -3397,6 +3420,7 @@ const SAAR = (() => {
     h += `<h4>🎯 जीवन — संक्षेप में</h4><div class="sp-g">
       ${row('🧬', 'स्वभाव', esc(`${LG.plus.slice(0, 3).join(', ')}; ध्यान रखें — ${LG.minus.slice(0, 2).join(', ')}`))}
       ${row('📈', 'अभी का समय', esc(`${hi(cm.lord)}–${hi(ca.lord)} दशा (${ca.end.toLocaleDateString('hi-IN')} तक)${nowV ? ' — ' + nowV : ''}`))}
+      ${row('🌀', 'नवमांश (D9)', (() => { try { return esc(NAVA.brief(k, u).line); } catch (e) { return ''; } })())}
       ${row('💼', 'करियर क्षेत्र', car.map(esc).join(' • '))}
       ${row('📚', 'किसकी तैयारी करें', esc(prepP.map(p => PREP[p]).join(' • ')) + (gv ? `<br><small>सरकारी नौकरी: ${esc(gv)}</small>` : ''))}
       ${row('🏪', 'नौकरी या व्यवसाय', esc(jb))}
@@ -3425,6 +3449,132 @@ const SAAR = (() => {
     return h;
   }
   return { build: (...a) => { try { return build(...a); } catch (e) { console.error('SAAR', e); return ''; } } };
+})();
+
+/* ============================================================
+   🌀 नवमांश (D9) — जन्म कुंडली का "आत्मा/सार" वर्ग
+   नवमांश = राशि का 9वां भाग (3°20′). यह बताता है कि ग्रह का वादा (D1) कितना निभेगा:
+   विवाह, जीवनसाथी, धर्म-भाग्य, ग्रह का असली बल। वर्गोत्तम = D1 और D9 में एक ही राशि।
+   ============================================================ */
+const NAVA = (() => {
+  const FR = { Sun: ['Moon', 'Mars', 'Jupiter'], Moon: ['Sun', 'Mercury'], Mars: ['Sun', 'Moon', 'Jupiter'], Mercury: ['Sun', 'Venus'], Jupiter: ['Sun', 'Moon', 'Mars'], Venus: ['Mercury', 'Saturn'], Saturn: ['Mercury', 'Venus'], Rahu: ['Mercury', 'Venus', 'Saturn'], Ketu: ['Mars', 'Jupiter'] };
+  const EN = { Sun: ['Venus', 'Saturn'], Moon: [], Mars: ['Mercury'], Mercury: ['Moon'], Jupiter: ['Mercury', 'Venus'], Venus: ['Sun', 'Moon'], Saturn: ['Sun', 'Moon', 'Mars'], Rahu: ['Sun', 'Moon', 'Mars'], Ketu: ['Moon', 'Venus'] };
+  const DIR = ['पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर', 'पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर', 'पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर'];
+  const DN = { uchch: ['उच्च', 5], swa: ['स्वराशि', 5], mitra: ['मित्र राशि', 4], sam: ['सम', 3], shatru: ['शत्रु राशि', 2], neech: ['नीच', 1] };
+  const hi = p => K.P[p].hi, B = p => `<b style="color:${K.P[p].c}">${K.P[p].em} ${K.P[p].hi}</b>`;
+  const dig = (p, s) => { const L = Astro.SIGN_LORD[s]; if (Astro.EXALT[p] === s) return 'uchch'; if ((Astro.EXALT[p] + 6) % 12 === s) return 'neech'; if (Astro.OWN[p].includes(s) || L === p) return 'swa'; if (FR[p].includes(L)) return 'mitra'; if (EN[p].includes(L)) return 'shatru'; return 'sam'; };
+  const navSign = lon => Math.floor(lon * 9 / 30) % 12;
+
+  function calc(k) {
+    const lagLon = k.lagnaSign * 30 + k.lagnaDeg, lag = navSign(lagLon), pl = {};
+    Astro.PLANETS.forEach(p => { const q = k.planets[p], s = navSign(q.lon); pl[p] = { sign: s, house: ((s - lag + 12) % 12) + 1, deg: (q.lon * 9) % 30, retro: q.retro, d1: q.dignity, d9: dig(p, s), varg: s === q.sign }; });
+    return { lag, lagLon, pl };
+  }
+  const inH = (D, h) => Astro.PLANETS.filter(p => D.pl[p].house === h);
+  const lordH = (D, h) => Astro.SIGN_LORD[(D.lag + h - 1) % 12];
+  const sc = d => DN[d][1], nm = d => DN[d][0];
+  /* D1 + D9 मिलाकर बल: औसत 1–5 */
+  const pw = (p, D, k) => { const a = (sc(k.planets[p].dignity) + sc(D.pl[p].d9)) / 2 + (D.pl[p].varg ? 0.5 : 0); return Math.max(1, Math.min(5, Math.round(a))); };
+  const star = n => '⭐'.repeat(n) + '<span class="dim">' + '☆'.repeat(5 - n) + '</span>';
+
+  function chart(k, D) {
+    const k9 = { lagnaSign: D.lag, lagnaDeg: D.lagLon % 30 * 9 % 30, planets: {} };
+    Astro.PLANETS.forEach(p => k9.planets[p] = { house: D.pl[p].house, deg: D.pl[p].deg, retro: D.pl[p].retro });
+    return chartSVG(k9, 'nv');
+  }
+
+  function build(k, u) {
+    const D = calc(k), g = (u && u.g) || '', q = k.planets;
+    const vl = Astro.PLANETS.filter(p => D.pl[p].varg);
+    const lagL = lordH(D, 1), sL = lordH(D, 7), s7 = (D.lag + 6) % 12;
+    const kar = g === 'F' ? 'Jupiter' : 'Venus';          /* स्त्री-कुंडली में पति कारक गुरु, पुरुष में पत्नी कारक शुक्र */
+    const mah = k.dasha.list.find(d => d.start <= new Date() && d.end > new Date()) || k.dasha.list[0];
+    /* जीवनसाथी: नामाक्षर (D1 सप्तम-भाव का नक्षत्र-चरण + D9 सप्तम राशि) */
+    const l7 = (k.lagnaSign * 30 + k.lagnaDeg + 180) % 360, nk7 = Math.floor(l7 / (360 / 27)), pd7 = Math.floor((l7 % (360 / 27)) / (360 / 108));
+    const letters = [...new Set([NAMAK[nk7][pd7], ...rashiAk(s7)])].slice(0, 8);
+    const sd1 = (k.lagnaSign + 6) % 12;
+
+    /* --- तालिका --- */
+    const rows = Astro.PLANETS.map(p => { const d = D.pl[p], n = pw(p, D, k);
+      return `<tr><td>${B(p)}</td><td>${K.SIGN[q[p].sign]}<br><small>${nm(q[p].dignity)}</small></td><td>${K.SIGN[d.sign]}${d.varg ? ' <span style="color:#1d7d4b;font-weight:700">★वर्गोत्तम</span>' : ''}<br><small>${ord(d.house)} भाव • ${nm(d.d9)}</small></td><td>${star(n)}</td></tr>`; }).join('');
+    const tbl = `<div class="tlw"><table class="nv-t"><tr><th>ग्रह</th><th>D1 राशि</th><th>नवमांश (D9)</th><th>कुल बल</th></tr>${rows}</table></div>`;
+
+    /* --- विश्लेषण बिंदु --- */
+    const pts = [];
+    pts.push(`<b>नवमांश लग्न ${K.SIGN[D.lag]}</b> — स्वामी ${B(lagL)} नवमांश में ${K.SIGN[D.pl[lagL].sign]} (${nm(D.pl[lagL].d9)}) में, ${ord(D.pl[lagL].house)} भाव में। ${sc(D.pl[lagL].d9) >= 4 ? 'लग्नेश बलवान है — जीवन का दूसरा भाग (विवाह के बाद) अधिक स्थिर और भाग्यशाली रहता है।' : sc(D.pl[lagL].d9) <= 2 ? 'लग्नेश कमज़ोर है — भीतर की शक्ति जगाने में समय लगेगा; उपाय और संयम से बल बढ़ता है।' : 'लग्नेश सामान्य बल में है — प्रयास से फल मिलता है।'}`);
+    if (vl.length) pts.push(`<b>वर्गोत्तम ग्रह:</b> ${vl.map(B).join(', ')} — D1 और D9 दोनों में एक ही राशि, इसलिए इनके फल पक्के, अधिक बलवान और टिकाऊ होते हैं${vl.some(p => D.pl[p].d9 === 'neech') ? ' (नीच वर्गोत्तम में संघर्ष के बाद ही फल)' : ''}।`);
+    const up = Astro.PLANETS.filter(p => q[p].dignity === 'neech' && ['uchch', 'swa'].includes(D.pl[p].d9)), dn = Astro.PLANETS.filter(p => ['uchch', 'swa'].includes(q[p].dignity) && D.pl[p].d9 === 'neech');
+    if (up.length) pts.push(`<b>नीच से उबरने वाले:</b> ${up.map(B).join(', ')} — D1 में नीच पर नवमांश में ${up.map(p => nm(D.pl[p].d9)).join('/')} — नीचभंग जैसा बल; शुरू में रुकावट, बाद में बड़ी सफलता।`);
+    if (dn.length) pts.push(`<b>सावधान:</b> ${dn.map(B).join(', ')} — D1 में बलवान दिखता है पर नवमांश में नीच; वादा भारी दिखता है पर निभाने में अड़चन — इसके उपाय ज़रूर करें।`);
+    /* विवाह */
+    const in7 = inH(D, 7), ps7 = in7.map(p => B(p) + ' (' + nm(D.pl[p].d9) + ')').join(', ');
+    const kd = D.pl[kar], good = sc(kd.d9) >= 4, weak = sc(kd.d9) <= 2;
+    pts.push(`<b>विवाह व जीवनसाथी (D9 सप्तम भाव ${K.SIGN[s7]}):</b> सप्तमेश ${B(sL)} नवमांश में ${K.SIGN[D.pl[sL].sign]} (${nm(D.pl[sL].d9)}) में${in7.length ? '; सप्तम भाव में ' + ps7 : '; सप्तम भाव खाली'}। विवाह-कारक ${B(kar)} नवमांश में ${K.SIGN[kd.sign]} (${nm(kd.d9)})${kd.varg ? ', वर्गोत्तम' : ''} — ${good ? 'वैवाहिक सुख व साथी का सहयोग अच्छा रहने का संकेत।' : weak ? 'वैवाहिक जीवन में समझ-बूझ और धैर्य की अधिक ज़रूरत; कारक ग्रह के उपाय लाभकारी।' : 'वैवाहिक जीवन सामान्य, आपसी सम्मान से मधुर।'}${in7.some(p => ['Saturn', 'Rahu', 'Ketu', 'Mars', 'Sun'].includes(p)) ? ' सप्तम में पाप/क्रूर ग्रह होने से विवाह में देरी, मतभेद या गंभीर स्वभाव का साथी संभव — धैर्य व उपाय से संतुलन।' : ''}`);
+    pts.push(`<b>जीवनसाथी का स्वरूप (संकेत):</b> स्वभाव ${B(sL)} जैसा — ${{ Sun: 'तेजस्वी, स्वाभिमानी, नेतृत्व वाला', Moon: 'कोमल, भावुक, देखभाल करने वाला', Mars: 'साहसी, ऊर्जावान, कुछ जिद्दी', Mercury: 'चतुर, बातूनी, पढ़ा-लिखा', Jupiter: 'ज्ञानी, धार्मिक, संतुलित', Venus: 'सुंदर, कलाप्रेमी, सुखप्रिय', Saturn: 'गंभीर, ज़िम्मेदार, मेहनती', Rahu: 'अलग सोच वाला, आधुनिक', Ketu: 'शांत, आध्यात्मिक, अंतर्मुखी' }[sL]}। ससुराल/साथी की दिशा: <b>${DIR[sd1]}</b> (D1 सप्तम ${K.SIGN[sd1]})। नाम का संभावित पहला अक्षर: <b>${letters.join(', ')}</b> <small>(संभावना — पक्का नहीं)</small>`);
+    /* चालू दशा */
+    const ml = mah.lord, dm = D.pl[ml];
+    pts.push(`<b>चालू महादशा ${B(ml)} का नवमांश बल:</b> ${K.SIGN[dm.sign]} (${nm(dm.d9)})${dm.varg ? ', वर्गोत्तम' : ''} — ${sc(dm.d9) >= 4 || dm.varg ? 'दशा के वादे पूरे होंगे; यह समय बनाने वाला है।' : sc(dm.d9) <= 2 ? 'दशा का फल मेहनत और उपाय के बाद; जल्दबाज़ी न करें।' : 'दशा मिला-जुला पर स्थिर फल देगी।'}`);
+    /* सबसे बलवान/कमज़ोर */
+    const rk = Astro.PLANETS.slice(0, 7).map(p => [p, pw(p, D, k)]).sort((a, b) => b[1] - a[1] || sc(D.pl[b[0]].d9) - sc(D.pl[a[0]].d9));
+    pts.push(`<b>D1+D9 मिलाकर सबसे बलवान:</b> ${rk.filter(x => x[1] === rk[0][1]).slice(0, 3).map(x => B(x[0])).join(', ')} • <b>सबसे कमज़ोर:</b> ${rk.filter(x => x[1] === rk[rk.length - 1][1]).slice(0, 3).map(x => B(x[0])).join(', ')} — कमज़ोर ग्रह के उपाय पहले, बलवान ग्रह के क्षेत्र में पुरुषार्थ।`);
+
+    return `<div class="nv-wrap"><div class="nv-ch">${chart(k, D)}<small>नवमांश (D9) कुंडली — उत्तर भारतीय शैली</small></div>
+    <div class="nv-note">📖 <b>नवमांश क्यों देखें?</b> D1 (लग्न कुंडली) बताती है "क्या मिलेगा", और नवमांश बताता है "कितना टिकेगा/निभेगा"। विवाह, जीवनसाथी और ग्रहों का वास्तविक बल नवमांश से परखा जाता है; वर्गोत्तम ग्रह सबसे पक्के माने जाते हैं।</div>
+    ${tbl}<h4 class="nv-h">🔎 नवमांश से फलादेश</h4><ul class="nv-l">${pts.map(x => '<li>' + x + '</li>').join('')}</ul></div>`;
+  }
+  /* सार के लिए एक पंक्ति */
+  function brief(k, u) {
+    const D = calc(k), vl = Astro.PLANETS.filter(p => D.pl[p].varg), kar = (u && u.g === 'F') ? 'Jupiter' : 'Venus', kd = D.pl[kar];
+    return { lag: D.lag, varg: vl, kar, kd: kd.d9, line: `नवमांश लग्न ${K.SIGN[D.lag]}${vl.length ? '; वर्गोत्तम: ' + vl.map(hi).join(', ') : ''}; विवाह-कारक ${hi(kar)} नवमांश में ${nm(kd.d9)}` };
+  }
+  const power = (k) => { const D = calc(k), o = {}; Astro.PLANETS.forEach(p => o[p] = pw(p, D, k)); return o; };
+  return { calc, build, brief, power };
+})();
+
+/* ============================================================
+   🧭 जीवन-मार्गदर्शन तालिका — शुभ तत्व, आयु के मोड़ (ग्रह परिपक्वता), मुंथा वर्षफल, आहार-आयुर्वेद
+   ============================================================ */
+const LIFEG = (() => {
+  const hi = p => K.P[p].hi, B = p => `<b style="color:${K.P[p].c}">${K.P[p].em} ${K.P[p].hi}</b>`;
+  const MAT = { Jupiter: 16, Sun: 22, Moon: 24, Venus: 25, Mars: 28, Mercury: 32, Saturn: 36, Rahu: 42, Ketu: 48 };
+  const DIRP = { Sun: 'पूर्व', Moon: 'उत्तर-पश्चिम', Mars: 'दक्षिण', Mercury: 'उत्तर', Jupiter: 'उत्तर-पूर्व', Venus: 'दक्षिण-पूर्व', Saturn: 'पश्चिम', Rahu: 'दक्षिण-पश्चिम', Ketu: 'दक्षिण-पश्चिम' };
+  const MET = { Sun: 'सोना / तांबा', Moon: 'चाँदी', Mars: 'तांबा', Mercury: 'काँसा', Jupiter: 'सोना', Venus: 'चाँदी / प्लैटिनम', Saturn: 'लोहा', Rahu: 'मिश्र धातु / सीसा', Ketu: 'मिश्र धातु' };
+  const COL = { Sun: 'लाल, सुनहरा, केसरिया', Moon: 'सफ़ेद, क्रीम', Mars: 'लाल, मूँगिया', Mercury: 'हरा', Jupiter: 'पीला, सुनहरा', Venus: 'सफ़ेद, गुलाबी, चमकीले', Saturn: 'नीला, काला', Rahu: 'गहरा नीला, धूसर', Ketu: 'चितकबरा, भूरा' };
+  const DAY = { Sun: 'रविवार', Moon: 'सोमवार', Mars: 'मंगलवार', Mercury: 'बुधवार', Jupiter: 'गुरुवार', Venus: 'शुक्रवार', Saturn: 'शनिवार', Rahu: 'शनिवार', Ketu: 'मंगलवार/गुरुवार' };
+  const FOOD = { Sun: 'गेहूँ, गाय का घी, गुड़, अनार — आयुर्वेदिक: अश्वगंधा, आँवला', Moon: 'दूध, चावल, दही, मखाना — आयुर्वेदिक: शतावरी, ब्राह्मी', Mars: 'मसूर, गुड़, चुकंदर, तुलसी — आयुर्वेदिक: मंजिष्ठा, नीम (रक्त शुद्धि)', Mercury: 'हरी सब्ज़ियाँ, मूँग, तुलसी — आयुर्वेदिक: ब्राह्मी, शंखपुष्पी', Jupiter: 'पीले फल, चना, हल्दी वाला दूध, केसर — आयुर्वेदिक: हल्दी, मुलेठी', Venus: 'दूध-मिश्री, मक्खन, खीर — आयुर्वेदिक: शतावरी, गोखरू', Saturn: 'काले तिल, उड़द, सरसों का तेल (सीमित) — आयुर्वेदिक: हरीतकी, महायोगराज (वैद्य की सलाह से)', Rahu: 'तुलसी, पुदीना, हल्का सादा भोजन — आयुर्वेदिक: गिलोय, तुलसी', Ketu: 'सादा सात्विक भोजन, मूँग — आयुर्वेदिक: हरीतकी, गिलोय' };
+  const MUN = [null, 'शरीर-सुख, आत्मविश्वास, नई शुरुआत — शुभ', 'धन-संचय, परिवार, वाणी — शुभ', 'पराक्रम, भाई-बहन का साथ, छोटी यात्राएँ — मध्यम शुभ', 'घर-वाहन-माता का सुख, मन की शांति — शुभ', 'संतान, विद्या, प्रतिष्ठा — शुभ', 'शत्रु, कर्ज़, रोग की संभावना — सावधानी (प्रतियोगिता में जीत भी)', 'विवाह, साझेदारी — मिश्रित, रिश्तों में धैर्य', 'अचानक बदलाव, स्वास्थ्य-सावधानी, खर्च — अशुभ/सावधानी', 'भाग्योदय, धर्म, लंबी यात्रा — शुभ', 'कर्म-पद-सम्मान, काम में उन्नति — शुभ', 'इच्छापूर्ति, आय-लाभ, मित्र सहयोग — अत्यंत शुभ', 'व्यय, विदेश, एकांत — सावधानी'];
+  const lordOf = (k, h) => Astro.SIGN_LORD[(k.lagnaSign + h - 1) % 12];
+
+  function build(k, u) {
+    const pw = NAVA.power(k), q = k.planets, by = k.birth.getFullYear(), now = new Date();
+    let age = now.getFullYear() - by; const bd = new Date(now.getFullYear(), k.birth.getMonth(), k.birth.getDate()); if (now < bd) age--;
+    const ll = lordOf(k, 1), l5 = lordOf(k, 5), l9 = lordOf(k, 9);
+    const top = Astro.PLANETS.slice(0, 7).slice().sort((a, b) => pw[b] - pw[a])[0];
+    const good = [...new Set([ll, l9, l5, top])].slice(0, 4);
+    const weak = Astro.PLANETS.filter(p => (pw[p] <= 2) || q[p].dignity === 'neech' || q[p].combust).slice(0, 3);
+    /* 1. शुभ तत्व तालिका */
+    const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+    const lucky = `<table class="lg-t">${row('शुभ ग्रह (लग्नेश • 5वें • 9वें स्वामी • सबसे बलवान)', good.map(B).join(', '))}
+      ${row('शुभ रत्न', good.slice(0, 2).map(p => K.P[p].gem).join(' / ') + ' <small>(परीक्षण व सलाह के बाद)</small>')}
+      ${row('शुभ रंग', [...new Set(good.slice(0, 3).map(p => COL[p]))].join(' • '))}
+      ${row('शुभ दिन', [...new Set(good.map(p => DAY[p]))].join(', '))}
+      ${row('शुभ दिशा', [...new Set(good.slice(0, 3).map(p => DIRP[p]))].join(', '))}
+      ${row('शुभ धातु', [...new Set(good.slice(0, 3).map(p => MET[p]))].join(' • '))}
+      ${row('शुभ आयु-वर्ष', [...new Set(good.map(p => MAT[p]))].sort((a, b) => a - b).map(a => `${a} वर्ष (${by + a})`).join(', '))}</table>`;
+    /* 2. आयु के मोड़ */
+    const turns = Object.entries(MAT).sort((a, b) => a[1] - b[1]).map(([p, a]) => { const st = (p === 'Rahu' || p === 'Ketu') ? ['छाया ग्रह — इस उम्र के आसपास अचानक मोड़, विदेश/अलग रास्ते या वैराग्य; उपाय व संयम', '#6b21a8'] : pw[p] >= 4 ? ['बलवान — इस वर्ष से इसके फल खुलते हैं', '#1d7d4b'] : pw[p] <= 2 ? ['कमज़ोर — इस उम्र के आसपास इसके विषयों में संघर्ष; उपाय करें', '#b91c1c'] : ['सामान्य', '#9a6b00'];
+      return `<tr${age >= a && age < a + 4 ? ' style="background:rgba(255,196,0,.18)"' : ''}><td>${a}</td><td>${by + a}</td><td>${B(p)}</td><td style="color:${st[1]}">${st[0]}</td></tr>`; }).join('');
+    const nxt = Object.entries(MAT).sort((a, b) => a[1] - b[1]).find(([p, a]) => a > age);
+    const T = `<p style="margin:6px 0">आपकी आयु अभी <b>${age} वर्ष</b>${nxt ? ` — अगला मोड़ <b>${nxt[1]} वर्ष (${by + nxt[1]})</b> पर ${B(nxt[0])} का` : ''}। परंपरा में हर ग्रह एक निश्चित उम्र पर "परिपक्व" होकर अपने फल खुलकर देता है।</p><div class="tlw"><table class="nv-t"><tr><th>आयु</th><th>वर्ष</th><th>ग्रह</th><th>असर</th></tr>${turns}</table></div>`;
+    /* 3. मुंथा */
+    const mr = []; for (let i = 0; i < 6; i++) { const a = age + i, h = (a % 12) + 1, sg = (k.lagnaSign + a) % 12; mr.push(`<tr${i === 0 ? ' style="background:rgba(255,196,0,.18)"' : ''}><td>${by + a}–${String(by + a + 1).slice(2)}<br><small>आयु ${a}→${a + 1}</small></td><td>${K.SIGN[sg]}<br><small>${h}वां भाव</small></td><td>${MUN[h]}</td></tr>`); }
+    const M = `<p style="margin:6px 0">मुंथा (ताजिक वर्षफल) हर जन्मदिन पर लग्न से एक राशि आगे बढ़ता है; जिस भाव में आए, उस वर्ष उसी विषय का फल प्रमुख रहता है।</p><div class="tlw"><table class="nv-t"><tr><th>वर्ष</th><th>मुंथा</th><th>फल</th></tr>${mr.join('')}</table></div>`;
+    /* 4. आहार-आयुर्वेद */
+    const food = [...new Set([ll, ...weak])].slice(0, 4).map(p => `<li>${B(p)} ${p === ll ? '(लग्नेश — मूल जीवन-शक्ति)' : '(कमज़ोर/पीड़ित)'}: ${FOOD[p]}</li>`).join('');
+    const A = `<ul class="nv-l">${food}</ul><p style="font-size:13px;opacity:.85">जीवनशैली: सूर्योदय के समय जगें, नियमित योग-प्राणायाम, 7–8 घंटे नींद, तला-भुना कम। औषधि केवल वैद्य/चिकित्सक की सलाह से; यह पारंपरिक ज्योतिषीय सुझाव है, चिकित्सा नहीं।</p>`;
+    return `<div class="nv-wrap"><h4 class="nv-h">🌟 शुभ तत्व तालिका</h4>${lucky}<h4 class="nv-h">⏳ आयु के मोड़ — ग्रह परिपक्वता वर्ष</h4>${T}<h4 class="nv-h">🎯 मुंथा — अगले 6 वर्ष</h4>${M}<h4 class="nv-h">🍎 आहार व आयुर्वेद (ग्रह अनुसार)</h4>${A}</div>`;
+  }
+  return { build };
 })();
 </script>
 <script>document.getElementById('yr').textContent=new Date().getFullYear()</script>

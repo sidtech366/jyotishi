@@ -130,6 +130,7 @@ const SAAR = (() => {
       `अभी <b>${hi(cm.lord)} महादशा – ${hi(ca.lord)} अंतर्दशा</b>${nowV ? ': ' + esc(nowV) : ''}।`,
       `करियर: <b>${car.slice(0, 3).map(c => c.replace(/^\S+\s/, '')).join(', ')}</b>।`,
       sv('marriage') ? `विवाह: ${esc(sv('marriage'))}।` : '',
+      (() => { try { return 'नवमांश: ' + NAVA.brief(k, u).line + '।'; } catch (e) { return ''; } })(),
       pickR.length ? `मुख्य उपाय: <b>${pickR.map(r => r.t).join(' + ')}</b>${lkU ? ` और लाल किताब का ${hi(lkU.p)} उपाय` : ''}।` : ''
     ].filter(Boolean);
     let h = `<div class="sp-sum"><div class="sp-sh"><b>⚡ 30 सेकंड में पूरी कुंडली</b><span class="sp-sc" style="--v:${score}">कुंडली बल ${score}%</span></div><p>${sumL.join(' ')}</p></div>`;
@@ -144,6 +145,7 @@ const SAAR = (() => {
     h += `<h4>🎯 जीवन — संक्षेप में</h4><div class="sp-g">
       ${row('🧬', 'स्वभाव', esc(`${LG.plus.slice(0, 3).join(', ')}; ध्यान रखें — ${LG.minus.slice(0, 2).join(', ')}`))}
       ${row('📈', 'अभी का समय', esc(`${hi(cm.lord)}–${hi(ca.lord)} दशा (${ca.end.toLocaleDateString('hi-IN')} तक)${nowV ? ' — ' + nowV : ''}`))}
+      ${row('🌀', 'नवमांश (D9)', (() => { try { return esc(NAVA.brief(k, u).line); } catch (e) { return ''; } })())}
       ${row('💼', 'करियर क्षेत्र', car.map(esc).join(' • '))}
       ${row('📚', 'किसकी तैयारी करें', esc(prepP.map(p => PREP[p]).join(' • ')) + (gv ? `<br><small>सरकारी नौकरी: ${esc(gv)}</small>` : ''))}
       ${row('🏪', 'नौकरी या व्यवसाय', esc(jb))}
