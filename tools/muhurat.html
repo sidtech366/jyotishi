@@ -106,6 +106,7 @@
     <div class="pp" id="p2w"><div class="ph">👧 वधू <small>(वैकल्पिक)</small></div>
      <div class="fld"><i>✍️</i><div class="in2"><label>नाम (हिंदी या Hinglish)</label><input id="pn2" placeholder="जैसे: Priya या प्रिया" autocomplete="off"></div></div>
      <div class="g2"><div class="fld"><i>🌙</i><div class="in2"><label>जन्म राशि</label><select id="jr2"></select></div></div><div class="fld"><i>⭐</i><div class="in2"><label>जन्म नक्षत्र</label><select id="jn2"></select></div></div></div>
+     <div class="fld"><i>👑</i><div class="in2"><label>ज्येष्ठ (पहली) संतान?</label><select id="jy" onchange="store.set('av_mu_jy',this.value);run()"><option value="">कोई नहीं / पता नहीं</option><option value="1">वर या वधू में से एक</option><option value="2">वर और वधू दोनों</option></select></div></div>
     </div>
     <p class="note" id="pnote"></p>
    </div>
@@ -194,13 +195,13 @@ const EV = {
   samavartan: { g: 'sans', t: '🎓 समावर्तन', al: 'दीक्षांत / गुरुकुल से गृह वापसी', nak: 'रोहिणी,मृग,मघा,उफा,हस्त,स्वाति,अनुराधा,मूल,उषा,उभा,रेवती,श्रवण,धनिष्ठा,पुष्य,अश्विनी', tt: [2, 3, 5, 7, 10, 11, 12, 13], vr: 's,b,g,sk', uttar: 1, asta: 1, time: 'day',
     age: 'वेदाध्ययन पूर्ण होने पर, विवाह से पूर्व', nt: ['स्नातक बनने का संस्कार — इसके बाद गृहस्थ आश्रम।'],
     pr: ['मनुस्मृति 3.4 — "गुरुणानुमतः स्नात्वा समावृत्तो यथाविधि"', MCS + ' — संस्कार प्रकरण'] },
-  vagdan: { g: 'viv', rkv: 1, t: '💐 वाग्दान', al: 'सगाई / रोका / तिलक / फलदान / सगुन / मँगनी', nak: 'रोहिणी,मृग,मघा,उफा,हस्त,स्वाति,अनुराधा,मूल,उषा,उभा,रेवती,श्रवण,धनिष्ठा', tt: [2, 3, 5, 7, 10, 11, 12, 13, 15], vr: 'r,s,b,g,sk', asta: 1, kh: 1, ch: 1, mal: 1, sk: 1, time: 'any',
-    nt: ['वर-कन्या का गुण मिलान पहले कर लें — "कुंडली मिलान" कार्ड।', 'विवाह के नक्षत्र ही वाग्दान में भी प्रशस्त।'],
+  vagdan: { g: 'viv', rkv: 1, t: '💐 वाग्दान', al: 'सगाई / रोका / तिलक / फलदान / सगुन / मँगनी', nak: 'रोहिणी,मृग,मघा,उफा,हस्त,स्वाति,अनुराधा,मूल,उषा,उभा,रेवती,श्रवण,धनिष्ठा,कृत्तिका,पूफा,पूषा,पूभा', tt: [2, 3, 5, 7, 10, 11, 12, 13, 15], vr: 'r,s,b,g,sk', asta: 1, kh: 1, ch: 1, mal: 1, sk: 1, time: 'any',
+    nt: ['वर-कन्या का गुण मिलान पहले कर लें — "कुंडली मिलान" कार्ड।', 'विवाह के नक्षत्र ही वाग्दान में भी प्रशस्त; ज्योतिष सर्व संग्रह कृत्तिका, तीनों पूर्वा व तीनों उत्तरा और सोम-बुध-गुरु-शुक्र वार भी कहता है।', 'वर-वरण (तिलक) कन्या का भाई या पुरोहित करे; सगाई से पहले टेवा (जन्मपत्री) मिला लें।'],
     pr: [MCS + ' — विवाह प्रकरण', DS + ' — विवाह प्रकरण (वाग्दान)'] },
   vivah: { g: 'viv', rkv: 1, t: '💍 विवाह', al: 'पाणिग्रहण / शादी / लग्न / फेरे', nak: 'रोहिणी,मृग,मघा,उफा,हस्त,स्वाति,अनुराधा,मूल,उषा,उभा,रेवती', tt: [2, 3, 5, 7, 10, 11, 12, 13, 15], vr: 'r,s,m,b,g,sk,sh', sun: [0, 1, 2, 7, 9, 10], ch: 1, asta: 1, sg: 1, mal: 1, hol: 1, sk: 1, h7: 1, pl: 1, yb: 1, time: 'any',
     nt: ['सूर्य मेष, वृषभ, मिथुन, वृश्चिक, मकर, कुंभ राशि में हो — धनु-मीन (खरमास) और देवशयन (चातुर्मास) वर्जित।', 'विवाह में वार का विशेष विचार नहीं — नक्षत्र, तिथि व लग्न-शुद्धि प्रधान।', 'ऋषिकेश पद्धति में विवाह के दश दोष — लत्ता, पात, युति, वेध, जामित्र, बाण, एकार्गल, उपग्रह, क्रान्तिसाम्य, दग्धा तिथि — में से युति (पाप ग्रह उसी नक्षत्र में), सप्तशलाका वेध, मृत्युबाण, सूर्यभोग्य नक्षत्र, मासान्त, भद्रा, व्यतीपात-वैधृति देखकर दिन चुना जाता है; फिर वही लग्न दिया जाता है जिसमें कम से कम 5 ग्रह इष्ट भाव में हों (पञ्चेष्ट लग्न) — लग्नेश/चंद्र/शुक्र/मंगल/शनि की अशुभ स्थिति टिप्पणी में बताई जाती है।', 'आधुनिक (दृक्) पद्धति चुनने पर कठोर लग्न-शुद्धि: लग्न में पाप ग्रह न हो, सप्तम और अष्टम भाव खाली हों, चंद्र 6-8-12 में न हो।', 'वर-कन्या दोनों का चंद्र बल, कन्या का गुरु बल और वर का सूर्य बल अवश्य देखें।', 'गोधूलि लग्न (सूर्यास्त के समय) आपात स्थिति में सर्वदोषनाशक माना गया है।'],
     pr: [MCS + ' — विवाह प्रकरण (रोहिणी, मृगशिरा, मघा, उत्तराफाल्गुनी, हस्त, स्वाति, अनुराधा, मूल, उत्तराषाढ़ा, उत्तराभाद्रपद, रेवती)', DS + ' — विवाह प्रकरण', 'मनुस्मृति 3.4 — समावर्तन के बाद विवाह'] },
-  dwiragaman: { g: 'viv', t: '🛺 द्विरागमन / बहू का मायके जाना', al: 'गौना / मुकलावा / बहू की विदाई / पीहर-नैहर-मायके भेजना / पितृगृह गमन', nak: 'अश्विनी,रोहिणी,मृग,पुष्य,हस्त,चित्रा,स्वाति,अनुराधा,मूल,उफा,उषा,उभा,श्रवण,धनिष्ठा,रेवती,पुनर्वसु', tt: [1, 2, 3, 5, 7, 10, 11, 13, 15], vr: 's,b,g,sk', sun: [0, 1, 7, 10], asta: 1, mal: 1, sk: 1, rk: 1, sp: 'dw', time: 'day',
+  dwiragaman: { g: 'viv', t: '🛺 द्विरागमन / बहू का मायके जाना', al: 'गौना / मुकलावा / बहू की विदाई / पीहर-नैहर-मायके भेजना / पितृगृह गमन', nak: 'अश्विनी,रोहिणी,मृग,पुष्य,हस्त,चित्रा,स्वाति,अनुराधा,मूल,उफा,उषा,उभा,श्रवण,धनिष्ठा,रेवती,पुनर्वसु', tt: [1, 2, 3, 5, 7, 10, 11, 13, 15], vr: 's,b,g,sk', sun: [0, 1, 7, 10], asta: 1, mal: 1, sk: 1, rk: 1, sp: 'dw', lag: [9, 2, 11, 5, 6, 8], time: 'day',
     age: 'पहली विदाई (गौना): विवाह के बाद विषम वर्ष (1, 3, 5) में • बाद में मायके आना-जाना: कभी भी, यात्रा-शुद्धि देखकर',
     nt: ['ऊपर के फ़ॉर्म में ससुराल और मायका दोनों स्थान चुनें — दिशा, दूरी, दिशाशूल व चंद्र-वास अपने आप जाँचे जाते हैं।', 'पहली विदाई (गौना) में सूर्य मेष, वृषभ, वृश्चिक या कुंभ राशि में हो; गुरु-शुक्र अस्त, अधिक मास व संक्रांति वर्जित। बाद के आने-जाने में ये बंधन नहीं — केवल यात्रा-शुद्धि।', 'प्रतिशुक्र (शुक्र सम्मुख या दाहिने) — गौने में विशेष विचार; शुक्र रेवती से कृत्तिका के प्रथम चरण तक "अंध" हो तो दोष नहीं; एक ही नगर/गाँव के भीतर यात्रा में दिशा-दोष नहीं देखा जाता।', '🟢 उत्तम = सब शुद्ध। 🟡 मध्यम = केवल हल्के दोष (दिशाशूल, चंद्र-वास, तारा बल, प्रतिशुक्र) — परिहार करके निकल सकते हैं; मुख्य दोष (भद्रा, रिक्ता, अमावस्या, राहुकाल, व्यतीपात-वैधृति, अशुभ नक्षत्र) किसी में नहीं।', 'दिशाशूल के परिहार: रवि-घी/पान, सोम-दूध/दर्पण देखकर, मंगल-गुड़, बुध-तिल/धनिया, गुरु-दही, शुक्र-जौ/राई, शनि-उड़द/अदरक खाकर निकलें।', 'चातुर्मास, पितृपक्ष में कई परिवार भेजना टालते हैं — यह कुल/क्षेत्र की परंपरा है।'],
     pr: [MCS + ' — द्विरागमन / वधूप्रवेश प्रकरण (सूर्य-राशि, नक्षत्र, वार)', MCS + ' — यात्रा प्रकरण (दिशाशूल, नक्षत्र-शूल, चंद्र-वास, प्रतिशुक्र)', 'दिशाशूल — "सोम शनिचर पूरब न चालू, मंगल बुध उत्तर दिसि कालू…" (लोक-प्रसिद्ध नियम, मुहूर्त ग्रंथों पर आधारित); विदिशा शूल — आग्नेय सोम-गुरु, नैऋत्य रवि-शुक्र, वायव्य मंगल, ईशान बुध-शनि', 'बाद में मायके आने-जाने के लिए अलग श्लोक नहीं — यात्रा प्रकरण के नियम लागू; स्थानीय पंचांग व कुल-परंपरा से अंतर संभव।'] },
@@ -320,6 +321,7 @@ const AMR = nk('हस्त,मृग,अश्विनी,अनुराध�
 /* ===== स्थिति ===== */
 let E = store.get('av_mu_ev', 'vivah'); if (E === 'maika') E = 'dwiragaman'; if (!EV[E]) E = 'vivah';
 let G = EV[E].g, now = new Date(), Y = now.getFullYear(), M = now.getMonth() + 1, res = [], SPV = store.get('av_mu_sp', {});
+$('jy').value = store.get('av_mu_jy', '');
 [['jr', 'jn', 'pn1', ''], ['jr2', 'jn2', 'pn2', '2']].forEach(([r, n, nm, x]) => {
   $(r).innerHTML = '<option value="">— चुनें —</option>' + N.SIGN.map((s, i) => `<option value="${i}">${s}</option>`).join('');
   $(n).innerHTML = '<option value="">— चुनें —</option>' + N.NAK.map((s, i) => `<option value="${i}">${s}</option>`).join('');
@@ -509,6 +511,15 @@ function scanDay(d, nextRise, e, L, ctx) {
         if (bg === 2 && (d.vaar === 2 || dyt)) return W('अग्नि-पंचक (' + (d.vaar === 2 ? 'मंगलवार' : 'दिन') + ')');
         if (bg === 4 && (d.vaar === 1 || dyt)) return W('राज-पंचक (' + (d.vaar === 1 ? 'सोमवार' : 'दिन') + ')');
         if (bg === 6 && (d.vaar === 5 || !dyt)) return W('चोर-पंचक (' + (d.vaar === 5 ? 'शुक्रवार' : 'रात्रि') + ')');
+        if (sm.sun % 30 >= 29) return W('मासान्त (संक्रांति का अंतिम दिन)');
+        if (12 - ta % 12 < 0.41) return W('तिथि के अंत की 2 घड़ी');
+        if (NK - sm.moon % NK < 0.66) return W('नक्षत्र के अंत की 3 घड़ी');
+        if (({ 0: 9, 1: 15, 2: 5, 3: 18, 4: 2, 5: 3, 6: 12 })[d.vaar] === nak) return W('यमघंटक योग');
+        if (pt + d.vaar + 1 === 13) return W('क्रकच योग (तिथि + वार = 13)');
+        { const yl = A.n360(sm.sun + sm.moon) % NK, yg_ = Math.floor(A.n360(sm.sun + sm.moon) / NK), ygh = yl / 14.2 * 60, lim = ({ 0: 5, 8: 7, 9: 6, 5: 6, 12: 9, 14: 9 })[yg_];
+          if (lim && ygh < lim) return W(({ 0: 'विष्कुम्भ', 8: 'शूल', 9: 'गंड', 5: 'अतिगंड', 12: 'व्याघात', 14: 'वज्र' })[yg_] + ' योग की आरंभिक ' + lim + ' घड़ी');
+          if (yg_ === 18 && yl < NK / 2) return W('परिघ योग का पूर्वार्ध'); }
+        for (const pp of PS) if (pp.jn != null && pp.jn === nak) return W('जन्म-नक्षत्र (' + pp.who + ')');
         if (ctx.bjn != null) for (const P of ['Sun', 'Mars', 'Saturn', 'Rahu']) if (Math.floor((P === 'Sun' ? sm.sun : DP[P]) / NK) === ctx.bjn) return W('कन्या के जन्म-नक्षत्र पर ' + PHN[P]);
       }
     }
@@ -521,7 +532,7 @@ function scanDay(d, nextRise, e, L, ctx) {
     const ms = Math.floor(sm.moon / 30);
     for (const pp of PS) {
       if (ctx.relax && pp.soft) continue;
-      if (pp.jr != null) { const h = ((ms - pp.jr + 12) % 12) + 1; if (![1, 3, 6, 7, 10, 11].includes(h)) return W('चंद्र बल नहीं (' + pp.who + ')'); }
+      if (pp.jr != null) { const h = ((ms - pp.jr + 12) % 12) + 1; if (![1, 3, 6, 7, 10, 11].includes(h) && !(h === 12 && e.g === 'viv' && pp === PS[0] && E === 'vivah')) return W('चंद्र बल नहीं (' + pp.who + ')'); }
       if (pp.jn != null && !ctx.relax) { const tb = ((nak - pp.jn + 27) % 27) % 9 + 1; if ([3, 5, 7].includes(tb)) return W('तारा बल नहीं (' + pp.who + ')'); }
     }
     if (e.sp === 'dw' && ctx.d8 != null) {
@@ -569,9 +580,14 @@ function scanDay(d, nextRise, e, L, ctx) {
       const mo = SM((s.a + s.b) / 2).moon, sn = SM((s.a + s.b) / 2).sun, h = x => ((Math.floor(x / 30) - s.lg + 12) % 12) + 1;
       const PN = { Sun: [7], Moon: [1, 6, 8], Mars: [1, 7, 8], Mercury: [7, 8], Jupiter: [8], Venus: [6, 7, 8], Saturn: [7], Rahu: [1, 4, 7], Ketu: [1, 4, 7] };
       for (const P in PN) { const x = P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]; if (PN[P].includes(h(x))) { ctx.why['प्राणनाशक ग्रह-स्थिति (' + ({ Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' })[P] + ' ' + h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) + 'वें)'] = 1; return null; } }
+      { const PP = ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'], sh = ['Jupiter', 'Venus', 'Mercury'], hx = P => h(P === 'Sun' ? sn : DP[P]);
+        if (PP.some(P => hx(P) === 12) && PP.some(P => hx(P) === 2) && !sh.some(P => hx(P) === 1)) { ctx.why['कर्तरी दोष (लग्न 2-12 में पाप ग्रह)'] = 1; return null; } }
       const ms7 = (Math.floor(mo / 30) + 6) % 12, sgn = P => Math.floor((P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) / 30);   // सप्तम-शुद्धि: लग्न व चंद्र दोनों से 7वाँ खाली (पृ. 66)
       if (PL9.some(P => h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) === 7)) { ctx.why['लग्न से सप्तम में ग्रह'] = 1; return null; }
       s.notes = lagnaNotes(DP, mo, s.lg);
+      if ([4, 9, 14].includes(s.t > 15 ? s.t - 15 : s.t)) s.notes.push('रिक्ता तिथि (सर्व संग्रह में वर्जित)');
+      if ([0, 2, 6].includes(d.vaar)) s.notes.push('क्रूर वार (सर्व संग्रह में वर्जित)');
+      if (ctx.jy === 1 && (d.tithi > 15 ? (d.maas + 1) % 12 : d.maas) === 2) s.notes.push('ज्येष्ठ मास — एक ज्येष्ठ संतान (दोष नहीं)');
       { const mn = Math.floor(mo / NK), nk = x => Math.floor(x / NK), LT = [['Sun', 12, 1], ['Mars', 3, 1], ['Jupiter', 6, 1], ['Saturn', 8, 1], ['Moon', 22, -1], ['Mercury', 7, -1], ['Venus', 5, -1], ['Rahu', 9, -1]];
         const lt = LT.filter(([P, n, dr]) => (nk(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) + dr * (n - 1) + 270) % 27 === mn).map(x => ({ Sun: 'सूर्य', Mars: 'मंगल', Jupiter: 'गुरु', Saturn: 'शनि', Moon: 'चंद्र', Mercury: 'बुध', Venus: 'शुक्र', Rahu: 'राहु' })[x[0]]);
         if (lt.length) s.notes.push('लत्ता (' + lt.join(', ') + ') — क्षेत्रीय दोष'); }
@@ -606,7 +622,7 @@ function run() {
   setTimeout(() => {
     const L = loc(), days = AVCal.month(Y, M, L), nx = A.dayInfo(...(M === 12 ? [Y + 1, 1, 1] : [Y, M + 1, 1]), L), blocks = {}; res = [];
     const sv = SPV[e.sp], gv = id => $(id).value === '' ? null : +$(id).value, VV = e.g === 'viv', ctx = { P: [{ jr: gv('jr'), jn: gv('jn'), who: $('pn1').value.trim() || role(e)[0] }].concat(VV ? [{ jr: gv('jr2'), jn: gv('jn2'), who: $('pn2').value.trim() || 'वधू' }] : []).filter(p => p.jr != null || p.jn != null), dir: e.sp === 'dir' ? +(sv || 0) : 0, ang: e.sp === 'ang' && sv !== '' && sv != null ? ANG[+sv][1] : null };
-    ctx.bjn = VV ? gv('jn2') : null;
+    ctx.bjn = VV ? gv('jn2') : null; ctx.jy = VV ? +($('jy').value || 0) : 0;
     if (e.sp === 'dw') { const gn = v => v === '' || v == null ? null : +v; ctx.P = [{ jr: gn(DW.br), jn: gn(DW.bk), who: DW.bn || 'बहू' }, { jr: gn(DW.cr), jn: gn(DW.ck), who: DW.cn || 'बच्ची', soft: 1 }].filter(p => p.jr != null || p.jn != null); ctx.d8 = DW.d8; }
     let ritu = null; if (e.sp === 'garbh' && sv) { const [ry, rm, rd] = sv.split('-').map(Number); ritu = Date.UTC(ry, rm - 1, rd); }
     let gemV = null; if (e.sp === 'ratna') { const g = GEMS[+(sv || 0)]; gemV = g[1]; ctx.gemP = g[2]; }
@@ -616,6 +632,7 @@ function run() {
       const pm = MODE === 'rk' && d.tithi > 15 ? (d.maas + 1) % 12 : d.maas;   // ऋषिकेश (उत्तर भारत) — पूर्णिमांत मास
       if (!vr.includes(d.vaar)) return;
       if (e.sp === 'dir' && DSHOOL[ctx.dir].includes(d.vaar)) return B('🧭 दिशाशूल — ' + N.VAAR[d.vaar] + ' को ' + DIRS[ctx.dir] + ' दिशा की यात्रा वर्जित');
+      if (e.g === 'viv' && E !== 'dwiragaman' && E !== 'vadhu' && ctx.jy === 2 && pm === 2) return B('👑 ज्येष्ठ मास — वर-वधू दोनों ज्येष्ठ संतान (सर्व संग्रह: वर्जित)');
       if (e.maasI && !e.maasI.includes(pm)) return B('🔸 इस कार्य के लिए ' + N.MAAS[pm] + ' मास शास्त्र-सम्मत नहीं');
       if (e.sun && !e.sun.includes(sun)) return B('☀️ सूर्य ' + N.SIGN[sun] + ' राशि में — इस कार्य हेतु वर्जित');
       if (e.uttar && ![9, 10, 11, 0, 1, 2].includes(sun)) return B('🧭 दक्षिणायन — यह कार्य उत्तरायण में ही');
@@ -627,7 +644,7 @@ function run() {
       if (e.pitr && d.maas === 5 && d.tithi >= 16) return B('🕯️ पितृपक्ष');
       if (e.sk && MODE !== 'rk' && d.sank != null) return B('☀️ संक्रांति का दिन');
       if (ritu != null) { const n = Math.round((Date.UTC(d.y, d.m - 1, d.d) - ritu) / 864e5) + 1; if (n < 5 || n > 16 || n === 11 || n === 13) return; d.ritu = n; }
-      if (e.asta || e.sg) { const a = asta(d.jdRise); if (e.asta && a.guru) return B('🟡 गुरु अस्त (तारा डूबा)'); if (e.asta && a.shukra) return B('💎 शुक्र अस्त (तारा डूबा)'); if (e.sg && Math.floor(a.p.Jupiter / 30) === 4) d.sgW = 1; }
+      if (e.asta || e.sg) { const a = asta(d.jdRise); if (e.asta && a.guru) return B('🟡 गुरु अस्त (तारा डूबा)'); if (e.asta && a.shukra) return B('💎 शुक्र अस्त (तारा डूबा)'); if (e.sg && Math.floor(a.p.Jupiter / 30) === 4 && Math.floor(d.sun / 30) !== 0) d.sgW = 1; /* सर्व संग्रह: मेष के सूर्य में सिंहस्थ गुरु का दोष नहीं */ }
       if (e.sp === 'dw') {                    // उत्तम (सब शुद्ध) → नहीं तो मध्यम (हल्के दोष, परिहार सहित)
         const why = [], shool = ctx.d8 != null && SHOOL8[ctx.d8].includes(d.vaar);
         if (DW.first && ctx.d8 != null) { const vl = asta(d.jdRise).p.Venus, sd = shukraDir(vl), cs = CARD8[ctx.d8]; if (!shukraAndh(vl) && cs.some(c => sd === c || sd === (c + 1) % 4)) why.push('प्रतिशुक्र (शुक्र ' + DIRS[sd] + ' में — ' + (cs.includes(sd) ? 'सम्मुख' : 'दाहिने') + ')'); }
