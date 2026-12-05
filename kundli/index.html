@@ -3410,13 +3410,13 @@ const SAAR = (() => {
     </div>`;
 
     // एंटीबायोटिक उपाय
-    const U = [];
-    pickR.forEach(r => { const c = covN(r); U.push(`<div class="sp-u"><div class="sp-uh"><b>💊 ${r.t}</b><small>${r.src}</small></div><p>${r.how}</p>${c.length ? `<p class="sp-cv">✔ यह एक उपाय ठीक करता है: <b>${c.join(', ')}</b></p>` : ''}</div>`); });
-    if (lkU) U.push(`<div class="sp-u lk"><div class="sp-uh"><b>📕 लाल किताब का अचूक उपाय — ${hi(lkU.p)} (खाना ${lkU.h})</b><small>40–43 दिन लगातार</small></div><p>${esc(lkU.u)}</p><p class="sp-cv">✔ कुंडली का सबसे पीड़ित ग्रह ${hi(lkU.p)} — इससे जुड़े सभी दोषों की जड़ पर असर</p></div>`);
-    if (pl) U.push(`<div class="sp-u rt"><div class="sp-uh"><b>💎 धारण व इष्ट — ${RATNA[pl.main] ? RATNA[pl.main].g : K.P[pl.main].gem} (${hi(pl.main)})</b><small>लग्नेश — पूरी कुंडली का बल</small></div><p>इष्ट देव: <b>${ISHTA_FULL[pl.main]}</b> • मंत्र: ${ISHTA_MANTRA[pl.main]} • शुभ दिन: ${K.P[pl.main].day}${pl.avoid.length ? ` • <b>न पहनें:</b> ${pl.avoid.map(p => RATNA[p].g).join(', ')}` : ''}</p>${pl.main === 'Saturn' ? '<p class="dim">नीलम पहले 3 दिन परखकर ही स्थायी रूप से पहनें।</p>' : ''}<p class="sp-cv">✔ लग्नेश मज़बूत होने से हर दोष का असर अपने-आप घटता है</p></div>`);
+    const LK = t => (typeof lockChip === 'function' ? lockChip(t) : '🔒 सुप्रीम में'), U = [];
+    pickR.forEach(r => { const c = covN(r); U.push(`<div class="sp-u"><div class="sp-uh"><b>💊 ${r.t}</b><small>${r.src}</small></div><p>${on ? r.how : LK('उपाय की विधि')}</p>${c.length ? `<p class="sp-cv">✔ यह एक उपाय ठीक करता है: <b>${c.join(', ')}</b></p>` : ''}</div>`); });
+    if (lkU) U.push(`<div class="sp-u lk"><div class="sp-uh"><b>📕 लाल किताब का अचूक उपाय — ${hi(lkU.p)} (खाना ${lkU.h})</b><small>40–43 दिन लगातार</small></div><p>${on ? esc(lkU.u) : LK('लाल किताब उपाय')}</p><p class="sp-cv">✔ कुंडली का सबसे पीड़ित ग्रह ${hi(lkU.p)} — इससे जुड़े सभी दोषों की जड़ पर असर</p></div>`);
+    if (pl) U.push(`<div class="sp-u rt"><div class="sp-uh"><b>💎 धारण व इष्ट — ${RATNA[pl.main] ? RATNA[pl.main].g : K.P[pl.main].gem} (${hi(pl.main)})</b><small>लग्नेश — पूरी कुंडली का बल</small></div><p>${on ? '' : LK('रत्न-विधि व मंत्र') + '<br>'}इष्ट देव: <b>${ISHTA_FULL[pl.main]}</b> • ${on ? 'मंत्र: ' + ISHTA_MANTRA[pl.main] + ' • ' : ''}शुभ दिन: ${K.P[pl.main].day}${pl.avoid.length ? ` • <b>न पहनें:</b> ${pl.avoid.map(p => RATNA[p].g).join(', ')}` : ''}</p>${pl.main === 'Saturn' ? '<p class="dim">नीलम पहले 3 दिन परखकर ही स्थायी रूप से पहनें।</p>' : ''}<p class="sp-cv">✔ लग्नेश मज़बूत होने से हर दोष का असर अपने-आप घटता है</p></div>`);
     const allC = new Set(pickR.flatMap(covN));
     h += `<h4>💊 मुख्य उपाय — एंटीबायोटिक की तरह <small>(${U.length} उपाय, ${allC.size}/${I.length} दोष ढके)</small></h4><p class="dim">वैदिक, लाल किताब और एस्ट्रो विकास अनुभव में अनेक उपाय हैं — यहाँ केवल वे चुने गए हैं जो एक साथ अधिक से अधिक दोष ठीक करें। 10-20 उपाय की जगह केवल ये करें।${I.some(i => i.rin) ? ' लाल किताब ऋण का एक बार वाला पारिवारिक उपाय "योग एवं दोष" खंड में दिया है — उसे एक बार अवश्य कर लें।' : ''}</p>`;
-    h += on ? U.join('') : (U[0] || '') + (U.length > 1 ? lockAV(`बाकी ${U.length - 1} मुख्य उपाय`, 'पहला उपाय मुफ़्त • सभी उपाय सुप्रीम में') : '');
+    h += U.join('');
 
     // क्या न करें (चालू दशा व सबसे पीड़ित ग्रह)
     const dn = [...new Set([cm.lord, ...(lkU ? [lkU.p] : []), ...I.filter(i => i.act).flatMap(i => i.ps)])].slice(0, 3).map(p => `${AVOID[p]} से बचें`);
