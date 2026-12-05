@@ -443,6 +443,12 @@ html:not(.av-sup) .sup-only{display:none!important}
 .bhh p{margin:2px 0;font-size:13px;line-height:1.55;color:#5a3d2b}
 .avl{margin:6px 0 6px 18px}.avl li{margin:4px 0}.avh{margin-top:10px!important}
 .yc-av{font-size:13.5px;border-top:1px dashed rgba(127,127,127,.35);padding-top:5px;margin-top:5px}
+
+/* 🔒 छोटा लॉक (फ्री/प्रीमियम) — दबाते ही सब्सक्रिप्शन */
+.avlm{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #c4b5fd;background:linear-gradient(135deg,#f5f3ff,#ede9fe);color:#5b21b6;border-radius:99px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;vertical-align:middle;line-height:1.5}
+.avlm b{color:#7c3aed}.avlm:active{transform:scale(.97)}
+.avul,.avdl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.yd-lk .avlm{margin-top:2px}
 </style>
 </head>
 <body>
@@ -1625,7 +1631,7 @@ function yogDoshSec(k, inp, Y, ssHtml, ssOn) {
   const J = has(D.J), G = has(D.G), L = has(D.L), nD = J.length + G.length + L.length + (ssOn ? 1 : 0);
   const plain = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const tz = (s, n) => { const w = plain(s).split(' '); return w.length <= (n || 9) ? w.join(' ') : w.slice(0, n || 9).join(' ') + '…'; };
-  const lockLn = '<p class="yd-lk">🔒 पूरा फल, उपाय व शास्त्र-प्रमाण — <b>सुप्रीम</b> में</p>';
+  const lockLn = typeof lockChip === 'function' ? `<p class="yd-lk">${lockChip('पूरा फल, उपाय व शास्त्र-प्रमाण')}</p>` : '<p class="yd-lk">🔒 पूरा फल, उपाय व शास्त्र-प्रमाण — <b>सुप्रीम</b> में</p>';
   let freeUp = !on;   // फ्री/प्रीमियम को केवल पहला 1 उपाय
   const upLine = (u, lbl) => { if (!u) return ''; if (on) return `<p class="up"><b>${lbl || 'उपाय / शान्ति'}:</b> ${u}</p>`; if (freeUp) { freeUp = false; return `<p class="up"><b>🎁 मुफ़्त उपाय:</b> ${u}</p>`; } return ''; };
   const badge = st => st === 'yes' ? '<span class="ds-b y">⚠️ दोष है</span>' : '<span class="ds-b m">🟡 आंशिक / शमित</span>';
@@ -1681,18 +1687,18 @@ function ratnaPlan(k) {
 }
 
 function ratnaCard(p, tag, plan) {
-  const R = RATNA[p];
+  const R = RATNA[p], on = typeof avOn !== 'function' || avOn(), L = v => on ? v : (typeof lockChip === 'function' ? lockChip('') : '🔒');
   return `<div class="rt-c"><div class="rt-h"><b>💎 ${R.g}</b><span>${tag}</span></div>
   <p class="dim">${K.P[p].hi} का रत्न • ${plan.role(p) || ''} — ${plan.why(p)}</p>
   <div class="rt-g">
-   <span><i>⚖️ वज़न</i>${R.unit === 'रत्ती' ? `${R.min}–${R.max} रत्ती (शरीर के वज़न का 1/10 — जैसे 60 किलो पर 6 रत्ती; न्यूनतम ${R.min} रत्ती)` : `${R.min}–${R.max} ${R.unit}`}</span>
-   <span><i>🪙 धातु</i>${R.dh}</span><span><i>☝️ उंगली</i>${R.f} • ${R.hand}</span>
-   <span><i>🔸 दिन</i>${R.day}, ${R.paksh}</span><span><i>⏰ समय</i>${R.time}</span>
-   <span><i>⭐ श्रेष्ठ नक्षत्र</i>${R.nak}</span><span><i>🔁 उपरत्न (सस्ता विकल्प)</i>${R.ur}</span>
+   <span><i>⚖️ वज़न</i>${on ? `${R.unit === 'रत्ती' ? `${R.min}–${R.max} रत्ती (शरीर के वज़न का 1/10 — जैसे 60 किलो पर 6 रत्ती; न्यूनतम ${R.min} रत्ती)` : `${R.min}–${R.max} ${R.unit}`}` : L('')}</span>
+   <span><i>🪙 धातु</i>${L(`${R.dh}`)}</span><span><i>☝️ उंगली</i>${L(`${R.f} • ${R.hand}`)}</span>
+   <span><i>🔸 दिन</i>${L(`${R.day}, ${R.paksh}`)}</span><span><i>⏰ समय</i>${L(`${R.time}`)}</span>
+   <span><i>⭐ श्रेष्ठ नक्षत्र</i>${L(`${R.nak}`)}</span><span><i>🔁 उपरत्न (सस्ता विकल्प)</i>${L(`${R.ur}`)}</span>
   </div>
-  <p><b>धारण विधि:</b> एक दिन पहले रात को अंगूठी कच्चे दूध + गंगाजल में रखें। धारण के दिन स्नान कर, पूजा स्थान में अंगूठी पर धूप-दीप-पुष्प चढ़ाएँ, <b>"${R.bij}"</b> का 108 बार जाप करके ${R.time.split('(')[0]}धारण करें। उस दिन ${K.P[p].daan} का दान करें। रत्न ऐसा जड़वाएँ कि नीचे से त्वचा को स्पर्श करे; रत्न दोषरहित (दरार, धब्बा न हो) और प्रमाणित (लैब सर्टिफ़िकेट) हो।</p>
+  ${on ? `  <p><b>धारण विधि:</b> एक दिन पहले रात को अंगूठी कच्चे दूध + गंगाजल में रखें। धारण के दिन स्नान कर, पूजा स्थान में अंगूठी पर धूप-दीप-पुष्प चढ़ाएँ, <b>"${R.bij}"</b> का 108 बार जाप करके ${R.time.split('(')[0]}धारण करें। उस दिन ${K.P[p].daan} का दान करें। रत्न ऐसा जड़वाएँ कि नीचे से त्वचा को स्पर्श करे; रत्न दोषरहित (दरार, धब्बा न हो) और प्रमाणित (लैब सर्टिफ़िकेट) हो।</p>
   ${R.test ? `<p class="warnp">⚠️ ${R.test}</p>` : ''}
-  <p class="dim">पूर्ण सिद्धि हेतु जाप संख्या: ${R.jap.toLocaleString('hi-IN')} (40 दिन में) • रत्न 3-5 वर्ष बाद या टूटने पर बदलें।</p></div>`;
+  <p class="dim">पूर्ण सिद्धि हेतु जाप संख्या: ${R.jap.toLocaleString('hi-IN')} (40 दिन में) • रत्न 3-5 वर्ष बाद या टूटने पर बदलें।</p>` : `<p><b>धारण विधि, शुद्धि व जाप:</b> ${L('')}</p>`}</div>`;
 }
 
 function ratnaSection(k) {
@@ -2289,6 +2295,9 @@ async function avUnlock() {
   toApp({ avLK: { q: 'use', key: AVK.key, label: lb } });
 }
 window.avUnlock = avUnlock;
+/* छोटा लॉक — हर बंद उपाय/कठोर फल/रत्न-विधि पर; दबाते ही सब्सक्रिप्शन पेज */
+const lockChip = (t, cls) => `<button type="button" class="avlm${cls ? ' ' + cls : ''}" onclick="avUnlock()">🔒 ${t ? t + ' ' : ''}<b>सुप्रीम ›</b></button>`;
+window.lockChip = lockChip;
 const lockAV = (t, s) => `<div class="avlock" onclick="avUnlock()"><div class="al-i">💜</div><div class="al-t"><b>${t}</b><small>${s || 'सुप्रीम पैक में पूरा खुलेगा'}</small></div><span class="al-b">${AVS.sup && AVS.inApp ? 'खोलें' : 'सुप्रीम लें'}</span></div>`;
 function avBar() {
   const el = document.getElementById('avbar'); if (!el || !AVK) return;
@@ -2676,9 +2685,9 @@ function avChart(H, k, deg, note) {
 }
 function gaugeSv(t) { const a = t > 0 ? -150 : t < 0 ? -30 : -90; return `<svg class="gau" viewBox="0 0 46 26"><path d="M4 24A19 19 0 0 1 11 9" stroke="#22c55e" stroke-width="6" fill="none"/><path d="M12 8A19 19 0 0 1 34 8" stroke="#facc15" stroke-width="6" fill="none"/><path d="M35 9A19 19 0 0 1 42 24" stroke="#ef4444" stroke-width="6" fill="none"/><line x1="23" y1="24" x2="${(23 + 15 * Math.cos(a * Math.PI / 180)).toFixed(1)}" y2="${(24 + 15 * Math.sin(a * Math.PI / 180)).toFixed(1)}" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>`; }
 function phCard(p, h, opt) {
-  opt = opt || {}; const [t, ph, up] = LKX.PH[p][h - 1], dp = avOn() && DEEP_LK[p] && DEEP_LK[p][h];
+  opt = opt || {}; const [t, ph, up] = LKX.PH[p][h - 1], dp = DEEP_LK[p] && DEEP_LK[p][h], on = avOn();
   return `<div class="avp" style="--c:${K.P[p].c}"><div class="avp-h"><b>${K.P[p].em} ${PHN(p)}</b><small>खाना ${h} • ${LKX.HOUSE[h - 1]}${opt.lg ? ' • ' + opt.lg : ''}</small><span>${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gaugeSv(t)}</span></div>
-  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${opt.x || ''}${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
+  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${opt.x || ''}${dp && !opt.noDeep ? (on ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : `<p class="avdeep avdl">🔴 <b>गहन फल:</b> ${lockChip('कठोर व गहन फल')}</p>`) : ''}${(on || (opt.free && !opt.noUp)) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : `<div class="avu avul">🪔 <b>उपाय:</b> ${lockChip('यह उपाय')}</div>`}</div>`;
 }
 /* 📋 जन्म विवरण (चार्ट के नीचे) — एस्ट्रो विकास कुंडली विवरण उसी ग्रिड में मिला हुआ */
 function avInfoCells(cell, vNak) {
@@ -2965,7 +2974,8 @@ const ANB = (() => {
   const fromMoon = (k, p) => ((k.planets[p].sign - k.planets.Moon.sign + 12) % 12) + 1;
   const guruSees = (HM, h) => { const o = ((h - HM.Jupiter + 12) % 12) + 1; return o === 5 || o === 7 || o === 9; };
   const on = () => typeof avOn === 'function' && avOn();
-  const hard = (full, soft) => on() ? full : soft;   // कठोर फल केवल सुप्रीम में; बाकी को संतुलित
+  const lk = t => typeof lockChip === 'function' ? lockChip(t) : '🔒 सुप्रीम';
+  const hard = (full, soft) => on() ? full : (soft ? soft.replace(/ — .*$/, '') + ' — ' : '') + lk('कठोर फल');   // कठोर फल सुप्रीम में अपने-आप खुला; फ्री/प्रीमियम में लॉक
   const nowD = () => new Date();
   const curMaha = k => { const n = nowD(); return k.dasha.list.find(d => d.start <= n && d.end > n) || k.dasha.list[0]; };
   const curAntar = k => { const n = nowD(), m = curMaha(k); return m.antar.find(a => a.start <= n && a.end > n) || m.antar[0]; };
@@ -3093,7 +3103,7 @@ const ANB = (() => {
     const N = [`स्वामी ${B(L1)} ${obl(HM[L1])} खाने में${q[L1].dignity !== 'sam' ? ' (' + K.DIG[q[L1].dignity] + ')' : ''}`];
     if (lBad) N.push(`भाव का स्वामी ${obl(HM[L1])} में है — भाव खाली हो तब भी कमज़ोर`);
     if (ps.some(p => BENEF.includes(p)) && ls0 <= 2) N.push('भाव में शुभ ग्रह है — भाव पावरफुल है, मालिक कमज़ोर भी हो तो फल देगा');
-    if (ls0 >= 4 && !lBad && !up && ps.some(p => ['Saturn', 'Rahu', 'Ketu', 'Mars'].includes(p))) N.push('मालिक बलवान है, पर भाव में पाप ग्रह है — मकान मालिक अच्छा, पर ज़मीन में कचरा');
+    if (ls0 >= 4 && !lBad && !up && ps.some(p => p !== L1 && ['Saturn', 'Rahu', 'Ketu', 'Mars'].includes(p))) N.push('मालिक बलवान है, पर भाव में पाप ग्रह है — मकान मालिक अच्छा, पर ज़मीन में कचरा');
     if (gs && ls <= 2) N.push('भाव पर गुरु की दृष्टि है — मालिक कमज़ोर भी हो तो गुरु संभाल लेता है');
     if (ls0 <= 2 && L1 !== l1 && (FRIEND[l1] || []).includes(L1)) N.push(`भाव का मालिक लग्नेश ${hi(l1)} का मित्र है — मालिक कमज़ोर भी हो तो लग्नेश मदद कर देता है`);
     if (h === 12 && ps.length >= 3) N.push(`<b>12वें में ${ps.length} ग्रह — विदेश + संन्यास योग पक्का</b>`);
@@ -3193,7 +3203,7 @@ const ANB = (() => {
     const nd = [x.combust ? 'अस्त' : '', !NODE(p) && x.avastha === 'मृत' ? 'मृत' : '', x.dignity === 'neech' ? 'नीच' : ''].filter(Boolean);
     const L = [1, 5, 9, 10].map(h => lord(k, h)), dec = [...new Set([p, a.lord].filter(z => L.includes(z)))];
     const inner = `<p class="avh">✅ <b>इस दशा में क्या करें, क्या न करें</b> (अभी ${hi(a.lord)} अंतर्दशा)</p>
-     <p>महादशा जिसकी, वही ग्रह राजा — बाकी सब मंत्री; महादशा ही असली बॉस है। अंतर्दशा मन का मौसम है — महादशा साल है, अंतर्दशा महीना।${dec.length ? ` ${dec.map(z => `${hi(z)} (${[1, 5, 9, 10].filter(h => lord(k, h) === z).map(obl).join(' व ')} भाव का मालिक)`).join(' और ')} दशा में है — यही इस समय का निर्णायक ग्रह है, जो फल तय करता है।` : ''}</p>
+     <p>महादशा जिसकी, वही ग्रह राजा — बाकी सब मंत्री; महादशा ही असली बॉस है। अंतर्दशा मन का मौसम है — महादशा साल है, अंतर्दशा महीना।${dec.length ? ` ${dec.map(z => `${hi(z)} (${[1, 5, 9, 10].filter(h => lord(k, h) === z).map(obl).join(' व ')} भाव का मालिक)`).join(' और ')} दशा में ${dec.length > 1 ? 'हैं — यही इस समय के निर्णायक ग्रह हैं, जो फल तय करते हैं' : 'है — यही इस समय का निर्णायक ग्रह है, जो फल तय करता है'}।` : ''}</p>
      ${ul([`🍽️ ${hi(p)} महादशा में ${D_FOOD[p]}।`, `🙏 ${D_SEVA[p]} की सेवा/सहायता करें।`, `🤐 ${D_VIVAD[p][0]} से विवाद न करें, नहीं तो ${D_VIVAD[p][1]}।`, ...(nd.length ? [`🚫 ${hi(p)} ${nd.join(', ')} है, इसलिए दान से बचें — ${D_NODAAN[p]}।`] : []), ...(a.lord !== p ? [`🌗 ${hi(a.lord)} अंतर्दशा में भी: ${D_FOOD[a.lord]} • ${D_SEVA[a.lord]} की सेवा करें • ${D_VIVAD[a.lord][0]} से विवाद न करें।`] : [])])}
      <p>🔔 ${SABAK[p]}</p>${JHOOTH[p] || LALACH[p] ? `<p class="dim">⚠️ इस दशा में बचें — ${[JHOOTH[p], LALACH[p]].filter(Boolean).join(' • ')}</p>` : ''}`;
     let b = '';
@@ -3214,7 +3224,7 @@ const ANB = (() => {
   function upay(k) {
     const q = k.planets, HM = VH(k), weak = P.filter(p => bad(k, p, HM).length || stars(p, q[p]) <= 2);
     if (!weak.length) return '';
-    return `<h4>🩹 कमज़ोर ग्रहों के लक्षण और सरल उपाय</h4>` + weak.map(p => `<div class="finding"><b>${K.P[p].em} ${hi(p)}${bad(k, p, HM).length ? ' <small>(' + bad(k, p, HM).join(', ') + ')</small>' : ''}</b>${p === 'Saturn' ? `<p><b>शनि खराब है यदि —</b> ${SHANI_L.join('; ')}।</p>` : ''}${p === 'Mars' ? `<p>${MANGAL_L}</p>` : ''}${ul((DAAN[p] || []).map(t => '🪔 ' + t))}</div>`).join('') + '<p class="dim">सूत्र: दान कीमत से नहीं, नीयत से बड़ा होता है — छोटा दान भी बड़ा ग्रह ठीक कर देता है।</p>';
+    return `<h4>🩹 कमज़ोर ग्रहों के लक्षण और सरल उपाय</h4>` + weak.map(p => `<div class="finding"><b>${K.P[p].em} ${hi(p)}${bad(k, p, HM).length ? ' <small>(' + bad(k, p, HM).join(', ') + ')</small>' : ''}</b>${p === 'Saturn' ? `<p><b>शनि खराब है यदि —</b> ${SHANI_L.join('; ')}।</p>` : ''}${p === 'Mars' ? `<p>${MANGAL_L}</p>` : ''}${on() ? ul((DAAN[p] || []).map(t => '🪔 ' + t)) : `<p>🪔 <b>सरल उपाय:</b> ${lk('इस ग्रह के उपाय')}</p>`}</div>`).join('') + '<p class="dim">सूत्र: दान कीमत से नहीं, नीयत से बड़ा होता है — छोटा दान भी बड़ा ग्रह ठीक कर देता है।</p>';
   }
 
   const safe = f => (...a) => { try { return f(...a); } catch (e) { console.error('ANB', e); return ''; } };

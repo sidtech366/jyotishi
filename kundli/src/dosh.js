@@ -172,7 +172,7 @@ function yogDoshSec(k, inp, Y, ssHtml, ssOn) {
   const J = has(D.J), G = has(D.G), L = has(D.L), nD = J.length + G.length + L.length + (ssOn ? 1 : 0);
   const plain = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const tz = (s, n) => { const w = plain(s).split(' '); return w.length <= (n || 9) ? w.join(' ') : w.slice(0, n || 9).join(' ') + '…'; };
-  const lockLn = '<p class="yd-lk">🔒 पूरा फल, उपाय व शास्त्र-प्रमाण — <b>सुप्रीम</b> में</p>';
+  const lockLn = typeof lockChip === 'function' ? `<p class="yd-lk">${lockChip('पूरा फल, उपाय व शास्त्र-प्रमाण')}</p>` : '<p class="yd-lk">🔒 पूरा फल, उपाय व शास्त्र-प्रमाण — <b>सुप्रीम</b> में</p>';
   let freeUp = !on;   // फ्री/प्रीमियम को केवल पहला 1 उपाय
   const upLine = (u, lbl) => { if (!u) return ''; if (on) return `<p class="up"><b>${lbl || 'उपाय / शान्ति'}:</b> ${u}</p>`; if (freeUp) { freeUp = false; return `<p class="up"><b>🎁 मुफ़्त उपाय:</b> ${u}</p>`; } return ''; };
   const badge = st => st === 'yes' ? '<span class="ds-b y">⚠️ दोष है</span>' : '<span class="ds-b m">🟡 आंशिक / शमित</span>';

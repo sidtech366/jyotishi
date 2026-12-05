@@ -63,6 +63,9 @@ async function avUnlock() {
   toApp({ avLK: { q: 'use', key: AVK.key, label: lb } });
 }
 window.avUnlock = avUnlock;
+/* छोटा लॉक — हर बंद उपाय/कठोर फल/रत्न-विधि पर; दबाते ही सब्सक्रिप्शन पेज */
+const lockChip = (t, cls) => `<button type="button" class="avlm${cls ? ' ' + cls : ''}" onclick="avUnlock()">🔒 ${t ? t + ' ' : ''}<b>सुप्रीम ›</b></button>`;
+window.lockChip = lockChip;
 const lockAV = (t, s) => `<div class="avlock" onclick="avUnlock()"><div class="al-i">💜</div><div class="al-t"><b>${t}</b><small>${s || 'सुप्रीम पैक में पूरा खुलेगा'}</small></div><span class="al-b">${AVS.sup && AVS.inApp ? 'खोलें' : 'सुप्रीम लें'}</span></div>`;
 function avBar() {
   const el = document.getElementById('avbar'); if (!el || !AVK) return;
@@ -450,9 +453,9 @@ function avChart(H, k, deg, note) {
 }
 function gaugeSv(t) { const a = t > 0 ? -150 : t < 0 ? -30 : -90; return `<svg class="gau" viewBox="0 0 46 26"><path d="M4 24A19 19 0 0 1 11 9" stroke="#22c55e" stroke-width="6" fill="none"/><path d="M12 8A19 19 0 0 1 34 8" stroke="#facc15" stroke-width="6" fill="none"/><path d="M35 9A19 19 0 0 1 42 24" stroke="#ef4444" stroke-width="6" fill="none"/><line x1="23" y1="24" x2="${(23 + 15 * Math.cos(a * Math.PI / 180)).toFixed(1)}" y2="${(24 + 15 * Math.sin(a * Math.PI / 180)).toFixed(1)}" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>`; }
 function phCard(p, h, opt) {
-  opt = opt || {}; const [t, ph, up] = LKX.PH[p][h - 1], dp = avOn() && DEEP_LK[p] && DEEP_LK[p][h];
+  opt = opt || {}; const [t, ph, up] = LKX.PH[p][h - 1], dp = DEEP_LK[p] && DEEP_LK[p][h], on = avOn();
   return `<div class="avp" style="--c:${K.P[p].c}"><div class="avp-h"><b>${K.P[p].em} ${PHN(p)}</b><small>खाना ${h} • ${LKX.HOUSE[h - 1]}${opt.lg ? ' • ' + opt.lg : ''}</small><span>${t > 0 ? 'शुभ' : t < 0 ? 'कष्ट' : 'मिश्रित'} ${gaugeSv(t)}</span></div>
-  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${opt.x || ''}${dp && !opt.noDeep ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : ''}${opt.noUp ? '' : (avOn() || opt.free) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : ''}</div>`;
+  <p>${opt.pre ? opt.pre + ' ' : ''}${esc(ph)}</p>${opt.x || ''}${dp && !opt.noDeep ? (on ? `<p class="avdeep">🔴 <b>गहन:</b> ${esc(dp)}</p>` : `<p class="avdeep avdl">🔴 <b>गहन फल:</b> ${lockChip('कठोर व गहन फल')}</p>`) : ''}${(on || (opt.free && !opt.noUp)) ? `<div class="avu">🪔 <b>उपाय:</b> ${esc(up)}</div>` : `<div class="avu avul">🪔 <b>उपाय:</b> ${lockChip('यह उपाय')}</div>`}</div>`;
 }
 /* 📋 जन्म विवरण (चार्ट के नीचे) — एस्ट्रो विकास कुंडली विवरण उसी ग्रिड में मिला हुआ */
 function avInfoCells(cell, vNak) {

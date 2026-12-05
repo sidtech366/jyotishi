@@ -19,7 +19,8 @@ const ANB = (() => {
   const fromMoon = (k, p) => ((k.planets[p].sign - k.planets.Moon.sign + 12) % 12) + 1;
   const guruSees = (HM, h) => { const o = ((h - HM.Jupiter + 12) % 12) + 1; return o === 5 || o === 7 || o === 9; };
   const on = () => typeof avOn === 'function' && avOn();
-  const hard = (full, soft) => on() ? full : soft;   // कठोर फल केवल सुप्रीम में; बाकी को संतुलित
+  const lk = t => typeof lockChip === 'function' ? lockChip(t) : '🔒 सुप्रीम';
+  const hard = (full, soft) => on() ? full : (soft ? soft.replace(/ — .*$/, '') + ' — ' : '') + lk('कठोर फल');   // कठोर फल सुप्रीम में अपने-आप खुला; फ्री/प्रीमियम में लॉक
   const nowD = () => new Date();
   const curMaha = k => { const n = nowD(); return k.dasha.list.find(d => d.start <= n && d.end > n) || k.dasha.list[0]; };
   const curAntar = k => { const n = nowD(), m = curMaha(k); return m.antar.find(a => a.start <= n && a.end > n) || m.antar[0]; };
@@ -268,7 +269,7 @@ const ANB = (() => {
   function upay(k) {
     const q = k.planets, HM = VH(k), weak = P.filter(p => bad(k, p, HM).length || stars(p, q[p]) <= 2);
     if (!weak.length) return '';
-    return `<h4>🩹 कमज़ोर ग्रहों के लक्षण और सरल उपाय</h4>` + weak.map(p => `<div class="finding"><b>${K.P[p].em} ${hi(p)}${bad(k, p, HM).length ? ' <small>(' + bad(k, p, HM).join(', ') + ')</small>' : ''}</b>${p === 'Saturn' ? `<p><b>शनि खराब है यदि —</b> ${SHANI_L.join('; ')}।</p>` : ''}${p === 'Mars' ? `<p>${MANGAL_L}</p>` : ''}${ul((DAAN[p] || []).map(t => '🪔 ' + t))}</div>`).join('') + '<p class="dim">सूत्र: दान कीमत से नहीं, नीयत से बड़ा होता है — छोटा दान भी बड़ा ग्रह ठीक कर देता है।</p>';
+    return `<h4>🩹 कमज़ोर ग्रहों के लक्षण और सरल उपाय</h4>` + weak.map(p => `<div class="finding"><b>${K.P[p].em} ${hi(p)}${bad(k, p, HM).length ? ' <small>(' + bad(k, p, HM).join(', ') + ')</small>' : ''}</b>${p === 'Saturn' ? `<p><b>शनि खराब है यदि —</b> ${SHANI_L.join('; ')}।</p>` : ''}${p === 'Mars' ? `<p>${MANGAL_L}</p>` : ''}${on() ? ul((DAAN[p] || []).map(t => '🪔 ' + t)) : `<p>🪔 <b>सरल उपाय:</b> ${lk('इस ग्रह के उपाय')}</p>`}</div>`).join('') + '<p class="dim">सूत्र: दान कीमत से नहीं, नीयत से बड़ा होता है — छोटा दान भी बड़ा ग्रह ठीक कर देता है।</p>';
   }
 
   const safe = f => (...a) => { try { return f(...a); } catch (e) { console.error('ANB', e); return ''; } };
