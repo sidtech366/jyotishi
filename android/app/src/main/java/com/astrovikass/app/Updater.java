@@ -57,14 +57,8 @@ public class Updater {
         if (manual) toast("नया अपडेट देखा जा रहा है…");
         new Thread(new Runnable() { @Override public void run() {
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(API).openConnection();
-                c.setConnectTimeout(15000); c.setReadTimeout(15000);
-                c.setRequestProperty("Accept", "application/vnd.github+json");
-                InputStream in = c.getInputStream(); ByteArrayOutputStream bo = new ByteArrayOutputStream();
-                byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) bo.write(buf, 0, n); in.close();
-                JSONObject j = new JSONObject(bo.toString("UTF-8"));
-                String tag = j.optString("tag_name", "");               // app-v1.12
-                int v = 0; try { v = Integer.parseInt(tag.substring(tag.lastIndexOf('.') + 1)); } catch (Exception e) { }
+                int v = latestVer();
+                if (v <= 0) throw new Exception("no version");
                 final int nv = v, mine = myVer();
                 if (nv <= mine) { if (manual) toast("✅ आपका ऐप नया है (वर्ज़न " + myName() + ")"); return; }
                 if (!manual && sp.getInt("skip", 0) == nv && System.currentTimeMillis() - sp.getLong("skipAt", 0) < 24 * 3600000L) return;
@@ -74,6 +68,25 @@ public class Updater {
                 if (manual) toast("अपडेट नहीं देख सके — इंटरनेट जाँचें");
             }
         } }).start();
+    }
+
+    /** नया वर्ज़न: पहले github.com/releases/latest का redirect (API की सीमा नहीं लगती), न चले तो API */
+    int latestVer() {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("https://github.com/sidtech366/jyotishi/releases/latest").openConnection();
+            c.setInstanceFollowRedirects(false); c.setConnectTimeout(15000); c.setReadTimeout(15000);
+            String loc = c.getHeaderField("Location"); c.disconnect();
+            if (loc != null && loc.contains("/tag/")) { String tag = loc.substring(loc.lastIndexOf('/') + 1); return Integer.parseInt(tag.substring(tag.lastIndexOf('.') + 1)); }
+        } catch (Exception e) { }
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(API).openConnection();
+            c.setConnectTimeout(15000); c.setReadTimeout(15000);
+            c.setRequestProperty("Accept", "application/vnd.github+json");
+            InputStream in = c.getInputStream(); ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) bo.write(buf, 0, n); in.close();
+            String tag = new JSONObject(bo.toString("UTF-8")).optString("tag_name", "");
+            return Integer.parseInt(tag.substring(tag.lastIndexOf('.') + 1));
+        } catch (Exception e) { return 0; }
     }
 
     void ask(final int nv, final SharedPreferences sp) {
