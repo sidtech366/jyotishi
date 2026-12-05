@@ -187,12 +187,12 @@ function fqHtml() {
 }
 function fqDraw() { $('fqW').innerHTML = fqHtml(); $('fqS').innerHTML = fqHtml(); }
 fqDraw();
-const fqClick = e => { const t = e.target.closest('[data-t]'); if (t) { FQT = t.dataset.t; fqDraw(); return; } const q = e.target.closest('[data-q]'); if (q) { $('fqB').classList.remove('on'); if (q.dataset.q.startsWith('मेर') || /^क्या मैं/.test(q.dataset.q)) { useK = true; if ($('uk')) $('uk').checked = true; } ask(q.dataset.q); } };
+const fqClick = e => { const t = e.target.closest('[data-t]'); if (t) { FQT = t.dataset.t; fqDraw(); return; } const q = e.target.closest('[data-q]'); if (q) { $('fqB').classList.remove('on'); if (q.dataset.q.startsWith('मेर') || /^क्या मैं/.test(q.dataset.q)) { useK = true; if ($('uk')) $('uk').checked = true; } ask(q.dataset.q, 1); } };
 $('fqW').onclick = fqClick; $('fqS').onclick = fqClick;
 $('fqX').onclick = () => $('fqB').classList.remove('on'); $('fqB').onclick = e => { if (e.target.id === 'fqB') $('fqB').classList.remove('on'); };
 $('sug').innerHTML = '<span class="all">❓ सभी प्रश्न</span>' + (KD ? ['मेरी राशि', 'अभी की दशा', 'मेरे योग', 'मेरा रत्न'] : []).concat(['आज का पंचांग', 'अगली एकादशी', 'आज राहुकाल']).map(t => `<span>${t}</span>`).join('');
 $('sug').onclick = e => { const s = e.target.closest('span'); if (!s) return; if (s.classList.contains('all')) { fqDraw(); $('fqB').classList.add('on'); return; }
-  const m = FAQ.flatMap(x => x[2]).find(x => x[1] === s.textContent); ask(m ? m[2] : s.textContent); };
+  const m = FAQ.flatMap(x => x[2]).find(x => x[1] === s.textContent); ask(m ? m[2] : s.textContent, 1); };
 /* ---------- चैट ---------- */
 const chat = $('chat');
 function add(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html; chat.appendChild(d); down(); return d; }
@@ -506,7 +506,7 @@ async function muAns(q) {
   h += '\n\n<small>समय के साथ लिखा लग्न स्थिर/शुभ लग्न है। वर-वधू या यजमान की राशि से चंद्र-तारा बल मिलाने के लिए मुहूर्त पेज पर नाम-राशि भरें।</small>';
   return { h, src: `<div class="src"><a href="muhurat.html?ev=${I.k}&ym=${first.y}-${String(first.m).padStart(2, '0')}">🕉️ ${T} — पूरा मुहूर्त पेज खोलें</a></div>` };
 }
-async function ask(qq) {
+async function ask(qq, quick) {
   const q = (qq || $('q').value).trim(); if (!q || busy) return;
   try { AVTRK('search', '🙏 सिद्धांत से प्रश्न: ' + q); } catch (e) { }
   busy = true; $('go').disabled = true; $('q').value = ''; $('q').style.height = 'auto';
@@ -524,11 +524,14 @@ async function ask(qq) {
       if (h) a = { h, src: '<div class="src"><a href="../kundli/?embed=1">🪔 ' + esc(KD.n) + ' की कुंडली से गणना</a></div>' }; }
     if (!a) { await kbLoad().catch(() => { }); a = kbAns(q); } // 4. साइट का ज्ञान भंडार (सटीक मेल)
   } catch (e) { a = null; }
-  if (a) return done(w, a);
-  // 5. AI (यदि चालू) — अधिकतम 12 सेकंड
+  // बटन वाले प्रश्न ➜ तुरंत गणना से। लिखे गए प्रश्न ➜ AI स्वाभाविक भाषा में (गणना के तथ्य साथ भेजकर); AI न चले तो गणना वाला उत्तर।
+  const aiOff = +store.get('ai_off_until', 0) > Date.now();
+  if (a && (quick || aiOff)) return done(w, a);
   w.innerHTML = '<span class="dots"><i></i><i></i><i></i></span> <small>सिद्धांत विचार कर रहे हैं…</small>';
   const R = retrieve(q), kq = useK && KD && PERS.test(q);
-  let ctx = ''; const P = panchangCtx(); if (P) ctx += '### ' + P + '\n\n';
+  let ctx = '### निर्देश: आप Astro Vikass के ज्योतिषाचार्य “सिद्धांत” हैं। प्रश्न को ध्यान से समझें और केवल वही उत्तर दें जो पूछा गया है — स्वाभाविक, आत्मीय हिंदी में, बिंदुवार और संक्षिप्त। नीचे दिए तथ्यों में से असंबंधित बातें न लिखें। तिथि, समय, मुहूर्त, ग्रह-स्थिति और कुंडली के तथ्य केवल नीचे की गणना से लें, अपनी ओर से न गढ़ें। किसी दूसरे ज्योतिषी से मिलने को न कहें — स्वयं पूरा मार्गदर्शन दें। स्वास्थ्य, कानून या धन के गंभीर प्रश्न में विशेषज्ञ (डॉक्टर/वकील) की सलाह भी जोड़ें।\n\n';
+  if (a) ctx += '### सिस्टम की गणना से तथ्य (मुख्य आधार):\n' + (a.h || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').slice(0, 3500) + '\n\n';
+  const P = panchangCtx(); if (P) ctx += '### ' + P + '\n\n';
   if (kq) ctx += `### यजमान की कुंडली (${KD.n}, ${KD.d} ${KD.t}, ${KD.p || ''}):\n${kSel(q)}\n\n`;
   if (R.length) ctx += '### साइट का ज्ञान भंडार:\n' + R.map(o => `[${o.k.t}] ${o.k.x}`).join('\n\n');
   try {
@@ -536,18 +539,21 @@ async function ask(qq) {
     if (!r || r.error === 'NOLOGIN') { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
       r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'ask', q, ctx, dev: DEV }), signal: ac.signal }).then(x => x.json()); clearTimeout(tm); }
     if (!r.ok) throw new Error(r.error || 'त्रुटि');
-    w.innerHTML = esc(r.data.a).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[\*\-] /gm, '• ') + (r.data.a.includes('उपलब्ध नहीं') ? '' : (kq ? '<div class="src"><a href="../kundli/?embed=1">🪔 आपकी कुंडली</a></div>' : /स्रोत/.test(r.data.a) ? srcHtml(R) : ''));
+    store.set('ai_off_until', 0);
+    w.innerHTML = esc(r.data.a).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[\*\-] /gm, '• ') + (r.data.a.includes('उपलब्ध नहीं') ? '' : (kq ? '<div class="src"><a href="../kundli/?embed=1">🪔 आपकी कुंडली</a></div>' : a && a.src ? a.src : /स्रोत/.test(r.data.a) ? srcHtml(R) : ''));
     $('left').textContent = r.data.left >= 0 ? `आज ${r.data.left} प्रश्न और पूछ सकते हैं` : '';
   } catch (e) {
-    w.classList.add('sys');
     const em = String((e && e.message) || '');
+    if (!/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) store.set('ai_off_until', Date.now() + 10 * 60000);   // AI बंद/त्रुटि ➜ 10 मिनट गणना वाले उत्तर
+    if (a) { if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) a = { h: a.h, src: (a.src || '') + '<div class="src"><small>🙏 आज के AI प्रश्न पूरे — यह उत्तर सीधे गणना से है</small></div>' }; return done(w, a); }
+    w.classList.add('sys');
     if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) { w.innerHTML = '🙏 ' + esc(em.replace(/^🙏\s*/, '')) + '\n\n<small>व्रत, पंचांग, आपकी कुंडली और ज्ञान भंडार वाले प्रश्नों के उत्तर बिना सीमा मिलते रहेंगे।</small>'; down(); busy = false; $('go').disabled = false; return; }
     w.innerHTML = esc(NOINFO) + '\n\n<small>प्रश्न ऐसे पूछें: “करवा चौथ की पूजा विधि”, “अगली एकादशी का पारण कब है”, “आज राहुकाल”, “मेरी कुंडली के दोष”, “पूजा घर किस दिशा में”</small>';
   }
   down(); busy = false; $('go').disabled = false;
 }
 $('go').onclick = () => ask();
-chat.addEventListener('click', e => { const a = e.target.closest('[data-ask]'); if (!a) return; e.preventDefault(); ask(a.dataset.ask); });
+chat.addEventListener('click', e => { const a = e.target.closest('[data-ask]'); if (!a) return; e.preventDefault(); ask(a.dataset.ask, 1); });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
 $('q').addEventListener('input', () => { $('q').style.height = 'auto'; $('q').style.height = Math.min(120, $('q').scrollHeight) + 'px'; });
 /* मुख्य ऐप (लॉगिन) के ज़रिये AI प्रश्न — जवाब न आए तो null */
