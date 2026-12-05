@@ -500,6 +500,11 @@ function scanDay(d, nextRise, e, L, ctx) {
     if (RKV || RKL) {
       if (RKV && e.sun && !e.sun.includes(Math.floor(sm.sun / 30))) return W('सूर्य संक्रांति दोष');
       if (RKV && Math.floor(sm.sun % 30) % 9 === 1) return W('मृत्युबाण');
+      if (RKV && e.g === 'viv') {   // ज्योतिष सर्व संग्रह (विवाह प्रकरण)
+        const ss = Math.floor(sm.sun / 30), mz = Math.floor(sm.moon / 30);
+        if (t > 15 && pt === ({ 11: 2, 8: 2, 1: 4, 10: 4, 0: 6, 3: 6, 5: 8, 2: 8, 7: 10, 4: 10, 9: 12, 6: 12 })[ss]) return W('दग्धा तिथि (कृष्ण पक्ष)');
+        if (({ 11: 5, 6: 10, 3: 7, 2: 8, 9: 1, 0: 4 })[ss] === mz) return W('क्रान्तिसाम्य');
+      }
     }
     if (RKV) {          // युति, सप्तशलाका वेध, सूर्यभोग्य — विवाह के दश दोष, केवल विवाह/वाग्दान में
       for (const p of ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu']) if (Math.floor((p === 'Sun' ? sm.sun : DP[p]) / NK) === nak) return W(PHN[p] + ' युति');
@@ -553,6 +558,18 @@ function scanDay(d, nextRise, e, L, ctx) {
       if ([6, 8, 12].includes(h(mo))) return null;
       if (['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'].some(P => h(DP[P]) === 8)) return null;
       s.notes = lagnaNotes(DP, mo, s.lg).filter(n => !/चंद्र/.test(n)); return s;
+    }
+    if (RKV && e.g === 'viv') {   // लग्न में प्राणनाशक ग्रह-स्थिति (सर्व संग्रह: शनि-सूर्य 7, चंद्र 1/6/8, मंगल 1/7/8, शुक्र 6/7/8, गुरु 8, राहु-केतु 1/4/7, बुध 7/8)
+      const mo = SM((s.a + s.b) / 2).moon, sn = SM((s.a + s.b) / 2).sun, h = x => ((Math.floor(x / 30) - s.lg + 12) % 12) + 1;
+      const PN = { Sun: [7], Moon: [1, 6, 8], Mars: [1, 7, 8], Mercury: [7, 8], Jupiter: [8], Venus: [6, 7, 8], Saturn: [7], Rahu: [1, 4, 7], Ketu: [1, 4, 7] };
+      for (const P in PN) { const x = P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]; if (PN[P].includes(h(x))) { ctx.why['प्राणनाशक ग्रह-स्थिति (' + P + ')'] = 1; return null; } }
+      s.notes = lagnaNotes(DP, mo, s.lg);
+      const dy = (s.a + s.b) / 2 > d.jdRise && (s.a + s.b) / 2 < d.jdSet;
+      if (dy && [0, 1, 4].includes(s.lg)) s.notes.push('दिवान्ध लग्न (वर-हानि)');
+      if (!dy && [2, 3, 5].includes(s.lg)) s.notes.push('रात्र्यन्ध लग्न (धन-हानि)');
+      if ([6, 7, 9].includes(s.lg)) s.notes.push('अपराह्न में बधिर लग्न');
+      if ([8, 10, 11].includes(s.lg)) s.notes.push('संध्या में कुब्ज लग्न');
+      return s;
     }
     if (RKV || RKL) { s.notes = lagnaNotes(DP, SM((s.a + s.b) / 2).moon, s.lg); return s; }
     // दृक् पद्धति: लग्न-शुद्धि (8वाँ खाली, चंद्र 6-8-12 में नहीं, विवाह में 7वाँ खाली व लग्न में पाप नहीं)
