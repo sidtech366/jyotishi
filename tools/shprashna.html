@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>शास्त्रीय प्रश्न-विचार | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:4px 0 2px}
+.qg button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 2px 8px;font:700 12px 'Noto Sans Devanagari',sans-serif;color:var(--mar);cursor:pointer;line-height:1.25}
+.qg button i{font-style:normal;display:block;font-size:21px;margin-bottom:2px}.qg button:active{transform:scale(.95)}
+.qg button.on{background:linear-gradient(135deg,#7a1f12,#b5451b);color:#fff;border-color:#7a1f12}
+@media(max-width:360px){.qg{grid-template-columns:repeat(3,1fr)}}
+.now{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}.now span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#fff7e6;border:1px solid #f0d28f;color:#7a4a00}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vd{border-radius:20px;padding:15px 15px 13px;color:#fff;margin:12px 0;box-shadow:0 14px 30px -18px #000a;position:relative;overflow:hidden}
+.vd:before{content:"";position:absolute;inset:-40% -20% auto auto;width:200px;height:200px;border-radius:50%;background:#ffffff14}
+.vd.g{background:linear-gradient(135deg,#0d6b3b,#16a34a)}.vd.m{background:linear-gradient(135deg,#94580a,#d97706)}.vd.b{background:linear-gradient(135deg,#8a1f1c,#c2410c)}.vd.n{background:linear-gradient(135deg,#3b0764,#6d28d9)}
+.vd small{font-size:12.5px;opacity:.9}.vd h2{font-family:'Yatra One',serif;font-weight:400;font-size:24px;line-height:1.3;margin:3px 0 4px}.vd p{margin:4px 0 0;font-size:14px;line-height:1.6;opacity:.96}
+.calc{font-size:12.5px;background:#ffffff1f;border:1px solid #ffffff33;border-radius:10px;padding:6px 9px;margin-top:8px;line-height:1.55}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 13px;margin:10px 0;font-size:14px;line-height:1.65}
+.box h4{margin:0 0 4px;color:var(--mar);font-size:15px}
+.src{display:inline-block;font-size:11px;font-weight:700;padding:0 7px;border-radius:99px;border:1px solid #d6b47a;color:#8a5a00;margin-left:4px}
+.ab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.ab button{border:1.5px solid var(--line);background:#fffaf1;border-radius:12px;padding:8px 4px;font:700 12.5px 'Noto Sans Devanagari',sans-serif;color:var(--mar);cursor:pointer}
+.ab button.on{background:#fff1dc;border-color:#ee6f16;box-shadow:0 0 0 3px #ee6f161c}
+.tl{width:100%;border-collapse:collapse;font-size:13px}.tl th{background:#fbefd9;color:var(--mar);padding:6px;text-align:left}.tl td{padding:6px;border-bottom:1px solid #f3e4c6;vertical-align:top}.tl tr.me td{background:#fff1dc;font-weight:700}
+.note2{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.55}
+</style>
+</head>
+<body>
+<header class="av-head"><div class="ic">🪔</div><h1>शास्त्रीय प्रश्न-विचार</h1><p>ज्योतिष सर्व संग्रह (प्रश्न प्रकरण) की पारंपरिक विधियाँ — अंक, कार्य, परदेशी, रोगी, जौ, मुट्ठी, अंग-स्पर्श, छींक, नित्य दशा, गाँव-वास व वर्ष-विचार</p></header>
+<main class="av-wrap">
+<div class="av-card">
+  <label class="l">प्रश्न चुनें</label>
+  <div class="qg" id="qg"></div>
+  <div id="inp" style="margin-top:10px"></div>
+  <div class="g2" style="margin-top:8px"><div><label class="l">दिनांक</label><input class="in" type="date" id="d"></div><div><label class="l">समय</label><input class="in" type="time" id="t"></div></div>
+  <button class="btn sm ln" id="nowB" style="margin-top:6px">⏱ अभी का समय</button>
+  <div id="pl" style="margin-top:8px"></div>
+  <div class="now" id="nw"></div>
+  <button class="btn blk" id="go" style="margin-top:8px">🪔 विचार करें</button>
+</div>
+<div id="out"></div>
+<button class="btn ok share" id="sh" style="display:none">💬 WhatsApp पर भेजें</button>
+<p class="note2">📖 आधार: "ज्योतिष सर्व संग्रह" (चतुर्थ भाग — प्रश्न प्रकरण) की विधियाँ, एस्ट्रो विकास द्वारा अपने शब्दों में। ये पारंपरिक प्रश्न-पद्धतियाँ हैं — गंभीर रोग, क़ानूनी या आर्थिक निर्णय में विशेषज्ञ की सलाह अवश्य लें। गर्भ में लिंग-परीक्षण भारत में क़ानूनन अपराध है; पुत्र/कन्या प्रश्न केवल पारंपरिक संकेत है।</p>
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/akshar.js"></script>
+<script src="lib/ui.js"></script>
+<script>
+const { $, esc, share, store } = AVUI, A = AVAstro, N = A.N;
+const D8 = ['पूर्व', 'आग्नेय', 'दक्षिण', 'नैऋत्य', 'पश्चिम', 'वायव्य', 'उत्तर', 'ईशान'];
+const PHI = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
+const Q = [
+  ['ank', '🔢', 'अंक प्रश्न'], ['karya', '🎯', 'कार्य कब'], ['pathik', '🧳', 'परदेशी कब'], ['rogi', '🩺', 'रोगी-बाधा'],
+  ['jau', '🌾', 'जौ प्रश्न'], ['mutthi', '✊', 'मुट्ठी में क्या'], ['ang', '🖐️', 'अंग-स्पर्श'], ['vastu', '📦', 'वस्तु कहाँ'],
+  ['garbh', '🤰', 'गर्भ प्रश्न'], ['sab', '⚖️', 'कार्य-फल'], ['dasha', '🌀', 'आज की दशा'], ['gaon', '🏘️', 'गाँव-वास'],
+  ['chheenk', '🤧', 'छींक'], ['chhaya', '☀️', 'छाया से घड़ी'], ['grah', '🪐', 'वर्ष-विचार'], ['chhip', '🦎', 'छिपकली दोष']];
+let QK = store.get('av_shp_q', 'ank'); if (!Q.some(q => q[0] === QK)) QK = 'ank';
+let SEL = {};
+$('qg').innerHTML = Q.map(q => `<button data-q="${q[0]}"><i>${q[1]}</i>${q[2]}</button>`).join('');
+$('qg').onclick = e => { const b = e.target.closest('button'); if (!b) return; QK = b.dataset.q; store.set('av_shp_q', QK); SEL = {}; drawInp(); $('out').innerHTML = ''; $('sh').style.display = 'none'; };
+const pf = AVUI.placeField($('pl'), { label: 'आप अभी कहाँ हैं? (प्रश्न लग्न हेतु)' });
+const pad = n => String(n).padStart(2, '0');
+function setNow() { const n = new Date(); $('d').value = AVUI.iso(n); $('t').value = pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+setNow(); $('nowB').onclick = () => { setNow(); run(); }; $('go').onclick = run;
+const ANG = [['शिर', 'g', 'सोना, धन-धान्य का लाभ'], ['मुख', 'g', 'सोना, धन-धान्य का लाभ'], ['कान / आँख', 'g', 'सोना, धन-धान्य का लाभ'], ['कंधा / गला', 'm', 'कष्ट के बाद लाभ'], ['हाथ', 'm', 'कष्ट के बाद लाभ'], ['कोख / नाभि', 'g', 'भोजन-पान व कार्य सिद्धि'], ['जाँघ / कमर', 'g', 'संतान (पुत्र/कन्या) का लाभ'], ['घुटना / पैर', 'b', 'महा-क्लेश'], ['बाल (केश)', 'b', 'मृत्यु-तुल्य कष्ट का संकेत'], ['फल छूकर', 'g', 'शुभ'], ['तिनका / आग', 'b', 'कार्य सिद्ध नहीं होगा'], ['लकड़ी / कीचड़ / वस्त्र', 'b', 'ग्रह-पीड़ा व भय'], ['सुगंध / मधु-पात्र', 'g', 'कार्य सिद्धि'], ['सूना घर / श्मशान / सूखा पेड़', 'b', 'क्लेश'], ['देव-स्थान / नदी तट', 'g', 'शुभ; पूर्वादि दिशा में शुभ, विदिशा में सिद्धि नहीं']];
+const CHH = [['b', 'मृत्यु-तुल्य अशुभ — कार्य टालें'], ['b', 'शोक'], ['b', 'हानि'], ['g', 'प्रिय-दर्शन, लाभ'], ['g', 'मिष्ठान्न-भोजन, शुभ'], ['g', 'धन-लाभ'], ['b', 'कलह'], ['g', 'शुभ']];
+const JAU = [
+  ['मेष', 'पितृ-दोष', 'भूख न लगना, शरीर का रंग फीका', 'पितृ-गायत्री जप, पितरों के निमित्त दान'],
+  ['वृष', 'आकाश-देवी का दोष', 'हल्का ज्वर, बुरे स्वप्न, नेत्र-रोग', 'देवी-पूजन'],
+  ['मिथुन', 'महामाया का दोष', 'समय-समय पर ज्वर, वायु-विकार', 'महामाया (दुर्गा) पूजन'],
+  ['कर्क', 'शाकिनी-दोष', 'हँसना-रोना, मौन रहना', 'शाकिनी देवी (दुर्गा रूप) की पूजा'],
+  ['सिंह', 'जल-प्रेत का दोष', 'दिन में ठंड लगना, ज्वर, अरुचि', 'जो खाया हो वही वस्तु नदी-किनारे रखें'],
+  ['कन्या', 'ग्रह-दोष', 'क्रोध, आलस्य, अरुचि, पीड़ा', 'नवग्रह-दान'],
+  ['तुला', 'क्षेत्रपाल व संतान-दोष', 'संतान-पीड़ा', 'ब्राह्मण-बालक को वस्त्र; चौमुखा तेल का दीपक, सिंदूर, उड़द, दही सिर पर से उतारकर चौराहे पर'],
+  ['वृश्चिक', 'नाग / देवता का दोष', 'देह में जलन, कुबुद्धि', 'देवता-पूजन, नाग-पूजा'],
+  ['धनु', 'अंग-दोष', 'ज्वर, शोक, पेट-दर्द', 'अनुभवी वैद्य से चिकित्सा'],
+  ['मकर', 'चंडिका-दोष', 'देह-भंग, ज्वर, वायु', 'चंडी-पाठ, कन्या-भोज'],
+  ['कुंभ', 'मलिन-प्रेत दोष', 'देह-पीड़ा', 'प्रेत का उतारा, गायत्री-जप'],
+  ['मीन', 'चांडालिनी दोष', 'ज्वर, जल में भय', 'देवी / माता का उठावना (पूजन)']];
+const MUT = ['लाल', 'पीला', 'नीला', 'सफ़ेद', 'धुएँ जैसा', 'नीला', 'सफ़ेद', 'लाल (ताम्र-मिश्र)', 'पीला', 'काला', 'काला', 'पीला'];
+const SAMV = ['प्रभव', 'विभव', 'शुक्ल', 'प्रमोद', 'प्रजापति', 'अंगिरा', 'श्रीमुख', 'भाव', 'युवा', 'धाता', 'ईश्वर', 'बहुधान्य', 'प्रमाथी', 'विक्रम', 'वृष', 'चित्रभानु', 'सुभानु', 'तारण', 'पार्थिव', 'व्यय', 'सर्वजित्', 'सर्वधारी', 'विरोधी', 'विकृति', 'खर', 'नंदन', 'विजय', 'जय', 'मन्मथ', 'दुर्मुख', 'हेमलंबी', 'विलंबी', 'विकारी', 'शार्वरी', 'प्लव', 'शुभकृत्', 'शोभन', 'क्रोधी', 'विश्वावसु', 'पराभव', 'प्लवंग', 'कीलक', 'सौम्य', 'साधारण', 'विरोधकृत्', 'परिधावी', 'प्रमादी', 'आनंद', 'राक्षस', 'नल', 'पिंगल', 'कालयुक्त', 'सिद्धार्थी', 'रौद्र', 'दुर्मति', 'दुंदुभि', 'रुधिरोद्गारी', 'रक्ताक्षी', 'क्रोधन', 'क्षय'];
+const GURU = ['सुभिक्ष, अच्छी वर्षा, प्रजा सुखी', 'वर्षा कम, प्रजा-पीड़ा, विग्रह', 'वर्षा ठीक पर वैर बढ़े, प्रजा को पीड़ा', 'वर्षा बहुत, कहीं देश-भंग, अन्न महँगा', 'सुभिक्ष, अधिक वर्षा, प्रजा सुखी', 'रोग-पीड़ा, पर धान्य अच्छा व अन्न सस्ता', 'खेती को हानि, दूध बहुत', 'राज्य में चोर-सर्प भय, दुर्भिक्ष', 'वर्षा अच्छी, खेती बहुत, रस महँगे', 'महा-दुर्भिक्ष, धातु महँगी, राज-युद्ध', 'दुर्भिक्ष, धातु-मूल महँगे', 'दक्षिण देश में दुर्भिक्ष, अन्यत्र नहीं'];
+const SHANI = ['गुजरात क्षेत्र में पीड़ा', 'प्रभास-अर्बुद (पश्चिम) क्षेत्र में पीड़ा', 'मूलस्थली (मुल्तान-पंजाब) क्षेत्र में पीड़ा', 'कश्मीर व काशी में बाधा', 'इंद्रप्रस्थ (दिल्ली) क्षेत्र में बाधा', 'मालवा क्षेत्र में संकट', 'मेघ कम, दुर्भिक्ष', 'मेघ कम, दुर्भिक्ष', 'मेघ कम, दुर्भिक्ष', 'अन्न का सुकाल', 'अन्न का सुकाल', 'सर्वत्र अकाल'];
+const VAKRI = { Mars: 'वर्षा में कमी', Mercury: 'रस (घी-तेल-गुड़) महँगे', Jupiter: 'अन्न मंदा (सस्ता)', Venus: 'प्रजा को सुख', Saturn: 'महायुद्ध व शासकों पर संकट' };
+const DASHA9 = ['शुक्र', 'सूर्य', 'चंद्र', 'मंगल', 'राहु', 'गुरु', 'शनि', 'बुध', 'केतु'];
+const DFAL = { 'सूर्य': ['m', 'मान-सम्मान, पर क्रोध व सिर-ताप से बचें'], 'चंद्र': ['g', 'मन प्रसन्न, यात्रा व जल-लाभ'], 'मंगल': ['b', 'विवाद-चोट से सावधान, साहस के काम सफल'], 'राहु': ['b', 'भ्रम व अचानक बाधा — बड़े निर्णय टालें'], 'गुरु': ['g', 'ज्ञान, धन व शुभ समाचार'], 'शनि': ['b', 'आलस्य-विलंब; परिश्रम से ही फल'], 'बुध': ['g', 'व्यापार, लेखन व वार्ता में सफलता'], 'केतु': ['m', 'धर्म-कर्म शुभ, सांसारिक कार्यों में अड़चन'], 'शुक्र': ['g', 'सुख-भोग, वस्त्र-आभूषण, प्रेम में अनुकूलता'] };
+
+function drawInp() {
+  [...$('qg').children].forEach(b => b.classList.toggle('on', b.dataset.q === QK));
+  const nm = (lbl, ph) => `<label class="l">${lbl}</label><input class="in" id="nm" placeholder="${ph}" value="${esc(store.get('av_shp_nm', ''))}" autocomplete="off">`;
+  const dir = `<label class="l">प्रश्नकर्ता का मुख किस दिशा में है?</label><div class="ab" id="dr">${D8.map((x, i) => `<button data-v="${i}">${x}</button>`).join('')}</div>`;
+  const H = {
+    ank: `<label class="l">प्रश्नकर्ता से 1 से 108 के बीच कोई अंक बुलवाएँ</label><input class="in" id="nn" type="number" min="1" max="108" placeholder="जैसे: 47">`,
+    karya: dir, pathik: '', rogi: '',
+    jau: `<label class="l">मुट्ठी भर जौ (दाने) गिनें — कितने हैं?</label><input class="in" id="nn" type="number" min="1" placeholder="जैसे: 53">`,
+    mutthi: '', vastu: '',
+    ang: `<label class="l">प्रश्न करते समय हाथ कहाँ रखा / क्या छुआ?</label><div class="ab" id="ag">${ANG.map((x, i) => `<button data-v="${i}">${x[0]}</button>`).join('')}</div>`,
+    garbh: nm('गर्भिणी का नाम', 'जैसे: सीता'),
+    sab: nm('प्रश्नकर्ता का नाम', 'जैसे: राम'), dasha: nm('अपना नाम', 'जैसे: विकास'),
+    gaon: nm('अपना नाम', 'जैसे: विकास') + `<label class="l" style="margin-top:8px">गाँव / नगर का नाम (जहाँ बसना चाहते हैं)</label><input class="in" id="gn" placeholder="जैसे: पटना" autocomplete="off">`,
+    chheenk: `<label class="l">छींक किस दिशा से आई?</label><div class="ab" id="dr">${D8.map((x, i) => `<button data-v="${i}">${x}</button>`).join('')}</div>`,
+    chhaya: `<label class="l">अपनी छाया अपने ही पैरों (पग) से नापें — कितने पग?</label><input class="in" id="nn" type="number" min="0" step="0.5" placeholder="जैसे: 4"><label class="l" style="margin-top:6px">समय</label><div class="ab" id="ud"><button data-v="0">दोपहर से पहले</button><button data-v="1">दोपहर के बाद</button></div>`,
+    grah: '', chhip: ''
+  };
+  $('inp').innerHTML = H[QK] || '';
+  ['dr', 'ag', 'ud'].forEach(id => { const el = $(id); if (el) el.onclick = e => { const b = e.target.closest('button'); if (!b) return; SEL[id] = +b.dataset.v; [...el.children].forEach(x => x.classList.toggle('on', x === b)); }; });
+}
+drawInp();
+
+function moment() {
+  const L = pf.get() || { name: 'वाराणसी', lat: 25.3176, lon: 82.9739, tz: 5.5 };
+  const [y, m, d] = ($('d').value || AVUI.iso(new Date())).split('-').map(Number), [hh, mm] = ($('t').value || '12:00').split(':').map(Number);
+  const tz = pf.tz ? pf.tz($('d').value) : 5.5, h = hh + mm / 60, jd = A.jdOf(y, m, d, h - tz);
+  const di = A.dayInfo(y, m, d, Object.assign({}, L, { tz }));
+  let vaar = di.vaar, day = h >= di.rise && h < di.set;
+  if (h < di.rise) vaar = (vaar + 6) % 7;
+  const tithi = A.tithiNo(jd), nak = A.nakNo(jd), lg = Math.floor(A.ascendant(jd, L.lat, L.lon) / 30), P = A.planets(jd);
+  const dl = di.set - di.rise, prahar = day ? Math.min(4, Math.floor((h - di.rise) / (dl / 4)) + 1) : Math.min(4, Math.floor(((h - di.set + 24) % 24) / ((24 - dl) / 4)) + 1);
+  return { L, y, m, d, h, jd, vaar, day, tithi, pt: tithi > 15 ? tithi - 15 : tithi, nak, lg, P, prahar, sunNak: Math.floor(P.Sun / (360 / 27)) };
+}
+const mod = (a, n) => ((a % n) + n) % n;
+const letters = s => (String(s || '').trim().match(/[\u0905-\u0914\u0915-\u0939\u0958-\u095F](?!\u094D)/g) || []).length || String(s || '').replace(/\s+/g, '').length;
+function card(t, small, title, body, calc, extra) {
+  return `<div class="vd ${t}"><small>${small}</small><h2>${title}</h2>${body ? `<p>${body}</p>` : ''}${calc ? `<div class="calc">🧮 ${calc}</div>` : ''}</div>${extra || ''}`;
+}
+function run() {
+  const M = moment(), V = N.VAAR[M.vaar], NK = N.NAK[M.nak], TT = A.tithiName(M.tithi);
+  $('nw').innerHTML = `<span>${V}</span><span>${TT}</span><span>${NK} (${M.nak + 1})</span><span>${M.day ? 'दिन' : 'रात्रि'} का ${['', 'पहला', 'दूसरा', 'तीसरा', 'चौथा'][M.prahar]} प्रहर</span><span>${N.SIGN[M.lg]} लग्न</span>`;
+  const nmv = $('nm') ? $('nm').value.trim() : ''; if ($('nm')) store.set('av_shp_nm', nmv);
+  const nn = $('nn') ? +$('nn').value : 0;
+  const hs = p => mod(Math.floor(M.P[p] / 30) - M.lg, 12) + 1;
+  let h = '', txt = '';
+  const need = m => { $('out').innerHTML = `<div class="box">⚠️ ${m}</div>`; $('sh').style.display = 'none'; };
+  if (QK === 'ank') {
+    if (!nn || nn < 1 || nn > 108) return need('1 से 108 के बीच अंक भरें।');
+    const r = mod(nn, 12) || 12, R = { 11: ['g', 'कार्य सिद्ध होगा'], 2: ['g', 'वृद्धि — कार्य बढ़ेगा, लाभ'], 3: ['g', 'कार्य शीघ्र होगा'], 6: ['g', 'कार्य शीघ्र होगा'], 12: ['g', 'कार्य शीघ्र होगा'], 1: ['m', 'कार्य देर से होगा'], 7: ['m', 'कार्य देर से होगा'], 9: ['m', 'कार्य देर से होगा'], 4: ['b', 'कार्य बिगड़ने (नाश) का संकेत'], 5: ['b', 'कार्य बिगड़ने (नाश) का संकेत'], 8: ['b', 'कार्य बिगड़ने (नाश) का संकेत'], 10: ['b', 'कार्य बिगड़ने (नाश) का संकेत'] }[r];
+    h = card(R[0], 'अंक प्रश्न • पृ. 132', R[1], '', `${nn} ÷ 12 → शेष ${r}`);
+    txt = `अंक प्रश्न: ${nn} → ${R[1]}`;
+  } else if (QK === 'karya') {
+    if (SEL.dr == null) return need('प्रश्नकर्ता के मुख की दिशा चुनें।');
+    const s = SEL.dr + 1 + M.prahar + M.nak + 1 + M.vaar + 1, r = mod(s, 8);
+    const R = [1, 5].includes(r) ? ['g', 'काम जल्दी सिद्ध होगा'] : [4, 6].includes(r) ? ['g', 'लगभग तीन दिन में काम होगा'] : [3, 7].includes(r) ? ['m', 'काम देर से होगा'] : ['b', 'यह काम होता नहीं दिखता'];
+    h = card(R[0], 'कार्य प्रश्न — मेरा काम कब होगा? • पृ. 119', R[1], '', `दिशा ${SEL.dr + 1} + प्रहर ${M.prahar} + नक्षत्र ${M.nak + 1} + वार ${M.vaar + 1} = ${s}; ÷ 8 → शेष ${r}`);
+    txt = 'कार्य प्रश्न: ' + R[1];
+  } else if (QK === 'pathik') {
+    const s = M.pt + M.prahar + M.nak + 1 + M.vaar + 1, r = mod(s, 7);
+    const R = [null, ['g', 'घर पहुँचने वाला है / पहुँच गया'], ['g', 'रास्ते में है'], ['m', 'आधे मार्ग में अटका है'], ['g', 'गाँव / नगर के पास आ गया है'], ['m', 'रास्ते से फिर लौट गया'], ['b', 'कष्ट में है']][r] || ['b', 'गंभीर संकट का संकेत — तुरंत संपर्क करें'];
+    const g2 = hs('Jupiter') === 2 && hs('Venus') === 3, g1 = hs('Venus') === 1 && hs('Jupiter') === 4;
+    h = card(R[0], 'परदेशी (पथिक) प्रश्न — कब आएगा? • पृ. 119-120', R[1], g1 ? 'प्रश्न लग्न में शुक्र और चौथे गुरु — <b>व्यक्ति आ गया है</b>।' : g2 ? 'प्रश्न लग्न से दूसरे गुरु और तीसरे शुक्र — <b>शीघ्र आएगा</b>।' : '', `तिथि ${M.pt} + प्रहर ${M.prahar} + नक्षत्र ${M.nak + 1} + वार ${M.vaar + 1} = ${s}; ÷ 7 → शेष ${r}`);
+    txt = 'परदेशी प्रश्न: ' + R[1];
+  } else if (QK === 'rogi') {
+    const s = M.pt + M.vaar + 1 + M.nak + 1 + M.lg + 1 + M.prahar, r = mod(s, 8);
+    const R = [3, 7].includes(r) ? ['m', 'देवता की बाधा', 'कुल-देवता / इष्ट का पूजन करें, ब्राह्मण को भोजन'] : [2, 0].includes(r) ? ['m', 'पितरों का दोष', 'पितृ-गायत्री जप, पितरों के निमित्त दान-श्राद्ध'] : [4, 6].includes(r) ? ['b', 'ऊपरी (भूत) बाधा का संकेत', 'हनुमान चालीसा, सुंदरकांड, गायत्री जप'] : ['g', 'साधारण रोग / ग्रह-दोष — बाधा नहीं', 'उचित चिकित्सा व नवग्रह-दान'];
+    const L6 = hs('Saturn'), pap = ['Saturn', 'Mars', 'Sun', 'Rahu'].filter(p => [12, 2, 3, 6].includes(hs(p)));
+    const dz = { Saturn: 'जल में डूबकर मृत व्यक्ति', Mars: 'शस्त्र से मृत व्यक्ति', Sun: 'ऊँचाई से गिरकर / विष से मृत व्यक्ति', Rahu: 'अकाल / कुमति से मृत व्यक्ति' };
+    h = card(R[0], 'रोगी-बाधा प्रश्न — क्या दोष है? • पृ. 120', R[1], '<b>उपाय:</b> ' + R[2], `तिथि ${M.pt} + वार ${M.vaar + 1} + नक्षत्र ${M.nak + 1} + लग्न ${M.lg + 1} + प्रहर ${M.prahar} = ${s}; ÷ 8 → शेष ${r}`,
+      pap.length ? `<div class="box"><h4>🕯 कुल-दोष (पाप ग्रह 12/2/3/6 में) <span class="src">पृ. 121</span></h4>प्रश्न लग्न से ${pap.map(p => PHI[p] + ' ' + hs(p) + 'वें').join(', ')} — ${pap.map(p => dz[p]).join('; ')} से जुड़ा कुल-दोष। <b>उपाय:</b> पीपल-पूजन, शिव-पूजन व ब्राह्मण-भोजन।</div>` : '');
+    h += `<div class="box">🩺 यह पारंपरिक प्रश्न है — रोगी का उपचार डॉक्टर से अवश्य कराएँ।</div>`;
+    txt = 'रोगी प्रश्न: ' + R[1];
+  } else if (QK === 'jau') {
+    if (!nn) return need('जौ के दानों की संख्या भरें।');
+    const r = mod(nn, 12) || 12, J = JAU[r - 1];
+    h = card(r === 9 || r === 6 ? 'm' : 'n', 'जौ प्रश्न • पृ. 120-121', J[1], `<b>लक्षण:</b> ${J[2]}<br><b>उपाय:</b> ${J[3]}`, `${nn} जौ ÷ 12 → शेष ${r} = ${J[0]} लग्न`);
+    txt = `जौ प्रश्न: ${J[0]} — ${J[1]}; उपाय: ${J[3]}`;
+  } else if (QK === 'mutthi') {
+    h = card('n', 'मुट्ठी प्रश्न — मुट्ठी में क्या है? • पृ. 118-119', MUT[M.lg] + ' रंग की वस्तु', `प्रश्न के समय <b>${N.SIGN[M.lg]}</b> लग्न उदित है — उसी के रंग की वस्तु बताएँ।`, '');
+    txt = 'मुट्ठी में: ' + MUT[M.lg] + ' रंग की वस्तु';
+  } else if (QK === 'ang') {
+    if (SEL.ag == null) return need('अंग / वस्तु चुनें।');
+    const a = ANG[SEL.ag];
+    h = card(a[1], 'अंग-स्पर्श प्रश्न • पृ. 117-118', a[2], `प्रश्नकर्ता ने <b>${a[0]}</b> पर हाथ रखकर प्रश्न किया।`, '');
+    txt = 'अंग-स्पर्श: ' + a[0] + ' — ' + a[2];
+  } else if (QK === 'vastu') {
+    const s = (M.pt + M.vaar + 1 + M.nak + 1 + M.prahar) * 10, r = mod(s, 7);
+    const W = [null, 'ज़मीन (पृथ्वी) में', 'बर्तन में', 'जल के पास', 'छत पर', 'भूसे में', 'गोबर / कूड़े में'][r] || 'राख (भस्म) में';
+    h = card('n', 'चोरी / खोई वस्तु कहाँ है? • पृ. 122', 'वस्तु ' + W, 'मिलने-न-मिलने और दिशा के लिए "खोई वस्तु विचार" कार्ड भी देखें।', `(तिथि ${M.pt} + वार ${M.vaar + 1} + नक्षत्र ${M.nak + 1} + प्रहर ${M.prahar}) × 10 = ${s}; ÷ 7 → शेष ${r}`, `<a class="btn sm ln" href="khoi.html" style="margin-top:4px">🔍 खोई वस्तु विचार खोलें</a>`);
+    txt = 'खोई वस्तु: ' + W;
+  } else if (QK === 'garbh') {
+    if (!nmv) return need('गर्भिणी का नाम भरें।');
+    const n = letters(nmv), s = n + 20 + M.pt + 5 - 1, r = mod(s, 9), son = [1, 3, 5, 7].includes(r);
+    const lagS = ['Sun', 'Jupiter', 'Mars'].some(p => [3, 5, 7, 9].includes(hs(p)));
+    h = card('n', 'गर्भिणी प्रश्न (केवल पारंपरिक संकेत) • पृ. 118', 'नाम-विधि: ' + (son ? 'पुत्र-संकेत' : 'कन्या-संकेत'), `प्रश्न-लग्न विधि (3/5/7/9 में सूर्य-गुरु-मंगल): <b>${lagS ? 'पुत्र-संकेत' : 'कन्या-संकेत'}</b>। दोनों विधियाँ भिन्न हों तो फल अनिश्चित मानें।<br>⚖️ गर्भ में लिंग-परीक्षण/चयन भारत में क़ानूनन अपराध है — पुत्र-कन्या दोनों समान आशीर्वाद हैं।`, `नाम-अक्षर ${n} + 20 + तिथि ${M.pt} + 5 − 1 = ${s}; ÷ 9 → शेष ${r}`);
+    txt = 'गर्भिणी प्रश्न (पारंपरिक): ' + (son ? 'पुत्र-संकेत' : 'कन्या-संकेत');
+  } else if (QK === 'sab') {
+    if (!nmv) return need('नाम भरें।');
+    const n = letters(nmv), s = M.pt + M.vaar + 1 + M.nak + 1 + n, a = mod(s * 2, 6), b = mod(s * 3, 7), c = mod(s * 4, 8);
+    const R = a === 0 ? ['b', 'हानि का संकेत'] : b === 0 ? ['m', 'शत्रु से भय — सावधानी से करें'] : c === 0 ? ['b', 'गंभीर संकट का संकेत — कार्य टालें'] : ['g', 'विजय — कार्य सफल'];
+    h = card(R[0], 'सब कार्यों का फल (मुकदमा, सौदा, प्रतियोगिता) • पृ. 100', R[1], '', `तिथि ${M.pt} + वार ${M.vaar + 1} + नक्षत्र ${M.nak + 1} + नाम-अक्षर ${n} = ${s}; ×2÷6 → ${a}, ×3÷7 → ${b}, ×4÷8 → ${c}`);
+    txt = 'कार्य-फल: ' + R[1];
+  } else if (QK === 'dasha') {
+    if (!nmv) return need('नाम भरें।');
+    const n = letters(nmv), s = M.pt + M.vaar + 1 + M.nak + 1 + n, r = mod(s, 9), g = DASHA9[r], f = DFAL[g];
+    h = card(f[0], 'नित्य (दिन) दशा • पृ. 104-105', 'आज ' + g + ' की दशा', f[1], `तिथि ${M.pt} + वार ${M.vaar + 1} + नक्षत्र ${M.nak + 1} + नाम-अक्षर ${n} = ${s}; ÷ 9 → शेष ${r}`);
+    txt = 'आज की दशा: ' + g + ' — ' + f[1];
+  } else if (QK === 'gaon') {
+    const a = AVAkshar.fromName(nmv), g = AVAkshar.fromName($('gn').value.trim());
+    if (!a || !g) return need('अपना और गाँव / नगर का नाम भरें।');
+    const c = mod(a.n - g.n, 27) + 1, part = c <= 7 ? ['g', 'मस्तक पर', 'वंश में धन व सम्मान'] : c <= 14 ? ['b', 'पीठ पर', 'हानि व निर्धनता'] : c <= 21 ? ['g', 'हृदय पर', 'सुख-संपत्ति'] : ['m', 'पाँव पर', 'बार-बार पर्यटन / स्थान-परिवर्तन'];
+    h = card(part[0], 'गाँव / नगर में बसना शुभ? • पृ. 102', 'आपका नक्षत्र गाँव के ' + part[1], part[2], `गाँव का नक्षत्र ${N.NAK[g.n]} → आपका ${N.NAK[a.n]}: ${c}वाँ (1-7 मस्तक, 8-14 पीठ, 15-21 हृदय, 22-27 पाँव)`);
+    txt = 'गाँव-वास: ' + part[2];
+  } else if (QK === 'chheenk') {
+    if (SEL.dr == null) return need('दिशा चुनें।');
+    const c = CHH[SEL.dr];
+    h = card(c[0], 'छींक-विचार • पृ. 131', D8[SEL.dr] + ' की छींक — ' + c[1], 'सोते-उठते समय की छींक शुभ नहीं; भोजन के अंत में छींक आए तो अगले दिन अच्छा भोजन मिले; कार्य सोचते समय छींक आए तो थोड़ी देर ठहरकर करें; यात्रा में पीछे या बाईं ओर की छींक शुभ, सामने व दाहिनी अशुभ।', '');
+    txt = 'छींक: ' + D8[SEL.dr] + ' — ' + c[1];
+  } else if (QK === 'chhaya') {
+    if (!$('nn').value) return need('छाया कितने पग है, भरें।');
+    const gh = 121 / (nn + 6), ghi = Math.floor(gh), pal = Math.round((gh - ghi) * 60), hrs = gh * 24 / 60;
+    h = card('n', 'छाया से समय • पृ. 130', `${SEL.ud === 1 ? 'दिन शेष' : 'दिन चढ़ा'}: ${ghi} घड़ी ${pal} पल`, `लगभग ${Math.floor(hrs)} घंटे ${Math.round((hrs % 1) * 60)} मिनट (1 घड़ी = 24 मिनट)।`, `121 ÷ (${nn} + 6) = ${gh.toFixed(2)} घड़ी`);
+    txt = 'छाया-घड़ी: ' + ghi + ' घड़ी ' + pal + ' पल';
+  } else if (QK === 'grah') {
+    const vs = M.y + (M.m > 4 || (M.m === 4 && M.d > 15) ? 57 : 56), sv = SAMV[mod(vs + 10, 60)];
+    const js = Math.floor(M.P.Jupiter / 30), ss = Math.floor(M.P.Saturn / 30), vk = Object.keys(VAKRI).filter(p => A.retro(p, M.jd));
+    h = card('n', 'वर्ष-विचार (मेदिनी) • पृ. 125-130', 'संवत्सर: ' + sv, `विक्रम संवत् ${vs} — ग्रंथ के अनुसार जैसा संवत्सर का नाम, वैसा फल।`, '');
+    h += `<div class="box"><h4>🟡 गुरु ${N.SIGN[js]} राशि में <span class="src">पृ. 128</span></h4>${GURU[js]}</div><div class="box"><h4>🪐 शनि ${N.SIGN[ss]} राशि में <span class="src">पृ. 127-128</span></h4>${SHANI[ss]}</div>`;
+    h += `<div class="box"><h4>↩️ वक्री ग्रह <span class="src">पृ. 125-126</span></h4>${vk.length ? vk.map(p => `<b>${PHI[p]}</b> वक्री — ${VAKRI[p]}`).join('<br>') + (vk.length >= 5 ? '<br>पाँच ग्रह एक साथ वक्री — शासकों पर भारी संकट का योग।' : '') : 'मंगल, बुध, गुरु, शुक्र, शनि में से अभी कोई वक्री नहीं।'}</div>`;
+    h += `<div class="box"><h4>🌦 वर्षा व अन्य योग <span class="src">पृ. 123-126</span></h4>• आर्द्रा से 10 नक्षत्र स्त्री, विशाखा से 3 नपुंसक, मूल से 14 पुरुष — चंद्र स्त्री-नक्षत्र में और सूर्य पुरुष-नक्षत्र में हो तो वर्षा।<br>• शुक्र-बुध के उदय-अस्त पर वर्षा; बुध-शुक्र एक राशि में हों और बीच में सूर्य आ जाए तो सूखा।<br>• एक मास में सूर्य व चंद्र दोनों ग्रहण — संघर्ष; ग्रहण के बाद वर्षा हो तो दोष दूर।<br>• आषाढ़ पूर्णिमा को सूर्यास्त पर वायु: नैऋत्य — अनावृष्टि; वायव्य — धन-धान्य; ईशान — सुख; आग्नेय — अग्नि-भय; पश्चिम — जल-भय।<br>• होली के धुएँ की दिशा: पूर्व सुख, दक्षिण दुर्भिक्ष, पश्चिम तृण-संपत्ति, उत्तर धान्य-वृद्धि।<br>• एक पक्ष में 13 तिथियाँ हों तो हानिकारक; माघ/ज्येष्ठ अमावस्या रविवार को हो तो अशुभ।<br>• दीपावली रवि/मंगल/शनि को स्वाति नक्षत्र व आयुष्मान योग में हो तो अशुभ।</div>`;
+    txt = `संवत्सर ${sv}; गुरु ${N.SIGN[js]}: ${GURU[js]}; शनि ${N.SIGN[ss]}: ${SHANI[ss]}`;
+  } else if (QK === 'chhip') {
+    h = card('n', 'छिपकली-दोष निवारण • पृ. 130-131', 'शरीर पर छिपकली गिरे या चढ़े तो', 'सारे वस्त्र धोएँ, गंगाजल से स्नान करें; घी, नमक (साँभर) व तेल का दान करें; "ॐ नमः शिवाय" 100 या 1000 बार जपें और शिवालय में दीपक जलाएँ।', '');
+    h += `<div class="box"><h4>🪔 अन्य पारंपरिक विधान <span class="src">पृ. 131-134</span></h4>• चरु का प्रमाण: चावल 1 भाग, घी 2, जौ 3, तिल 4 और शक्कर श्रद्धानुसार।<br>• पंचगव्य: गोमूत्र, गोबर, दूध, घी, दही। पंचामृत: घी, दही, दूध, गंगाजल, शहद।<br>• पंचपल्लव: बरगद, गूलर, पीपल, आम, पिलखन। पंचरत्न: सोना, चाँदी, ताँबा, मूँगा, मोती।<br>• चलते समय स्त्री को पीछे रखें; ऋतुकाल में बाईं ओर, पुण्यकाल (पूजा) में दाहिनी ओर।</div>`;
+    txt = 'छिपकली दोष: स्नान, दान, ॐ नमः शिवाय जप, शिवालय में दीप';
+  }
+  $('out').innerHTML = h; $('sh').style.display = 'block';
+  $('sh').onclick = () => share(`🪔 शास्त्रीय प्रश्न-विचार\n${V}, ${TT}, ${NK}\n${txt}\n— Astro Vikass`);
+}
+</script>
+</body>
+</html>
