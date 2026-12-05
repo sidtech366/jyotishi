@@ -119,6 +119,11 @@ footer b{font-family:'Yatra One';font-weight:400;color:var(--mar);font-size:18px
 
 <main class="wrap">
   <section class="sec" id="svc">
+    <div class="pmsel" id="pmSel"></div>
+    <style>.pmsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px auto 12px;max-width:560px;padding:7px 10px;border-radius:14px;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #f0d9a9}.pmsel span{font-size:12.5px;font-weight:700;color:#86664f}.pmsel button{flex:1;border:1.5px solid #e6cf9f;background:#fff;color:#6b1418;border-radius:999px;padding:6px 8px;font:600 13px 'Noto Sans Devanagari',sans-serif;white-space:nowrap;cursor:pointer}.pmsel button.on{background:linear-gradient(135deg,#8a1c22,#6b1418);color:#fff;border-color:#6b1418}</style>
+    <script>(function(){var P=[['rk','📖 ऋषिकेश'],['mv','🚩 महावीर'],['drik','🔭 दृक्']],el=document.getElementById('pmSel');function g(){var m='rk';try{m=JSON.parse(localStorage.getItem('av_mode')||'"rk"')}catch(e){}return /^(rk|mv|drik)$/.test(m)?m:'rk'}
+      function r(){var c=g();el.innerHTML='<span>पंचांग</span>'+P.map(function(x){return '<button type="button" data-m="'+x[0]+'" class="'+(x[0]===c?'on':'')+'">'+x[1]+'</button>'}).join('')}
+      el.onclick=function(e){var b=e.target.closest('button');if(!b)return;try{localStorage.setItem('av_mode',JSON.stringify(b.dataset.m))}catch(e){}r()};r()})();</script>
     <div class="sech"><h2>मुख्य सेवाएं</h2><div class="orn">❁</div></div>
     <p class="legend">🔒 वाली सेवा लॉगिन के बाद खुलेगी • <span style="color:#17693e;font-weight:700">फ्री</span> वाली सीधे खुलेगी</p>
     <div class="notice" id="notice"></div>

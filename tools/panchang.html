@@ -56,7 +56,7 @@
 .shbar{display:flex;gap:8px;margin:4px 0 14px}.shbar .btn{flex:1}</style>
 </head>
 <body>
-<header class="av-head"><div class="ic">🌞</div><h1>पंचांग एवं चौघड़िया</h1><p>ऋषिकेश (काशी) पद्धति • तिथि-नक्षत्र • लग्न तालिका • ग्रह स्थिति • शुभ-अशुभ समय • मासिक कैलेंडर</p><span class="brand">ASTRO VIKASS</span></header>
+<header class="av-head"><div class="ic">🌞</div><h1>पंचांग एवं चौघड़िया</h1><p><span id="pmName">ऋषिकेश (काशी) पद्धति</span> • तिथि-नक्षत्र • लग्न तालिका • ग्रह स्थिति • शुभ-अशुभ समय • मासिक कैलेंडर</p><span class="brand">ASTRO VIKASS</span></header>
 <main class="av-wrap">
 <div class="av-card pc-ctl">
   <div id="pl"></div>
@@ -76,6 +76,7 @@
 <script src="lib/vratinfo.js"></script>
 <script>
 const { $, esc, share } = AVUI, A = AVAstro, N = A.N;
+try { $('pmName').textContent = A.modeName() + (A.kashi() ? ' (काशी)' : ''); } catch (e) { }
 const MON = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
 const YOGA = ['विष्कुम्भ', 'प्रीति', 'आयुष्मान', 'सौभाग्य', 'शोभन', 'अतिगण्ड', 'सुकर्मा', 'धृति', 'शूल', 'गण्ड', 'वृद्धि', 'ध्रुव', 'व्याघात', 'हर्षण', 'वज्र', 'सिद्धि', 'व्यतीपात', 'वरीयान', 'परिघ', 'शिव', 'सिद्ध', 'साध्य', 'शुभ', 'शुक्ल', 'ब्रह्म', 'इन्द्र', 'वैधृति'];
 const BADYOGA = [0, 5, 8, 9, 12, 14, 16, 18, 26];
@@ -346,7 +347,7 @@ function run() {
   <section class="pc-sec" id="s-graha"><h3>🌌 ग्रह स्थिति व कुंडली <small>सूर्योदय ${A.fmtH(rise)} पर</small></h3><div class="pc-in">
     <div class="tlw"><table class="tl"><thead><tr><th>ग्रह</th><th>राशि</th><th>अंश</th><th>नक्षत्र-चरण</th><th>भाव</th></tr></thead><tbody>${gRows}</tbody></table></div>
     <div class="charts">${chart(lagS, 'लग्न')}${chart(mS, 'चंद्र')}</div>
-    <div class="note">(व) / * = वक्री • भाव = लग्न से • ${A.mode() === 'rk' ? 'ऋषिकेश (काशी) पद्धति — दृक् गणना, लाहिड़ी अयनांश' : 'दृक् (आधुनिक) पद्धति'}</div>
+    <div class="note">(व) / * = वक्री • भाव = लग्न से • ${A.mode() === 'rk' ? 'ऋषिकेश (काशी) पंचांग — दृक् गणना, लाहिड़ी अयनांश' : A.mode() === 'mv' ? 'श्री महावीर पंचांग (काशी) — सूर्य-सिद्धान्त गणना; सूर्य-चंद्र, तिथि, नक्षत्र, योग, सूर्योदय इसी से; अन्य ग्रह दृक्' : 'दृक् (आधुनिक) पंचांग'}</div>
   </div></section>
 
   <section class="pc-sec" id="s-cal"><h3>🔸 मासिक पंचांग</h3><div class="pc-in">

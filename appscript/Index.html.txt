@@ -523,6 +523,7 @@ body.noscroll{overflow:hidden}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:360px){.dc{min-height:64px}.db{font-size:8.5px}}
 
+.pmsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px;padding:7px 10px;border-radius:14px;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #f0d9a9}.pmsel span{font-size:12.5px;font-weight:700;color:#86664f;margin-right:2px}.pmsel button{flex:1;min-width:0;border:1.5px solid #e6cf9f;background:#fff;color:#6b1418;border-radius:999px;padding:6px 8px;font:600 13px 'Noto Sans Devanagari',sans-serif;white-space:nowrap}.pmsel button.on{background:linear-gradient(135deg,#8a1c22,#6b1418);color:#fff;border-color:#6b1418;box-shadow:0 4px 10px -4px #6b1418aa}
 .ddir{background:linear-gradient(135deg,#fffaf0,#fff);border:1px solid #f0d9a9;border-radius:16px;padding:10px 12px;margin:0 0 14px;box-shadow:0 8px 20px -14px #6b141866}
 .ddir-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.ddir-h b{color:var(--mar)}.ddir-h small{color:var(--mut);font-size:11.5px}
 .ddr{display:flex;gap:10px;padding:8px 0;border-top:1px dashed #f0d9a9}.ddr>i{font-style:normal;font-size:22px;line-height:1.2}
@@ -853,7 +854,7 @@ function renderLanding(){setTimeout(welcome,900);
   $('ctaTrial').textContent=td?td+' दिन फ्री ट्रायल':'रजिस्ट्रेशन करें';
   if(S.pub.heroSub){$('heroSub').textContent=S.pub.heroSub;}document.querySelectorAll('.heroSub2').forEach(e=>e.textContent=S.pub.heroSub||'');
   S.pub.mods=ghMerge(S.pub.mods);const mods=S.pub.mods;$('svcSec').classList.toggle('hide',!mods.length);
-  document.querySelectorAll('#svcC').forEach(e=>e.remove());$('svc').outerHTML=modGrid(mods,'openModPub','svc');if($('svcQ')&&$('svcQ').value)cardFilter($('svcQ'),'svc');
+  document.querySelectorAll('#svcC').forEach(e=>e.remove());$('svc').outerHTML=modGrid(mods,'openModPub','svc');if(!$('pmSel')&&$('svc')){const anc=document.querySelector('#svcSec .svch')||$('svc');anc.insertAdjacentHTML('beforebegin',pmSelHtml());}if($('svcQ')&&$('svcQ').value)cardFilter($('svcQ'),'svc');
   const ab=S.pub.about,ob=$('omb');
   if(ab&&ab.photo){ob.classList.add('pic');ob.innerHTML='<img src="'+ab.photo+'" alt="">'+'<i>🪔</i>';}else{ob.classList.remove('pic');ob.innerHTML='<span>ॐ</span><i>🪔</i>';}
   $('ombN').textContent=ab&&ab.title||'';
@@ -930,7 +931,7 @@ function vHome(){
   else if(!s.unlimited&&s.days<=5)x+='<div class="banner warn"><i>⏳</i><div class="x1">सिर्फ़ <b>'+s.days+' दिन</b> बाकी हैं</div><button class="btn sm"'+act('openSub')+'>रिचार्ज</button></div>';
   if(S.pub.notice)x+='<div class="banner info"><i>📢</i><div class="x1">'+esc(S.pub.notice)+'</div></div>';
   if(!m.photo||!m.Address)x+='<div class="banner info"><i>✨</i><div class="x1">प्रोफ़ाइल पूरी करें — फ़ोटो और पता सेवाओं में दिखेंगे</div><button class="btn sm ghost"'+act('tab','profile')+'>भरें</button></div>';
-  x+='<div id="dUp"></div><div id="dDir"></div>';
+  x+=pmSelHtml()+'<div id="dUp"></div><div id="dDir"></div>';
   x+='<div class="sech">🧩 मुख्य सेवाएं</div>'+srchBox('uSvc')+modGrid(mods,'openMod','uSvc')+'<div class="empty hide" id="uSvcE"><i>🔍</i>कोई सेवा नहीं मिली</div>';
   V().innerHTML=x;diaryUp();dishaCard();setTimeout(sdPopCheck,2200);
   // ट्रायल / सब्सक्रिप्शन समाप्त ➜ दिन में एक बार खरीदने की सूचना
@@ -1047,10 +1048,18 @@ function openMod(i){const m=S.mods[i];if(!m)return;m.locked=lockedNow(m);
   if(m.locked&&S.imp){toast('👁️ एडमिन एक्सेस — क्लाइंट के लिए यह कार्ड लॉक है');openModule(m);return;}   // एडमिन व्यू: लॉक हो तब भी खुलेगा
   if(m.locked){if(spcOnly(m))return catBuy(specKey(m),m.Title);return buyOpen(m);}
   openModule(m);}
+/* ===== 📖 पंचांग चयन (ऋषिकेश डिफ़ॉल्ट • महावीर • दृक्) — होम पर; हर टूल में ?avm= से जाता है ===== */
+const PMODES=[['rk','📖','ऋषिकेश'],['mv','🚩','महावीर'],['drik','🔭','दृक्']];
+function pmGet(){let m='rk';try{m=JSON.parse(localStorage.getItem('av_mode')||'"rk"');}catch(e){}return PMODES.some(x=>x[0]===m)?m:'rk';}
+function pmUrl(u){u=String(u||'');if(!/sidtech366\.github\.io\//.test(u))return u;const i=u.indexOf('#'),b=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return b.replace(/([?&])avm=[^&#]*&?/,'$1').replace(/[?&]$/,'')+(b.indexOf('?')<0?'?':'&')+'avm='+pmGet()+h;}
+function pmSelHtml(){const c=pmGet();return '<div class="pmsel" id="pmSel"><span>पंचांग</span>'+PMODES.map(x=>'<button type="button" class="'+(x[0]===c?'on':'')+'" data-act="pmSet" data-a="'+x[0]+'" data-m="'+x[0]+'">'+x[1]+' '+x[2]+'</button>').join('')+'</div>';}
+function pmSet(m){if(!PMODES.some(x=>x[0]===m))return;try{localStorage.setItem('av_mode',JSON.stringify(m));}catch(e){}
+  if(window.AVAstro&&AVAstro.setMode)AVAstro.setMode(m);document.querySelectorAll('#pmSel button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  try{dishaCard();}catch(e){}toast('✅ '+({rk:'ऋषिकेश पंचांग',mv:'श्री महावीर पंचांग',drik:'दृक् पंचांग'})[m]+' चुना गया — सभी टूल इसी से चलेंगे');}
 async function openModule(m){
   if(S.me&&m.Type!=='builtin'&&m.Type!=='url')trkStart('🧩 '+m.Title);
   if(!(NAV.length&&NAV[NAV.length-1].k==='m'))navPush({k:'m'});
-  if(m.Type==='gh'){$('mvT').textContent=(m.Icon||'')+' '+m.Title;$('mvB').innerHTML='<iframe src="'+esc(m.Content)+'" allow="geolocation; clipboard-write; accelerometer; gyroscope; magnetometer; screen-wake-lock; microphone; autoplay"></iframe>';$('modView').classList.remove('hide');document.body.style.overflow='hidden';return;}
+  if(m.Type==='gh'){$('mvT').textContent=(m.Icon||'')+' '+m.Title;$('mvB').innerHTML='<iframe src="'+esc(pmUrl(m.Content))+'" allow="geolocation; clipboard-write; accelerometer; gyroscope; magnetometer; screen-wake-lock; microphone; autoplay"></iframe>';$('modView').classList.remove('hide');document.body.style.overflow='hidden';return;}
   if(m.Type==='builtin'){if(!S.me){goAuth(1);return;}closeMod();tab('lists');return;}
   if(m.Type==='url'&&m.Content){window.open(m.Content,'_blank');return;}
   const key='mc_'+m.ModID;let c=cget(key);
@@ -1187,7 +1196,7 @@ function dEdge(f,jd,step,max){const v0=f(jd);let a=jd,b=jd;for(let i=0;i<max;i++
 const jdTxt=jd=>{try{return window.AVAstro.dateFromJd(jd).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});}catch(e){return '';}};
 const jdDay=jd=>{try{return window.AVAstro.dateFromJd(jd).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}};
 async function dishaCard(){const el=$('dDir');if(!el)return;const A=await astroLib();if(!A||!$('dDir'))return;
-  try{const jd=A.jdFromDate(new Date()),P=j=>A.planets(j),PD=j=>(A.planetsDrik||A.planets)(j),RK=A.mode&&A.mode()==='rk';
+  try{const jd=A.jdFromDate(new Date()),P=j=>A.planets(j),PD=j=>(A.planetsDrik||A.planets)(j),RK=A.kashi?A.kashi():(A.mode&&A.mode()==='rk'),PMN=A.modeName?A.modeName():(RK?'ऋषिकेश पंचांग':'दृक्');
     // चंद्र वास — चुनी हुई पद्धति (ऋषिकेश = सूर्य सिद्धान्त / दृक्) से चंद्र राशि
     const mF=j=>moonDir(P(j).Moon),mFrom=dEdge(mF,jd,-1/48,150),mTo=dEdge(mF,jd,1/48,150),md=mF(jd),ms=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'][Math.floor(P(jd).Moon/30)];
     // शुक्र — सूर्य से कोणीय दूरी (दृक्): पीछे = भोर का तारा, पूर्व में उदित; आगे = संध्या तारा, पश्चिम में; 10° (वक्री 8°) के भीतर = अस्त
@@ -1196,7 +1205,7 @@ async function dishaCard(){const el=$('dDir');if(!el)return;const A=await astroL
     const andh=shukAndh(vl),anTo=andh?dEdge(j=>shukAndh(PD(j).Venus)?1:0,jd,1,200):null;
     const sHead=st===2?'शुक्र अस्त है':'शुक्र: '+(st===0?'पूर्व':'पश्चिम')+' दिशा में उदित',sSub=st===2?'सूर्य के निकट — दिखाई नहीं देता':st===0?'भोर का तारा (प्रातः पूर्व में)':'संध्या तारा (सायं पश्चिम में)';
     const sSpan=st===2?(sTo?jdDay(sTo)+' को '+(nxt===0?'पूर्व':'पश्चिम')+' में उदय':''):(sFrom?jdDay(sFrom)+' से ':'')+(sTo?jdDay(sTo)+' तक, फिर अस्त':'');
-    $('dDir').innerHTML='<div class="ddir"><div class="ddir-h"><b>🧭 आज की दिशा</b><small>यात्रा व मुहूर्त हेतु • '+(RK?'ऋषिकेश पंचांग':'दृक्')+'</small></div>'
+    $('dDir').innerHTML='<div class="ddir"><div class="ddir-h"><b>🧭 आज की दिशा</b><small>यात्रा व मुहूर्त हेतु • '+PMN+'</small></div>'
      +'<div class="ddr"><i>🌙</i><div><b>चंद्र वास: '+DIR4[md]+'</b> <small>(चंद्रमा '+ms+' राशि में)</small><span>'+(mFrom?jdTxt(mFrom):'')+' से '+(mTo?jdTxt(mTo):'')+' तक</span><em>सम्मुख या दाहिने चंद्र में यात्रा शुभ; पीठ पीछे या बायें अशुभ</em></div></div>'
      +'<div class="ddr"><i>💎</i><div><b>'+sHead+'</b> <small>('+sSub+')</small><span>'+sSpan+'</span>'
        +(st===2?'<em class="w">⚠️ शुक्र अस्त में विवाह, गृह प्रवेश, द्विरागमन (गौना), मुंडन आदि वर्जित</em>':'<em>'+(st===0?'पूर्व':'पश्चिम')+' की ओर यात्रा में शुक्र सम्मुख — नवविवाहिता, गर्भवती व बालक के लिए वर्जित (द्विरागमन विशेष)</em>')

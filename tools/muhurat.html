@@ -462,7 +462,7 @@ const NK = 360 / 27, n28 = l => { const k = Math.floor(l / NK); return k <= 20 ?
 /* सप्तशलाका वेध (अभिजित सहित 28 नक्षत्र) */
 function vedha28(i) { if ((i >= 2 && i <= 8) || (i >= 16 && i <= 22)) return 24 - i; if (i >= 9 && i <= 15) return (1 - (i - 9) + 28) % 28; return { 1: 9, 0: 10, 27: 11, 26: 12, 25: 13, 24: 14, 23: 15 }[i]; }
 const PHN = { Sun: 'सूर्य', Mars: 'भौम', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
-let MODE = A.mode();
+let MODE = A.kashi ? (A.kashi() ? 'rk' : 'drik') : A.mode();   // महावीर भी काशी परंपरा (पूर्णिमांत, विवाह के दश दोष आदि)
 const SM = jd => A.sunMoon(jd);
 const PLN = jd => A.planets(jd);
 const ishtOf = (P, sm, lg) => { let n = 0; for (const p in ISHT) { const h = ((Math.floor((p === 'Moon' ? sm.moon : p === 'Sun' ? sm.sun : P[p]) / 30) - lg + 12) % 12) + 1; if (ISHT[p].includes(h)) n++; } return n; };
