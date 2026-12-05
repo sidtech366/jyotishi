@@ -33,7 +33,7 @@ function calcP() {
   while (jd < end) { const on = inP(jd), nx = A.nextChange(jd, inP, 0.1); if (!nx) break; if (on) out.push({ a: jd, b: nx }); jd = nx + 1e-5; }
   return out.filter(x => x.b > A.jdFromDate(new Date()));
 }
-/* सर्व संग्रह पृ. 55: भद्रा मुख (प्रहर की पहली 5 घटी — त्याज्य) व पुच्छ (प्रहर की अंतिम 3 घटी — शुभ कार्य में ग्राह्य); प्रहर तिथि-आरंभ से */
+/* : भद्रा मुख (प्रहर की पहली 5 घटी — त्याज्य) व पुच्छ (प्रहर की अंतिम 3 घटी — शुभ कार्य में ग्राह्य); प्रहर तिथि-आरंभ से */
 const MPU = { 4: [5, 8], 8: [2, 1], 11: [7, 6], 15: [4, 3], 18: [8, 7], 22: [3, 2], 25: [6, 5], 29: [1, 4] };
 function mukhPuchh(x) {
   const mid = (x.a + x.b) / 2, t = A.tithiNo(mid), r = MPU[t]; if (!r) return '';
