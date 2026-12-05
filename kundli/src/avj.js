@@ -718,5 +718,5 @@ async function avAfter(save) {
 }
 function avRerender() {
   if (!AVK || !AVK.args) return; const r = document.getElementById('report'), cur = (r.querySelector('#ktoc button.on') || {}).dataset, sy = window.scrollY;
-  r.innerHTML = buildReport(...AVK.args); if (r.classList.contains('tabbed')) kTab(cur && cur.k ? cur.k : 'info', false); else kFull(false); avBar(); window.scrollTo(0, sy);
+  r.innerHTML = buildReport(...AVK.args); try { KPZ.apply(r); } catch (e) { console.error(e); } if (r.classList.contains('tabbed')) kTab(cur && cur.k ? cur.k : 'info', false); else kFull(false); avBar(); window.scrollTo(0, sy);
 }
