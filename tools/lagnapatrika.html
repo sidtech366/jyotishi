@@ -56,6 +56,7 @@
 .paper .mand{text-align:center;font-size:30px;margin-top:6px}
 .paper .gb{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}.paper .gb span{background:#fff;border:1px solid #e3c88f;border-radius:999px;padding:2px 10px;font-size:12.5px}
 @media print{body *{visibility:hidden}#pat,#pat *{visibility:visible}#pat{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}.sk5{margin:10px 0 4px;padding:8px 12px;border:1.5px dashed #b8860b;border-radius:12px;background:#fffaf0}.sk5 h5{margin:0 0 4px;color:#7a1c1c;font-size:13.5px;text-align:center}.sk5 ol{margin:4px 0 4px 18px;padding:0}.sk5 li{font-size:13px;line-height:1.6}.sk5 p{margin:4px 0 0;font-size:12px;color:#7a1c1c;text-align:center}
+.ptt{color:#7a1c1c;font-weight:600;font-size:.9em}
 </style>
 </head>
 <body>
@@ -112,15 +113,16 @@ window.addEventListener('message', e => { const w = e.data && e.data.avWhoR; if 
   [['pn', w.name], ['pm', String(w.mob || '').replace(/\D/g, '').slice(-10)], ['pa', w.place]].forEach(([k, v]) => { if (v && (!$(k).value.trim() || S['_a' + k] === $(k).value.trim())) { $(k).value = v; S[k] = v; S['_a' + k] = v; } });
   store.set('av_lp', S); $('pauto').textContent = '✓ प्रोफ़ाइल से'; if (PICK != null) render(); });
 if (window.parent !== window) window.parent.postMessage({ avWho: 1 }, '*');
-/* नाम: जीवित ➜ श्रीमान्/श्रीमती … जी, स्वर्गीय ➜ स्व. श्री / स्व. श्रीमती */
+/* नाम: जीवित ➜ श्रीमान्/श्रीमती … जी; स्वर्गीय ➜ केवल 'स्वर्गीय/स्वर्गीया …' (श्रीमान्/श्रीमती नहीं) — नाम में 'स्व.' लिखा हो तो भी स्वर्गीय माना जाता है */
 const clean = n => String(n || '').replace(/^(स्व\.?|स्वर्गीय|स्वर्गीया|श्रीमान्?|श्रीमती|श्री|पं\.?|Shri|Sri|Late|Mr\.?|Mrs\.?)\s*/gi, '').trim();
-const nmF = (n, dead) => n ? (dead ? 'स्व. श्री ' + clean(n) : 'श्रीमान् ' + clean(n) + ' जी') : '';
-const nmM = (n, dead) => n ? (dead ? 'स्व. श्रीमती ' + clean(n) : 'श्रीमती ' + clean(n) + ' जी') : '';
+const isDead = (n, f) => !!f || /^\s*(स्व\.|स्व\s|स्वर्गीय|स्वर्गीया|late\s|late\.)/i.test(String(n || ''));
+const nmF = (n, dead) => n ? (isDead(n, dead) ? 'स्वर्गीय ' + clean(n) : 'श्रीमान् ' + clean(n) + ' जी') : '';
+const nmM = (n, dead) => n ? (isDead(n, dead) ? 'स्वर्गीया ' + clean(n) : 'श्रीमती ' + clean(n) + ' जी') : '';
 const parents = p => { const f = nmF(S[p + 'f'], S[p + 'fd']), m = nmM(S[p + 'mo'], S[p + 'md']); return [f, m].filter(Boolean).join(' एवं '); };
-const addressee = p => { const fd = S[p + 'fd'], f = S[p + 'f'], m = S[p + 'mo'], md = S[p + 'md'];   // पत्रिका किसे — जीवित अभिभावक
+const addressee = p => { const f = S[p + 'f'], m = S[p + 'mo'], fd = isDead(f, S[p + 'fd']), md = isDead(m, S[p + 'md']);   // पत्रिका किसे — जीवित अभिभावक
   if (!fd) return nmF(f, 0) + (m && !md ? ' एवं ' + nmM(m, 0) : '');
-  if (m && !md) return nmM(m, 0) + ' (धर्मपत्नी स्व. श्री ' + clean(f) + ')';
-  return 'परिवारजन (सुपुत्र/सुपुत्री स्व. श्री ' + clean(f) + ')'; };
+  if (m && !md) return nmM(m, 0) + ' (धर्मपत्नी स्वर्गीय ' + clean(f) + ')';
+  return 'परिवारजन (सुपुत्र/सुपुत्री स्वर्गीय ' + clean(f) + ')'; };
 const today = new Date(); $('from').value = AVUI.iso ? AVUI.iso(today) : today.toISOString().slice(0, 10);
 const vB = AVUI.birthForm($('vb'), 'av_lp_v', ''), kB = AVUI.birthForm($('kb'), 'av_lp_k', '');
 const vplace = AVUI.placeField($('vpl'), { key: 'av_lp_pl', label: '💒 विवाह स्थान (मुहूर्त-लग्न इसी स्थान से)', gps: false });
@@ -209,6 +211,9 @@ function panchOf(s, L) {   // सूर्योदय पर: संवत, म
   const TN = ['प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पंचमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी', 'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', kr ? 'अमावस्या' : 'पूर्णिमा'];
   const vs = A.vsOf(y, m, lm.maas);
   return { vs, maas: (lm.adhik ? 'अधिक ' : '') + maas, paksha: kr ? 'कृष्ण' : 'शुक्ल', tithi: TN[tp - 1], vaar: N.VAAR[di.vaar], di };
+}
+function hinTithi(s, t, L) {   // कार्यक्रम के समय की मास-पक्ष-तिथि
+  try { const pc = panchOf(s, L), [y, m, d] = s.split('-').map(Number), [hh, mm] = String(t || '12:00').split(':').map(Number), sm = A.sunMoon(jdLocal(y, m, d, (hh || 0) + (mm || 0) / 60, L)), tn = Math.floor((((sm.moon - sm.sun) % 360) + 360) % 360 / 12) + 1, x = tithiAt(pc, tn); return x.maas + ' ' + x.paksha + ' ' + x.tithi; } catch (e) { return ''; }
 }
 function tithiAt(pc, t) {   // लग्न के समय की तिथि (सूर्योदय वाली से भिन्न हो सकती है)
   if (!t) return pc; const kr = t > 15, p = kr ? t - 15 : t, TN = ['प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पंचमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी', 'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी', kr ? 'अमावस्या' : 'पूर्णिमा'];
@@ -502,7 +507,7 @@ function render() {
   const trib = r.sb[1] !== 'b' && r.gb[1] !== 'b' && cbV[1] !== 'b' && cbK[1] !== 'b' ? (r.sb[1] === 'g' && r.gb[1] === 'g' ? 'शुद्ध' : 'पूजा से शुद्ध') : 'अशुद्ध — शांति आवश्यक';
   const tm = r.late ? `रात्रि शेष ${r.from} से ${r.to} (${hiD(addD(r.date, 1)).replace(/ \d{4}$/, '')} की भोर)` : `${r.from} से ${r.to}`;
   const ras = RAS.filter(x => x.n && x.d).sort((a, b) => (a.d + a.t) < (b.d + b.t) ? -1 : 1);
-  const tbl = `<table><tr><th>कार्यक्रम</th><th>दिन व तारीख़</th><th>समय</th></tr>${ras.map(x => `<tr><td><b>${esc(x.n)}</b></td><td>${esc(wd(x.d))}, ${esc(hiD(x.d))}</td><td>${x.main ? esc(tm) : esc(t12(x.t))}</td></tr>`).join('')}</table>`;
+  const tbl = `<table><tr><th>कार्यक्रम</th><th>दिन, तारीख़ व तिथि</th><th>समय</th></tr>${ras.map(x => `<tr><td><b>${esc(x.n)}</b></td><td>${esc(wd(x.d))}, ${esc(hiD(x.d))}<br><small class="ptt">${esc(x.main ? pc.maas + ' ' + pc.paksha + ' ' + pc.tithi : hinTithi(x.d, x.t, L))}</small></td><td>${x.main ? esc(tm) : esc(t12(x.t))}</td></tr>`).join('')}</table>`;
   const head = `<div class="bells"><span>🔔</span><span>🔔</span><span>🔔</span><span>🔔</span><span>🔔</span></div><div class="toran"></div><div class="om">ॐ</div><div style="text-align:center;color:#7a1c1c;font-weight:800;font-size:13px;margin-top:4px">॥ श्री गणेशाय नमः ॥</div><h2>${KIND === 'lagna' ? 'लग्न-पत्रिका' : 'शुभ विवाह निमंत्रण'}</h2>`;
   let body;
   if (KIND === 'lagna') body = lagnaBody(head, r, pc, tm, trib, U, vS, kS, cbV, cbK, d, m, y);
@@ -552,7 +557,12 @@ async function patCanvas() {
   try { await document.fonts.ready; } catch (e) { }
   const el = $('pat'), ow = el.style.width;   // कागज़ जैसा चौड़ा रूप (A4 अनुपात) — PDF में कम पन्ने, पढ़ने में बड़ा
   el.style.width = '680px';
-  try { return await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 720 }); }
+  try {
+    const R0 = el.getBoundingClientRect(), br = [];   // पन्ना यहीं कटे: पंक्ति/बॉक्स/शीर्षक की सीमा पर (बीच से नहीं)
+    el.querySelectorAll('tr, .paper > *, .pk > div, .sk5 li, .bx, .sig, .intro, .sl').forEach(e => { const r = e.getBoundingClientRect(); br.push(r.top - R0.top, r.bottom - R0.top); });
+    const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 720 }), k = cv.height / (R0.height || 1);
+    cv._br = [...new Set(br.map(v => Math.round(v * k)))].sort((a, b) => a - b); return cv;
+  }
   finally { el.style.width = ow; }
 }
 const fname = ext => ((KIND === 'lagna' ? 'लग्न-पत्रिका-' : 'निमंत्रण-') + (B.name || '') + '-' + (G.name || '')).replace(/[\\/:*?"<>|\s]+/g, '-') + '.' + ext;
@@ -590,10 +600,12 @@ async function saveImg() {
 async function makePdf(cv) {   // बिना बाहरी लाइब्रेरी: A4 पन्नों में JPEG
   const W = 595.28, H = 841.89, m = 17, full = cv.height * (W - 2 * m) / cv.width, one = full <= (H - 2 * m) * 1.6;   // थोड़ी लंबी हो तो एक ही पन्ने में फिट
   const pw = one && full > H - 2 * m ? (W - 2 * m) * (H - 2 * m) / full : W - 2 * m, mx = (W - pw) / 2, sliceH = one ? cv.height : Math.floor(cv.width * (H - 2 * m) / pw), pages = [];
-  for (let y = 0; y < cv.height; y += sliceH) {
-    const c = document.createElement('canvas'); c.width = cv.width; c.height = Math.min(sliceH, cv.height - y);
+  for (let y = 0; y < cv.height;) {
+    let e = Math.min(y + sliceH, cv.height);
+    if (e < cv.height && cv._br) { const b = cv._br.filter(v => v > y + sliceH * 0.5 && v <= e).pop(); if (b) e = b; }
+    const c = document.createElement('canvas'); c.width = cv.width; c.height = e - y;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, 0, y, cv.width, c.height, 0, 0, cv.width, c.height);
-    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); pages.push({ w: c.width, h: c.height, d: new Uint8Array(await b.arrayBuffer()) });
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); pages.push({ w: c.width, h: c.height, d: new Uint8Array(await b.arrayBuffer()) }); y = e;
   }
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
