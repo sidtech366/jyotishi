@@ -41,6 +41,8 @@
 .win .lg.best{background:#e7f6ec;border-color:#b5dfc4;color:#1d7d4b}
 .win .ws{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .win .wss{display:block;color:#7a4a00;font-size:11.5px;margin-top:3px;background:#fdf2e3;border:1px dashed #e8c48a;border-radius:8px;padding:2px 7px}.win .wss.ok{color:#166534;background:#ecfdf3;border-color:#a7e3bd}
+.win.m{border-left-color:#d9a406;border-color:#f0dfb0}.win.m b{color:#8a5a00}
+.win .wsf{display:block;color:#7a4a00;font-size:12px;margin-top:3px;background:#fff6dc;border:1px solid #f0d28f;border-radius:8px;padding:3px 8px;line-height:1.55}
 .win .wn{display:block;color:#9a5b00;font-size:12px;margin-top:3px;background:#fff8e6;border-radius:8px;padding:2px 7px}
 .bdg{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin:4px 4px 0 0;background:#fff1d6;color:#8a5a00;border:1px solid #f0d28f}
 .bdg.g{background:#e7f6ec;color:var(--ok);border-color:#b5dfc4}
@@ -223,7 +225,7 @@ const EV = {
     nt: ['पंचक (धनिष्ठा के उत्तरार्ध से रेवती तक) में छत डालना सर्वथा वर्जित।', 'स्थिर लग्न में छत डालें।'], pr: [MCN, 'पंचक विचार — मुहूर्त ग्रंथों में "पञ्चके... गृहाच्छादन" निषिद्ध'] },
   kup: { g: 'ghar', t: '💧 कुआँ / बोरिंग', al: 'ट्यूबवेल / जलाशय / हैंडपंप / जल स्रोत', nak: 'हस्त,अनुराधा,मघा,उफा,उषा,उभा,धनिष्ठा,शतभिषा,रोहिणी,पुष्य,मृग,पूषा,श्रवण,रेवती', tt: GOOD_T, vr: 's,b,g,sk', time: 'day',
     nt: ['शास्त्रोक्त: कूप-चक्र — रोहिणी से चंद्र-नक्षत्र तक गिनें: 1 मध्य (मीठा जल), 2 पूर्व (जल नहीं), 3 आग्नेय (जल), 5 दक्षिण (जल नहीं), 3 नैऋत्य (जल), 2 पश्चिम (खारा), 2 वायव्य (पत्थर), 3 उत्तर व 3 ईशान (सुंदर जल)।', 'ईशान कोण (उत्तर-पूर्व) में जल स्रोत श्रेष्ठ।', 'जलीय राशि (कर्क, वृश्चिक, मीन) में चंद्र हो तो उत्तम।'], pr: [MCS + ' — वास्तु प्रकरण (जलाशयारम्भ)', 'बृहत् संहिता — दकार्गल अध्याय (भूगर्भ जल)'] },
-  griha: { g: 'ghar', t: '🏠 गृह प्रवेश (नया घर)', al: 'अपूर्व गृह प्रवेश / नए मकान में प्रवेश / वास्तु शान्ति', nak: cl('dhruv', 'mridu'), tt: [2, 3, 5, 6, 7, 10, 11, 12, 13], vr: 's,b,g,sk,sh', maas: 'magh,phalgun,vaishakh,jyeshtha', k: 11, kh: 1, lag: STHIR.concat(DWI), asta: 1, mal: 1, hol: 1, sk: 1, yb: 1, time: 'any',
+  griha: { g: 'ghar', t: '🏠 गृह प्रवेश (नया घर)', al: 'अपूर्व गृह प्रवेश / नए मकान में प्रवेश / वास्तु शान्ति', nak: cl('dhruv', 'mridu'), tt: [2, 3, 5, 6, 7, 10, 11, 12, 13], vr: 's,b,g,sk,sh', maas: 'magh,phalgun,vaishakh,jyeshtha', mm: 'kartik,marg', k: 11, kh: 1, lag: STHIR.concat(DWI), asta: 1, mal: 1, hol: 1, sk: 1, yb: 1, time: 'any',
     nt: ['माघ, फाल्गुन, वैशाख, ज्येष्ठ में नवीन गृह प्रवेश; कार्तिक-मार्गशीर्ष मध्यम।', 'स्थिर या द्विस्वभाव लग्न; अष्टम भाव शुद्ध।', 'गृह प्रवेश से पहले वास्तु शान्ति व पूजन; पहले कलश लेकर गृहिणी प्रवेश करे।', 'रिक्ता तिथि, अमावस्या, मंगल व शनि वार वर्जित।'],
     pr: [MCS + ' — गृहप्रवेश प्रकरण: "सौम्यायने ज्येष्ठतपोऽन्त्यमाधवे… मृदुध्रुवोडुभिः" (माघ, फाल्गुन, वैशाख, ज्येष्ठ; मृदु-ध्रुव नक्षत्र)', DS + ' — गृहप्रवेश'] },
   sapurva: { g: 'ghar', t: '🔁 पुराने घर में पुनः प्रवेश', al: 'सपूर्व / द्वन्द्व गृह प्रवेश / जीर्णोद्धार के बाद प्रवेश', nak: cl('dhruv', 'mridu') + ',पुष्य,स्वाति,धनिष्ठा,शतभिषा', tt: [2, 3, 5, 6, 7, 9, 10, 11, 12, 13], vr: 's,b,g,sk,sh', maas: 'magh,phalgun,vaishakh,jyeshtha,shravan,kartik,marg', lag: STHIR.concat(DWI), time: 'any',
@@ -296,7 +298,7 @@ const EV = {
   chunav: { g: 'anya', t: '🗳️ चुनाव नामांकन', al: 'नामांकन पत्र / पद-ग्रहण / शपथ', nak: cl('dhruv', 'kship', 'mridu') + ',श्रवण', tt: GOOD_T, vr: 'r,b,g,sk', rk: 1, lag: STHIR.concat(DWI), time: 'day',
     nt: ['अभिजित मुहूर्त (मध्याह्न) विजयदायी — बुधवार को छोड़कर।', 'दशम भाव बली हो।'], pr: [MCN, 'अभिजित मुहूर्त — मुहूर्त चिन्तामणि (मुहूर्त प्रकरण)'] },
 };
-for (const k in EV) { const e = EV[k]; if (e.info) continue; e.nakI = nk(e.nak); e.vrI = vv(e.vr); if (e.maas) e.maasI = mm(e.maas); if (e.k === undefined) e.k = 15; }
+for (const k in EV) { const e = EV[k]; if (e.info) continue; e.nakI = nk(e.nak); e.vrI = vv(e.vr); if (e.maas) e.maasI = mm(e.maas); if (e.mm) e.mmI = mm(e.mm); if (e.k === undefined) e.k = 15; }
 /* ===== विशेष इनपुट ===== */
 const DIRS = ['पूर्व', 'दक्षिण', 'पश्चिम', 'उत्तर'];
 const DSHOOL = { 0: [1, 6], 3: [2, 3], 2: [0, 5], 1: [4] };                 // दिशा → वार
@@ -372,7 +374,7 @@ function info() {
     rows.push(['⭐ नक्षत्र', e.nak === ALL ? 'कोई भी (विशेष नियम नीचे)' : e.nakI.map(i => N.NAK[i]).join(', ')]);
     rows.push(['🌙 तिथि', e.tt.length >= 15 ? 'सभी (अमावस्या छोड़कर)' : e.tt.map(tName).join(', ') + (e.k === 0 ? ' — केवल शुक्ल पक्ष' : e.k < 15 ? ` — कृष्ण पक्ष में ${tName(e.k)} तक` : '')]);
     rows.push(['🔸 वार', e.vrI.map(v => N.VAAR[v]).join(', ')]);
-    if (e.maasI) rows.push(['🔸 मास', e.maasI.map(m => N.MAAS[m]).join(', ')]);
+    if (e.maasI) rows.push(['🔸 मास', e.maasI.map(m => N.MAAS[m]).join(', ') + (e.mmI ? ' • मध्यम: ' + e.mmI.map(m => N.MAAS[m]).join(', ') : '')]);
     if (e.sun) rows.push(['☀️ सूर्य', e.sun.map(s => N.SIGN[s]).join(', ') + ' राशि में']);
     if (e.uttar) rows.push(['🧭 अयन', 'उत्तरायण (सूर्य मकर से मिथुन)' + (e.notSun ? ' — सूर्य कुंभ में न हो' : '')]);
     if (e.lag) rows.push(['🌅 लग्न', e.lag.map(s => N.SIGN[s]).join(', ')]);
@@ -392,7 +394,7 @@ function info() {
   const sp = e.sp, v = SPV[sp];
   $('pdet').style.display = sp === 'dw' ? 'none' : '';
   if (sp === 'dw') return dwForm();
-  $('spec').innerHTML = sp === 'dir' ? `<label class="l">यात्रा की दिशा</label><select id="spv">${DIRS.map((d, i) => `<option value="${i}">${d}</option>`).join('')}</select>`
+  $('spec').innerHTML = sp === 'dir' ? `<label class="l">यात्रा की दिशा</label><select id="spv"><option value="-1">🧭 सामान्य — दिशा अभी तय नहीं</option>${DIRS.map((d, i) => `<option value="${i}">${d}</option>`).join('')}</select><p class="note" style="margin:4px 0 0">दिशा चुनने पर दिशाशूल, चंद्र-वास, योगिनी, काल-राहु भी जाँचे जाते हैं — दिन कम पर अधिक सटीक।</p>`
     : sp === 'ang' ? `<label class="l">किस अंग का ऑपरेशन?</label><select id="spv"><option value="">— चुनें —</option>${ANG.map((a, i) => `<option value="${i}">${a[0]} (${N.SIGN[a[1]]})</option>`).join('')}</select>`
     : sp === 'ratna' ? `<label class="l">कौन सा रत्न?</label><select id="spv">${GEMS.map((g, i) => `<option value="${i}">${g[0]}</option>`).join('')}</select>`
     : sp === 'garbh' ? `<label class="l">मासिक धर्म आरंभ की तिथि (वैकल्पिक — ऋतु रात्रि गणना हेतु)</label><input type="date" id="spv">`
@@ -533,12 +535,30 @@ const MRITYU = { 0: [1, 6, 11], 2: [1, 6, 11], 1: [2, 7, 12], 5: [2, 7, 12], 3: 
 const GHATC = [0, 4, 8, 1, 5, 9, 2, 6, 3, 7, 10, 11];                 // जन्म-राशि → घात-चंद्र राशि
 const YOGINI8 = { 1: 0, 9: 0, 3: 1, 11: 1, 5: 2, 13: 2, 4: 3, 12: 3, 6: 4, 14: 4, 7: 5, 15: 5, 2: 6, 10: 6, 8: 7, 30: 7 };   // तिथि → D8 दिशा
 const KAAL8 = [6, 5, 4, 3, 2, 1, 0], RAHU8 = [3, 6, 1, 4, 7, 2, 5];   // वार → काल / राहु की दिशा
+/* 🟡 मध्यम (परिहार सहित) — विवाह के वे दोष जिन्हें काशी-परंपरा टालती है पर सामान्य पंचांगकार परिहार के साथ ग्राह्य मानते हैं।
+   ये दिन/लग्न हटाए नहीं जाते, "मध्यम" चिह्न व परिहार के साथ दिखते हैं। कठोर दोष (भद्रा, व्यतीपात-वैधृति, मासान्त, अस्त, खरमास,
+   चातुर्मास, जन्म-नक्षत्र, प्राणनाशक लग्न, कर्तरी, सप्तम में ग्रह) पहले की तरह पूरी तरह वर्जित। */
+const SOFT = [], SFT = r => { let i = SOFT.indexOf(r); if (i < 0) { SOFT.push(r); i = SOFT.length - 1; } return i; };
+const PARI = [
+  [/बाण|पंचक/, 'बाण-दोष — गणेश-नवग्रह पूजन व दान'],
+  [/युति|वेध/, 'युति/वेध — दोषी ग्रह का दान-जप'],
+  [/क्रकच|यमघंटक|दग्धा/, 'वार-तिथि दोष — गणेश पूजन; संभव हो तो गोधूलि'],
+  [/क्रान्तिसाम्य|सूर्यभोग्य/, 'चंद्र-सूर्य दोष — चावल-दूध व गेहूँ-गुड़ का दान'],
+  [/इष्ट/, 'कम इष्ट — लग्नेश व गुरु बली हों तो ग्राह्य'],
+  [/^(विष्कुम्भ|अतिगंड|शूल|गंड|व्याघात|वज्र|परिघ) योग$/, 'अशुभ योग — आरंभिक घड़ियाँ छोड़ें, गणेश पूजन'],
+  [/लग्न-दोष/, 'लग्न-दोष — गुरु-दृष्टि/बली लग्नेश से क्षीण; गौरी-गणेश पूजन']
+];
+const ORDH = n => ({ 1: 'पहले', 2: 'दूसरे', 3: 'तीसरे', 4: 'चौथे', 6: 'छठे' })[n] || n + 'वें';
+/* मध्यम-दोषों को पढ़ने योग्य बनाएँ: लग्न-दोष एक साथ, इष्ट-संख्या सहित */
+const softTxt = (L, is) => { const lg = L.filter(x => /^लग्न-दोष: /.test(x)).map(x => x.replace(/^लग्न-दोष: /, '').replace(' भाव में', '')), o = L.filter(x => !/^लग्न-दोष: /.test(x)).map(x => x === 'इष्ट ग्रह 5 से कम' ? `इष्ट ग्रह केवल ${is} (5 से कम हों तो लग्न अच्छा नहीं माना जाता)` : x); if (lg.length) o.push('लग्न-दोष — ' + lg.join(', ') + ' भाव में'); return o.join(' • '); };
+const pariOf = L => [...new Set(L.map(x => (PARI.find(p => p[0].test(x)) || [0, ''])[1]).filter(Boolean))];
 function scanDay(d, nextRise, e, L, ctx) {
   const t0 = e.time === 'night' ? d.jdSet : d.jdRise, t1 = e.time === 'day' ? d.jdSet : nextRise;
   const rk = e.rk ? rahuK(d) : null, PS = ctx.P || [], RKV = MODE === 'rk' && e.rkv, RKL = MODE === 'rk' && !e.noYb;
   const DP = RKV || RKL ? PLN((t0 + t1) / 2) : null, why = ctx.why = {};
-  const W = r => { why[r] = 1; return 0; };
+  const W = r => { why[r] = 1; return 0; }, SV = e.rkv && e.g === 'viv' && (RKV || MODE === 'drik');
   const key = (jd, noLag) => {           // 0 = अशुभ, अन्यथा खंड-कुंजी
+    let msk = 0; const S = r => { if (!SV) return 1; const b = Math.pow(2, SFT(r)); if (Math.floor(msk / b) % 2 === 0) msk += b; return 0; };
     const sm = SM(jd), ta = A.n360(sm.moon - sm.sun), t = Math.floor(ta / 12) + 1, kar = Math.floor(ta / 6) + 1, nak = Math.floor(sm.moon / NK), yg = Math.floor(A.n360(sm.sun + sm.moon) / NK);
     if (!e.nakI.includes(nak)) return 0;
     const pt = t > 15 ? t - 15 : t;
@@ -551,26 +571,27 @@ function scanDay(d, nextRise, e, L, ctx) {
       if (!e.tt.includes(pt)) return 0;
     }
     if (isV(kar)) return W('भद्रा');
-    if (!e.noYb && (BADY.includes(yg) || (e.yb && MODE !== 'rk' && BADY2.includes(yg)))) return W(yg === 16 ? 'व्यतीपात' : yg === 26 ? 'वैधृति' : 'अशुभ योग');
+    if (!e.noYb && !BADY.includes(yg) && e.yb && MODE !== 'rk' && BADY2.includes(yg) && SV) S(({ 0: 'विष्कुम्भ', 5: 'अतिगंड', 8: 'शूल', 9: 'गंड', 12: 'व्याघात', 14: 'वज्र', 18: 'परिघ' })[yg] + ' योग');
+    else if (!e.noYb && (BADY.includes(yg) || (e.yb && MODE !== 'rk' && BADY2.includes(yg)))) return W(yg === 16 ? 'व्यतीपात' : yg === 26 ? 'वैधृति' : 'अशुभ योग');
     if (RKL && !RKV && t >= 28) return W('मासान्त दोष');
     if (RKL && !RKV && e.kh && [8, 11].includes(Math.floor(sm.sun / 30))) return W('खरमास (संक्रांति के बाद)');
     if (RKV || RKL) {
       if (RKV && e.sun && !e.sun.includes(Math.floor(sm.sun / 30))) return W('सूर्य संक्रांति दोष');
-      if (RKV && Math.floor(sm.sun % 30) % 9 === 1) return W('मृत्युबाण');
+      if (RKV && Math.floor(sm.sun % 30) % 9 === 1) { if (S('मृत्युबाण')) return W('मृत्युबाण'); }
       if (RKV && e.g === 'viv') {   // विवाह के शास्त्रोक्त दोष
         const ss = Math.floor(sm.sun / 30), mz = Math.floor(sm.moon / 30);
-        if (t > 15 && pt === ({ 11: 2, 8: 2, 1: 4, 10: 4, 0: 6, 3: 6, 5: 8, 2: 8, 7: 10, 4: 10, 9: 12, 6: 12 })[ss]) return W('दग्धा तिथि (कृष्ण पक्ष)');
-        if (({ 11: 5, 6: 10, 3: 7, 2: 8, 9: 1, 0: 4 })[ss] === mz) return W('क्रान्तिसाम्य');
+        if (t > 15 && pt === ({ 11: 2, 8: 2, 1: 4, 10: 4, 0: 6, 3: 6, 5: 8, 2: 8, 7: 10, 4: 10, 9: 12, 6: 12 })[ss]) { if (S('दग्धा तिथि (कृष्ण पक्ष)')) return W('दग्धा तिथि (कृष्ण पक्ष)'); }
+        if (({ 11: 5, 6: 10, 3: 7, 2: 8, 9: 1, 0: 4 })[ss] === mz) { if (S('क्रान्तिसाम्य')) return W('क्रान्तिसाम्य'); }
         const bg = Math.floor(sm.sun % 30) % 9, dyt = jd >= d.jdRise && jd < d.jdSet;          // बाण-पंचक: संक्रांति से बीते अंश
-        if (bg === 8 && (d.vaar === 0 || !dyt)) return W('रोग-पंचक (' + (d.vaar === 0 ? 'रविवार' : 'रात्रि') + ')');
-        if (bg === 2 && (d.vaar === 2 || dyt)) return W('अग्नि-पंचक (' + (d.vaar === 2 ? 'मंगलवार' : 'दिन') + ')');
-        if (bg === 4 && (d.vaar === 1 || dyt)) return W('राज-पंचक (' + (d.vaar === 1 ? 'सोमवार' : 'दिन') + ')');
-        if (bg === 6 && (d.vaar === 5 || !dyt)) return W('चोर-पंचक (' + (d.vaar === 5 ? 'शुक्रवार' : 'रात्रि') + ')');
+        if (bg === 8 && (d.vaar === 0 || !dyt)) { const r = 'रोग-बाण (' + (d.vaar === 0 ? 'रविवार' : 'रात्रि') + ')'; if (S(r)) return W(r); }
+        if (bg === 2 && (d.vaar === 2 || dyt)) { const r = 'अग्नि-बाण (' + (d.vaar === 2 ? 'मंगलवार' : 'दिन') + ')'; if (S(r)) return W(r); }
+        if (bg === 4 && (d.vaar === 1 || dyt)) { const r = 'राज-बाण (' + (d.vaar === 1 ? 'सोमवार' : 'दिन') + ')'; if (S(r)) return W(r); }
+        if (bg === 6 && (d.vaar === 5 || !dyt)) { const r = 'चोर-बाण (' + (d.vaar === 5 ? 'शुक्रवार' : 'रात्रि') + ')'; if (S(r)) return W(r); }
         if (sm.sun % 30 >= 29) return W('मासान्त (संक्रांति का अंतिम दिन)');
         if (12 - ta % 12 < 0.41) return W('तिथि के अंत की 2 घड़ी');
         if (NK - sm.moon % NK < 0.66) return W('नक्षत्र के अंत की 3 घड़ी');
-        if (({ 0: 9, 1: 15, 2: 5, 3: 18, 4: 2, 5: 3, 6: 12 })[d.vaar] === nak) return W('यमघंटक योग');
-        if (pt + d.vaar + 1 === 13) return W('क्रकच योग (तिथि + वार = 13)');
+        if (({ 0: 9, 1: 15, 2: 5, 3: 18, 4: 2, 5: 3, 6: 12 })[d.vaar] === nak) { if (S('यमघंटक योग')) return W('यमघंटक योग'); }
+        if (pt + d.vaar + 1 === 13) { if (S('क्रकच योग (तिथि + वार = 13)')) return W('क्रकच योग (तिथि + वार = 13)'); }
         { const yl = A.n360(sm.sun + sm.moon) % NK, yg_ = Math.floor(A.n360(sm.sun + sm.moon) / NK), ygh = yl / 14.2 * 60, lim = ({ 0: 5, 8: 7, 9: 6, 5: 6, 12: 9, 14: 9 })[yg_];
           if (lim && ygh < lim) return W(({ 0: 'विष्कुम्भ', 8: 'शूल', 9: 'गंड', 5: 'अतिगंड', 12: 'व्याघात', 14: 'वज्र' })[yg_] + ' योग की आरंभिक ' + lim + ' घड़ी');
           if (yg_ === 18 && yl < NK / 2) return W('परिघ योग का पूर्वार्ध'); }
@@ -579,9 +600,9 @@ function scanDay(d, nextRise, e, L, ctx) {
       }
     }
     if (RKV) {          // युति, सप्तशलाका वेध, सूर्यभोग्य — विवाह के दश दोष, केवल विवाह/वाग्दान में
-      for (const p of ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu']) if (Math.floor((p === 'Sun' ? sm.sun : DP[p]) / NK) === nak) return W(PHN[p] + ' युति');
-      const vp = vedha28(n28(sm.moon)); for (const p of ['Sun', 'Mars', 'Saturn', 'Rahu']) if (n28(p === 'Sun' ? sm.sun : DP[p]) === vp) return W(PHN[p] + ' वेध');
-      if (nak === (Math.floor(sm.sun / NK) + 1) % 27) return W('सूर्यभोग्य नक्षत्र');
+      for (const p of ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu']) if (Math.floor((p === 'Sun' ? sm.sun : DP[p]) / NK) === nak) { if (S(PHN[p] + ' युति')) return W(PHN[p] + ' युति'); }
+      const vp = vedha28(n28(sm.moon)); for (const p of ['Sun', 'Mars', 'Saturn', 'Rahu']) if (n28(p === 'Sun' ? sm.sun : DP[p]) === vp) { if (S(PHN[p] + ' वेध')) return W(PHN[p] + ' वेध'); }
+      if (nak === (Math.floor(sm.sun / NK) + 1) % 27) { if (S('सूर्यभोग्य नक्षत्र')) return W('सूर्यभोग्य नक्षत्र'); }
     }
     if (rk && jd >= rk[0] && jd < rk[1]) return 0;
     const ms = Math.floor(sm.moon / 30);
@@ -601,7 +622,7 @@ function scanDay(d, nextRise, e, L, ctx) {
       }
     }
     if (e.sp === 'ang' && ctx.ang != null && ms === ctx.ang) return 0;
-    if (e.sp === 'dir') { const md = ms % 4 /* चंद्र वास: मेष-सिंह-धनु पूर्व, वृषभ-कन्या-मकर दक्षिण, मिथुन-तुला-कुंभ पश्चिम, कर्क-वृश्चिक-मीन उत्तर */, dir = ctx.dir; if (!(md === dir || md === (dir + 1) % 4)) return 0; if (nak === NSHOOL[dir]) return 0; if (dir === 1 && sm.moon >= 293.333) return 0; }
+    if (e.sp === 'dir' && ctx.dir >= 0) { const md = ms % 4 /* चंद्र वास: मेष-सिंह-धनु पूर्व, वृषभ-कन्या-मकर दक्षिण, मिथुन-तुला-कुंभ पश्चिम, कर्क-वृश्चिक-मीन उत्तर */, dir = ctx.dir; if (!(md === dir || md === (dir + 1) % 4)) return 0; if (nak === NSHOOL[dir]) return 0; if (dir === 1 && sm.moon >= 293.333) return 0; }
     if (e.pk && sm.moon >= 293.333) return 0;
     if (e.sp === 'agni' && ![0, 3].includes((t + 1 + d.vaar + 1) % 4)) return 0;
     if (e.sp === 'shiv' && ![1, 2, 3].includes((t * 2 + 5) % 7)) return 0;
@@ -609,8 +630,8 @@ function scanDay(d, nextRise, e, L, ctx) {
     if (noLag) return 1;
     const lg = Math.floor(A.ascendant(jd, L.lat, L.lon) / 30);
     if (e.lag && !e.lag.includes(lg)) return 0;
-    if (RKV || RKL) { const is = ishtOf(DP, sm, lg); if (RKV && is < 5) return W('पञ्चेष्ट लग्न नहीं'); return 1 + lg + 12 * nak + 400 * t + 20000 * is; }
-    return 1 + lg + 12 * nak + 400 * t;
+    if (RKV || RKL) { const is = ishtOf(DP, sm, lg); if (RKV && is < 5) { if (!SV || is < 3) return W('पञ्चेष्ट लग्न नहीं'); S('इष्ट ग्रह 5 से कम'); } return 1 + lg + 12 * nak + 400 * t + 20000 * is + 200000 * msk; }
+    return 1 + lg + 12 * nak + 400 * t + 200000 * msk;
   };
   const step = 4 / 1440, segs = []; let cur = null, prevK = 0, prevT = t0;
   for (let jd = t0; ; jd += step) {
@@ -625,7 +646,8 @@ function scanDay(d, nextRise, e, L, ctx) {
   }
   if (RKV) ctx.godh = d.jdSet > t0 && d.jdSet < t1 && key(d.jdSet, 1) && key(d.jdSet - 12 / 1440, 1) && key(d.jdSet + 12 / 1440, 1) ? 1 : 0;
   return segs.filter(s => s.b - s.a >= (RKV ? 8 : 14) / 1440).map(s => {
-    const r = (s.k - 1) % 20000; s.is = Math.floor((s.k - 1) / 20000); const r2 = r % 400; s.lg = r2 % 12; s.nak = Math.floor(r2 / 12); s.t = Math.floor(r / 400);
+    const K0 = (s.k - 1) % 200000, mk = Math.floor((s.k - 1) / 200000), r = K0 % 20000; s.is = Math.floor(K0 / 20000); const r2 = r % 400;
+    s.soft = SOFT.filter((_, i) => Math.floor(mk / Math.pow(2, i)) % 2 === 1); s.lg = r2 % 12; s.nak = Math.floor(r2 / 12); s.t = Math.floor(r / 400);
     if (e.noYb) return s;
     if (RKL && !RKV) {   // सामान्य कार्यों में भी लग्न-शुद्धि: अष्टम में पाप ग्रह नहीं, चंद्र 6-8-12 में नहीं
       const mo = SM((s.a + s.b) / 2).moon, h = x => ((Math.floor(x / 30) - s.lg + 12) % 12) + 1;
@@ -636,12 +658,14 @@ function scanDay(d, nextRise, e, L, ctx) {
     if (RKV && e.g === 'viv') {   // लग्न में प्राणनाशक ग्रह-स्थिति (शनि-सूर्य 7, चंद्र 1/6/8, मंगल 1/7/8, शुक्र 6/7/8, गुरु 8, राहु-केतु 1/4/7, बुध 7/8)
       const mo = SM((s.a + s.b) / 2).moon, sn = SM((s.a + s.b) / 2).sun, h = x => ((Math.floor(x / 30) - s.lg + 12) % 12) + 1;
       const PN = { Sun: [7], Moon: [1, 6, 8], Mars: [1, 7, 8], Mercury: [7, 8], Jupiter: [8], Venus: [6, 7, 8], Saturn: [7], Rahu: [1, 4, 7], Ketu: [1, 4, 7] };
-      for (const P in PN) { const x = P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]; if (PN[P].includes(h(x))) { ctx.why['प्राणनाशक ग्रह-स्थिति (' + ({ Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' })[P] + ' ' + h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) + 'वें)'] = 1; return null; } }
+      const HN = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' }, LSOFT = { Moon: [1, 7], Venus: [6], Rahu: [4], Ketu: [4], Jupiter: [7] }, lsoft = [];
+      for (const P in PN) { const x = P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]; if (PN[P].includes(h(x)) && (LSOFT[P] || []).includes(h(x))) { lsoft.push('लग्न-दोष: ' + HN[P] + ' ' + ORDH(h(x)) + ' भाव में'); continue; } if (PN[P].includes(h(x))) { ctx.why['प्राणनाशक ग्रह-स्थिति (' + ({ Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' })[P] + ' ' + ORDH(h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P])) + ' भाव में)'] = 1; return null; } }
       { const PP = ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'], sh = ['Jupiter', 'Venus', 'Mercury'], hx = P => h(P === 'Sun' ? sn : DP[P]);
         if (PP.some(P => hx(P) === 12) && PP.some(P => hx(P) === 2) && !sh.some(P => hx(P) === 1)) { ctx.why['कर्तरी दोष (लग्न 2-12 में पाप ग्रह)'] = 1; return null; } }
       const ms7 = (Math.floor(mo / 30) + 6) % 12, sgn = P => Math.floor((P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) / 30);   // सप्तम-शुद्धि: लग्न व चंद्र दोनों से 7वाँ खाली
-      if (PL9.some(P => h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) === 7)) { ctx.why['लग्न से सप्तम में ग्रह'] = 1; return null; }
-      s.notes = lagnaNotes(DP, mo, s.lg);
+      { const in7 = PL9.filter(P => h(P === 'Moon' ? mo : P === 'Sun' ? sn : DP[P]) === 7); if (in7.some(P => !(LSOFT[P] || []).includes(7))) { ctx.why['लग्न से सप्तम में ग्रह'] = 1; return null; } in7.forEach(P => { const t = 'लग्न-दोष: ' + HN[P] + ' सातवें भाव में'; if (!lsoft.includes(t)) lsoft.push(t); }); }
+      s.soft = (s.soft || []).concat(lsoft);
+      s.notes = lagnaNotes(DP, mo, s.lg).filter(n => !(n === 'लग्नस्थ चंद्र' && lsoft.some(x => /चंद्र 1/.test(x))));
       if ([4, 9, 14].includes(s.t > 15 ? s.t - 15 : s.t)) s.notes.push('रिक्ता तिथि (शास्त्र में वर्जित)');
       if ([0, 2, 6].includes(d.vaar)) s.notes.push('क्रूर वार (शास्त्र में वर्जित)');
       if (ctx.jy === 1 && (d.tithi > 15 ? (d.maas + 1) % 12 : d.maas) === 2) s.notes.push('ज्येष्ठ मास — एक ज्येष्ठ संतान (दोष नहीं)');
@@ -663,22 +687,18 @@ function scanDay(d, nextRise, e, L, ctx) {
     const p = A.planets((s.a + s.b) / 2), hs = P => ((Math.floor(p[P] / 30) - s.lg + 12) % 12) + 1;
     if (PL9.some(P => hs(P) === 8)) return null;
     if ([6, 8, 12].includes(hs('Moon'))) return null;
-    if (e.h7 && PL9.some(P => hs(P) === 7)) return null;
+    if (e.h7 && PL9.some(P => hs(P) === 7)) { const b7 = PL9.filter(P => hs(P) === 7); if (!(e.rkv && b7.every(P => ['Moon', 'Jupiter'].includes(P)))) return null; s.soft = (s.soft || []).concat(b7.map(P => 'लग्न-दोष: ' + ({ Moon: 'चंद्र', Jupiter: 'गुरु' })[P] + ' सातवें भाव में')); }
     if (e.pl && PAP.some(P => hs(P) === 1)) return null;
     return s;
   }).filter(Boolean);
 }
 function chaturmas(d) { return (d.maas === 3 && d.tithi > 11) || [4, 5, 6].includes(d.maas) || (d.maas === 7 && d.tithi < 11); }
 let PFB = '';
-function run() {
-  PFB = ''; NX1 = 0; pSum();
-  $('mt').textContent = MN[M - 1] + ' ' + Y; if ($('ym')) $('ym').value = Y + '-' + String(M).padStart(2, '0');
-  const e = EV[E].sp === 'dw' && !DW.first ? Object.assign({}, EV[E], { sun: null, asta: 0, mal: 0, sk: 0 }) : EV[E];
-  if (e.info) { $('out').className = ''; $('out').innerHTML = `<div class="info">${e.info}</div>`; res = []; return; }
-  $('out').className = 'empty'; $('out').textContent = 'गणना हो रही है… (हर दिन का लग्न-दर-लग्न विचार)';
-  setTimeout(() => {
-    const L = loc(), days = AVCal.month(Y, M, L), nx = A.dayInfo(...(M === 12 ? [Y + 1, 1, 1] : [Y, M + 1, 1]), L), blocks = {}; res = [];
-    const sv = SPV[e.sp], gv = id => $(id).value === '' ? null : +$(id).value, VV = e.g === 'viv', ctx = { P: [{ jr: gv('jr'), jn: gv('jn'), who: $('pn1').value.trim() || role(e)[0] }].concat(VV ? [{ jr: gv('jr2'), jn: gv('jn2'), who: $('pn2').value.trim() || 'वधू' }] : []).filter(p => p.jr != null || p.jn != null), dir: e.sp === 'dir' ? +(sv || 0) : 0, ang: e.sp === 'ang' && sv !== '' && sv != null ? ANG[+sv][1] : null };
+/* एक माह की गणना (UI से अलग — खाली माह पर अगला मुहूर्त खोजने में भी काम आती है) */
+function nextM(e) { let y = Y, m = M; for (let i = 0; i < 18; i++) { m++; if (m > 12) { m = 1; y++; } const r = calcM(y, m, e); if (r.res.length) return { y, m, n: r.res.length }; } return null; }
+function calcM(Yc, Mc, e) {
+  const L = loc(), days = AVCal.month(Yc, Mc, L), nx = A.dayInfo(...(Mc === 12 ? [Yc + 1, 1, 1] : [Yc, Mc + 1, 1]), L), blocks = {}, res = []; let PFB = '';
+    const sv = SPV[e.sp], gv = id => $(id).value === '' ? null : +$(id).value, VV = e.g === 'viv', ctx = { P: [{ jr: gv('jr'), jn: gv('jn'), who: $('pn1').value.trim() || role(e)[0] }].concat(VV ? [{ jr: gv('jr2'), jn: gv('jn2'), who: $('pn2').value.trim() || 'वधू' }] : []).filter(p => p.jr != null || p.jn != null), dir: e.sp === 'dir' ? (sv == null || sv === '' ? -1 : +sv) : 0, ang: e.sp === 'ang' && sv !== '' && sv != null ? ANG[+sv][1] : null };
     ctx.bjn = VV ? gv('jn2') : null; ctx.jy = VV ? +($('jy').value || 0) : 0;
     if (e.sp === 'dw') { const gn = v => v === '' || v == null ? null : +v; ctx.P = [{ jr: gn(DW.br), jn: gn(DW.bk), who: DW.bn || 'बहू' }, { jr: gn(DW.cr), jn: gn(DW.ck), who: DW.cn || 'बच्ची', soft: 1 }].filter(p => p.jr != null || p.jn != null); ctx.d8 = DW.d8; }
     let ritu = null; if (e.sp === 'garbh' && sv) { const [ry, rm, rd] = sv.split('-').map(Number); ritu = Date.UTC(ry, rm - 1, rd); }
@@ -688,11 +708,11 @@ function run() {
       const nextRise = (days[i + 1] || nx).jdRise, sun = Math.floor(d.sun / 30), vr = gemV != null ? [gemV] : e.vrI, RKV = MODE === 'rk' && e.rkv;
       const pm = MODE === 'rk' && d.tithi > 15 ? (d.maas + 1) % 12 : d.maas;   // ऋषिकेश (उत्तर भारत) — पूर्णिमांत मास
       if (!vr.includes(d.vaar)) return;
-      if (e.sp === 'dir' && KAAL8[d.vaar] === ctx.dir * 2) return B('⚫ काल-दिशा — ' + N.VAAR[d.vaar] + ' को काल ' + DIRS[ctx.dir] + ' में (शास्त्रोक्त)');
-      if (e.sp === 'dir') { const tq = d.tithi === 30 ? 30 : d.tithi > 15 ? d.tithi - 15 : d.tithi, df = (YOGINI8[tq] - ctx.dir * 2 + 8) % 8; if ([7, 0, 1].includes(df)) return B('🧿 योगिनी सम्मुख (शास्त्र में अशुभ)'); if (RAHU8[d.vaar] === ctx.dir * 2) return B('🐍 राहु सम्मुख'); d.yog = df; }
-      if (e.sp === 'dir' && DSHOOL[ctx.dir].includes(d.vaar)) return B('🧭 दिशाशूल — ' + N.VAAR[d.vaar] + ' को ' + DIRS[ctx.dir] + ' दिशा की यात्रा वर्जित');
+      if (e.sp === 'dir' && ctx.dir >= 0 && KAAL8[d.vaar] === ctx.dir * 2) return B('⚫ काल-दिशा — ' + N.VAAR[d.vaar] + ' को काल ' + DIRS[ctx.dir] + ' में (शास्त्रोक्त)');
+      d.yog = null; if (e.sp === 'dir' && ctx.dir >= 0) { const tq = d.tithi === 30 ? 30 : d.tithi > 15 ? d.tithi - 15 : d.tithi, df = (YOGINI8[tq] - ctx.dir * 2 + 8) % 8; if ([7, 0, 1].includes(df)) return B('🧿 योगिनी सम्मुख (शास्त्र में अशुभ)'); if (RAHU8[d.vaar] === ctx.dir * 2) return B('🐍 राहु सम्मुख'); d.yog = df; }
+      if (e.sp === 'dir' && ctx.dir >= 0 && DSHOOL[ctx.dir].includes(d.vaar)) return B('🧭 दिशाशूल — ' + N.VAAR[d.vaar] + ' को ' + DIRS[ctx.dir] + ' दिशा की यात्रा वर्जित');
       if (e.g === 'viv' && E !== 'dwiragaman' && E !== 'vadhu' && ctx.jy === 2 && pm === 2) return B('👑 ज्येष्ठ मास — वर-वधू दोनों ज्येष्ठ संतान (शास्त्र में वर्जित)');
-      if (e.maasI && !e.maasI.includes(pm)) return B('🔸 इस कार्य के लिए ' + N.MAAS[pm] + ' मास शास्त्र-सम्मत नहीं');
+      d._mm = 0; if (e.maasI && !e.maasI.includes(pm)) { if (!(e.mmI && e.mmI.includes(pm))) return B('🔸 इस कार्य के लिए ' + N.MAAS[pm] + ' मास शास्त्र-सम्मत नहीं'); d._mm = 1; }
       if (e.sun && !e.sun.includes(sun)) return B('☀️ सूर्य ' + N.SIGN[sun] + ' राशि में — इस कार्य हेतु वर्जित');
       if (e.uttar && ![9, 10, 11, 0, 1, 2].includes(sun)) return B('🧭 दक्षिणायन — यह कार्य उत्तरायण में ही');
       if (e.notSun && e.notSun.includes(sun)) return B('☀️ सूर्य ' + N.SIGN[sun] + ' में — वर्जित');
@@ -715,7 +735,8 @@ function run() {
         return;
       }
       const w = scanDay(d, nextRise, e, L, ctx);
-      if (w.length) res.push({ d, w, godh: ctx.godh, pm });
+      if (w.length && e.rkv && e.g === 'viv' && (RKV || MODE === 'drik')) { const u = w.some(s => !s.soft.length); res.push({ d, w, godh: ctx.godh, pm, tier: u ? 'u' : 'm', why: u ? [] : ['परिहार सहित ग्राह्य'], vs: 1 }); }
+      else if (w.length) res.push(d._mm ? { d, w, godh: ctx.godh, pm, tier: 'm', why: [N.MAAS[pm] + ' मास — शास्त्र में मध्यम'] } : { d, w, godh: ctx.godh, pm });
       else if (RKV && Object.keys(ctx.why).length) rej.push({ d, why: Object.keys(ctx.why) });
     });
     pass();
@@ -725,6 +746,16 @@ function run() {
       res.forEach(r => { r.tier = 'm'; r.why = ['चंद्र/तारा बल नहीं (' + nm + ')']; });
       if (res.length) PFB = nm;
     }
+  return { res, blocks, rej, pfb: PFB, L };
+}
+function run() {
+  PFB = ''; NX1 = 0; pSum();
+  $('mt').textContent = MN[M - 1] + ' ' + Y; if ($('ym')) $('ym').value = Y + '-' + String(M).padStart(2, '0');
+  const e = EV[E].sp === 'dw' && !DW.first ? Object.assign({}, EV[E], { sun: null, asta: 0, mal: 0, sk: 0 }) : EV[E];
+  if (e.info) { $('out').className = ''; $('out').innerHTML = `<div class="info">${e.info}</div>`; res = []; if (window._muCb) { const cb = window._muCb; window._muCb = null; cb({ ev: E, t: e.t, y: Y, m: M, info: e.info, days: [] }); } return; }
+  $('out').className = 'empty'; $('out').textContent = 'गणना हो रही है… (हर दिन का लग्न-दर-लग्न विचार)';
+  setTimeout(() => {
+    const CR = calcM(Y, M, e), L = CR.L, blocks = CR.blocks, rej = CR.rej; res = CR.res; PFB = CR.pfb;
     const tz = L.tz; TZ = tz;
     $('out').className = '';
     const bl = Object.keys(blocks);
@@ -732,6 +763,8 @@ function run() {
     if (res.length) {
       if (PFB) h += `<div class="pon" style="display:block">⚠️ <b>${PFB}</b> के लिए इस माह चंद्र बल + तारा बल वाला एक भी दिन नहीं बना। नीचे के दिन पंचांग से शुद्ध हैं, बस चंद्र/तारा बल नहीं — परिहार (दान, इष्ट-स्मरण) सहित लिए जा सकते हैं।<button onclick="pClear()">✖ नाम-राशि हटाएँ</button></div>`;
       if (e.sp === 'dw') { const u = res.filter(r => r.tier === 'u').length; h += `<div class="note" style="margin:0 0 6px">🟢 उत्तम: <b>${u}</b> • 🟡 मध्यम (परिहार सहित): <b>${res.length - u}</b>${DW.d8 == null && !(DW.km != null && DW.km < 8) ? ' • ⚠️ दिशा नहीं चुनी — दिशाशूल नहीं जाँचा' : ''}</div>`; res.sort((a, b) => (a.tier === b.tier ? a.d.d - b.d.d : a.tier === 'u' ? -1 : 1)); }
+      else if (res[0].vs) { const u = res.filter(r => r.tier === 'u').length; h += `<div class="note" style="margin:0 0 6px">${e.t} — ${MN[M - 1]} में <b>${res.length} मुहूर्त-दिन</b>: 🟢 उत्तम (सर्वशुद्ध) <b>${u}</b> • 🟡 मध्यम (परिहार सहित) <b>${res.length - u}</b></div><div class="note" style="margin:0 0 8px;font-size:12px">🟢 = काशी-परंपरा के सभी दोषों से शुद्ध। 🟡 = पंचांग में मान्य दिन, पर कोई हल्का दोष (बाण, वेध, युति, क्रकच, इष्ट ग्रह 5 से कम आदि) — लग्न के नीचे दोष व परिहार लिखा है। 🌙 रात्रि लग्न अलग चिह्नित हैं।</div>`; }
+      else if (res.some(r => r.tier)) { res.forEach(r => { if (!r.tier) r.tier = 'u'; }); const u = res.filter(r => r.tier === 'u').length; h += `<div class="note" style="margin:0 0 6px">${e.t} — ${MN[M - 1]} में <b>${res.length} शुभ दिन</b>: 🟢 उत्तम <b>${u}</b> • 🟡 मध्यम <b>${res.length - u}</b></div>`; }
       else h += `<div class="note" style="margin:0 0 6px">${e.t} — ${MN[M - 1]} में <b>${res.length} शुभ दिन</b>${bl.length ? ' • कुछ दिन ' + [...new Set(bl.map(b => b.split(' ')[0]))].join(' ') + ' के कारण छूटे' : ''}</div>`;
       h += res.map(({ d, w, godh, pm, tier, why }) => {
         const bd = []; if (tier) bd.push(tier === 'u' ? '<span class="tier u">🟢 उत्तम</span>' : `<span class="tier m">🟡 मध्यम — ${why.join(', ')}</span>`); if (SSY[d.vaar].includes(d.nak)) bd.push('<span class="bdg g">सर्वार्थ सिद्धि</span>'); if (AMR[d.vaar] === d.nak) bd.push('<span class="bdg g">अमृत सिद्धि</span>');
@@ -742,19 +775,18 @@ function run() {
         if (d.ritu) bd.push(`<span class="bdg">ऋतु रात्रि ${d.ritu} — ${d.ritu % 2 ? 'अयुग्म (कन्या योग)' : 'युग्म (पुत्र योग)'}</span>`);
         const pmN = MODE === 'rk' ? N.MAAS[pm] + (d.tithi > 15 ? ' कृष्ण' : ' शुक्ल') : N.MAAS[d.maas];
         return `<div class="md"><div class="dn"><b>${d.d}</b><small>${N.VAAR[d.vaar].replace('वार', '')}</small></div><div class="x"><div class="pn">${pmN}${d.adhik ? ' (अधिक)' : ''} • सूर्योदय ${A.fmtH(d.rise)}</div>${bd.join('')}`
-          + w.map(s => `<div class="win"><div class="wt"><b>${tS(s.a, d)} – ${tS(s.b, d)}</b><span class="lg${s.is >= 5 || (e.lp && e.lp.includes(s.lg)) ? ' best' : ''}">${N.SIGN[s.lg]} लग्न${e.lp && e.lp.includes(s.lg) ? ' ⭐' : ''}${s.is ? ' • इष्ट ' + s.is : ''}</span></div><span class="ws">${A.tithiName(s.t)} • ${N.NAK[s.nak]} नक्षत्र</span>${(c => c ? `<span class="wss ${c.ok ? 'ok' : ''}">📖 शास्त्रीय जाँच: ${c.ok ? '✓ शास्त्र-सम्मत' : c.x.join(', ')}</span>` : '')(ssCheck(E, s, d, pm))}${s.notes && s.notes.length ? '<span class="wn">⚠️ ध्यान दें: ' + s.notes.join(', ') + '</span>' : ''}</div>`).join('')
+          + w.map(s => `<div class="win${s.soft && s.soft.length ? ' m' : ''}"><div class="wt"><b>${tS(s.a, d)} – ${tS(s.b, d)}</b><span class="lg${s.is >= 5 || (e.lp && e.lp.includes(s.lg)) ? ' best' : ''}">${N.SIGN[s.lg]} लग्न${e.lp && e.lp.includes(s.lg) ? ' ⭐' : ''}${s.is ? ' • इष्ट ' + s.is : ''}</span></div><span class="ws">${(m => m >= d.jdSet || m < d.jdRise ? '🌙 रात्रि लग्न • ' : '☀️ दिन • ')((s.a + s.b) / 2)}${A.tithiName(s.t)} • ${N.NAK[s.nak]} नक्षत्र</span>${s.soft && s.soft.length ? `<span class="wsf">🟡 मध्यम — दोष: ${softTxt(s.soft, s.is)}<br>🙏 परिहार: ${pariOf(s.soft).join(' • ')}</span>` : ''}${(c => c ? `<span class="wss ${c.ok ? 'ok' : ''}">📖 शास्त्रीय जाँच: ${c.ok ? '✓ शास्त्र-सम्मत' : c.x.join(', ')}</span>` : '')(ssCheck(E, s, d, pm))}${s.notes && s.notes.length ? '<span class="wn">⚠️ ध्यान दें: ' + s.notes.join(', ') + '</span>' : ''}</div>`).join('')
           + (godh ? `<div class="win"><div class="wt"><b>गोधूलि</b><span class="lg best">सूर्यास्त ${A.fmtH(d.set)} के आसपास</span></div><span class="ws">सर्वदोषनाशक मानी गई</span></div>` : '') + '</div></div>';
       }).join('');
-    } else if (!bl.length) h += '<div class="empty">इस माह कोई शुद्ध मुहूर्त नहीं बना — अगला माह देखें ▶</div>';
-    else h += '<div class="empty">इस माह शुद्ध मुहूर्त नहीं — अगला माह देखें ▶</div>';
+    } else { const NXM = nextM(e); h += `<div class="empty">इस माह ${e.t} का शुद्ध मुहूर्त नहीं बना${bl.length ? ' (ऊपर कारण देखें)' : ''}।${NXM ? `<button class="btn ok" style="display:block;margin:10px auto 0" onclick="Y=${NXM.y};M=${NXM.m};run()">▶ अगला मुहूर्त: ${MN[NXM.m - 1]} ${NXM.y} — ${NXM.n} दिन (देखें)</button>` : '<br>अगले 18 महीनों में भी नहीं मिला — कार्य/दिशा/जन्म-विवरण बदलकर देखें।'}</div>`; }
     if (rej.length) h += `<details class="det"><summary>❌ जिन दिनों विवाह-नक्षत्र था पर मुहूर्त नहीं बना (${rej.length}) — कारण</summary><ul>${rej.map(r => `<li><b>${r.d.d} ${MN[M - 1].slice(0, 3)} ${N.VAAR[r.d.vaar]}</b> — ${r.why.join(', ')}</li>`).join('')}</ul></details>`;
     $('out').innerHTML = h;
     const RLf = role(e)[0];
     $('foot').textContent = (NX1 ? '🌙 = रात 12 बजे के बाद, अगली तारीख़ की भोर (सूर्योदय से पहले) — हिंदू दिन सूर्योदय से बदलता है, इसलिए यह उसी तारीख़ का माना जाता है। ' : '') + (MODE === 'rk' ? 'गणना: ऋषिकेश (काशी) पंचांग पद्धति — दृक् गणना (लाहिड़ी) से तिथि-नक्षत्र-योग, पूर्णिमांत मास' + (e.rkv ? ', विवाह के दश दोष (युति, सप्तशलाका वेध, मृत्युबाण, सूर्यभोग्य, मासान्त, भद्रा, व्यतीपात-वैधृति) तथा पञ्चेष्ट लग्न (कम से कम 5 ग्रह इष्ट भाव में)। ' : ', भद्रा, अशुभ योग तथा लग्न-शुद्धि (अष्टम भाव में पाप ग्रह नहीं, चंद्र 6-8-12 में नहीं)। ') : 'हर लग्न में नक्षत्र, तिथि, वार, योग, भद्रा' + (e.rk ? ', राहुकाल' : '') + ' तथा लग्न-शुद्धि (अष्टम भाव, चंद्र स्थिति' + (e.h7 ? ', सप्तम भाव, लग्न में पाप ग्रह' : '') + ') की जाँच की गई है। ') + 'समय स्थानीय सूर्योदय-लग्न के अनुसार। ' + (e.sp === 'dw' ? '' : (e.g === 'viv' ? 'वर-वधू' : RLf) + ' की जन्म राशि/नक्षत्र ऊपर भरें तो चंद्र बल व तारा बल वाले दिन ही दिखेंगे।');
-    if (window._muCb) { const cb = window._muCb; window._muCb = null; try { cb({ ev: E, t: e.t, y: Y, m: M, pfb: PFB, blocks, days: res.map(({ d, w, godh, pm, tier, why }) => ({ d: d.d, m: d.m, y: d.y, vaar: N.VAAR[d.vaar], maas: (MODE === 'rk' ? N.MAAS[pm] : N.MAAS[d.maas]) + (d.adhik ? ' (अधिक)' : ''), paksh: d.tithi > 15 ? 'कृष्ण' : 'शुक्ल', tithi: d.tithi === 15 ? 'पूर्णिमा' : d.tithi === 30 ? 'अमावस्या' : N.TITHI[(d.tithi - 1) % 15], nak: N.NAK ? N.NAK[d.nak] : '', tier, why, w: w.map(s => ({ a: tS(s.a, d), b: tS(s.b, d), lg: N.SIGN[s.lg] })), godh: godh ? A.fmtH(d.set) : '' })) }); } catch (er) { cb({ err: String(er) }); } }
+    if (window._muCb) { const cb = window._muCb; window._muCb = null; try { cb({ ev: E, t: e.t, y: Y, m: M, pfb: PFB, blocks, days: res.map(({ d, w, godh, pm, tier, why }) => ({ d: d.d, m: d.m, y: d.y, vaar: N.VAAR[d.vaar], maas: (MODE === 'rk' ? N.MAAS[pm] : N.MAAS[d.maas]) + (d.adhik ? ' (अधिक)' : ''), paksh: d.tithi > 15 ? 'कृष्ण' : 'शुक्ल', tithi: d.tithi === 15 ? 'पूर्णिमा' : d.tithi === 30 ? 'अमावस्या' : N.TITHI[(d.tithi - 1) % 15], nak: N.NAK ? N.NAK[d.nak] : '', tier, why, w: w.map(s => ({ a: tS(s.a, d), b: tS(s.b, d), lg: N.SIGN[s.lg], is: s.is, soft: s.soft || [] })), godh: godh ? A.fmtH(d.set) : '' })) }); } catch (er) { cb({ err: String(er) }); } }
   }, 30);
 }
-$('sh').onclick = () => { const e = EV[E], tz = loc().tz; share(`📿 *${e.t} — शुभ मुहूर्त (${MN[M - 1]} ${Y})*\n` + (res.map(({ d, w }) => `\n🔸 ${d.d} ${MN[M - 1]} ${N.VAAR[d.vaar]}\n` + w.map(s => `   ⏰ ${tStr(s.a, tz)}–${tStr(s.b, tz)} • ${N.SIGN[s.lg]} लग्न • ${N.NAK[s.nak]}`).join('\n')).join('') || 'इस माह शुद्ध मुहूर्त नहीं') + `\n\n📜 प्रमाण: ${e.pr[0]}`); };
+$('sh').onclick = () => { const e = EV[E], tz = loc().tz; share(`📿 *${e.t} — शुभ मुहूर्त (${MN[M - 1]} ${Y})*\n` + (res.map(({ d, w }) => `\n🔸 ${d.d} ${MN[M - 1]} ${N.VAAR[d.vaar]}\n` + w.map(s => `   ⏰ ${tStr(s.a, tz)}–${tStr(s.b, tz)} • ${N.SIGN[s.lg]} लग्न • ${N.NAK[s.nak]}${s.soft && s.soft.length ? ' (🟡 परिहार सहित)' : ''}`).join('\n')).join('') || 'इस माह शुद्ध मुहूर्त नहीं') + `\n\n📜 प्रमाण: ${e.pr[0]}`); };
 { const UP = new URLSearchParams(location.search), ev = UP.get('ev'), ym = UP.get('ym') || ''; if (ev && EV[ev]) { E = ev; G = EV[E].g; } if (/^\d{4}-\d\d$/.test(ym)) { Y = +ym.slice(0, 4); M = +ym.slice(5); } }
 drawGroups(); info(); if (!/[?&]api=1/.test(location.search)) run();
 window.AVMuhurat = { EV: Object.fromEntries(Object.keys(EV).map(k => [k, { t: EV[k].t, al: EV[k].al || '', g: EV[k].g }])),
