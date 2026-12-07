@@ -55,7 +55,8 @@
 .kind{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f6e8c9;padding:4px;border-radius:14px;margin-bottom:8px}.kind button{border:0;border-radius:11px;padding:9px 6px;font:700 14px 'Noto Sans Devanagari',sans-serif;background:transparent;color:#6b1418;cursor:pointer;line-height:1.25}.kind button small{display:block;font-weight:500;font-size:11.5px;color:#8a6a4a}.kind button.on{background:#fff;box-shadow:0 3px 10px -4px #6b141855}
 .paper .mand{text-align:center;font-size:30px;margin-top:6px}
 .paper .gb{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}.paper .gb span{background:#fff;border:1px solid #e3c88f;border-radius:999px;padding:2px 10px;font-size:12.5px}
-@media print{body *{visibility:hidden}#pat,#pat *{visibility:visible}#pat{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}</style>
+@media print{body *{visibility:hidden}#pat,#pat *{visibility:visible}#pat{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}.sk5{margin:10px 0 4px;padding:8px 12px;border:1.5px dashed #b8860b;border-radius:12px;background:#fffaf0}.sk5 h5{margin:0 0 4px;color:#7a1c1c;font-size:13.5px;text-align:center}.sk5 ol{margin:4px 0 4px 18px;padding:0}.sk5 li{font-size:13px;line-height:1.6}.sk5 p{margin:4px 0 0;font-size:12px;color:#7a1c1c;text-align:center}
+</style>
 </head>
 <body>
 <header class="av-head"><div class="ic">📜</div><h1>लग्न पत्रिका</h1><p>गुण मिलान • सूर्य-गुरु-चंद्र बल • विवाह मुहूर्त • सगुन से विदाई तक कार्यक्रम — ब्राह्मण द्वारा दी जाने वाली पत्रिका</p><span class="brand">ASTRO VIKASS</span></header>
@@ -477,6 +478,13 @@ function nimBody(r, pc, tm, trib, U, vS, kS, d, m, y) {   // निमंत्�
     <br>ज्योतिष-गणना अनुसार शुभ विवाह का लग्न ${lag} निश्चित किया गया है।
     <br>इस मंगल अवसर पर ${ask}</div>`;
 }
+/* लग्न-काल में अवश्य होने वाले मुख्य संस्कार — लग्न पत्रिका में */
+const SANSK = (tm, tpl) => `<div class="sk5"><h5>🪔 शुभ लग्न-काल (${esc(tm)}) में ये मुख्य संस्कार अवश्य संपन्न हों</h5><ol>${[
+  ['कन्यादान', 'पिता/अभिभावक द्वारा संकल्पपूर्वक कन्या का दान'],
+  ['पाणिग्रहण', 'वर द्वारा कन्या का हाथ ग्रहण — विवाह का मूल संस्कार'],
+  ['लाजा-होम व अग्नि-परिक्रमा (फेरे)', 'अग्नि को साक्षी मानकर आहुति व भाँवरी'],
+  ['सप्तपदी', 'सात वचनों सहित सात पग — इसके बाद विवाह पूर्ण माना जाता है'],
+  ['सिंदूर-दान व मंगलसूत्र', 'सौभाग्य-चिह्न धारण']].map(x => `<li><b>${x[0]}</b> — ${x[1]}</li>`).join('')}</ol><p>${tpl === 'photo' ? 'कन्यादानं पाणिग्रहणं लाजाहोमः सप्तपदी च शुभलग्ने एव कर्तव्याः।' : 'द्वार-पूजा, जयमाला आदि लग्न से पहले हो सकते हैं; पर ऊपर के पाँच कार्य लग्न के समय के भीतर ही हों।'}</p></div>`;
 const BAAN = sg => [8, 4, 1, 10].includes(sg) ? 5 : [5, 6, 0, 11].includes(sg) ? 7 : 9;   // कन्या-राशि से बान
 function lagnaBody(head, r, pc, tm, trib, U, vS, kS, cbV, cbK, d, m, y) {   // साझा लग्न-पत्रिका — किसी पक्ष की ओर से नहीं
   const side = (p, X, nm, rel, extra) => `<div><h4>${p === 'v' ? '🤵 वर पक्ष' : '👰 कन्या पक्ष'}</h4>${nm} <b>${esc(X.name)}</b>${S[p + 'g'] ? `<br>गोत्र: <b>${esc(S[p + 'g'])}</b>` : ''}${parents(p) ? `<br>${rel}: ${esc(parents(p))}` : ''}${S[p + 'a'] ? `<br>निवास: ${esc(S[p + 'a'])}` : ''}${S[p + 'mb'] ? `<br>📞 ${esc(S[p + 'mb'])}` : ''}<br>राशि: <b>${esc(N.SIGN[X.sign])}</b> • नक्षत्र: <b>${esc(N.NAK[X.nak])}</b><br>${extra}</div>`;
@@ -486,7 +494,7 @@ function lagnaBody(head, r, pc, tm, trib, U, vS, kS, cbV, cbK, d, m, y) {   // �
   const rows = [['विक्रम संवत्', pc.vs], ['मास व पक्ष', pc.maas + ' मास, ' + pc.paksha + ' पक्ष'], ['तिथि (लग्न समय पर)', pc.tithi], ['वार व दिनांक', pc.vaar + ', ' + hiD(r.date)], ['नक्षत्र', r.nak], ['विवाह लग्न', r.lagna + ' लग्न'], ['शुभ समय', tm], ['त्रिबल', trib], ['गुण मिलान', ML.tot + ' / 36 गुण'], ['बान (तेल)', 'कन्या ' + BAAN(G.sign) + ' • वर ' + (BAAN(G.sign) + 2) + ' बान; तेल आरंभ सोम, बुध या शनिवार को']];
   return head + intro + `<div class="pk">${side('v', B, 'चिरंजीव', 'सुपुत्र', `सूर्यबल: <b>${esc(r.sb[0])}</b><br>चंद्रबल: <b>${esc(cbV[0])}</b>`)}${side('k', G, 'सौभाग्यकांक्षिणी कुमारी', 'सुपुत्री', `गुरुबल: <b>${esc(r.gb[0])}</b><br>चंद्रबल: <b>${esc(cbK[0])}</b>`)}</div>
     <div style="text-align:center;font-weight:800;color:#7a1c1c;margin-top:6px">🪔 शुभ विवाह लग्न</div><table class="lt">${rows.map(x => `<tr><td>${x[0]}</td><td>${esc(String(x[1]))}</td></tr>`).join('')}</table>
-    <div class="intro" style="font-size:13px">${TPL === 'photo' ? 'लत्तादि दशदोष रहितं शुद्ध लग्ने पाणिग्रहणं शुभम्।' : 'यह लग्न लत्ता आदि दस दोषों से रहित, शुद्ध है।'}</div>`;
+    <div class="intro" style="font-size:13px">${r.soft ? (TPL === 'photo' ? 'दोष-परिहार (शान्ति-पूजन) पूर्वकं शुभ लग्ने पाणिग्रहणं शुभम्।' : 'यह लग्न परिहार (शांति-पूजा) सहित शुभ है — विवाह से पहले पंडित जी से परिहार-पूजा करा लें।') : TPL === 'photo' ? 'लत्तादि दशदोष रहितं शुद्ध लग्ने पाणिग्रहणं शुभम्।' : 'यह लग्न लत्ता आदि दस दोषों से रहित, शुद्ध है।'}</div>${SANSK(tm, TPL)}`;
 }
 function render() {
   const r = LIST[PICK]; if (!r) return; const L = LOC(), pc = tithiAt(panchOf(r.date, L), r.tt), [y, m, d] = r.date.split('-').map(Number), U = x => `<u>${esc(x || '…………')}</u>`;
@@ -504,7 +512,7 @@ function render() {
     सम्वत् ${U(pc.vs)} मासानां मासोत्तमे मासे ${U(pc.maas)} मासे शुभे ${U(pc.paksha)} पक्षे शुभ तिथौ ${U(pc.tithi)} ${U(pc.vaar.replace('वार', ''))} वासरे तदनुसार तारीख़ ${U(d)} महीना ${U(MONH[m - 1])} सन् ${U(y)} को ${U(tm)} का विवाह श्रेष्ठ बनता है, सो आप स्वीकार करें।
     <br>वर नाम चिरंजीव ${U(B.name)}${S.vg ? ` (${esc(S.vg)} गोत्र)` : ''}${parents('v') ? ` सुपुत्र ${esc(parents('v'))}` : ''} तस्य राशिः ${U(vS)} — सूर्यबल ${U(r.sb[0])} चन्द्रबल ${U(cbV[0])}।
     <br>कन्या नाम सौभाग्यकांक्षिणी कुमारी ${U(G.name)}${S.kg ? ` (${esc(S.kg)} गोत्र)` : ''}${parents('k') ? ` सुपुत्री ${esc(parents('k'))}` : ''} तस्याः राशिः ${U(kS)} — गुरुबल ${U(r.gb[0])} चन्द्रबल ${U(cbK[0])}।
-    <br>रविबल ${U(r.sb[0])} त्रिबल ${U(trib)} • ${U(r.nak)} नक्षत्रे (${U(r.lagna)} लग्न) शुद्धौ लत्तादि दशदोष रहितम् पाणिग्रहणम् शुभम्॥</div>`;
+    <br>रविबल ${U(r.sb[0])} त्रिबल ${U(trib)} • ${U(r.nak)} नक्षत्रे (${U(r.lagna)} लग्न) ${r.soft ? 'दोष-परिहार पूर्वकम्' : 'शुद्धौ लत्तादि दशदोष रहितम्'} पाणिग्रहणम् शुभम्॥</div>${SANSK(tm, TPL)}`;
   else body = head + nimBody(r, pc, tm, trib, U, vS, kS, d, m, y);
   const swl = String(S.sw || '').split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
   const xb = (swl.length ? `<div class="bx"><h5>🙏 स्वागतकर्ता</h5><div class="sw2">${swl.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>` : '');
