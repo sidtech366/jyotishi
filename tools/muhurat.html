@@ -697,14 +697,15 @@ let PFB = '';
 /* एक माह की गणना (UI से अलग — खाली माह पर अगला मुहूर्त खोजने में भी काम आती है) */
 function nextM(e) { let y = Y, m = M; for (let i = 0; i < 18; i++) { m++; if (m > 12) { m = 1; y++; } const r = calcM(y, m, e); if (r.res.length) return { y, m, n: r.res.length }; } return null; }
 function calcM(Yc, Mc, e) {
-  const L = loc(), days = AVCal.month(Yc, Mc, L), nx = A.dayInfo(...(Mc === 12 ? [Yc + 1, 1, 1] : [Yc, Mc + 1, 1]), L), blocks = {}, res = []; let PFB = '';
+  const L = window._muL || loc(), days = AVCal.month(Yc, Mc, L), nx = A.dayInfo(...(Mc === 12 ? [Yc + 1, 1, 1] : [Yc, Mc + 1, 1]), L), blocks = {}, res = []; let PFB = '';
     const sv = SPV[e.sp], gv = id => $(id).value === '' ? null : +$(id).value, VV = e.g === 'viv', ctx = { P: [{ jr: gv('jr'), jn: gv('jn'), who: $('pn1').value.trim() || role(e)[0] }].concat(VV ? [{ jr: gv('jr2'), jn: gv('jn2'), who: $('pn2').value.trim() || 'वधू' }] : []).filter(p => p.jr != null || p.jn != null), dir: e.sp === 'dir' ? (sv == null || sv === '' ? -1 : +sv) : 0, ang: e.sp === 'ang' && sv !== '' && sv != null ? ANG[+sv][1] : null };
-    ctx.bjn = VV ? gv('jn2') : null; ctx.jy = VV ? +($('jy').value || 0) : 0;
+    ctx.bjn = VV ? gv('jn2') : null; ctx.jy = VV ? +($('jy').value || 0) : 0; if (window._muNoP) ctx.P = [];
     if (e.sp === 'dw') { const gn = v => v === '' || v == null ? null : +v; ctx.P = [{ jr: gn(DW.br), jn: gn(DW.bk), who: DW.bn || 'बहू' }, { jr: gn(DW.cr), jn: gn(DW.ck), who: DW.cn || 'बच्ची', soft: 1 }].filter(p => p.jr != null || p.jn != null); ctx.d8 = DW.d8; }
     let ritu = null; if (e.sp === 'garbh' && sv) { const [ry, rm, rd] = sv.split('-').map(Number); ritu = Date.UTC(ry, rm - 1, rd); }
     let gemV = null; if (e.sp === 'ratna') { const g = GEMS[+(sv || 0)]; gemV = g[1]; ctx.gemP = g[2]; }
-    const B = (r, x) => { blocks[r] = (blocks[r] || 0) + 1; }, rej = [];
+    let curD = null; const bd = [], B = (r, x) => { blocks[r] = (blocks[r] || 0) + 1; if (curD) bd.push({ d: curD, r }); }, rej = [];
     const pass = () => days.forEach((d, i) => {
+      curD = d;
       const nextRise = (days[i + 1] || nx).jdRise, sun = Math.floor(d.sun / 30), vr = gemV != null ? [gemV] : e.vrI, RKV = MODE === 'rk' && e.rkv;
       const pm = MODE === 'rk' && d.tithi > 15 ? (d.maas + 1) % 12 : d.maas;   // ऋषिकेश (उत्तर भारत) — पूर्णिमांत मास
       if (!vr.includes(d.vaar)) return;
@@ -742,11 +743,11 @@ function calcM(Yc, Mc, e) {
     pass();
     if (!res.length && ctx.P.length && e.sp !== 'dw') {          // भरे राशि/नक्षत्र से एक भी दिन नहीं बचा — बिना छाँट वाले दिन मध्यम रूप में दिखाएँ
       const nm = ctx.P.map(p => p.who).join(', ');
-      ctx.P = []; for (const k in blocks) delete blocks[k]; rej.length = 0; pass();
+      ctx.P = []; for (const k in blocks) delete blocks[k]; rej.length = 0; bd.length = 0; pass();
       res.forEach(r => { r.tier = 'm'; r.why = ['चंद्र/तारा बल नहीं (' + nm + ')']; });
       if (res.length) PFB = nm;
     }
-  return { res, blocks, rej, pfb: PFB, L };
+  return { res, blocks, rej, bd, pfb: PFB, L };
 }
 function run() {
   PFB = ''; NX1 = 0; pSum();
@@ -755,7 +756,7 @@ function run() {
   if (e.info) { $('out').className = ''; $('out').innerHTML = `<div class="info">${e.info}</div>`; res = []; if (window._muCb) { const cb = window._muCb; window._muCb = null; cb({ ev: E, t: e.t, y: Y, m: M, info: e.info, days: [] }); } return; }
   $('out').className = 'empty'; $('out').textContent = 'गणना हो रही है… (हर दिन का लग्न-दर-लग्न विचार)';
   setTimeout(() => {
-    const CR = calcM(Y, M, e), L = CR.L, blocks = CR.blocks, rej = CR.rej; res = CR.res; PFB = CR.pfb;
+    const CR = calcM(Y, M, e), L = CR.L, blocks = CR.blocks, rej = CR.rej, BD = CR.bd; res = CR.res; PFB = CR.pfb;
     const tz = L.tz; TZ = tz;
     $('out').className = '';
     const bl = Object.keys(blocks);
@@ -778,19 +779,19 @@ function run() {
           + w.map(s => `<div class="win${s.soft && s.soft.length ? ' m' : ''}"><div class="wt"><b>${tS(s.a, d)} – ${tS(s.b, d)}</b><span class="lg${s.is >= 5 || (e.lp && e.lp.includes(s.lg)) ? ' best' : ''}">${N.SIGN[s.lg]} लग्न${e.lp && e.lp.includes(s.lg) ? ' ⭐' : ''}${s.is ? ' • इष्ट ' + s.is : ''}</span></div><span class="ws">${(m => m >= d.jdSet || m < d.jdRise ? '🌙 रात्रि लग्न • ' : '☀️ दिन • ')((s.a + s.b) / 2)}${A.tithiName(s.t)} • ${N.NAK[s.nak]} नक्षत्र</span>${s.soft && s.soft.length ? `<span class="wsf">🟡 मध्यम — दोष: ${softTxt(s.soft, s.is)}<br>🙏 परिहार: ${pariOf(s.soft).join(' • ')}</span>` : ''}${(c => c ? `<span class="wss ${c.ok ? 'ok' : ''}">📖 शास्त्रीय जाँच: ${c.ok ? '✓ शास्त्र-सम्मत' : c.x.join(', ')}</span>` : '')(ssCheck(E, s, d, pm))}${s.notes && s.notes.length ? '<span class="wn">⚠️ ध्यान दें: ' + s.notes.join(', ') + '</span>' : ''}</div>`).join('')
           + (godh ? `<div class="win"><div class="wt"><b>गोधूलि</b><span class="lg best">सूर्यास्त ${A.fmtH(d.set)} के आसपास</span></div><span class="ws">सर्वदोषनाशक मानी गई</span></div>` : '') + '</div></div>';
       }).join('');
-    } else { const NXM = nextM(e); h += `<div class="empty">इस माह ${e.t} का शुद्ध मुहूर्त नहीं बना${bl.length ? ' (ऊपर कारण देखें)' : ''}।${NXM ? `<button class="btn ok" style="display:block;margin:10px auto 0" onclick="Y=${NXM.y};M=${NXM.m};run()">▶ अगला मुहूर्त: ${MN[NXM.m - 1]} ${NXM.y} — ${NXM.n} दिन (देखें)</button>` : '<br>अगले 18 महीनों में भी नहीं मिला — कार्य/दिशा/जन्म-विवरण बदलकर देखें।'}</div>`; }
+    } else { const NXM = window._muCb ? null : nextM(e); h += `<div class="empty">इस माह ${e.t} का शुद्ध मुहूर्त नहीं बना${bl.length ? ' (ऊपर कारण देखें)' : ''}।${NXM ? `<button class="btn ok" style="display:block;margin:10px auto 0" onclick="Y=${NXM.y};M=${NXM.m};run()">▶ अगला मुहूर्त: ${MN[NXM.m - 1]} ${NXM.y} — ${NXM.n} दिन (देखें)</button>` : '<br>अगले 18 महीनों में भी नहीं मिला — कार्य/दिशा/जन्म-विवरण बदलकर देखें।'}</div>`; }
     if (rej.length) h += `<details class="det"><summary>❌ जिन दिनों विवाह-नक्षत्र था पर मुहूर्त नहीं बना (${rej.length}) — कारण</summary><ul>${rej.map(r => `<li><b>${r.d.d} ${MN[M - 1].slice(0, 3)} ${N.VAAR[r.d.vaar]}</b> — ${r.why.join(', ')}</li>`).join('')}</ul></details>`;
     $('out').innerHTML = h;
     const RLf = role(e)[0];
     $('foot').textContent = (NX1 ? '🌙 = रात 12 बजे के बाद, अगली तारीख़ की भोर (सूर्योदय से पहले) — हिंदू दिन सूर्योदय से बदलता है, इसलिए यह उसी तारीख़ का माना जाता है। ' : '') + (MODE === 'rk' ? 'गणना: ऋषिकेश (काशी) पंचांग पद्धति — दृक् गणना (लाहिड़ी) से तिथि-नक्षत्र-योग, पूर्णिमांत मास' + (e.rkv ? ', विवाह के दश दोष (युति, सप्तशलाका वेध, मृत्युबाण, सूर्यभोग्य, मासान्त, भद्रा, व्यतीपात-वैधृति) तथा पञ्चेष्ट लग्न (कम से कम 5 ग्रह इष्ट भाव में)। ' : ', भद्रा, अशुभ योग तथा लग्न-शुद्धि (अष्टम भाव में पाप ग्रह नहीं, चंद्र 6-8-12 में नहीं)। ') : 'हर लग्न में नक्षत्र, तिथि, वार, योग, भद्रा' + (e.rk ? ', राहुकाल' : '') + ' तथा लग्न-शुद्धि (अष्टम भाव, चंद्र स्थिति' + (e.h7 ? ', सप्तम भाव, लग्न में पाप ग्रह' : '') + ') की जाँच की गई है। ') + 'समय स्थानीय सूर्योदय-लग्न के अनुसार। ' + (e.sp === 'dw' ? '' : (e.g === 'viv' ? 'वर-वधू' : RLf) + ' की जन्म राशि/नक्षत्र ऊपर भरें तो चंद्र बल व तारा बल वाले दिन ही दिखेंगे।');
-    if (window._muCb) { const cb = window._muCb; window._muCb = null; try { cb({ ev: E, t: e.t, y: Y, m: M, pfb: PFB, blocks, days: res.map(({ d, w, godh, pm, tier, why }) => ({ d: d.d, m: d.m, y: d.y, vaar: N.VAAR[d.vaar], maas: (MODE === 'rk' ? N.MAAS[pm] : N.MAAS[d.maas]) + (d.adhik ? ' (अधिक)' : ''), paksh: d.tithi > 15 ? 'कृष्ण' : 'शुक्ल', tithi: d.tithi === 15 ? 'पूर्णिमा' : d.tithi === 30 ? 'अमावस्या' : N.TITHI[(d.tithi - 1) % 15], nak: N.NAK ? N.NAK[d.nak] : '', tier, why, w: w.map(s => ({ a: tS(s.a, d), b: tS(s.b, d), lg: N.SIGN[s.lg], is: s.is, soft: s.soft || [] })), godh: godh ? A.fmtH(d.set) : '' })) }); } catch (er) { cb({ err: String(er) }); } }
+    if (window._muCb) { const cb = window._muCb; window._muCb = null; try { cb({ ev: E, t: e.t, y: Y, m: M, pfb: PFB, blocks, rej: rej.map(x => ({ d: x.d.d, m: x.d.m, y: x.d.y, why: x.why })), bd: BD.map(x => ({ d: x.d.d, m: x.d.m, y: x.d.y, r: x.r })), days: res.map(({ d, w, godh, pm, tier, why }) => ({ d: d.d, m: d.m, y: d.y, vaar: N.VAAR[d.vaar], maas: (MODE === 'rk' ? N.MAAS[pm] : N.MAAS[d.maas]) + (d.adhik ? ' (अधिक)' : ''), paksh: d.tithi > 15 ? 'कृष्ण' : 'शुक्ल', tithi: d.tithi === 15 ? 'पूर्णिमा' : d.tithi === 30 ? 'अमावस्या' : N.TITHI[(d.tithi - 1) % 15], nak: N.NAK ? N.NAK[d.nak] : '', tier, why, w: w.map(s => ({ a: tS(s.a, d), b: tS(s.b, d), lg: N.SIGN[s.lg], is: s.is, soft: s.soft || [], ja: s.a, jb: s.b, lgi: s.lg, nk: s.nak, t: s.t, night: s.a >= d.jdSet || s.b <= d.jdRise, txt: s.soft && s.soft.length ? softTxt(s.soft, s.is) : '', pari: s.soft && s.soft.length ? pariOf(s.soft) : [], notes: s.notes || [] })), godh: godh ? A.fmtH(d.set) : '' })) }); } catch (er) { cb({ err: String(er) }); } }
   }, 30);
 }
 $('sh').onclick = () => { const e = EV[E], tz = loc().tz; share(`📿 *${e.t} — शुभ मुहूर्त (${MN[M - 1]} ${Y})*\n` + (res.map(({ d, w }) => `\n🔸 ${d.d} ${MN[M - 1]} ${N.VAAR[d.vaar]}\n` + w.map(s => `   ⏰ ${tStr(s.a, tz)}–${tStr(s.b, tz)} • ${N.SIGN[s.lg]} लग्न • ${N.NAK[s.nak]}${s.soft && s.soft.length ? ' (🟡 परिहार सहित)' : ''}`).join('\n')).join('') || 'इस माह शुद्ध मुहूर्त नहीं') + `\n\n📜 प्रमाण: ${e.pr[0]}`); };
 { const UP = new URLSearchParams(location.search), ev = UP.get('ev'), ym = UP.get('ym') || ''; if (ev && EV[ev]) { E = ev; G = EV[E].g; } if (/^\d{4}-\d\d$/.test(ym)) { Y = +ym.slice(0, 4); M = +ym.slice(5); } }
 drawGroups(); info(); if (!/[?&]api=1/.test(location.search)) run();
 window.AVMuhurat = { EV: Object.fromEntries(Object.keys(EV).map(k => [k, { t: EV[k].t, al: EV[k].al || '', g: EV[k].g }])),
-  find(k, y, m) { return new Promise(r => { if (!EV[k]) return r({ err: 'no ev' }); E = k; Y = y; M = m; ['jr', 'jn', 'jr2', 'jn2', 'pn1', 'pn2'].forEach(id => { if ($(id)) $(id).value = ''; }); window._muCb = r; run(); }); } };
+  find(k, y, m, o) { o = o || {}; return new Promise(r => { if (!EV[k]) return r({ err: 'no ev' }); E = k; Y = y; M = m; ['jr', 'jn', 'jr2', 'jn2', 'pn1', 'pn2'].forEach(id => { if ($(id)) $(id).value = o[id] != null ? o[id] : ''; }); if ($('jy')) $('jy').value = o.jy || 0; window._muL = o.L || null; window._muNoP = !!o.noP; window._muCb = x => { window._muL = null; window._muNoP = false; r(x); }; run(); }); } };
 if (/[?&]api=1/.test(location.search)) { try { parent.postMessage({ muReady: 1 }, location.origin); } catch (e) {} }
 </script>
 </body>
