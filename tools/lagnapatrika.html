@@ -57,6 +57,9 @@
 .paper .gb{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}.paper .gb span{background:#fff;border:1px solid #e3c88f;border-radius:999px;padding:2px 10px;font-size:12.5px}
 @media print{body *{visibility:hidden}#pat,#pat *{visibility:visible}#pat{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}.sk5{margin:10px 0 4px;padding:8px 12px;border:1.5px dashed #b8860b;border-radius:12px;background:#fffaf0}.sk5 h5{margin:0 0 4px;color:#7a1c1c;font-size:13.5px;text-align:center}.sk5 ol{margin:4px 0 4px 18px;padding:0}.sk5 li{font-size:13px;line-height:1.6}.sk5 p{margin:4px 0 0;font-size:12px;color:#7a1c1c;text-align:center}
 .ptt{color:#7a1c1c;font-weight:600;font-size:.9em}
+.sgo{margin-top:10px;padding:10px;border-radius:14px;background:#fff8e6;border:1px solid #ecd59a}.sgo>b{display:block;font-size:13.5px;color:#7a1c1c;margin-bottom:6px}
+.sgo button{display:block;width:100%;text-align:left;font:inherit;margin:5px 0;padding:7px 10px;border-radius:11px;border:1.5px solid #ddd;background:#fff;cursor:pointer}.sgo button span{font-weight:800;font-size:13.5px}.sgo button small{display:block;font-size:12px;color:#555;line-height:1.5}
+.sgo button.g{border-color:#7cc49a}.sgo button.m{border-color:#e6c36a}.sgo button.b{border-color:#f0a8a8;opacity:.85}.sgo button.on{box-shadow:0 0 0 3px #7a1c1c55;background:#fffdf5}.sgo p{margin:4px 0 0;font-size:11.5px;color:#6b5a3a}
 </style>
 </head>
 <body>
@@ -447,10 +450,27 @@ function bestSagun(V, L) {   // V-21 से V-7: सोम/बुध/गुर�
     if ([1, 3, 4, 5].includes(di.vaar) && ![4, 9, 14].includes(tp) && di.tithi !== 30 && good.includes(di.nak) && Math.abs(k - 14) < bd) { bd = Math.abs(k - 14); best = s; } }
   return best || addD(V, -14);
 }
+/* शगुन/तिलक — विवाह से 3, 5 या 7 दिन पहले (लोक-प्रचलन): हर दिन की शुद्धि जाँचकर विकल्प */
+const SG_NAK = [0, 3, 4, 6, 7, 9, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26];
+function sagunDay(V, k, L) {
+  const s = addD(V, -k), [y, m, d] = s.split('-').map(Number), di = A.dayInfo(y, m, d, L), tp = di.tithi > 15 ? di.tithi - 15 : di.tithi, bad = [], ok = [];
+  if ([1, 3, 4, 5].includes(di.vaar)) ok.push(N.VAAR[di.vaar]); else bad.push(N.VAAR[di.vaar] + ' (शगुन हेतु शुभ वार नहीं)');
+  if ([4, 9, 14].includes(tp)) bad.push('रिक्ता तिथि'); else if (di.tithi === 30) bad.push('अमावस्या'); else ok.push('तिथि शुभ');
+  if (SG_NAK.includes(di.nak)) ok.push(N.NAK[di.nak] + ' नक्षत्र'); else bad.push(N.NAK[di.nak] + ' नक्षत्र (सामान्य)');
+  const ch = chogTime(s, L, 9, ['अमृत', 'शुभ', 'लाभ']), hard = bad.some(b => /वार नहीं|रिक्ता|अमावस्या/.test(b));
+  return { k, d: s, t: ch.t, lv: !bad.length ? 'g' : hard ? 'b' : 'm', bad, ok, tt: hinTithi(s, ch.t, L) };
+}
+function sagunOpts(V, L) {
+  const O = [3, 5, 7].map(k => sagunDay(V, k, L));
+  if (!O.some(o => o.lv === 'g')) { for (const k of [4, 6, 8, 9, 10, 11]) { const o = sagunDay(V, k, L); if (o.lv === 'g') { o.x = 1; O.push(o); break; } } }
+  return O;
+}
+const pickSagun = O => { const r = { g: 0, m: 1, b: 2 }, base = O.filter(o => !o.x).sort((a, b) => r[a.lv] - r[b.lv] || [5, 7, 3].indexOf(a.k) - [5, 7, 3].indexOf(b.k))[0]; return base.lv === 'g' ? base : (O.find(o => o.x) || base); };
+let SGO = [];
 function buildRasm(r) {
-  const L = LOC(), V = r.date, sg = bestSagun(V, L);
+  const L = LOC(), V = r.date; SGO = sagunOpts(V, L); const sg = pickSagun(SGO);
   RAS = [
-    { n: '🪔 सगुन / तिलक', d: sg, t: chogTime(sg, L, 9, ['अमृत', 'शुभ', 'लाभ']).t },
+    { n: '🪔 सगुन / तिलक', d: sg.d, t: sg.t, sg: 1 },
     { n: '🧺 मटकोड़', d: addD(V, -2), t: chogTime(addD(V, -2), L, 14, ['अमृत', 'शुभ', 'लाभ']).t },
     { n: '💛 हल्दी / तेल', d: addD(V, -1), t: chogTime(addD(V, -1), L, 8, ['अमृत', 'शुभ', 'लाभ']).t },
     { n: '📖 कथा व मातृका पूजन', d: V, t: chogTime(V, L, 8, ['अमृत', 'शुभ', 'लाभ']).t },
@@ -462,7 +482,9 @@ function buildRasm(r) {
 function drawRasm() {
   $('r3').innerHTML = `<div class="av-card noprint"><div class="stp"><b>4</b><h3>मांगलिक कार्यक्रम</h3></div><div class="note" style="margin-top:0">तारीख़ व समय शुभ चौघड़िया से अपने-आप भरे हैं — ज़रूरत हो तो बदलें, रस्म जोड़ें या हटाएँ।</div>
     <div id="rl">${RAS.map((x, i) => `<div class="rs"><input class="in" data-i="${i}" data-k="n" value="${esc(x.n)}"><input class="in" type="date" data-i="${i}" data-k="d" value="${x.d}"><input class="in" type="time" data-i="${i}" data-k="t" value="${x.t}"><button data-x="${i}" title="हटाएँ">✕</button></div>`).join('')}</div>
-    <button class="btn ghost" id="addR" style="margin-top:6px">＋ रस्म जोड़ें</button></div>`;
+    <button class="btn ghost" id="addR" style="margin-top:6px">＋ रस्म जोड़ें</button>
+    ${SGO.length ? `<div class="sgo"><b>🪔 शगुन / तिलक का शुभ मुहूर्त — विवाह से कितने दिन पहले?</b>${SGO.map((o, i) => { const cur = RAS.some(x => x.sg && x.d === o.d); return `<button type="button" data-sg="${i}" class="${o.lv}${cur ? ' on' : ''}"><span>${o.x ? 'विकल्प — ' : ''}${o.k} दिन पहले ${o.lv === 'g' ? '✅ शुभ' : o.lv === 'm' ? '🟡 मध्यम' : '❌ अशुभ'}</span><small>${esc(wd(o.d))}, ${esc(hiD(o.d))} • ${esc(o.tt)} • ${esc(t12(o.t))}</small><small>${esc(o.bad.length ? o.bad.join(', ') : o.ok.join(', '))}</small></button>`; }).join('')}<p>शुभ: सोम, बुध, गुरु, शुक्रवार; रिक्ता (4, 9, 14) व अमावस्या नहीं; शुभ नक्षत्र; समय शुभ चौघड़िया (अमृत/शुभ/लाभ) में। चुनने पर तारीख़ व समय ऊपर भर जाएगा।</p></div>` : ''}</div>`;
+  $('r3').querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const o = SGO[+b.dataset.sg]; let x = RAS.find(r => r.sg); if (!x) { x = { n: '🪔 सगुन / तिलक', sg: 1 }; RAS.push(x); } x.d = o.d; x.t = o.t; RAS.sort((a, b) => (a.d + a.t) < (b.d + b.t) ? -1 : 1); drawRasm(); render(); toast('शगुन: ' + wd(o.d) + ', ' + hiD(o.d) + ' ' + t12(o.t)); });
   $('rl').oninput = e => { const x = e.target; if (x.dataset.i == null) return; RAS[+x.dataset.i][x.dataset.k] = x.value; render(); };
   $('rl').onclick = e => { const x = e.target.closest('[data-x]'); if (!x) return; RAS.splice(+x.dataset.x, 1); drawRasm(); render(); };
   $('addR').onclick = () => { const V = LIST[PICK].date; RAS.push({ n: '🎉 नई रस्म', d: V, t: '10:00' }); RAS.sort((a, b) => (a.d + a.t) < (b.d + b.t) ? -1 : 1); drawRasm(); render(); };
@@ -476,7 +498,7 @@ function nimBody(r, pc, tm, trib, U, vS, kS, d, m, y) {   // निमंत्�
   const ask = V ? 'आप सपरिवार पधारकर बारात की शोभा बढ़ाएँ एवं वर-वधू को अपना शुभाशीर्वाद प्रदान करें।' : 'आप सपरिवार पधारकर इस मंगल कार्य की शोभा बढ़ाएँ एवं वर-वधू को अपना शुभाशीर्वाद प्रदान करें।';
   if (TPL === 'photo') return `<div class="sl">मंगलं भगवान विष्णुः मंगलं गरुडध्वजः।<br>मंगलं पुण्डरीकाक्षः मंगलाय तनो हरिः॥</div>
     <div class="bd">स्वस्ति श्री सर्वोपमायोग्य समस्त स्वजन एवं इष्ट-मित्रों को सादर जय श्री राम। श्री गणेशाम्बिका एवं कुलदेवता की असीम अनुकम्पा से हमारे ${own} का शुभ पाणिग्रहण संस्कार ${oth} के साथ शास्त्रोक्त विधि से होना निश्चित हुआ है।
-    <br>शुभ लग्न: ${lag} — लत्तादि दशदोष रहित शुद्ध लग्न।
+    <br>शुभ लग्न: ${lag} — ${r.soft ? 'दोष-परिहार सहित शुभ लग्न' : 'लत्तादि दशदोष रहित शुद्ध लग्न'}।
     <br>अतः इस मांगलिक अवसर पर ${ask} आपका शुभागमन प्रार्थनीय है॥</div>`;
   return `<div class="sl">वक्रतुण्ड महाकाय कोटिसूर्य समप्रभ।<br>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥</div>
     <div class="bd">सादर आमंत्रण। परमपिता परमेश्वर की असीम कृपा से हमारे ${own} का शुभ विवाह ${oth} के साथ होना निश्चित हुआ है।
