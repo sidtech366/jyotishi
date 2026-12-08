@@ -353,6 +353,14 @@
    "desc": "गुप्त स्तुतियाँ व साधना-ज्ञान",
    "path": "tools/adhyatm.html",
    "order": 95
+  },
+  {
+   "id": "karmkand",
+   "title": "पूजा-पाठ एवं कर्मकाण्ड",
+   "icon": "🪔",
+   "desc": "विवाह आदि संस्कारों की क्रमवार विधि",
+   "path": "tools/karmkand.html",
+   "order": 94
   }
  ]
 }
