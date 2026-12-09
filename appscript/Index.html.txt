@@ -1296,6 +1296,13 @@ window.addEventListener('message',async e=>{let h='';try{h=new URL(e.origin).hos
   if(!await yes('ये '+L.length+' कार्यक्रम अनुष्ठान डायरी में जोड़ें? — '+L.map(x=>x.t.split(' — ')[0]+' ('+dShort(x.s)+')').join(', '),'हाँ, जोड़ें'))return;
   await run(async()=>{let r=null;for(const x of L)r=await api('diarySave',{t:String(x.t).slice(0,80),s:x.s,n:1,tm:x.tm||'',yn:x.yn||'',pl:x.pl||'',note:x.note||''});if(r)S.diary=r;},'डायरी में जोड़ रहे हैं…');
   toast('📖 '+L.length+' कार्यक्रम डायरी में जुड़ गए ✅');});
+/* 🔥 अनुष्ठान प्रबंधक (GitHub टूल) ⇄ ऐप — डेटा व गुप्त मंत्र सर्वर से; टूल को टोकन नहीं मिलता */
+window.addEventListener('message',async e=>{let h='';try{h=new URL(e.origin).hostname;}catch(_){}if(!/(^|\.)github\.io$/.test(h))return;const m=e.data&&e.data.avAN;if(!m)return;
+  const rep=o=>{try{e.source.postMessage({avANR:Object.assign({id:m.id},o)},e.origin);}catch(_){}};
+  if(!S.me||!S.token){rep({ok:false,error:'NOLOGIN'});return;}
+  if(m.q==='buy'){rep({ok:true,data:1});try{catBuy('m:gh_anushthan','🔥 अनुष्ठान प्रबंधक');}catch(_){plansOpen('pre');}return;}
+  if(['boot','save','del','team','mSave','mDel','toList'].indexOf(m.q)<0){rep({ok:false,error:'अज्ञात क्रिया'});return;}
+  try{const d=await api('an_'+m.q,m.p||{});rep({ok:true,data:d});if(m.q==='toList'){try{S.lists=await api('lists');}catch(_){}}}catch(err){rep({ok:false,error:err.message||'त्रुटि'});}});
 /* 🙏 सिद्धांत (GitHub टूल) का AI प्रश्न — लॉगिन यूज़र की पहचान से, ताकि सीमा प्रति क्लाइंट लगे */
 window.addEventListener('message',async e=>{let h='';try{h=new URL(e.origin).hostname;}catch(_){}if(!/(^|\.)github\.io$/.test(h))return;const m=e.data;if(!m||!m.avAsk)return;
   try{e.source.postMessage({avAskR:1,id:m.id,ack:1},e.origin);}catch(_){}

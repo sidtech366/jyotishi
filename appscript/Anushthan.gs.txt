@@ -1,0 +1,118 @@
+/* =====================================================================
+   🔥 अनुष्ठान प्रबंधक — सर्वर (Apps Script में अलग फ़ाइल "Anushthan.gs")
+   GitHub टूल tools/anushthan.html  ⇄  Index.html का ब्रिज (avAN)  ⇄  यहाँ के an_* ACT
+   • शीट "Mantras"  : मंत्र सारणी (OwnerID खाली = एजेंसी/एडमिन के मंत्र — सभी सब्सक्राइबर को; वरना उसी यूज़र के)
+   • शीट "Anushthan": हर यूज़र के अनुष्ठान (Data = JSON) + उसकी ब्राह्मण टीम (AnID = 'TEAM_<UserID>')
+   • खुलता है केवल: एडमिन या जिसने "अनुष्ठान प्रबंधक" कार्ड (gh_anushthan) का सब्सक्रिप्शन लिया हो
+   • मंत्र कभी GitHub पर नहीं — केवल इसी शीट में; टूल को लॉगिन टोकन नहीं मिलता
+   यह फ़ाइल Code.gs के बाद लोड होती है (Apps Script में फ़ाइल-सूची में नीचे रखें)
+   ===================================================================== */
+const AN_MOD = 'gh_anushthan';
+H.Mantras = ['MID', 'OwnerID', 'Devta', 'Graha', 'Title', 'Mantra', 'Japa', 'Note', 'Sort', 'Active', 'UpdatedAt'];
+H.Anushthan = ['AnID', 'UserID', 'Title', 'Start', 'Days', 'Status', 'Data', 'Updated', 'Created'];
+const AN_GRAHA = ['सूर्य', 'चंद्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'राहु', 'केतु'];
+/* पहली बार के लिए मानक (शास्त्रोक्त) मंत्र — एडमिन बदल/हटा सकता है, अपने परीक्षित मंत्र जोड़ सकता है */
+const AN_SEED = [
+  ['सूर्य', 'सूर्य', 'सूर्य तांत्रिक बीज मंत्र', 'ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः', 7000],
+  ['चंद्र', 'चंद्र', 'चंद्र तांत्रिक बीज मंत्र', 'ॐ श्रां श्रीं श्रौं सः चन्द्रमसे नमः', 11000],
+  ['मंगल', 'मंगल', 'मंगल तांत्रिक बीज मंत्र', 'ॐ क्रां क्रीं क्रौं सः भौमाय नमः', 10000],
+  ['बुध', 'बुध', 'बुध तांत्रिक बीज मंत्र', 'ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः', 9000],
+  ['गुरु', 'गुरु', 'गुरु तांत्रिक बीज मंत्र', 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः', 19000],
+  ['शुक्र', 'शुक्र', 'शुक्र तांत्रिक बीज मंत्र', 'ॐ द्रां द्रीं द्रौं सः शुक्राय नमः', 16000],
+  ['शनि', 'शनि', 'शनि तांत्रिक बीज मंत्र', 'ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः', 23000],
+  ['राहु', 'राहु', 'राहु तांत्रिक बीज मंत्र', 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः', 18000],
+  ['केतु', 'केतु', 'केतु तांत्रिक बीज मंत्र', 'ॐ स्रां स्रीं स्रौं सः केतवे नमः', 17000],
+  ['शिव (महामृत्युंजय)', '', 'महामृत्युंजय मंत्र', 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्॥', 125000],
+  ['श्रीकृष्ण (संतान गोपाल)', '', 'संतान गोपाल मंत्र', 'ॐ देवकीसुत गोविन्द वासुदेव जगत्पते। देहि मे तनयं कृष्ण त्वामहं शरणं गतः॥', 125000],
+  ['गणेश', '', 'गणपति मंत्र', 'ॐ गं गणपतये नमः', 125000],
+  ['गायत्री', '', 'गायत्री मंत्र', 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्॥', 24000]
+];
+function anSheet(n) {
+  const ss = db(); if (ss.getSheetByName(n)) return;
+  const sh = ss.insertSheet(n); sh.getRange(1, 1, 1, H[n].length).setValues([H[n]]);
+  sh.getRange(1, 1, sh.getMaxRows(), H[n].length).setNumberFormat('@');
+  sh.getRange(1, 1, 1, H[n].length).setFontWeight('bold').setBackground('#6b1418').setFontColor('#ffe6a8'); sh.setFrozenRows(1);
+  delete _C['h' + n]; delete _C['r' + n];
+}
+function anCheck(u) {          // खुलने का अधिकार — कार्ड जैसा ही नियम (एडमिन / इस कार्ड का सब्सक्रिप्शन)
+  if (u.Role === 'Admin') return true;
+  const m = rows('Modules').find(x => x.ModID === AN_MOD && x.Active !== 'FALSE');
+  if (!m) throw new Error('💎 अनुष्ठान प्रबंधक अभी चालू नहीं है — एडमिन से संपर्क करें');
+  if (!canOpen(m.Access || 'login', u, catAuto(m), m.ModID)) throw new Error('💎 अनुष्ठान प्रबंधक का अलग सब्सक्रिप्शन लें');
+  return true;
+}
+function anMantras(u) {
+  anSheet('Mantras');
+  let L = rows('Mantras').filter(r => r.MID && r.Active !== 'FALSE');
+  if (!L.some(r => !r.OwnerID)) {            // पहली बार: मानक मंत्र (एजेंसी के) डाल दें
+    addMany('Mantras', AN_SEED.map((x, i) => ({ MID: 'MN' + Date.now().toString(36) + i, OwnerID: '', Devta: x[0], Graha: x[1], Title: x[2], Mantra: x[3], Japa: String(x[4]), Note: '', Sort: String((i + 1) * 10), Active: 'TRUE', UpdatedAt: now() })));
+    L = rows('Mantras').filter(r => r.MID && r.Active !== 'FALSE');
+  }
+  const ad = u.Role === 'Admin';
+  return L.filter(r => !r.OwnerID || r.OwnerID === u.UserID)
+    .sort((a, b) => (Number(a.Sort) || 900) - (Number(b.Sort) || 900))
+    .map(r => ({ id: r.MID, d: r.Devta || '', g: r.Graha || '', t: r.Title || '', m: r.Mantra || '', j: Number(r.Japa) || 0, no: r.Note || '', own: !!r.OwnerID, ed: ad || r.OwnerID === u.UserID }));
+}
+function anTeamOf(u) { const r = rows('Anushthan').find(x => x.AnID === 'TEAM_' + u.UserID); return r ? parseJ(r.Data, []) : []; }
+function anCleanTeam(L) {
+  return (Array.isArray(L) ? L : []).slice(0, 60).map(t => ({ id: str(t.id, 30) || ('r' + Date.now().toString(36)), name: str(t.name, 50), role: ['a', 'b', 's'].indexOf(t.role) >= 0 ? t.role : 'b',
+    mob: String(t.mob || '').replace(/\D/g, '').slice(-10), rate: str(t.rate, 9).replace(/[^\d.]/g, '') })).filter(t => t.name);
+}
+function anRecOut(r) { const d = parseJ(r.Data, {}); d.id = r.AnID; d.u = r.Updated; return d; }
+Object.assign(ACT, {
+  an_boot(p, u) {
+    anCheck(u); anSheet('Anushthan');
+    const recs = rows('Anushthan').filter(r => r.UserID === u.UserID && r.AnID && r.AnID.indexOf('TEAM_') !== 0).map(anRecOut);
+    const lists = rows('Lists').filter(l => l.UserID === u.UserID || (l.UserID === 'ADMIN' && isT(l.Shared)))
+      .map(l => ({ id: l.ListID, t: l.Title, ag: l.UserID === 'ADMIN' && u.UserID !== 'ADMIN', items: parseJ(l.ItemsJSON, []) })).reverse();
+    return { me: { name: u.Name || '', brand: u.Brand || u.Name || '', mob: u.WhatsApp || u.Mobile || '', city: [u.City, u.State].filter(Boolean).join(', '), admin: u.Role === 'Admin' },
+      mantras: anMantras(u), recs: recs, team: anTeamOf(u), lists: lists };
+  },
+  an_save(p, u) {
+    anCheck(u); anSheet('Anushthan');
+    const r = p.rec || {}, t = str(r.t, 80); if (!t) throw new Error('अनुष्ठान का नाम लिखें');
+    const s = /^\d{4}-\d{2}-\d{2}$/.test(String(r.s || '')) ? r.s : '', n = Math.max(1, Math.min(365, Math.round(Number(r.n) || 1)));
+    const keep = {}; ['t', 'pur', 'yn', 'ym', 'gotra', 'pl', 'note', 'pkg', 'adv', 'st'].forEach(k => keep[k] = str(r[k], k === 'note' || k === 'pur' ? 500 : 80));
+    const d = Object.assign(keep, { s: s, n: n, hv: !!r.hv, jap: (r.jap || []).slice(0, 40), team: (r.team || []).slice(0, 60), items: (r.items || []).slice(0, 400), exp: (r.exp || []).slice(0, 60), log: r.log || {} });
+    const js = JSON.stringify(d); if (js.length > 48000) throw new Error('अनुष्ठान बहुत बड़ा है — सामग्री या प्रगति कुछ कम करें');
+    const id = str(r.id, 40), o = { Title: t, Start: s, Days: String(n), Status: keep.st || '', Data: js, Updated: now() };
+    if (id) { const x = rows('Anushthan').find(z => z.AnID === id && z.UserID === u.UserID); if (!x) throw new Error('अनुष्ठान नहीं मिला'); upd('Anushthan', x._r, o); }
+    else { o.AnID = 'AN' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); o.UserID = u.UserID; o.Created = now(); add('Anushthan', o); }
+    /* नए ब्राह्मण अपने-आप "मेरे ब्राह्मण" में */
+    const T = anTeamOf(u), have = {}; T.forEach(x => have[String(x.name).trim()] = 1); let ch = false;
+    (d.team || []).forEach(m => { const nm = String(m.name || '').trim(); if (nm && !have[nm]) { T.push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), name: nm, role: m.role, mob: m.mob || '', rate: m.rate || '' }); have[nm] = 1; ch = true; } });
+    if (ch) ACT.an_team({ team: T }, u);
+    return { id: id || o.AnID, u: o.Updated, team: ch ? anTeamOf(u) : null };
+  },
+  an_del(p, u) { anCheck(u); const x = rows('Anushthan').find(z => z.AnID === p.id && z.UserID === u.UserID); if (!x) throw new Error('अनुष्ठान नहीं मिला'); delRow('Anushthan', x._r); return true; },
+  an_team(p, u) {
+    anCheck(u); anSheet('Anushthan');
+    const js = JSON.stringify(anCleanTeam(p.team)), id = 'TEAM_' + u.UserID, x = rows('Anushthan').find(z => z.AnID === id);
+    if (x) upd('Anushthan', x._r, { Data: js, Updated: now() }); else add('Anushthan', { AnID: id, UserID: u.UserID, Title: '👳 टीम', Data: js, Updated: now(), Created: now() });
+    return anTeamOf(u);
+  },
+  an_mSave(p, u) {
+    anCheck(u); anSheet('Mantras');
+    const t = str(p.t, 80), m = String(p.m || '').replace(/[\u0000-\u0008\u000b-\u001f]+/g, ' ').trim().slice(0, 2000);
+    if (!t || !m) throw new Error('मंत्र का नाम और पूरा मंत्र लिखें');
+    const o = { Title: t, Mantra: m, Devta: str(p.d, 40), Graha: AN_GRAHA.indexOf(p.g) >= 0 ? p.g : '', Japa: String(Math.max(0, Math.round(Number(p.j) || 0)) || ''), Note: str(p.no, 200), UpdatedAt: now() };
+    if (p.id) {
+      const x = rows('Mantras').find(z => z.MID === p.id); if (!x) throw new Error('मंत्र नहीं मिला');
+      if (!(u.Role === 'Admin' || (x.OwnerID && x.OwnerID === u.UserID))) throw new Error('यह एजेंसी का मंत्र है — केवल एडमिन बदल सकते हैं');
+      upd('Mantras', x._r, o);
+    } else add('Mantras', Object.assign(o, { MID: 'MN' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), OwnerID: u.Role === 'Admin' ? '' : u.UserID, Sort: '900', Active: 'TRUE' }));
+    return anMantras(u);
+  },
+  an_mDel(p, u) {
+    anCheck(u); const x = rows('Mantras').find(z => z.MID === p.id); if (!x) throw new Error('मंत्र नहीं मिला');
+    if (!(u.Role === 'Admin' || (x.OwnerID && x.OwnerID === u.UserID))) throw new Error('यह एजेंसी का मंत्र है — केवल एडमिन हटा सकते हैं');
+    delRow('Mantras', x._r); return anMantras(u);
+  },
+  an_toList(p, u) {           // ऐप की "पूजन सामग्री सूची" में नई सूची (यजमान वाली सामग्री + ब्राह्मण/जप नोट — मंत्र व दक्षिणा नहीं)
+    anCheck(u);
+    const js = JSON.stringify(cleanItems(p.items)); if (js.length > 48000) throw new Error('सूची बहुत बड़ी है');
+    const id = 'L' + Date.now() + Math.floor(Math.random() * 100);
+    add('Lists', { ListID: id, UserID: u.UserID, Title: str(p.title, 80) || 'अनुष्ठान सामग्री', ItemsJSON: js, Meta: JSON.stringify(cleanMeta(p.meta)), UpdatedAt: now(), CreatedAt: now(), Shared: 'FALSE' });
+    return { ListID: id };
+  }
+});

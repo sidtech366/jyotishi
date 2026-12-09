@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>अनुष्ठान प्रबंधक | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>.an-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.an-top h2{flex:1;font-family:'Yatra One','Noto Sans Devanagari',serif;font-weight:400;color:var(--mar);font-size:21px;line-height:1.25}
+.an-top .bk{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;color:var(--mar);cursor:pointer}
+.st4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.st4 div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 6px;text-align:center}
+.st4 b{display:block;font-size:19px;color:var(--mar)}.st4 small{font-size:11.5px;color:var(--mut)}
+.hero{border-radius:20px;padding:16px;color:#fff;background:radial-gradient(120% 140% at 0 0,#ffb347 0,#e0611c 35%,#93301f 70%,#3d0a0d 100%);box-shadow:0 16px 30px -18px #6b1418;margin-bottom:12px}
+.hero h3{font-family:'Yatra One',serif;font-weight:400;font-size:21px}.hero p{opacity:.92;font-size:13.5px}
+.hero .btn{background:#fff;color:var(--mar);margin-top:10px;width:100%}
+.qk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.qk button{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px;font-weight:700;color:var(--mar);cursor:pointer;text-align:left;font-size:14.5px}
+.qk button i{font-style:normal;font-size:22px}
+.ac{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin-bottom:10px;cursor:pointer;box-shadow:0 8px 18px -16px #6b1418}
+.ac .r1{display:flex;align-items:flex-start;gap:8px}.ac .r1 b{flex:1;color:var(--mar);font-size:16px;line-height:1.35}
+.pill{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.p-plan{background:#eef2ff;color:#3730a3}.p-run{background:#fff1dc;color:#b45309}.p-done{background:#dcfce7;color:#166534}
+.ac .meta{font-size:13px;color:var(--mut);margin:3px 0 6px}
+.bar{height:7px;border-radius:9px;background:#f1e4cc;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f59e0b,#16a34a)}
+.ac .ft{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:5px}
+.etabs{position:sticky;top:0;z-index:30;background:var(--cream);padding:6px 0 8px;margin:0 -2px 6px}
+.etabs .tabs{margin:0}.etabs .tabs button{flex:0 0 auto;font-size:13.5px;padding:8px 11px}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.sec h4{color:var(--mar);font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.sec h4 small{margin-left:auto;font-weight:600;color:var(--mut);font-size:12.5px}
+.jc{background:#fff;border:1.5px solid #f1d9ad;border-radius:16px;padding:12px;margin-bottom:10px}
+.jc .hd{display:flex;align-items:center;gap:8px}.jc .hd b{flex:1;color:var(--mar);font-size:15.5px}
+.jc .x{border:0;background:#fde8e8;color:#b91c1c;border-radius:9px;padding:3px 9px;font-weight:800;cursor:pointer}
+.mt{font-size:13px;color:#7c2d12;background:#fff7ed;border:1px dashed #fdba74;border-radius:10px;padding:6px 9px;margin:6px 0;line-height:1.6}
+.calc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.calc span{font-size:12px;background:#f6efe1;border-radius:99px;padding:2px 9px;color:#6b4423}
+.bw{display:grid;grid-template-columns:1fr 96px;gap:6px;align-items:center;margin-top:6px}
+.bw label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}.bw input[type=checkbox]{width:18px;height:18px;accent-color:var(--mar)}
+.bw .in{padding:7px 8px;font-size:14px}
+.row{display:grid;gap:6px;align-items:center}
+.it{display:grid;grid-template-columns:1fr 70px 82px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.it .nm{font-weight:600;font-size:14.5px;line-height:1.3}.it .nm small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.it .in{padding:6px 7px;font-size:14px}
+.tg2{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.tg2 button{flex:1;border:0;background:#fff;padding:6px 2px;font-size:12px;font-weight:800;color:var(--mut);cursor:pointer}
+.tg2 button.on{background:var(--mar);color:#fff}
+.tm{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 11px;margin-bottom:8px}
+.tm .t1{display:flex;align-items:center;gap:8px}.tm .t1 b{flex:1;color:var(--mar)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.g3 .in,.g2x .in{padding:8px;font-size:14px}
+.g2x{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.tot{background:linear-gradient(135deg,#3d0a0d,#6b1418);color:#ffe7b8;border-radius:16px;padding:13px 14px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0;font-size:14.5px}.tot div b{color:#fff}
+.tot .big{border-top:1px solid #ffffff33;margin-top:6px;padding-top:8px;font-size:18px}
+.dz{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.dz button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font-weight:700;color:var(--mar);cursor:pointer;font-size:13px;line-height:1.25;text-align:center}
+.dz button.on{background:var(--mar);color:#fff;border-color:var(--mar)}.dz button small{display:block;font-weight:500;font-size:10.5px;opacity:.85}
+.pg{display:grid;grid-template-columns:1fr 84px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.pg .nm{font-size:14px;font-weight:600}.pg .nm small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.rp{display:grid;grid-template-columns:1fr;gap:8px}
+.rp button{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:12px;cursor:pointer}
+.rp button i{font-style:normal;font-size:26px}.rp button b{display:block;color:var(--mar)}.rp button small{color:var(--mut);font-size:12.5px}
+.save{position:sticky;bottom:8px;z-index:40;display:flex;gap:8px;margin-top:8px}
+.save .btn{flex:1;box-shadow:0 12px 26px -12px #6b1418}
+.dirty{animation:pu 1.4s infinite}@keyframes pu{50%{filter:brightness(1.15)}}
+.mm{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:8px}
+.mm .t1{display:flex;align-items:center;gap:6px}.mm .t1 b{flex:1;color:var(--mar);font-size:15px}
+.mm .mx{margin-top:6px;font-size:14.5px;line-height:1.7;color:#3b1d0f;background:#fffaf1;border-radius:10px;padding:7px 9px;filter:blur(5px);cursor:pointer;transition:.2s}
+.mm .mx.sh{filter:none}
+.own{font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px;background:#f3e8ff;color:#6b21a8}.own.g{background:#e0f2fe;color:#075985}
+.gate{text-align:center;padding:26px 16px;background:#fff;border:1.5px dashed #e9c98a;border-radius:18px}
+.gate b{display:block;font-size:44px}.gate h3{color:var(--mar);margin:6px 0}.gate p{color:var(--mut);font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:18px;font-size:14px}
+.hide{display:none!important}
+#pane{padding-bottom:6px}
+/* पर्ची (इमेज/PDF) */
+#paper{position:fixed;left:-9999px;top:0;width:680px;background:#fff;color:#2e1a12;font-family:'Noto Sans Devanagari',sans-serif}
+.pp{padding:26px 30px;border:6px double #b45309;margin:10px}
+.pp .ph{text-align:center;border-bottom:2px solid #b45309;padding-bottom:10px;margin-bottom:12px}
+.pp .ph .om{font-size:22px;color:#b45309}.pp .ph h1{font-family:'Yatra One',serif;font-weight:400;font-size:28px;color:#6b1418;margin:2px 0}
+.pp .ph p{font-size:13.5px;color:#6b4423}
+.pp h2{font-size:17px;color:#6b1418;margin:14px 0 6px;border-left:4px solid #ee6f16;padding-left:8px}
+.pp table{width:100%;border-collapse:collapse;font-size:14px}.pp th{background:#6b1418;color:#ffe7b8;padding:6px;text-align:left;font-weight:700}
+.pp td{padding:6px;border-bottom:1px solid #efdcb6;vertical-align:top}.pp tr:nth-child(even) td{background:#fffaf1}
+.pp .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:14px}.pp .kv b{color:#6b1418}
+.pp .mnt{background:#fff7ed;border:1px dashed #fdba74;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.7;margin:4px 0;color:#7c2d12;font-weight:600}
+.pp .fo{margin-top:16px;text-align:center;font-size:12.5px;color:#6b4423;border-top:1px solid #efdcb6;padding-top:8px}
+.pp .big{font-size:16px;font-weight:800;color:#6b1418}
+.pp .note{font-size:12.5px;color:#86664f;margin-top:6px}</style>
+</head>
+<body>
+<header class="av-head"><div class="ic">🔥</div><h1>अनुष्ठान प्रबंधक</h1><p>जप • ब्राह्मण • सामग्री • दक्षिणा — एक जगह</p><span class="brand">ASTRO VIKASS</span></header>
+<main class="av-wrap">
+<div id="avModeBar" hidden></div>
+<div id="app"><div class="gate"><b>🔥</b><h3>लोड हो रहा है…</h3><p>आपका अनुष्ठान डेटा ऐप से आ रहा है</p></div></div>
+<div id="paper"></div>
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/html2canvas.min.js"></script>
+<script src="lib/popup.js"></script>
+<script>
+const { $, esc, store, toast, share } = AVUI;
+const INFRAME = window.parent !== window;
+/* ---------- ऐप ब्रिज: डेटा/मंत्र सर्वर से (लॉगिन टोकन टूल को नहीं मिलता) ---------- */
+const RQ = {}; let RID = 0;
+function call(q, p) {
+  return new Promise((res, rej) => {
+    if (!INFRAME) return rej(new Error('NOAPP'));
+    const id = ++RID; RQ[id] = { res, rej };
+    try { window.parent.postMessage({ avAN: { id, q, p: p || {} } }, '*'); } catch (e) { delete RQ[id]; return rej(new Error('NOAPP')); }
+    setTimeout(() => { if (RQ[id]) { delete RQ[id]; rej(new Error(q === 'boot' ? 'NOAPP' : 'ऐप से जवाब नहीं आया — दोबारा कोशिश करें')); } }, q === 'boot' ? 20000 : 40000);
+  });
+}
+window.addEventListener('message', e => { const m = e.data && e.data.avANR; if (!m || !RQ[m.id]) return; const r = RQ[m.id]; delete RQ[m.id]; m.ok ? r.res(m.data) : r.rej(new Error(m.error || 'त्रुटि')); });
+
+/* ---------- आधार सूचियाँ ---------- */
+const GRAHA = ['सूर्य', 'चंद्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'राहु', 'केतु'];
+const GIC = { 'सूर्य': '☀️', 'चंद्र': '🌙', 'मंगल': '🔴', 'बुध': '🟢', 'गुरु': '🟡', 'शुक्र': '💠', 'शनि': '⚫', 'राहु': '🌑', 'केतु': '🪁' };
+const DEVS = ['गणेश', 'शिव (महामृत्युंजय)', 'विष्णु', 'श्रीकृष्ण (संतान गोपाल)', 'दुर्गा', 'लक्ष्मी', 'हनुमान', 'गायत्री', 'सरस्वती', 'बगलामुखी', 'काली', 'भैरव', 'राम', 'नवग्रह'];
+const ROLES = { a: 'आचार्य', b: 'ब्राह्मण', s: 'सहायक' };
+const ST = { plan: ['आगामी', 'p-plan'], run: ['चालू', 'p-run'], done: ['पूर्ण', 'p-done'] };
+const UNITS = ['पीस', 'किलो', 'ग्राम', 'लीटर', 'मि.ली.', 'पैकेट', 'डिब्बा', 'पुड़िया', 'बंडल', 'सेट', 'दर्जन', 'मीटर', 'रुपये'];
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const N = v => { const x = Number(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return isFinite(x) ? x : 0; };
+const fm = n => Math.round(N(n)).toLocaleString('en-IN');
+const rs = n => '₹' + fm(n);
+const isoD = d => d.toISOString().slice(0, 10);
+const addD = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return isoD(d); };
+const hiD = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d} ${['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'][m - 1]} ${y}`; };
+const today = () => isoD(new Date());
+
+let ME = {}, MAN = [], RECS = [], TEAM = [], LISTS = [], CUR = null, TAB = 'info', VIEW = 'home', DIRTY = false, DAY = 1, MSHOW = {};
+const mById = id => MAN.find(m => m.id === id);
+
+/* ---------- शुरुआत ---------- */
+async function boot() {
+  try {
+    const r = await call('boot');
+    ME = r.me || {}; MAN = r.mantras || []; RECS = r.recs || []; TEAM = r.team || []; LISTS = r.lists || [];
+    const dr = store.get('an_draft', null); if (dr && dr.rec && (!RECS.some(x => x.id === dr.rec.id) || (RECS.find(x => x.id === dr.rec.id).u || '') < (dr.at || ''))) { CUR = dr.rec; DIRTY = true; VIEW = 'ed'; toast('✍️ बिना सेव का पिछला काम खुला है'); }
+    render();
+  } catch (e) { gate(e.message); }
+}
+function gate(msg) {
+  let h;
+  if (msg === 'NOAPP') h = `<div class="gate"><b>📱</b><h3>Astro Vikass ऐप में खोलें</h3><p>अनुष्ठान प्रबंधक आपके खाते से जुड़ा है — मंत्र गुप्त रहते हैं और डेटा सुरक्षित सर्वर पर।<br>ऐप ➜ डैशबोर्ड ➜ <b>🔥 अनुष्ठान प्रबंधक</b> कार्ड खोलें।</p></div>`;
+  else if (msg === 'NOLOGIN') h = `<div class="gate"><b>🔐</b><h3>पहले लॉगिन करें</h3><p>अनुष्ठान प्रबंधक लॉगिन और अलग सब्सक्रिप्शन से खुलता है।</p></div>`;
+  else if (/💎|सब्सक्रिप्शन|प्लान/.test(msg)) h = `<div class="gate"><b>💎</b><h3>अनुष्ठान प्रबंधक — विशेष सब्सक्रिप्शन</h3><p>जप-मंत्र सारणी, ब्राह्मण-वार जप पर्ची, सामग्री, दक्षिणा का पूरा हिसाब और यजमान को सुंदर सूची — एक कार्ड में।</p><button class="btn blk" id="buy">💎 सब्सक्रिप्शन लें</button></div>`;
+  else h = `<div class="gate"><b>⚠️</b><h3>खुल नहीं सका</h3><p>${esc(msg)}</p><button class="btn blk" id="rt">🔄 दोबारा कोशिश करें</button></div>`;
+  $('app').innerHTML = h;
+  if ($('buy')) $('buy').onclick = () => call('buy').catch(() => { });
+  if ($('rt')) $('rt').onclick = () => { $('app').innerHTML = '<div class="gate"><b>🔥</b><h3>लोड हो रहा है…</h3></div>'; boot(); };
+}
+function render() { if (VIEW === 'ed' && CUR) vEd(); else if (VIEW === 'mm') vMM(); else if (VIEW === 'team') vTeam(); else vHome(); }
+function go(v) { if (VIEW === 'ed' && DIRTY && v !== 'ed') { saveRec(true).then(() => { VIEW = v; render(); }); return; } VIEW = v; render(); window.scrollTo(0, 0); }
+
+/* ---------- गणनाएँ ---------- */
+function totalJap(r) { return (r.jap || []).reduce((a, j) => a + N(j.cnt), 0); }
+function doneOf(r, jid, bid) { let s = 0; const L = r.log || {}; Object.keys(L).forEach(k => { const [a, b] = k.split('|'); if (a === jid && (!bid || b === bid)) s += N(L[k]) * 108; }); return s; }
+function prog(r) { const t = totalJap(r); if (!t) return 0; let d = 0; (r.jap || []).forEach(j => d += Math.min(N(j.cnt), doneOf(r, j.id))); return Math.min(100, Math.round(d / t * 100)); }
+function tmDays(r, m) { return m.days === '' || m.days == null ? N(r.n) || 1 : N(m.days); }
+function dakOf(r, m) { return m.fx ? N(m.fx) : N(m.rate) * tmDays(r, m); }
+function money(r) {
+  const dak = (r.team || []).reduce((a, m) => a + dakOf(r, m), 0);
+  const sam = (r.items || []).filter(i => i.by === 'w').reduce((a, i) => a + N(i.price), 0);
+  const ex = (r.exp || []).reduce((a, x) => a + N(x.amt), 0);
+  const tot = dak + sam + ex, pk = N(r.pkg) || tot, adv = N(r.adv);
+  return { dak, sam, ex, tot, pk, adv, bal: Math.max(0, pk - adv) };
+}
+function statusOf(r) { if (r.st === 'done') return 'done'; const t = today(), e = addD(r.s || t, Math.max(1, N(r.n)) - 1); if (r.s && r.s > t) return 'plan'; if (r.s && e < t) return r.st || 'run'; return 'run'; }
+function perDay(r, j, bid) { const c = N((j.by || {})[bid]), d = Math.max(1, N(r.n)); return Math.ceil(c / 108 / d); }
+function japAssigned(j) { return Object.keys(j.by || {}).reduce((a, k) => a + N(j.by[k]), 0); }
+function mName(j) { const m = mById(j.mid); return m ? m.t : (j.mt || 'मंत्र चुनें'); }
+function devLabel(j) { return (j.g ? (GIC[j.g] || '') + ' ' + j.g + ' ग्रह' : '') + (j.g && j.dev && j.dev !== j.g ? ' • ' : '') + (j.dev && j.dev !== j.g ? j.dev : ''); }
+
+/* ================= 🏠 होम ================= */
+function vHome() {
+  const L = RECS.slice().sort((a, b) => (a.s || '') < (b.s || '') ? 1 : -1), mo = today().slice(0, 7);
+  const c = { run: 0, plan: 0, done: 0 }; let dm = 0; L.forEach(r => { c[statusOf(r)]++; if ((r.s || '').slice(0, 7) === mo) dm += money(r).dak; });
+  const F = store.get('an_f', 'all');
+  const vis = L.filter(r => F === 'all' || statusOf(r) === F);
+  $('app').innerHTML = `
+  <div class="hero"><h3>🙏 ${esc(ME.brand || ME.name || 'आचार्य जी')}</h3><p>अनुष्ठान की योजना बनाइए — कौन-सा मंत्र, कौन ब्राह्मण, कितने दिन, कितनी दक्षिणा; यजमान को सुंदर सामग्री सूची और ब्राह्मणों को उनकी जप पर्ची।</p><button class="btn" id="nw">➕ नया अनुष्ठान</button></div>
+  <div class="st4"><div><b>${c.run}</b><small>चालू</small></div><div><b>${c.plan}</b><small>आगामी</small></div><div><b>${c.done}</b><small>पूर्ण</small></div><div><b>${dm >= 100000 ? (dm / 100000).toFixed(1) + 'L' : fm(dm)}</b><small>इस माह दक्षिणा ₹</small></div></div>
+  <div class="qk"><button id="qm"><i>📜</i><span>मंत्र सारणी<br><small style="color:var(--mut);font-weight:500">${MAN.length} मंत्र</small></span></button><button id="qt"><i>👳</i><span>मेरे ब्राह्मण<br><small style="color:var(--mut);font-weight:500">${TEAM.length} सदस्य</small></span></button></div>
+  <div class="chips" id="flt" style="margin-bottom:10px">${[['all', 'सभी'], ['run', 'चालू'], ['plan', 'आगामी'], ['done', 'पूर्ण']].map(([k, n]) => `<span class="chip${F === k ? ' on' : ''}" data-f="${k}">${n}</span>`).join('')}</div>
+  <div id="ls">${vis.length ? vis.map(rCard).join('') : `<div class="empty">🪔 ${L.length ? 'इस श्रेणी में कोई अनुष्ठान नहीं' : 'अभी कोई अनुष्ठान नहीं — “➕ नया अनुष्ठान” से शुरू करें'}</div>`}</div>`;
+  $('nw').onclick = newRec; $('qm').onclick = () => go('mm'); $('qt').onclick = () => go('team');
+  $('flt').onclick = e => { const c = e.target.closest('[data-f]'); if (!c) return; store.set('an_f', c.dataset.f); vHome(); };
+  $('ls').onclick = e => { const c = e.target.closest('[data-id]'); if (!c) return; CUR = JSON.parse(JSON.stringify(RECS.find(r => r.id === c.dataset.id))); DIRTY = false; TAB = 'info'; DAY = 1; go('ed'); };
+}
+function rCard(r) {
+  const s = statusOf(r), p = prog(r), m = money(r), e = addD(r.s || today(), Math.max(1, N(r.n)) - 1);
+  return `<div class="ac" data-id="${r.id}"><div class="r1"><b>${esc(r.t || 'अनुष्ठान')}</b><span class="pill ${ST[s][1]}">${ST[s][0]}</span></div>
+  <div class="meta">👤 ${esc(r.yn || '—')} • ${hiD(r.s)}${N(r.n) > 1 ? ' – ' + hiD(e) : ''} (${N(r.n) || 1} दिन) • 👳 ${(r.team || []).length}</div>
+  <div class="bar"><i style="width:${p}%"></i></div><div class="ft"><span>📿 जप ${p}% • ${(r.jap || []).length} मंत्र</span><span>${rs(m.pk)}</span></div></div>`;
+}
+function newRec() {
+  CUR = { id: '', t: '', pur: '', yn: '', ym: '', gotra: '', pl: '', s: addD(today(), 1), n: 7, st: 'plan', hv: true, jap: [], team: [], items: [], exp: [], log: {}, pkg: '', adv: '', note: '' };
+  const ac = TEAM.find(m => m.role === 'a'); if (ac) CUR.team.push(Object.assign({}, ac, { days: '' }));
+  DIRTY = true; TAB = 'info'; DAY = 1; go('ed');
+}
+
+/* ================= ✏️ अनुष्ठान संपादक ================= */
+const TABS = [['info', '📝 विवरण'], ['jap', '🙏 जप'], ['team', '👳 ब्राह्मण'], ['sam', '🪔 सामग्री'], ['hisab', '💰 हिसाब'], ['prog', '📿 प्रगति'], ['rep', '📄 पर्ची']];
+function vEd() {
+  const r = CUR;
+  $('app').innerHTML = `<div class="an-top"><button class="bk" id="bk">‹ सूची</button><h2>${esc(r.t || 'नया अनुष्ठान')}</h2>${r.id ? '<button class="bk" id="del" title="हटाएँ">🗑</button>' : ''}</div>
+  <div class="etabs"><div class="tabs" id="tb">${TABS.map(([k, n]) => `<button data-t="${k}" class="${TAB === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  <div id="pane"></div>
+  <div class="save"><button class="btn mar${DIRTY ? ' dirty' : ''}" id="sv">${DIRTY ? '💾 सेव करें' : '✅ सेव है'}</button></div>`;
+  $('bk').onclick = () => go('home');
+  if ($('del')) $('del').onclick = delRec;
+  $('tb').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; TAB = b.dataset.t; vEd(); };
+  $('sv').onclick = () => saveRec();
+  ({ info: pInfo, jap: pJap, team: pTeam, sam: pSam, hisab: pHisab, prog: pProg, rep: pRep })[TAB]();
+  const tb = $('tb').querySelector('.on'); if (tb) tb.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function touch(redraw) { DIRTY = true; store.set('an_draft', { rec: CUR, at: new Date().toISOString() }); const b = $('sv'); if (b) { b.textContent = '💾 सेव करें'; b.classList.add('dirty'); } if (redraw) vEd(); }
+function bind(el, fn) { el.addEventListener('input', fn); el.addEventListener('change', fn); }
+
+/* ---- 📝 विवरण ---- */
+function pInfo() {
+  const r = CUR;
+  $('pane').innerHTML = `<div class="sec"><h4>📝 अनुष्ठान का विवरण</h4>
+  <label class="l">अनुष्ठान का नाम</label><input class="in" data-k="t" value="${esc(r.t)}" placeholder="जैसे: विवाह बाधा निवारण अनुष्ठान" list="tl"><datalist id="tl">${['महामृत्युंजय अनुष्ठान', 'नवग्रह शांति अनुष्ठान', 'विवाह बाधा निवारण अनुष्ठान', 'संतान गोपाल अनुष्ठान', 'बगलामुखी अनुष्ठान', 'ग्रह शांति जप', 'रुद्राभिषेक एवं जप'].map(x => `<option value="${x}">`).join('')}</datalist>
+  <label class="l">उद्देश्य / संकल्प (आंतरिक)</label><input class="in" data-k="pur" value="${esc(r.pur)}" placeholder="जैसे: शीघ्र विवाह हेतु शुक्र-मंगल शांति, सूर्य जप">
+  <div class="av-row"><div><label class="l">यजमान का नाम</label><input class="in" data-k="yn" value="${esc(r.yn)}"></div><div><label class="l">मोबाइल</label><input class="in" data-k="ym" inputmode="numeric" value="${esc(r.ym)}"></div></div>
+  <div class="av-row"><div><label class="l">गोत्र</label><input class="in" data-k="gotra" value="${esc(r.gotra)}"></div><div><label class="l">स्थान</label><input class="in" data-k="pl" value="${esc(r.pl)}"></div></div>
+  <div class="av-row"><div><label class="l">आरंभ तिथि</label><input class="in" type="date" data-k="s" value="${esc(r.s)}"></div><div><label class="l">कितने दिन</label><input class="in" type="number" min="1" max="120" data-k="n" value="${esc(r.n)}"></div></div>
+  <label class="l">स्थिति</label><div class="chips" id="stc">${[['plan', '⏳ आगामी'], ['run', '🔥 चालू'], ['done', '✅ पूर्ण']].map(([k, n]) => `<span class="chip${(r.st || 'plan') === k ? ' on' : ''}" data-s="${k}">${n}</span>`).join('')}</div>
+  <label class="l" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hv" ${r.hv ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--mar)"> जप का दशांश हवन, तर्पण, मार्जन, ब्राह्मण भोजन भी जोड़ें</label>
+  <label class="l">टिप्पणी (आंतरिक)</label><textarea class="in" data-k="note" rows="2">${esc(r.note || '')}</textarea></div>`;
+  $('pane').querySelectorAll('[data-k]').forEach(el => bind(el, () => { r[el.dataset.k] = el.value; if (el.dataset.k === 't') { const h = document.querySelector('.an-top h2'); if (h) h.textContent = el.value || 'नया अनुष्ठान'; } touch(); }));
+  $('stc').onclick = e => { const c = e.target.closest('[data-s]'); if (!c) return; r.st = c.dataset.s; touch(true); };
+  $('hv').onchange = e => { r.hv = e.target.checked; touch(); };
+}
+
+/* ---- 🙏 जप ---- */
+function pJap() {
+  const r = CUR, grp = {};
+  MAN.forEach(m => { const k = m.g || m.d || 'अन्य'; (grp[k] = grp[k] || []).push(m); });
+  const opts = Object.keys(grp).map(k => `<optgroup label="${esc((GIC[k] || '🙏') + ' ' + k)}">${grp[k].map(m => `<option value="${m.id}">${esc(m.t)}${m.j ? ' — ' + fm(m.j) : ''}</option>`).join('')}</optgroup>`).join('');
+  const tj = totalJap(r);
+  $('pane').innerHTML = `<div class="sec"><h4>🙏 जप — मंत्र जोड़ें <small>कुल ${fm(tj)} जप</small></h4>
+  <p class="dim" style="font-size:13px;color:var(--mut)">एक अनुष्ठान में जितने चाहें मंत्र — जैसे महामृत्युंजय के साथ संतान गोपाल, या शुक्र + मंगल शांति के साथ सूर्य जप।</p>
+  <div class="row" style="grid-template-columns:1fr auto;margin-top:8px"><select class="in" id="pk"><option value="">— मंत्र सारणी से चुनें —</option>${opts}</select><button class="btn sm" id="ad">➕ जोड़ें</button></div>
+  <button class="btn ln sm" id="nm" style="margin-top:8px">✍️ सारणी में नया मंत्र लिखें</button></div>
+  <div id="jl">${(r.jap || []).length ? r.jap.map(jCard).join('') : '<div class="empty">अभी कोई जप नहीं जोड़ा</div>'}</div>
+  ${r.team.length ? '' : '<div class="empty">👳 पहले “ब्राह्मण” टैब में ब्राह्मण जोड़ें — फिर हर मंत्र किस ब्राह्मण को देना है, यहीं चुनें।</div>'}`;
+  $('ad').onclick = () => { const m = mById($('pk').value); if (!m) return toast('पहले मंत्र चुनें'); const j = { id: uid('j'), mid: m.id, dev: m.d, g: m.g, cnt: m.j || 0, by: {} }; splitJ(j); r.jap.push(j); touch(true); };
+  $('nm').onclick = () => { go('mm'); setTimeout(() => mForm(), 50); };
+  $('jl').oninput = $('jl').onchange = e => {
+    const c = e.target.closest('[data-j]'); if (!c) return; const j = r.jap.find(x => x.id === c.dataset.j), k = e.target.dataset.f;
+    if (k === 'cnt') { j.cnt = N(e.target.value); splitJ(j); touch(); refreshJ(j); return; }
+    if (k === 'on') { const b = e.target.dataset.b; if (e.target.checked) j.by[b] = 0; else delete j.by[b]; splitJ(j); touch(); refreshJ(j); return; }
+    if (k === 'bc') { j.by[e.target.dataset.b] = N(e.target.value); touch(); refreshJ(j, 1); return; }
+  };
+  $('jl').onclick = e => {
+    const c = e.target.closest('[data-j]'); if (!c) return; const j = r.jap.find(x => x.id === c.dataset.j);
+    if (e.target.closest('.x')) { r.jap = r.jap.filter(x => x !== j); touch(true); return; }
+    if (e.target.closest('[data-x4]')) { j.cnt = N(j.cnt) * 4; splitJ(j); touch(true); return; }
+    if (e.target.closest('[data-sp]')) { splitJ(j, 1); touch(true); return; }
+    if (e.target.closest('.mt')) { e.target.closest('.mt').classList.toggle('sh'); }
+  };
+}
+function splitJ(j, force) {   // चुने हुए ब्राह्मणों में बराबर बाँटें
+  const ks = Object.keys(j.by || {}); if (!ks.length) { if (!force && CUR.team.length === 1) { j.by = {}; j.by[CUR.team[0].id] = N(j.cnt); } return; }
+  const c = N(j.cnt), e = Math.floor(c / ks.length); ks.forEach((k, i) => j.by[k] = e + (i < c - e * ks.length ? 1 : 0));
+}
+function jCard(j) {
+  const r = CUR, m = mById(j.mid), as = japAssigned(j), n = Math.max(1, N(r.n)), c = N(j.cnt);
+  const hv = r.hv && c ? `<div class="calc"><span>🔥 हवन ${fm(Math.ceil(c / 10))} आहुति</span><span>💧 तर्पण ${fm(Math.ceil(c / 100))}</span><span>🌿 मार्जन ${fm(Math.ceil(c / 1000))}</span><span>🍛 ब्राह्मण भोजन ${fm(Math.max(1, Math.ceil(c / 10000)))}</span></div>` : '';
+  const bw = r.team.map(t => `<div class="bw"><label><input type="checkbox" data-f="on" data-b="${t.id}" ${j.by && t.id in j.by ? 'checked' : ''}>${esc(t.name || 'ब्राह्मण')} <small style="color:var(--mut)">${ROLES[t.role] || ''}</small></label><input class="in" type="number" data-f="bc" data-b="${t.id}" value="${j.by && t.id in j.by ? j.by[t.id] : ''}" placeholder="जप" ${j.by && t.id in j.by ? '' : 'disabled'}></div>`).join('');
+  return `<div class="jc" data-j="${j.id}"><div class="hd"><b>${esc(mName(j))}</b><button class="x">✕</button></div>
+  <div style="font-size:13px;color:var(--mut)">${esc(devLabel(j))}</div>
+  ${m ? `<div class="mt" title="दबाकर देखें">${esc(m.m)}</div>` : '<div class="mt">⚠️ यह मंत्र सारणी में नहीं मिला</div>'}
+  <div class="row" style="grid-template-columns:1fr auto auto;margin-top:4px"><input class="in" type="number" data-f="cnt" value="${c || ''}" placeholder="कुल जप संख्या"><button class="btn ln sm" data-x4 title="कलियुग में चार गुना">×4</button><button class="btn ln sm" data-sp title="बराबर बाँटें">⚖️</button></div>
+  <div style="font-size:12.5px;color:var(--mut);margin-top:3px">= ${fm(Math.ceil(c / 108))} माला • रोज़ ${fm(Math.ceil(c / 108 / n))} माला (${n} दिन)</div>${hv}
+  ${r.team.length ? `<div style="margin-top:8px;font-weight:700;color:var(--mar);font-size:14px">👳 कौन जपेगा? <span class="js" style="font-weight:600;font-size:12.5px;color:${as === c ? 'var(--ok)' : '#b45309'}">${as === c ? '✓ पूरा बँटा' : 'बँटा ' + fm(as) + ' / ' + fm(c)}</span></div>${bw}` : ''}</div>`;
+}
+function refreshJ(j, soft) { const c = document.querySelector(`[data-j="${j.id}"]`); if (!c) return; if (soft) { const s = c.querySelector('.js'), as = japAssigned(j), t = N(j.cnt); if (s) { s.textContent = as === t ? '✓ पूरा बँटा' : 'बँटा ' + fm(as) + ' / ' + fm(t); s.style.color = as === t ? 'var(--ok)' : '#b45309'; } return; } const f = document.activeElement && document.activeElement.dataset.f; const w = document.createElement('div'); w.innerHTML = jCard(j); c.replaceWith(w.firstElementChild); if (f === 'cnt') { const i = document.querySelector(`[data-j="${j.id}"] [data-f="cnt"]`); if (i) { i.focus(); const v = i.value; i.value = ''; i.value = v; } } }
+
+/* ---- 👳 ब्राह्मण ---- */
+function pTeam() {
+  const r = CUR, n = N(r.n) || 1, inT = id => r.team.some(t => t.rid === id || t.id === id);
+  $('pane').innerHTML = `<div class="sec"><h4>👳 इस अनुष्ठान के ब्राह्मण <small>${r.team.length} सदस्य</small></h4>
+  ${TEAM.length ? `<div style="font-size:13px;color:var(--mut);margin-bottom:6px">मेरे ब्राह्मणों में से जोड़ें:</div><div class="chips" id="rc">${TEAM.map(t => `<span class="chip${inT(t.id) ? ' on' : ''}" data-r="${t.id}">${inT(t.id) ? '✓ ' : '＋ '}${esc(t.name)}</span>`).join('')}</div>` : ''}
+  <button class="btn ln sm" id="an" style="margin-top:10px">➕ नया ब्राह्मण / आचार्य</button></div>
+  <div id="tl">${r.team.map(t => `<div class="tm" data-t="${t.id}"><div class="t1"><b>${esc(t.name || 'नया सदस्य')}</b><select class="in" data-f="role" style="width:auto;padding:5px 30px 5px 8px;font-size:13px">${Object.keys(ROLES).map(k => `<option value="${k}"${t.role === k ? ' selected' : ''}>${ROLES[k]}</option>`).join('')}</select><button class="x" style="border:0;background:#fde8e8;color:#b91c1c;border-radius:9px;padding:3px 9px;font-weight:800">✕</button></div>
+  <div class="g2x"><input class="in" data-f="name" value="${esc(t.name)}" placeholder="नाम"><input class="in" data-f="mob" inputmode="numeric" value="${esc(t.mob || '')}" placeholder="मोबाइल (पर्ची भेजने हेतु)"></div>
+  <div class="g3"><input class="in" type="number" data-f="rate" value="${esc(t.rate || '')}" placeholder="₹/दिन"><input class="in" type="number" data-f="days" value="${esc(t.days == null ? '' : t.days)}" placeholder="दिन (${n})"><input class="in" type="number" data-f="fx" value="${esc(t.fx || '')}" placeholder="या एकमुश्त ₹"></div>
+  <div style="font-size:12.5px;color:var(--mut);margin-top:4px">दक्षिणा: <b style="color:var(--mar)">${rs(dakOf(r, t))}</b>${t.fx ? ' (एकमुश्त)' : ` (${rs(t.rate)} × ${tmDays(r, t)} दिन)`}</div></div>`).join('')}</div>`;
+  if ($('rc')) $('rc').onclick = e => { const c = e.target.closest('[data-r]'); if (!c) return; const R = TEAM.find(x => x.id === c.dataset.r);
+    const ex = r.team.find(t => t.rid === R.id || t.id === R.id); if (ex) { r.team = r.team.filter(t => t !== ex); r.jap.forEach(j => { if (j.by) delete j.by[ex.id]; }); }
+    else r.team.push({ id: uid('t'), rid: R.id, name: R.name, role: R.role || 'b', mob: R.mob || '', rate: R.rate || '', days: '', fx: '' });
+    touch(true); };
+  $('an').onclick = () => { r.team.push({ id: uid('t'), name: '', role: r.team.length ? 'b' : 'a', mob: '', rate: '', days: '', fx: '' }); touch(true); setTimeout(() => { const i = document.querySelectorAll('#tl [data-f=name]'); if (i.length) i[i.length - 1].focus(); }, 30); };
+  $('tl').oninput = $('tl').onchange = e => { const c = e.target.closest('[data-t]'); if (!c) return; const t = r.team.find(x => x.id === c.dataset.t), f = e.target.dataset.f; if (!f) return; t[f] = e.target.value; touch(); if (f === 'name') c.querySelector('b').textContent = t.name || 'नया सदस्य'; const d = c.querySelector('div[style*="दक्षिणा"], div:last-child'); if (/rate|days|fx/.test(f)) { c.lastElementChild.innerHTML = `दक्षिणा: <b style="color:var(--mar)">${rs(dakOf(r, t))}</b>${t.fx ? ' (एकमुश्त)' : ` (${rs(t.rate)} × ${tmDays(r, t)} दिन)`}`; } };
+  $('tl').onclick = e => { if (!e.target.closest('.x')) return; const c = e.target.closest('[data-t]'), id = c.dataset.t; r.team = r.team.filter(t => t.id !== id); r.jap.forEach(j => { if (j.by) delete j.by[id]; }); touch(true); };
+}
+
+/* ---- 🪔 सामग्री ---- */
+function pSam() {
+  const r = CUR, w = r.items.filter(i => i.by === 'w'), sum = w.reduce((a, i) => a + N(i.price), 0);
+  $('pane').innerHTML = `<div class="sec"><h4>🪔 पूजन सामग्री <small>${r.items.length} वस्तुएँ</small></h4>
+  <div style="font-size:13px;color:var(--mut)">अपनी बनी हुई सामग्री सूची से लाएँ, फिर हर वस्तु पर चुनें — <b>यजमान</b> लाएँगे या <b>हम</b> लाएँगे (तब कीमत लिखें)।</div>
+  <div class="row" style="grid-template-columns:1fr auto;margin-top:8px"><select class="in" id="ls"><option value="">— सामग्री सूची चुनें (${LISTS.length}) —</option>${LISTS.map(l => `<option value="${l.id}">${l.ag ? '🏛️ ' : '📜 '}${esc(l.t)} (${l.items.length})</option>`).join('')}</select><button class="btn sm" id="im">⬇️ लाएँ</button></div>
+  <div class="row" style="grid-template-columns:1fr 64px 92px auto;margin-top:8px"><input class="in" id="inm" placeholder="नई वस्तु"><input class="in" id="iq" placeholder="मात्रा"><select class="in" id="iu" style="padding-right:26px">${UNITS.map(u => `<option>${u}</option>`).join('')}</select><button class="btn sm" id="ia">＋</button></div>
+  ${r.items.length ? `<div style="display:flex;gap:6px;margin-top:10px"><button class="btn ln sm" id="ally">सब यजमान</button><button class="btn ln sm" id="allw">सब हमारी ओर से</button><button class="btn ln sm" id="clr" style="margin-left:auto;color:#b91c1c">🗑 सब हटाएँ</button></div>` : ''}</div>
+  <div class="sec" id="il">${r.items.length ? r.items.map((i, k) => `<div class="it" data-i="${k}"><div class="nm">${esc(i.name)}<small>${esc(i.qty || '')} ${esc(i.unit || '')}${i.cat ? ' • ' + esc(i.cat) : ''}</small></div>
+    <div class="tg2"><button data-by="y" class="${i.by !== 'w' ? 'on' : ''}">यजमान</button><button data-by="w" class="${i.by === 'w' ? 'on' : ''}">हम</button></div>
+    ${i.by === 'w' ? `<input class="in" type="number" data-f="price" value="${esc(i.price || '')}" placeholder="₹ कीमत">` : `<button class="x" data-rm style="border:0;background:none;color:#b91c1c;font-size:18px;cursor:pointer">✕</button>`}</div>`).join('') : '<div class="empty">अभी कोई सामग्री नहीं</div>'}
+  ${w.length ? `<div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800;color:var(--mar)"><span>हमारी ओर से खरीदी (${w.length})</span><span id="ss">${rs(sum)}</span></div>` : ''}</div>`;
+  $('im').onclick = () => { const l = LISTS.find(x => x.id === $('ls').value); if (!l) return toast('पहले सूची चुनें'); let n = 0; l.items.forEach(i => { if (i.on === false) return; if (r.items.some(x => x.name === i.name)) return; r.items.push({ name: i.name, qty: i.qty || '', unit: i.unit || '', cat: i.cat || '', by: 'y', price: '' }); n++; }); toast('✅ ' + n + ' वस्तुएँ जुड़ीं'); touch(true); };
+  $('ia').onclick = () => { const n = $('inm').value.trim(); if (!n) return; r.items.push({ name: n, qty: $('iq').value.trim(), unit: $('iu').value, cat: '', by: 'y', price: '' }); touch(true); setTimeout(() => $('inm') && $('inm').focus(), 30); };
+  if ($('ally')) { $('ally').onclick = () => { r.items.forEach(i => i.by = 'y'); touch(true); }; $('allw').onclick = () => { r.items.forEach(i => i.by = 'w'); touch(true); }; $('clr').onclick = async () => { if (await AVPop.confirm('सारी सामग्री हटाएँ?')) { r.items = []; touch(true); } }; }
+  $('il').onclick = e => { const c = e.target.closest('[data-i]'); if (!c) return; const i = r.items[+c.dataset.i]; const b = e.target.closest('[data-by]'); if (b) { i.by = b.dataset.by; touch(true); return; } if (e.target.closest('[data-rm]')) { r.items.splice(+c.dataset.i, 1); touch(true); } };
+  $('il').oninput = e => { const c = e.target.closest('[data-i]'); if (!c || e.target.dataset.f !== 'price') return; r.items[+c.dataset.i].price = e.target.value; touch(); const s = $('ss'); if (s) s.textContent = rs(r.items.filter(i => i.by === 'w').reduce((a, i) => a + N(i.price), 0)); };
+}
+
+/* ---- 💰 हिसाब ---- */
+function pHisab() {
+  const r = CUR, M = money(r);
+  $('pane').innerHTML = `<div class="sec"><h4>👳 दक्षिणा <small>${rs(M.dak)}</small></h4>${r.team.length ? `<table style="width:100%;font-size:14px;border-collapse:collapse">${r.team.map(t => `<tr><td style="padding:5px 0">${esc(t.name || '—')} <small style="color:var(--mut)">${ROLES[t.role] || ''}</small></td><td style="text-align:right;color:var(--mut);font-size:12.5px">${t.fx ? 'एकमुश्त' : rs(t.rate) + ' × ' + tmDays(r, t)}</td><td style="text-align:right;font-weight:800;color:var(--mar)">${rs(dakOf(r, t))}</td></tr>`).join('')}</table>` : '<div class="empty">ब्राह्मण टैब में दक्षिणा लिखें</div>'}</div>
+  <div class="sec"><h4>➕ अन्य खर्च <small>${rs(M.ex)}</small></h4><div id="xl">${(r.exp || []).map((x, k) => `<div class="row" data-x="${k}" style="grid-template-columns:1fr 110px auto;margin-bottom:6px"><input class="in" data-f="t" value="${esc(x.t)}" placeholder="जैसे: यात्रा, भोजन, टेंट"><input class="in" type="number" data-f="amt" value="${esc(x.amt)}" placeholder="₹"><button class="btn ln sm" data-rm>✕</button></div>`).join('')}</div><button class="btn ln sm" id="xa">➕ खर्च जोड़ें</button></div>
+  <div class="sec"><h4>🤝 यजमान से</h4><div class="av-row"><div><label class="l">तय राशि (पैकेज)</label><input class="in" type="number" id="pkg" value="${esc(r.pkg || '')}" placeholder="${fm(M.tot)} (अपने-आप)"></div><div><label class="l">प्राप्त अग्रिम</label><input class="in" type="number" id="adv" value="${esc(r.adv || '')}" placeholder="0"></div></div></div>
+  <div class="tot" id="tt"></div>`;
+  const draw = () => { const m = money(r); $('tt').innerHTML = `<div><span>👳 कुल दक्षिणा</span><b>${rs(m.dak)}</b></div><div><span>🪔 सामग्री (हमारी ओर से)</span><b>${rs(m.sam)}</b></div><div><span>➕ अन्य खर्च</span><b>${rs(m.ex)}</b></div><div><span>🧮 कुल लागत</span><b>${rs(m.tot)}</b></div><div class="big"><span>💰 यजमान से कुल</span><b>${rs(m.pk)}</b></div><div><span>✅ प्राप्त</span><b>${rs(m.adv)}</b></div><div><span>⏳ शेष</span><b>${rs(m.bal)}</b></div>${N(r.pkg) ? `<div><span>📈 बचत (पैकेज − लागत)</span><b>${rs(m.pk - m.tot)}</b></div>` : ''}`; };
+  draw();
+  $('xa').onclick = () => { (r.exp = r.exp || []).push({ t: '', amt: '' }); touch(true); };
+  $('xl').oninput = e => { const c = e.target.closest('[data-x]'); if (!c) return; r.exp[+c.dataset.x][e.target.dataset.f] = e.target.value; touch(); draw(); };
+  $('xl').onclick = e => { if (!e.target.closest('[data-rm]')) return; r.exp.splice(+e.target.closest('[data-x]').dataset.x, 1); touch(true); };
+  bind($('pkg'), () => { r.pkg = $('pkg').value; touch(); draw(); }); bind($('adv'), () => { r.adv = $('adv').value; touch(); draw(); });
+}
+
+/* ---- 📿 प्रगति (रोज़ की माला) ---- */
+function pProg() {
+  const r = CUR, n = Math.max(1, N(r.n)); if (DAY > n) DAY = n;
+  const days = Array.from({ length: n }, (_, i) => i + 1), L = r.log = r.log || {};
+  const rows = []; r.jap.forEach(j => Object.keys(j.by || {}).forEach(b => { const t = r.team.find(x => x.id === b); if (t) rows.push({ j, t }); }));
+  const top = () => `<h4>📿 जप प्रगति <small>कुल ${prog(r)}%</small></h4>
+  ${r.jap.map(j => { const d = doneOf(r, j.id), c = N(j.cnt), p = c ? Math.min(100, Math.round(d / c * 100)) : 0; return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--mar)"><span>${esc(mName(j))}</span><span>${fm(d)} / ${fm(c)}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`; }).join('') || '<div class="empty">पहले जप जोड़ें</div>'}`;
+  $('pane').innerHTML = `<div class="sec"><div id="ptop">${top()}</div>
+  ${rows.length ? `<button class="btn ln sm" id="reg" style="margin-top:8px">📒 जप लेखा रजिस्टर में भेजें</button>` : ''}</div>
+  ${rows.length ? `<div class="sec"><h4>✍️ दिन-वार माला लिखें</h4><div class="dz" id="dz">${days.map(d => `<button data-d="${d}" class="${d === DAY ? 'on' : ''}">दिन ${d}<small>${hiD(addD(r.s || today(), d - 1)).split(' ').slice(0, 2).join(' ')}</small></button>`).join('')}</div>
+  <div id="pl">${rows.map(({ j, t }) => `<div class="pg"><div class="nm">${esc(t.name || '—')}<small>${esc(mName(j))} • लक्ष्य रोज़ ${fm(perDay(r, j, t.id))} माला</small></div><input class="in" type="number" min="0" data-k="${j.id}|${t.id}|${DAY}" value="${esc(L[j.id + '|' + t.id + '|' + DAY] || '')}" placeholder="माला"></div>`).join('')}</div></div>` : ''}`;
+  if ($('dz')) $('dz').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; DAY = +b.dataset.d; pProg(); };
+  if ($('pl')) $('pl').oninput = e => { const k = e.target.dataset.k; if (!k) return; if (e.target.value === '') delete L[k]; else L[k] = N(e.target.value); touch(); $('ptop').innerHTML = top(); };
+  if ($('reg')) $('reg').onclick = toRegister;
+}
+function toRegister() {   // पंडित जप लेखा रजिस्टर (tools/jaap.html) — उसी साइट की स्टोरेज में शीट बनाएँ
+  const r = CUR, KEY = 'japLekhaData_v1', n = Math.max(1, N(r.n)), u = p => p + '_' + Math.random().toString(36).slice(2, 9);
+  let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+  if (!st || !st.sheets) st = { anushthanName: '', sheets: [], activeSheetId: '' };
+  let last = '';
+  r.jap.forEach(j => {
+    const bs = Object.keys(j.by || {}).map(b => r.team.find(t => t.id === b)).filter(Boolean); if (!bs.length) return;
+    const name = ((r.t || 'अनुष्ठान') + ' — ' + mName(j)).slice(0, 60);
+    let sh = st.sheets.find(s => s.anId === (r.id || r.t) + '|' + j.id);
+    if (!sh) { sh = { id: u('sheet'), anId: (r.id || r.t) + '|' + j.id, name, dateCols: [], dateLabels: {}, rows: [], values: {} }; st.sheets.push(sh); }
+    sh.name = name;
+    for (let d = 1; d <= n; d++) { if (!sh.dateCols[d - 1]) { const c = u('date'); sh.dateCols.push(c); } sh.dateLabels[sh.dateCols[d - 1]] = addD(r.s || today(), d - 1); }
+    bs.forEach(t => { let row = sh.rows.find(x => x.anT === t.id); if (!row) { row = { id: u('row'), anT: t.id, name: t.name }; sh.rows.push(row); } row.name = t.name;
+      for (let d = 1; d <= n; d++) { const v = (r.log || {})[j.id + '|' + t.id + '|' + d]; if (v != null) sh.values[row.id + ':' + sh.dateCols[d - 1]] = N(v) * 108; } });
+    last = sh.id;
+  });
+  if (!last) return toast('पहले जप में ब्राह्मण चुनें');
+  st.anushthanName = r.t || st.anushthanName; st.activeSheetId = last;
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { return toast('रजिस्टर में नहीं भेज सके'); }
+  toast('📒 जप लेखा रजिस्टर में शीट बन गई — खुल रहा है'); setTimeout(() => { location.href = 'jaap.html'; }, 900);
+}
+
+/* ---- 📄 पर्ची ---- */
+function pRep() {
+  const r = CUR;
+  $('pane').innerHTML = `<div class="sec"><h4>📄 पर्ची व रिपोर्ट</h4><div class="rp">
+  <button data-r="y"><i>🪔</i><span><b>यजमान सामग्री सूची</b><small>सामग्री + ब्राह्मण संख्या + किस देवता/ग्रह का जप — मंत्र व दक्षिणा नहीं दिखेगी</small></span></button>
+  <button data-r="b"><i>👳</i><span><b>ब्राह्मण जप पर्ची</b><small>हर ब्राह्मण को उसका मंत्र, जप संख्या, रोज़ की माला (गुप्त — केवल उसी को)</small></span></button>
+  <button data-r="h"><i>💰</i><span><b>पूरा हिसाब (आंतरिक)</b><small>दक्षिणा, सामग्री खर्च, अन्य खर्च, प्राप्त व शेष</small></span></button>
+  <button data-r="l"><i>📜</i><span><b>“सामग्री सूची” में सेव करें</b><small>ऐप की सूचियों में जुड़ेगी — वहीं से सुंदर सूची शेयर करें (ब्राह्मण संख्या व जप नोट सहित)</small></span></button></div></div>
+  <div id="rbx"></div>`;
+  $('pane').querySelector('.rp').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; const k = b.dataset.r;
+    if (k === 'b') return pickB(); if (k === 'l') return toList(); openRep(k); };
+}
+function pickB() {
+  const r = CUR, bs = r.team.filter(t => r.jap.some(j => j.by && t.id in j.by));
+  if (!bs.length) return toast('पहले जप टैब में मंत्र ब्राह्मणों को दें');
+  $('rbx').innerHTML = `<div class="sec"><h4>किस ब्राह्मण की पर्ची?</h4><div class="chips" id="bp">${bs.map(t => `<span class="chip" data-b="${t.id}">${esc(t.name || '—')}</span>`).join('')}<span class="chip" data-b="*">सभी (एक साथ)</span></div></div>`;
+  $('bp').onclick = e => { const c = e.target.closest('[data-b]'); if (c) openRep('b', c.dataset.b); };
+}
+function brandHead(title, sub) {
+  return `<div class="ph"><div class="om">॥ ॐ ॥</div><h1>${esc(title)}</h1><p>${esc(ME.brand || ME.name || 'Astro Vikass')}${ME.mob ? ' • ☎ ' + esc(ME.mob) : ''}${ME.city ? ' • ' + esc(ME.city) : ''}</p>${sub ? `<p style="margin-top:4px">${sub}</p>` : ''}</div>`;
+}
+function infoKV(r) {
+  const e = addD(r.s || today(), Math.max(1, N(r.n)) - 1);
+  return `<div class="kv"><div><b>अनुष्ठान:</b> ${esc(r.t || '—')}</div><div><b>यजमान:</b> ${esc(r.yn || '—')}${r.gotra ? ' (' + esc(r.gotra) + ' गोत्र)' : ''}</div><div><b>तिथि:</b> ${hiD(r.s)}${N(r.n) > 1 ? ' से ' + hiD(e) : ''}</div><div><b>अवधि:</b> ${N(r.n) || 1} दिन</div>${r.pl ? `<div><b>स्थान:</b> ${esc(r.pl)}</div>` : ''}</div>`;
+}
+function teamCount(r) { const c = { a: 0, b: 0, s: 0 }; r.team.forEach(t => c[t.role || 'b']++); return { c, t: r.team.length, txt: [c.a ? c.a + ' आचार्य' : '', c.b ? c.b + ' ब्राह्मण' : '', c.s ? c.s + ' सहायक' : ''].filter(Boolean).join(' + ') }; }
+function repHtml(k, bid) {
+  const r = CUR;
+  if (k === 'y') {
+    const tc = teamCount(r), y = r.items.filter(i => i.by !== 'w'), w = r.items.filter(i => i.by === 'w');
+    return `<div class="pp">${brandHead('अनुष्ठान सामग्री सूची', '')}${infoKV(r)}
+    <h2>👳 ब्राह्मण</h2><p class="big">कुल ${tc.t} ${tc.txt ? '(' + tc.txt + ')' : ''}</p>
+    ${r.jap.length ? `<h2>🙏 जप</h2><table><tr><th>देवता / ग्रह</th><th style="text-align:right">जप संख्या</th>${r.hv ? '<th style="text-align:right">दशांश हवन</th>' : ''}</tr>${r.jap.map(j => `<tr><td>${esc(devLabel(j) || mName(j))}</td><td style="text-align:right">${fm(j.cnt)}</td>${r.hv ? `<td style="text-align:right">${fm(Math.ceil(N(j.cnt) / 10))} आहुति</td>` : ''}</tr>`).join('')}</table>` : ''}
+    ${y.length ? `<h2>🪔 सामग्री (यजमान द्वारा)</h2><table><tr><th>#</th><th>वस्तु</th><th style="text-align:right">मात्रा</th></tr>${y.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.name)}</td><td style="text-align:right">${esc(i.qty || '')} ${esc(i.unit || '')}</td></tr>`).join('')}</table>` : ''}
+    ${w.length ? `<h2>✅ पंडित जी की ओर से व्यवस्था</h2><p style="font-size:14px;line-height:1.8">${w.map(i => esc(i.name)).join(' • ')}</p>` : ''}
+    <div class="fo">॥ शुभम् भवतु ॥ — ${esc(ME.brand || ME.name || '')}</div></div>`;
+  }
+  if (k === 'b') {
+    const ts = bid === '*' ? r.team.filter(t => r.jap.some(j => j.by && t.id in j.by)) : r.team.filter(t => t.id === bid);
+    return ts.map(t => `<div class="pp">${brandHead('जप पर्ची', '🔒 गुप्त — केवल ' + esc(t.name || '') + ' जी के लिए')}${infoKV(r)}
+      <h2>👳 ${esc(t.name || '')} जी (${ROLES[t.role] || 'ब्राह्मण'})</h2>
+      ${r.jap.filter(j => j.by && t.id in j.by).map(j => { const m = mById(j.mid), c = N(j.by[t.id]); return `<div style="margin:10px 0"><b style="color:#6b1418;font-size:15px">${esc(devLabel(j) || '')} — ${esc(mName(j))}</b><div class="mnt">${esc(m ? m.m : '')}</div><table><tr><td>आपकी जप संख्या</td><td style="text-align:right"><b>${fm(c)}</b></td></tr><tr><td>कुल माला</td><td style="text-align:right">${fm(Math.ceil(c / 108))}</td></tr><tr><td>रोज़ (${Math.max(1, N(r.n))} दिन)</td><td style="text-align:right"><b>${fm(perDay(r, j, t.id))} माला</b></td></tr></table>${m && m.no ? `<p class="note">📝 ${esc(m.no)}</p>` : ''}</div>`; }).join('')}
+      <p class="note">कृपया रोज़ की माला संख्या आचार्य जी को बताते रहें। मंत्र किसी और को न दें।</p><div class="fo">॥ शुभम् भवतु ॥</div></div>`).join('');
+  }
+  const M = money(r);
+  return `<div class="pp">${brandHead('अनुष्ठान — पूरा हिसाब', '🔒 आंतरिक')}${infoKV(r)}${r.pur ? `<p style="margin-top:6px;font-size:14px"><b style="color:#6b1418">उद्देश्य:</b> ${esc(r.pur)}</p>` : ''}
+  <h2>🙏 जप वितरण</h2><table><tr><th>मंत्र</th><th>ब्राह्मण</th><th style="text-align:right">जप</th></tr>${r.jap.map(j => Object.keys(j.by || {}).map((b, i) => { const t = r.team.find(x => x.id === b); return `<tr><td>${i ? '' : esc(mName(j)) + `<br><small style="color:#86664f">${esc(devLabel(j))} • कुल ${fm(j.cnt)}</small>`}</td><td>${esc(t ? t.name : '—')}</td><td style="text-align:right">${fm(j.by[b])}</td></tr>`; }).join('')).join('')}</table>
+  <h2>👳 दक्षिणा</h2><table><tr><th>नाम</th><th>भूमिका</th><th style="text-align:right">विवरण</th><th style="text-align:right">राशि</th></tr>${r.team.map(t => `<tr><td>${esc(t.name || '—')}</td><td>${ROLES[t.role] || ''}</td><td style="text-align:right">${t.fx ? 'एकमुश्त' : rs(t.rate) + ' × ' + tmDays(r, t)}</td><td style="text-align:right">${rs(dakOf(r, t))}</td></tr>`).join('')}<tr><td colspan="3"><b>कुल दक्षिणा</b></td><td style="text-align:right"><b>${rs(M.dak)}</b></td></tr></table>
+  ${r.items.some(i => i.by === 'w') ? `<h2>🪔 हमारी ओर से सामग्री</h2><table><tr><th>वस्तु</th><th style="text-align:right">मात्रा</th><th style="text-align:right">कीमत</th></tr>${r.items.filter(i => i.by === 'w').map(i => `<tr><td>${esc(i.name)}</td><td style="text-align:right">${esc(i.qty || '')} ${esc(i.unit || '')}</td><td style="text-align:right">${rs(i.price)}</td></tr>`).join('')}<tr><td colspan="2"><b>कुल</b></td><td style="text-align:right"><b>${rs(M.sam)}</b></td></tr></table>` : ''}
+  ${(r.exp || []).length ? `<h2>➕ अन्य खर्च</h2><table>${r.exp.map(x => `<tr><td>${esc(x.t || '—')}</td><td style="text-align:right">${rs(x.amt)}</td></tr>`).join('')}</table>` : ''}
+  <h2>💰 सारांश</h2><table><tr><td>कुल लागत</td><td style="text-align:right">${rs(M.tot)}</td></tr><tr><td><b>यजमान से कुल</b></td><td style="text-align:right"><b>${rs(M.pk)}</b></td></tr><tr><td>प्राप्त</td><td style="text-align:right">${rs(M.adv)}</td></tr><tr><td><b>शेष</b></td><td style="text-align:right"><b>${rs(M.bal)}</b></td></tr></table>
+  <div class="fo">${esc(ME.brand || ME.name || '')} • ${hiD(today())}</div></div>`;
+}
+function repText(k, bid) {
+  const r = CUR, e = addD(r.s || today(), Math.max(1, N(r.n)) - 1), tc = teamCount(r);
+  if (k === 'y') return `🪔 *${r.t || 'अनुष्ठान'} — सामग्री सूची*\n👤 यजमान: ${r.yn || ''}\n⏳ ${hiD(r.s)}${N(r.n) > 1 ? ' से ' + hiD(e) : ''} (${N(r.n) || 1} दिन)${r.pl ? '\n📍 ' + r.pl : ''}\n\n👳 *ब्राह्मण:* ${tc.t}${tc.txt ? ' (' + tc.txt + ')' : ''}\n` + (r.jap.length ? `\n🙏 *जप:*\n${r.jap.map(j => '• ' + (devLabel(j) || mName(j)) + ' — ' + fm(j.cnt)).join('\n')}\n` : '') + `\n📋 *सामग्री (यजमान द्वारा):*\n${r.items.filter(i => i.by !== 'w').map((i, n) => (n + 1) + '. ' + i.name + (i.qty ? ' — ' + i.qty + ' ' + (i.unit || '') : '')).join('\n')}` + (r.items.some(i => i.by === 'w') ? `\n\n✅ *पंडित जी की ओर से:* ${r.items.filter(i => i.by === 'w').map(i => i.name).join(', ')}` : '') + `\n\n— ${ME.brand || ME.name || ''}${ME.mob ? ' ☎ ' + ME.mob : ''}`;
+  if (k === 'b') { const t = r.team.find(x => x.id === bid); if (!t) return ''; return `🙏 *जप पर्ची — ${t.name} जी*\n${r.t || ''} • ${hiD(r.s)} से ${N(r.n) || 1} दिन\n\n` + r.jap.filter(j => j.by && t.id in j.by).map(j => { const m = mById(j.mid); return `*${devLabel(j)} — ${mName(j)}*\n${m ? m.m : ''}\nजप: ${fm(j.by[t.id])} • रोज़ ${fm(perDay(r, j, t.id))} माला`; }).join('\n\n') + `\n\n🔒 मंत्र गुप्त रखें।`; }
+  return '';
+}
+let REP = null;
+function openRep(k, bid) {
+  REP = { k, bid }; $('paper').innerHTML = repHtml(k, bid);
+  const t = repText(k, bid), ph = k === 'y' ? CUR.ym : k === 'b' && bid !== '*' ? (CUR.team.find(x => x.id === bid) || {}).mob : '';
+  $('rbx').innerHTML = `<div class="sec"><h4>👁️ पूर्वावलोकन</h4><div style="overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:12px;background:#fff"><div style="zoom:.52;width:680px">${repHtml(k, bid)}</div></div>
+  <div class="chips" style="margin-top:10px;justify-content:center"><button class="btn sm" id="xi">🖼️ इमेज</button><button class="btn sm mar" id="xp">📄 PDF</button>${t ? '<button class="btn sm ok" id="xt">💬 टेक्स्ट</button>' : ''}</div>
+  ${ph ? `<p style="text-align:center;font-size:12.5px;color:var(--mut);margin-top:6px">WhatsApp: ${esc(ph)}</p>` : ''}</div>`;
+  $('xi').onclick = () => exportRep('img', ph); $('xp').onclick = () => exportRep('pdf', ph);
+  if ($('xt')) $('xt').onclick = () => { if (ph && String(ph).replace(/\D/g, '').length === 10) window.open('https://wa.me/91' + String(ph).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(t), '_blank'); else share(t); };
+  $('rbx').scrollIntoView({ behavior: 'smooth' });
+}
+async function canvasOf() {
+  if (!window.html2canvas) throw new Error('इमेज टूल लोड नहीं हुआ — इंटरनेट जाँचें');
+  try { await document.fonts.ready; } catch (e) { }
+  const el = $('paper'), R0 = el.getBoundingClientRect(), br = [];
+  el.querySelectorAll('tr, h2, .pp, .mnt, .kv, p').forEach(e => { const r = e.getBoundingClientRect(); br.push(r.top - R0.top, r.bottom - R0.top); });
+  const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 720 }), k = cv.height / (R0.height || 1);
+  cv._br = [...new Set(br.map(v => Math.round(v * k)))].sort((a, b) => a - b); return cv;
+}
+const fname = ext => ((REP && REP.k === 'y' ? 'सामग्री-सूची-' : REP && REP.k === 'b' ? 'जप-पर्ची-' : 'हिसाब-') + (CUR.t || 'अनुष्ठान') + '-' + (CUR.yn || '')).replace(/[\\/:*?"<>|\s]+/g, '-') + '.' + ext;
+async function exportRep(kind, ph) {
+  toast(kind === 'pdf' ? 'PDF बन रही है…' : 'HD इमेज बन रही है…');
+  try {
+    const cv = await canvasOf(); let f;
+    if (kind === 'pdf') f = new File([await makePdf(cv)], fname('pdf'), { type: 'application/pdf' });
+    else { const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93)); f = new File([b], fname('jpg'), { type: 'image/jpeg' }); }
+    await deliver(f, ph);
+  } catch (e) { toast(e.message || 'फ़ाइल नहीं बन सकी'); }
+}
+let ACK = 0; window.addEventListener('message', e => { if (e.data && e.data.avFilesOk) ACK = 1; });
+async function deliver(f, ph) {
+  const wn = String(ph || '').replace(/\D/g, '').slice(-10);
+  if (AVUI.hasApp()) { await AVUI.appFile(f, 'share', wn.length === 10 ? wn : '', ''); return; }
+  if (window.parent !== window) {
+    const d = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+    ACK = 0; window.parent.postMessage({ avFiles: 1, title: CUR.t || 'अनुष्ठान', files: [{ name: f.name, type: f.type, data: d }], phone: wn }, '*');
+    await new Promise(z => setTimeout(z, 2500)); if (ACK) return;
+  }
+  const url = URL.createObjectURL(f), a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ डाउनलोड शुरू');
+}
+async function makePdf(cv) {   // बिना बाहरी लाइब्रेरी: A4 पन्नों में JPEG
+  const W = 595.28, H = 841.89, m = 17, pw = W - 2 * m, mx = m, sliceH = Math.floor(cv.width * (H - 2 * m) / pw), pages = [];
+  for (let y = 0; y < cv.height;) {
+    let e = Math.min(y + sliceH, cv.height);
+    if (e < cv.height && cv._br) { const b = cv._br.filter(v => v > y + sliceH * 0.5 && v <= e).pop(); if (b) e = b; }
+    const c = document.createElement('canvas'); c.width = cv.width; c.height = e - y;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, 0, y, cv.width, c.height, 0, 0, cv.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); pages.push({ w: c.width, h: c.height, d: new Uint8Array(await b.arrayBuffer()) }); y = e;
+  }
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offs[n] = len; put(n + ' 0 obj\n'); body(); put('\nendobj\n'); };
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'); const n = pages.length, kids = pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>')); obj(2, () => put(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+  pages.forEach((p, i) => { const po = 3 + i * 3, dh = p.h * pw / p.w, cs = `q ${pw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${mx.toFixed(2)} ${(H - m - dh).toFixed(2)} cm /Im0 Do Q`;
+    obj(po, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${po + 2} 0 R >> >> /Contents ${po + 1} 0 R >>`));
+    obj(po + 1, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(po + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.d.length} >>\nstream\n`); put(p.d); put('\nendstream'); }); });
+  const tot = 3 + n * 3, xo = len; put(`xref\n0 ${tot}\n0000000000 65535 f \n`); for (let i = 1; i < tot; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function toList() {   // ऐप की "पूजन सामग्री सूची" में — ब्राह्मण संख्या व जप नोट के साथ (मंत्र/दक्षिणा नहीं)
+  const r = CUR, y = r.items.filter(i => i.by !== 'w'); if (!y.length) return toast('यजमान वाली सामग्री नहीं है');
+  const tc = teamCount(r), note = ('👳 ब्राह्मण: ' + tc.t + (tc.txt ? ' (' + tc.txt + ')' : '') + (r.jap.length ? ' • 🙏 जप: ' + r.jap.map(j => (j.g || j.dev || mName(j)) + ' ' + fm(j.cnt)).join(', ') : '') + ' • ⏳ ' + (N(r.n) || 1) + ' दिन').slice(0, 300);
+  try { await call('toList', { title: (r.t || 'अनुष्ठान') + (r.yn ? ' — ' + r.yn : ''), items: y.map(i => ({ name: i.name, cat: i.cat || 'अन्य', qty: i.qty || '', unit: i.unit || 'पीस', on: true })), meta: { yname: r.yn || '', ymob: r.ym || '', date: r.s || '', place: r.pl || '', note } }); toast('✅ “सामग्री सूची” में सेव — ऐप ➜ सूचियाँ में देखें'); }
+  catch (e) { toast(e.message); }
+}
+
+/* ---------- सेव / हटाएँ ---------- */
+let SAVING = false;
+async function saveRec(silent) {
+  if (SAVING) return; const r = CUR; if (!r) return;
+  if (!String(r.t || '').trim()) { TAB = 'info'; vEd(); return toast('अनुष्ठान का नाम लिखें'); }
+  SAVING = true; const b = $('sv'); if (b) b.textContent = '⏳ सेव हो रहा है…';
+  try {
+    const out = await call('save', { rec: r });
+    r.id = out.id; r.u = out.u; const i = RECS.findIndex(x => x.id === r.id); if (i >= 0) RECS[i] = JSON.parse(JSON.stringify(r)); else RECS.unshift(JSON.parse(JSON.stringify(r)));
+    if (out.team) TEAM = out.team;
+    DIRTY = false; store.set('an_draft', null); if (!silent) toast('✅ सेव हो गया');
+    if (VIEW === 'ed') { const bb = $('sv'); if (bb) { bb.textContent = '✅ सेव है'; bb.classList.remove('dirty'); } const h = document.querySelector('.an-top'); if (h && !$('del')) vEd(); }
+  } catch (e) { toast(e.message || 'सेव नहीं हुआ'); const bb = $('sv'); if (bb) bb.textContent = '💾 सेव करें'; }
+  SAVING = false;
+}
+async function delRec() {
+  if (!await AVPop.confirm('यह अनुष्ठान हमेशा के लिए हटाएँ?')) return;
+  try { await call('del', { id: CUR.id }); RECS = RECS.filter(x => x.id !== CUR.id); CUR = null; DIRTY = false; store.set('an_draft', null); toast('🗑 हटा दिया'); go('home'); } catch (e) { toast(e.message); }
+}
+
+/* ================= 📜 मंत्र सारणी ================= */
+function vMM() {
+  const q = (store.get('an_mq', '') || '').toLowerCase(), grp = {};
+  MAN.filter(m => !q || (m.t + ' ' + m.d + ' ' + m.g).toLowerCase().includes(q)).forEach(m => { const k = m.g ? m.g + ' ग्रह' : (m.d || 'अन्य'); (grp[k] = grp[k] || []).push(m); });
+  $('app').innerHTML = `<div class="an-top"><button class="bk" id="bk">‹ वापस</button><h2>📜 मंत्र सारणी</h2></div>
+  <div class="sec" style="padding:11px"><div style="font-size:13px;color:var(--mut)">${ME.admin ? '🏛️ आप एडमिन हैं — यहाँ जोड़े मंत्र सभी सब्सक्राइबर को दिखेंगे।' : '🏛️ एजेंसी के परीक्षित मंत्र + 👤 आपके अपने मंत्र। अपने मंत्र केवल आपको दिखते हैं।'} यजमान की सूची में मंत्र कभी नहीं जाता।</div>
+  <div class="row" style="grid-template-columns:1fr auto;margin-top:8px"><input class="in" id="mq" placeholder="🔍 खोजें — शुक्र, संतान, महामृत्युंजय" value="${esc(store.get('an_mq', ''))}"><button class="btn sm" id="mn">➕ नया</button></div></div>
+  <div id="mf"></div>
+  <div id="ml">${Object.keys(grp).map(k => `<h4 style="color:var(--mar3);margin:12px 2px 6px">${GIC[k.replace(' ग्रह', '')] || '🙏'} ${esc(k)}</h4>` + grp[k].map(m => `<div class="mm" data-m="${m.id}"><div class="t1"><b>${esc(m.t)}</b><span class="own${m.own ? '' : ' g'}">${m.own ? '👤 मेरा' : '🏛️ एजेंसी'}</span>${m.ed ? '<button class="btn ln sm" data-e>✏️</button>' : ''}</div>
+    <div style="font-size:12.5px;color:var(--mut)">${m.j ? 'जप संख्या: ' + fm(m.j) : ''}${m.no ? ' • ' + esc(m.no) : ''}</div><div class="mx${MSHOW[m.id] ? ' sh' : ''}" title="दबाकर देखें">${esc(m.m)}</div></div>`).join('')).join('') || '<div class="empty">कोई मंत्र नहीं मिला</div>'}</div>`;
+  $('bk').onclick = () => go(CUR ? 'ed' : 'home');
+  $('mn').onclick = () => mForm();
+  $('mq').oninput = e => { store.set('an_mq', e.target.value); clearTimeout(window._mq); window._mq = setTimeout(() => { vMM(); const i = $('mq'); i.focus(); i.selectionStart = i.value.length; }, 350); };
+  $('ml').onclick = e => { const c = e.target.closest('[data-m]'); if (!c) return; const m = mById(c.dataset.m); if (e.target.closest('[data-e]')) return mForm(m); if (e.target.closest('.mx')) { MSHOW[m.id] = !MSHOW[m.id]; e.target.closest('.mx').classList.toggle('sh'); } };
+}
+function mForm(m) {
+  m = m || { id: '', t: '', d: '', g: '', m: '', j: '', no: '' };
+  $('mf').innerHTML = `<div class="sec"><h4>${m.id ? '✏️ मंत्र बदलें' : '➕ नया मंत्र'}</h4>
+  <div class="av-row"><div><label class="l">ग्रह (यदि हो)</label><select class="in" id="fg"><option value="">— कोई नहीं —</option>${GRAHA.map(g => `<option${m.g === g ? ' selected' : ''}>${g}</option>`).join('')}</select></div><div><label class="l">देवता</label><input class="in" id="fd" list="dl" value="${esc(m.d)}" placeholder="जैसे: शिव (महामृत्युंजय)"><datalist id="dl">${DEVS.concat(GRAHA).map(x => `<option value="${x}">`).join('')}</datalist></div></div>
+  <label class="l">मंत्र का नाम</label><input class="in" id="ft" value="${esc(m.t)}" placeholder="जैसे: शुक्र तांत्रिक बीज मंत्र">
+  <label class="l">पूरा मंत्र</label><textarea class="in" id="fm" rows="3" placeholder="मंत्र पूरा लिखें — कभी अधूरा नहीं">${esc(m.m)}</textarea>
+  <div class="av-row"><div><label class="l">सामान्य जप संख्या</label><input class="in" type="number" id="fj" value="${esc(m.j)}" placeholder="जैसे: 16000"></div><div><label class="l">टिप्पणी / विधि</label><input class="in" id="fn" value="${esc(m.no)}" placeholder="जैसे: स्फटिक माला, पश्चिम मुख"></div></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="fs" style="flex:1">💾 सेव करें</button>${m.id ? '<button class="btn ln" id="fx" style="color:#b91c1c">🗑 हटाएँ</button>' : ''}<button class="btn ln" id="fc">✖</button></div></div>`;
+  $('mf').scrollIntoView({ behavior: 'smooth' });
+  $('fc').onclick = () => $('mf').innerHTML = '';
+  $('fs').onclick = async () => {
+    const o = { id: m.id, g: $('fg').value, d: $('fd').value.trim() || $('fg').value, t: $('ft').value.trim(), m: $('fm').value.trim(), j: N($('fj').value) || '', no: $('fn').value.trim() };
+    if (!o.t || !o.m) return toast('मंत्र का नाम और पूरा मंत्र लिखें');
+    try { const r = await call('mSave', o); MAN = r; toast('✅ मंत्र सेव'); vMM(); } catch (e) { toast(e.message); }
+  };
+  if ($('fx')) $('fx').onclick = async () => { if (!await AVPop.confirm('यह मंत्र सारणी से हटाएँ?')) return; try { MAN = await call('mDel', { id: m.id }); toast('🗑 हटाया'); vMM(); } catch (e) { toast(e.message); } };
+}
+
+/* ================= 👳 मेरे ब्राह्मण ================= */
+function vTeam() {
+  $('app').innerHTML = `<div class="an-top"><button class="bk" id="bk">‹ वापस</button><h2>👳 मेरे ब्राह्मण</h2></div>
+  <div class="sec" style="padding:11px;font-size:13px;color:var(--mut)">यहाँ अपनी टीम एक बार लिख लें — हर अनुष्ठान में एक टैप से जुड़ेंगे (दक्षिणा दर सहित)।</div>
+  <div id="tl">${TEAM.map((t, k) => `<div class="tm" data-k="${k}"><div class="t1"><b>${esc(t.name || 'नया सदस्य')}</b><select class="in" data-f="role" style="width:auto;padding:5px 30px 5px 8px;font-size:13px">${Object.keys(ROLES).map(r => `<option value="${r}"${t.role === r ? ' selected' : ''}>${ROLES[r]}</option>`).join('')}</select><button class="x" style="border:0;background:#fde8e8;color:#b91c1c;border-radius:9px;padding:3px 9px;font-weight:800">✕</button></div>
+  <div class="g3"><input class="in" data-f="name" value="${esc(t.name)}" placeholder="नाम"><input class="in" data-f="mob" inputmode="numeric" value="${esc(t.mob || '')}" placeholder="मोबाइल"><input class="in" type="number" data-f="rate" value="${esc(t.rate || '')}" placeholder="₹/दिन"></div></div>`).join('') || '<div class="empty">अभी कोई सदस्य नहीं</div>'}</div>
+  <button class="btn ln blk" id="ad">➕ सदस्य जोड़ें</button><div class="save"><button class="btn mar" id="sv">💾 टीम सेव करें</button></div>`;
+  $('bk').onclick = () => go(CUR ? 'ed' : 'home');
+  $('ad').onclick = () => { TEAM.push({ id: uid('r'), name: '', role: TEAM.length ? 'b' : 'a', mob: '', rate: '' }); vTeam(); };
+  $('tl').oninput = $('tl').onchange = e => { const c = e.target.closest('[data-k]'); if (!c || !e.target.dataset.f) return; TEAM[+c.dataset.k][e.target.dataset.f] = e.target.value; };
+  $('tl').onclick = e => { if (!e.target.closest('.x')) return; TEAM.splice(+e.target.closest('[data-k]').dataset.k, 1); vTeam(); };
+  $('sv').onclick = async () => { try { TEAM = await call('team', { team: TEAM.filter(t => String(t.name || '').trim()) }); toast('✅ टीम सेव'); vTeam(); } catch (e) { toast(e.message); } };
+}
+
+window.addEventListener('beforeunload', () => { if (DIRTY && CUR) store.set('an_draft', { rec: CUR, at: new Date().toISOString() }); });
+boot();
+</script>
+</body>
+</html>
