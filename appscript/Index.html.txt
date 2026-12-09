@@ -568,6 +568,7 @@ body.noscroll{overflow:hidden}
 .pl-tag.free{background:#dcfce7;color:#166534}.pl-tag.pre{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#78350f}.pl-tag.sup{background:linear-gradient(135deg,#a855f7,#6d28d9);color:#fff}.pl-tag.spc{background:linear-gradient(135deg,#67e8f9,#0e7490);color:#fff}.mcat-e{grid-column:1/-1;text-align:center;color:var(--mut);font-size:13.5px;padding:16px 8px;border:1.5px dashed var(--line);border-radius:18px;background:#fffdf7}.pl-tag.fs{background:linear-gradient(90deg,#dcfce7 50%,#ede9fe 50%);color:#4c1d95}
 .cpl{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:7px}.cpl code{font:800 15px Poppins,monospace;color:#6b1418;background:#fff4e2;border:1.5px dashed #ee6f16;border-radius:10px;padding:4px 9px;letter-spacing:.5px}
 .cpl .d{flex:1;min-width:0;font-size:12px;color:var(--mut);line-height:1.35}.cpl .d b{color:#15803d;font-size:13px}.cpl.off{opacity:.55}
+.otpc{background:#fff8ec;border:1.5px solid #f0c77a;border-radius:16px;padding:12px}.otph{font-weight:800;color:var(--mar);font-size:16px;margin-bottom:4px}.otpin{letter-spacing:10px;text-align:center;font-size:22px!important;font-weight:800}
 </style>
 </head>
 <body>
@@ -659,11 +660,24 @@ body.noscroll{overflow:hidden}
         <div class="note" id="trialNote"></div><div class="note">📱 सुरक्षा: आपकी ID इसी फ़ोन से जुड़ जाएगी (एक समय में एक डिवाइस)।</div>
       </div>
       <div id="a3" class="hide">
+        <div class="otpc"><div class="otph">📧 Gmail OTP से पासवर्ड रीसेट</div>
         <label class="l">रजिस्टर्ड मोबाइल नंबर</label><input id="fm" type="tel" inputmode="numeric" maxlength="10">
-        <label class="l">नया पासवर्ड</label><div class="pw"><input id="fp" type="password" placeholder="कम से कम 4 अक्षर" autocomplete="new-password"><button type="button" data-act="eye" data-a="fp">👁️</button></div>
-        <div class="mt"><button class="btn blk" data-act="doForgot">आगे ➜ एडमिन को WhatsApp</button></div>
+        <div class="mt" id="fs1"><button class="btn blk" data-act="otpSend">📧 ईमेल पर OTP भेजें</button></div>
+        <div id="fs2" class="hide">
+          <div class="note" id="fto"></div>
+          <label class="l">ईमेल में आया 6 अंक का OTP</label><input id="fo" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="otpin" placeholder="● ● ● ● ● ●">
+          <label class="l">नया पासवर्ड</label><div class="pw"><input id="fp" type="password" placeholder="कम से कम 4 अक्षर" autocomplete="new-password"><button type="button" data-act="eye" data-a="fp">👁️</button></div>
+          <div class="mt"><button class="btn blk" data-act="otpReset">✅ पासवर्ड बदलें</button></div>
+          <div class="note"><a href="#" data-act="otpSend" style="color:var(--mar);font-weight:700">🔁 OTP दोबारा भेजें</a> • स्पैम/प्रमोशन फ़ोल्डर भी देखें</div>
+        </div></div>
+        <div id="fwa" class="hide">
+          <div class="note" style="color:#c0262d;font-weight:600" id="fwam"></div>
+          <label class="l">नया पासवर्ड</label><div class="pw"><input id="fp2" type="password" placeholder="कम से कम 4 अक्षर" autocomplete="new-password"><button type="button" data-act="eye" data-a="fp2">👁️</button></div>
+          <div class="mt"><button class="btn blk" data-act="doForgot">आगे ➜ एडमिन को WhatsApp</button></div>
+          <div class="note">🔒 संदेश में सिर्फ़ आपका नाम व मोबाइल जाएगा, पासवर्ड नहीं। एडमिन के अप्रूव करते ही नया पासवर्ड चालू होगा।</div>
+        </div>
         <div id="fres" class="note"></div>
-        <div class="note">🔒 संदेश में सिर्फ़ आपका नाम व मोबाइल जाएगा, पासवर्ड नहीं। एडमिन के अप्रूव करते ही नया पासवर्ड चालू होगा।</div>
+        <div class="note" style="margin-top:10px"><a href="#" data-act="otpWa" style="color:#1d7d4b;font-weight:700">ईमेल नहीं जुड़ी? 💬 एडमिन से रीसेट कराएँ</a></div>
       </div>
     </div>
   </div>
@@ -910,11 +924,20 @@ async function doReg(){await run(async()=>{
   const bd=bdRead('rgb',$('rn').value);const p={bd:bd,name:$('rn').value,mobile:$('rm').value,whatsapp:$('rw').value||$('rm').value,password:$('rp').value,state:$('rs').value,city:$('rc').value,pincode:$('rpin').value,brand:$('rb').value,address:$('ra').value,device:devInfo()};
   const r=await api('register',p);toast('🙏 स्वागत है! रजिस्ट्रेशन सफल');await afterLogin(r);if(S.pub.regMode==='paid'&&!S.me.sub.active)tab('sub');});}
 async function doForgot(){await run(async()=>{
-  const r=await api('forgot',{mobile:$('fm').value,newPass:$('fp').value});
+  const r=await api('forgot',{mobile:$('fm').value,newPass:$('fp2').value});
   const msg='🔐 *पासवर्ड रीसेट रिक्वेस्ट*\n🏢 '+S.pub.agency+'\n👤 नाम: '+r.name+'\n📱 मोबाइल: '+r.mobile+'\n\nकृपया मेरा पासवर्ड रीसेट अप्रूव करें 🙏';
-  const url=waUrl(r.adminWa,msg);$('fp').value='';
+  const url=waUrl(r.adminWa,msg);$('fp2').value='';
   $('fres').innerHTML='✅ रिक्वेस्ट बन गई। <a href="'+url+'" target="_blank" style="color:#1d7d4b;font-weight:700">👉 WhatsApp पर एडमिन को भेजें</a>';
   window.open(url,'_blank');});}
+function oapi(a,p){return new Promise((res,rej)=>{google.script.run.withSuccessHandler(raw=>{let r=null;try{r=JSON.parse(raw)}catch(e){}if(r&&r.ok)res(r.data);else rej(new Error(r?(r.error||'त्रुटि'):'सर्वर से जवाब नहीं मिला — OtpMail.gs डालकर नया डिप्लॉय करें'));}).withFailureHandler(e=>rej(new Error(e&&e.message&&/otpApi/.test(e.message)?'ईमेल OTP सर्वर पर अभी चालू नहीं — एडमिन से रीसेट कराएँ':(e&&e.message)||'नेटवर्क त्रुटि'))).otpApi(a,S.token||'',p||{});});}
+function otpWa(m){$('fwa').classList.remove('hide');$('fwam').textContent=m||'एडमिन से पासवर्ड रीसेट कराएँ:';$('fwa').scrollIntoView({behavior:'smooth',block:'center'});}
+async function otpSend(){await run(async()=>{try{const r=await oapi('send',{mobile:$('fm').value});$('fs2').classList.remove('hide');$('fs1').classList.add('hide');$('fto').innerHTML='✅ OTP भेजा गया: <b>'+esc(r.to)+'</b> ('+r.ttl+' मिनट तक मान्य)';$('fo').value='';setTimeout(()=>$('fo').focus(),200);toast('📧 OTP ईमेल पर भेजा गया');}catch(e){const m=String(e.message||'');if(m.indexOf('NOEMAIL|')===0){otpWa(m.slice(8));return;}if(/चालू नहीं/.test(m)){otpWa(m);return;}throw e;}});}
+async function otpReset(){await run(async()=>{await oapi('reset',{mobile:$('fm').value,otp:$('fo').value,newPass:$('fp').value});const m=$('fm').value;$('fp').value='';$('fo').value='';$('fs2').classList.add('hide');$('fs1').classList.remove('hide');toast('✅ पासवर्ड बदल गया — अब लॉगिन करें');if(typeof authTab==='function')authTab(1);else{const lm=$('lm');if(lm)lm.value=m;}if($('lm'))$('lm').value=m;});}
+/* प्रोफ़ाइल: ईमेल जोड़ना (OTP से सत्यापन) */
+function emailCard(){return '<div class="card mt" id="emC"><b style="color:var(--mar)">📧 ईमेल (पासवर्ड भूलने पर OTP)</b><div class="note" id="emCur">⏳ जाँच रहे हैं…</div><label class="l">Gmail / ईमेल</label><input id="emI" type="email" placeholder="naam@gmail.com" autocomplete="email"><button class="btn blk mt"'+act('emSend')+'>📧 सत्यापन OTP भेजें</button><div id="emV" class="hide"><label class="l">ईमेल में आया 6 अंक का OTP</label><input id="emO" type="tel" inputmode="numeric" maxlength="6" class="otpin" placeholder="● ● ● ● ● ●"><button class="btn green blk mt"'+act('emVerify')+'>✅ सत्यापित करके जोड़ें</button></div></div>';}
+async function emLoad(){try{const r=await oapi('emailGet',{});const c=$('emCur');if(!c)return;c.innerHTML=r.email?'✅ जुड़ी ईमेल: <b>'+esc(r.email)+'</b> — पासवर्ड भूलने पर OTP यहीं आएगा':'<span style="color:#c0262d;font-weight:600">⚠️ अभी कोई ईमेल नहीं जुड़ी — जोड़ लें, ताकि पासवर्ड भूलने पर खुद रीसेट कर सकें</span>';if(r.email&&$('emI'))$('emI').value=r.email;}catch(e){const c=$('emCur');if(c)c.innerHTML='<span style="color:#c0262d">'+esc(e.message)+'</span>';}}
+async function emSend(){await run(async()=>{const r=await oapi('emailSend',{email:$('emI').value});$('emV').classList.remove('hide');toast('📧 OTP भेजा: '+r.to);setTimeout(()=>$('emO').focus(),200);});}
+async function emVerify(){await run(async()=>{const r=await oapi('emailVerify',{otp:$('emO').value});$('emV').classList.add('hide');$('emO').value='';$('emCur').innerHTML='✅ जुड़ी ईमेल: <b>'+esc(r.email)+'</b> — पासवर्ड भूलने पर OTP यहीं आएगा';toast('✅ ईमेल जुड़ गई');});}
 async function logout(silent){if(S.imp){await impExit();return;}NAV=[];trkEnd();if(!silent){busy(1,'🚪 लॉगआउट हो रहा है…');try{await Promise.race([trkFlush(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}busy(0);}clearInterval(PG);PG=null;ONP=null;if(!silent){busy(1,'🚪 लॉगआउट हो रहा है…');try{await Promise.all([api('logout'),new Promise(r=>setTimeout(r,700))]);}catch(e){}busy(0);}S.token='';sv('t','');cset('boot',null);S.me=null;S.myK=null;TQ=[];saveTQ();E=null;closeMod();$('dockHost').innerHTML='';$('adockHost').innerHTML='';renderLanding();show('home');if(silent)toast('दोबारा लॉगिन करें',1);}
 async function enter(){
   applyBrand();setTimeout(()=>{if(!NAV.length)navInit();},50);
@@ -1642,10 +1665,11 @@ function vProfile(){
   +'<label class="l">पिन कोड</label><input id="pPin" type="tel" value="'+esc(m.Pincode)+'" maxlength="6"><label class="l">पता</label><textarea id="pA" rows="2">'+esc(m.Address)+'</textarea>'
   +'<button class="btn blk mt"'+act('saveProf')+'>💾 प्रोफ़ाइल सेव करें</button></div>'
   +bdCard()
+  +emailCard()
   +'<div class="card mt"><b style="color:var(--mar)">🔑 पासवर्ड बदलें</b><label class="l">पुराना पासवर्ड</label><input id="cpO" type="password"><label class="l">नया पासवर्ड</label><input id="cpN" type="password" placeholder="कम से कम 4 अक्षर"><button class="btn mar blk mt"'+act('changePass')+'>पासवर्ड बदलें</button></div>'
   +'<div class="card mt"><b style="color:var(--mar)">📱 डिवाइस</b><div class="devbox"><span style="font-size:24px">🔗</span><div>आपकी ID इस डिवाइस से जुड़ी है:<br><b>'+esc(m.DeviceName||devInfo().name)+'</b></div></div><div class="note">फ़ोन बदलना हो तो नए फ़ोन पर लॉगिन करें और “अनबाइंड रिक्वेस्ट” भेजें — एडमिन अनबाइंड करेंगे।</div></div>'
   +'<div class="bar"><button class="btn ghost"'+act('openAboutApp')+'>ℹ️ ऐप के बारे में</button><button class="btn red"'+act('logout')+'>🚪 लॉगआउट</button></div>';
-  renderThemes();
+  renderThemes();if($('emC'))emLoad();
 }
 function renderThemes(){$('thL').innerHTML=THEMES.map(t=>'<div class="th'+(S.me.Theme===t[0]?' sel':'')+'"'+act('setTheme',t[0])+'><i style="background:'+t[2]+'"></i>'+t[1]+'</div>').join('');}
 async function setTheme(t){await run(async()=>{S.me=await api('saveProfile',{Theme:t});renderThemes();toast('थीम बदल गई ✅');});}

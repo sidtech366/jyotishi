@@ -1,0 +1,168 @@
+/* =====================================================================
+   📧 Gmail OTP — पासवर्ड भूलने पर ईमेल से रीसेट (Apps Script में अलग फ़ाइल "OtpMail.gs")
+   • क्लाइंट (Index.html) सीधे otpApi(action, token, payload) बुलाता है — Code.gs में कोई बदलाव नहीं,
+     फ़ाइलों का क्रम कुछ भी हो (सब कुछ कॉल के समय जुड़ता है)।
+   • क्रियाएँ:
+       send   {mobile}                 ➜ उस मोबाइल के खाते में जुड़ी ईमेल पर 6 अंक का OTP (10 मिनट)
+       reset  {mobile, otp, newPass}   ➜ OTP सही हो तो नया पासवर्ड तुरंत चालू (सब डिवाइस से लॉगआउट)
+       emailSend   {email}  (लॉगिन)    ➜ प्रोफ़ाइल में ईमेल जोड़ने/बदलने हेतु उस ईमेल पर OTP
+       emailVerify {otp}    (लॉगिन)    ➜ ईमेल सत्यापित होकर खाते में सेव
+       emailGet             (लॉगिन)    ➜ खाते की ईमेल
+   • OTP शीट में नहीं, केवल CacheService में (हैश करके), 5 गलत प्रयास पर रद्द।
+   • लोगो: एडमिन प्रोफ़ाइल फ़ोटो (वही एजेंसी लोगो जो ऐप में दिखता है) ईमेल में inline (cid) लगता है।
+   • पहली बार: Apps Script में otpTestMail चलाएँ ➜ Gmail भेजने की अनुमति दें ➜ फिर Deploy ➜ New version।
+   ===================================================================== */
+const OTP_TTL = 600;            // सेकंड (10 मिनट)
+const OTP_TRIES = 5;
+
+function otpApi(action, token, p) {
+  _C = {};
+  let lock = null;
+  try {
+    p = p && typeof p === 'object' ? p : {};
+    const F = OTP_ACT[action];
+    if (!F) throw new Error('अज्ञात क्रिया');
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(20000)) { lock = null; throw new Error('सर्वर व्यस्त है, थोड़ी देर बाद फिर कोशिश करें'); }
+    _C = { noCache: true };
+    const u = F.auth ? authUser(token) : null;
+    if (u && u._imp) throw new Error('एडमिन व्यू में ईमेल नहीं बदली जा सकती');
+    const data = F.fn(p, u);
+    SpreadsheetApp.flush();
+    return JSON.stringify({ ok: true, data: data });
+  } catch (e) {
+    return JSON.stringify({ ok: false, error: (e && e.message) || String(e) });
+  } finally {
+    if (lock) { try { bumpVer(); } catch (e) { } lock.releaseLock(); }
+  }
+}
+
+const OTP_ACT = {
+  send: { fn(p) {
+    const m = cleanMob(p.mobile), th = throttle('otps_' + m, 5);
+    const u = findMobile(m);
+    if (!u || u.Role === 'Admin') throw new Error('यह मोबाइल रजिस्टर्ड नहीं है');
+    if (u.Status !== 'Active') throw new Error('आपका अकाउंट बंद है। एजेंसी से संपर्क करें');
+    const em = otpEmailOf_(u);
+    if (!em) throw new Error('NOEMAIL|इस खाते में ईमेल नहीं जुड़ी है — एडमिन से रीसेट कराएँ (नीचे WhatsApp विकल्प)। लॉगिन के बाद प्रोफ़ाइल में ईमेल जोड़ लें।');
+    th.fail();
+    const code = otpNew_('otp_' + m, '');
+    otpMail_(em, u.Name || u.Brand || '', code, 'reset');
+    return { to: otpMask_(em), ttl: OTP_TTL / 60 };
+  } },
+  reset: { fn(p) {
+    const m = cleanMob(p.mobile), u = findMobile(m);
+    if (!u || u.Role === 'Admin') throw new Error('यह मोबाइल रजिस्टर्ड नहीं है');
+    checkPass(p.newPass);
+    otpCheck_('otp_' + m, p.otp);
+    upd('Users', u._r, { PassHash: hash(String(p.newPass)), Token: '', ResetStatus: '', NewPassHash: '' });
+    try { otpMail_(otpEmailOf_(u), u.Name || '', '', 'done'); } catch (e) { }
+    return { ok: 1 };
+  } },
+  emailGet: { auth: 1, fn(p, u) { return { email: otpEmailOf_(u) }; } },
+  emailSend: { auth: 1, fn(p, u) {
+    const em = String(p.email || '').trim().toLowerCase();
+    if (!/^[^\s@]{1,64}@[^\s@]+\.[a-z]{2,}$/.test(em) || em.length > 120) throw new Error('सही ईमेल लिखिए (जैसे naam@gmail.com)');
+    if (rows('Users').some(x => x.UserID !== u.UserID && String(x.Email || '').toLowerCase() === em)) throw new Error('यह ईमेल किसी दूसरे खाते में जुड़ी है');
+    const th = throttle('otpe_' + u.UserID, 5); th.fail();
+    const code = otpNew_('otpe_' + u.UserID, em);
+    otpMail_(em, u.Name || u.Brand || '', code, 'verify');
+    return { to: otpMask_(em), ttl: OTP_TTL / 60 };
+  } },
+  emailVerify: { auth: 1, fn(p, u) {
+    const em = otpCheck_('otpe_' + u.UserID, p.otp);
+    if (!em) throw new Error('पहले OTP भेजें');
+    ensureCols('Users', ['Email']);
+    upd('Users', u._r, { Email: em });
+    return { email: em };
+  } }
+};
+
+/* ---------- OTP बनाना / जाँचना ---------- */
+function otpNew_(key, extra) {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  CacheService.getScriptCache().put(key, JSON.stringify({ h: hash('otp:' + code), n: 0, x: extra || '' }), OTP_TTL);
+  return code;
+}
+function otpCheck_(key, otp) {
+  const c = CacheService.getScriptCache(), j = parseJ(c.get(key) || '', null);
+  if (!j) throw new Error('OTP की समय-सीमा (10 मिनट) समाप्त — दोबारा OTP भेजें');
+  if (!/^\d{6}$/.test(String(otp || '').trim())) throw new Error('6 अंक का OTP लिखिए');
+  if (j.h !== hash('otp:' + String(otp).trim())) {
+    j.n = (j.n || 0) + 1;
+    if (j.n >= OTP_TRIES) { c.remove(key); throw new Error('बहुत गलत प्रयास — नया OTP मँगाएँ'); }
+    c.put(key, JSON.stringify(j), OTP_TTL);
+    throw new Error('OTP गलत है (' + (OTP_TRIES - j.n) + ' प्रयास बचे)');
+  }
+  c.remove(key);
+  return j.x || true;
+}
+function otpEmailOf_(u) { const e = String((u && u.Email) || '').trim(); return /@/.test(e) ? e : ''; }
+function otpMask_(e) { const [a, d] = String(e).split('@'); return (a.length <= 2 ? a[0] + '*' : a.slice(0, 2) + '*'.repeat(Math.min(6, a.length - 2))) + '@' + d; }
+
+/* ---------- लोगो (एडमिन प्रोफ़ाइल फ़ोटो) ---------- */
+function otpLogo_() {
+  try {
+    const a = findId('ADMIN');
+    if (a && a.PhotoId) return DriveApp.getFileById(a.PhotoId).getBlob().setName('logo');
+  } catch (e) { }
+  return null;
+}
+
+/* ---------- सुंदर ईमेल टेम्पलेट ---------- */
+function otpMail_(to, name, code, kind) {
+  if (!to) return;
+  const ag = (typeof agencyName === 'function' ? agencyName() : '') || 'Astro Vikass';
+  const s = settings(), wa = String(s.AdminWhatsapp || '').replace(/\D/g, '').slice(-10);
+  const logo = otpLogo_();
+  const nm = String(name || '').replace(/[<>&"]/g, '');
+  const T = {
+    reset: { sub: '🔐 ' + ag + ' — पासवर्ड रीसेट OTP: ' + code, h: 'पासवर्ड रीसेट OTP', l: 'आपने अपना पासवर्ड बदलने का अनुरोध किया है। नीचे दिया गया OTP ऐप में डालें:' },
+    verify: { sub: '📧 ' + ag + ' — ईमेल सत्यापन OTP: ' + code, h: 'ईमेल सत्यापन', l: 'इस ईमेल को अपने खाते से जोड़ने के लिए नीचे दिया गया OTP ऐप में डालें:' },
+    done: { sub: '✅ ' + ag + ' — आपका पासवर्ड बदल दिया गया', h: 'पासवर्ड सफलतापूर्वक बदला गया', l: 'आपके खाते का पासवर्ड अभी बदला गया है और सभी डिवाइस से लॉगआउट कर दिया गया है। नए पासवर्ड से लॉगिन करें।' }
+  }[kind];
+  const digits = code ? String(code).split('').map(d => '<td style="width:44px;height:54px;background:#fff8e6;border:2px solid #e8b84a;border-radius:12px;font:800 28px/54px Arial,sans-serif;color:#6b1418;text-align:center">' + d + '</td><td style="width:6px"></td>').join('') : '';
+  const logoHtml = logo
+    ? '<img src="cid:avlogo" width="84" height="84" alt="' + ag + '" style="display:block;width:84px;height:84px;border-radius:50%;border:3px solid #f5c542;object-fit:cover;background:#fff">'
+    : '<div style="width:84px;height:84px;border-radius:50%;border:3px solid #f5c542;background:#fff3d6;font:42px/84px Arial;text-align:center">🪔</div>';
+  const html =
+    '<div style="margin:0;padding:0;background:#f6efe3">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe3;padding:24px 10px"><tr><td align="center">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(107,20,24,.18);font-family:\'Noto Sans Devanagari\',Mangal,Arial,sans-serif">' +
+    /* हेडर */
+    '<tr><td align="center" style="background:linear-gradient(135deg,#4a0d10,#6b1418 55%,#a8321e);background-color:#6b1418;padding:26px 20px 22px">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center">' + logoHtml + '</td></tr></table>' +
+    '<div style="margin-top:12px;font:800 22px Arial,sans-serif;color:#ffe29a;letter-spacing:.5px">' + ag + '</div>' +
+    '<div style="margin-top:4px;font-size:13px;color:#f3d9b8">ज्योतिष • पूजा-पाठ • वास्तु</div>' +
+    '</td></tr>' +
+    '<tr><td style="height:4px;background:linear-gradient(90deg,#f5c542,#e8742a,#f5c542);background-color:#f5c542"></td></tr>' +
+    /* बॉडी */
+    '<tr><td style="padding:26px 24px 8px">' +
+    '<div style="font-size:19px;font-weight:800;color:#6b1418">' + (kind === 'done' ? '✅ ' : '🔐 ') + T.h + '</div>' +
+    '<p style="font-size:15px;line-height:1.7;color:#3b2418;margin:12px 0 0">🙏 नमस्ते' + (nm ? ' <b>' + nm + '</b> जी' : '') + ',</p>' +
+    '<p style="font-size:15px;line-height:1.7;color:#3b2418;margin:6px 0 0">' + T.l + '</p>' +
+    '</td></tr>' +
+    (code ? '<tr><td align="center" style="padding:18px 10px 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' + digits + '</tr></table>' +
+      '<div style="margin-top:12px;display:inline-block;background:#fff3e0;border-radius:999px;padding:6px 14px;font-size:13px;color:#a8321e;font-weight:700">⏱️ यह OTP ' + (OTP_TTL / 60) + ' मिनट तक मान्य है</div></td></tr>' : '') +
+    '<tr><td style="padding:18px 24px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fdf6ec;border:1px solid #f0d9b0;border-radius:14px"><tr><td style="padding:12px 14px;font-size:13px;line-height:1.65;color:#6a4a32">' +
+    '🛡️ <b>सुरक्षा:</b> यह OTP किसी को न बताएँ — ' + ag + ' की टीम कभी फ़ोन पर OTP नहीं माँगती।<br>' +
+    (kind === 'done' ? '⚠️ यह बदलाव आपने नहीं किया? तुरंत एडमिन से संपर्क करें।' : '❓ यह अनुरोध आपने नहीं किया? इस ईमेल को अनदेखा करें — आपका खाता सुरक्षित है।') +
+    '</td></tr></table></td></tr>' +
+    /* फ़ुटर */
+    '<tr><td align="center" style="padding:20px 20px 24px">' +
+    (wa ? '<a href="https://wa.me/91' + wa + '" style="display:inline-block;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 20px;border-radius:999px">💬 WhatsApp सहायता</a>' : '') +
+    '<div style="margin-top:14px;font-size:12px;color:#9a8270;line-height:1.6">🪔 <b>' + ag + '</b><br>यह स्वचालित ईमेल है, कृपया इसका उत्तर न दें।</div>' +
+    '</td></tr></table></td></tr></table></div>';
+  const plain = T.h + '\n\nनमस्ते ' + (nm || '') + ',\n' + T.l + (code ? '\n\nOTP: ' + code + '\n(' + (OTP_TTL / 60) + ' मिनट तक मान्य)' : '') + '\n\nयह OTP किसी को न बताएँ।\n— ' + ag;
+  const opt = { to: to, subject: T.sub, body: plain, htmlBody: html, name: ag };
+  if (logo) opt.inlineImages = { avlogo: logo };
+  MailApp.sendEmail(opt);
+}
+
+/* Apps Script editor में एक बार चलाएँ: Gmail अनुमति + अपने ही ईमेल पर नमूना OTP ईमेल */
+function otpTestMail() {
+  const me = Session.getEffectiveUser().getEmail();
+  _C = {};
+  otpMail_(me, 'परीक्षण', '482915', 'reset');
+  Logger.log('✅ नमूना ईमेल भेजा: ' + me + ' • आज बचा कोटा: ' + MailApp.getRemainingDailyQuota());
+}

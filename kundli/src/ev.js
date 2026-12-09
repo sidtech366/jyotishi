@@ -180,7 +180,7 @@ const EV = (() => {
     if (V.TL.late.length) h += `<p class="qa-why">⏳ देरी के कारक: ${V.TL.late.join('; ')} — इसलिए आयु-अनुमान थोड़ा आगे रखा गया है।</p>`;
     else if (V.TL.E.early && V.TL.E.early.length) h += `<p class="qa-why">⚡ जल्दी विवाह के कारक: ${V.TL.E.early.join('; ')}।</p>`;
     const TW = V.W.filter(w => w.st >= 2 || w.a1 <= 35);
-    h += `<details class="ev-dd" open><summary>📅 पूरी आयु-समयरेखा — सभी विवाह-योग (${TW.length})</summary>${tlHtml(TW)}<p class="ev-n">★★★ = सबसे प्रबल • बीते योग से मिलान करें: जिस योग में विवाह हुआ, उससे जन्म-समय की पुष्टि होती है। आधार: KP उप-स्वामी, महादशा-अंतर्दशा-प्रत्यंतर, गुरु-शनि गोचर व आयु।</p></details>`;
+    h += `<details class="ev-dd" open><summary>🕰️ पूरी आयु-समयरेखा — सभी विवाह-योग (${TW.length})</summary>${tlHtml(TW)}<p class="ev-n">★★★ = सबसे प्रबल • बीते योग से मिलान करें: जिस योग में विवाह हुआ, उससे जन्म-समय की पुष्टि होती है। आधार: KP उप-स्वामी, महादशा-अंतर्दशा-प्रत्यंतर, गुरु-शनि गोचर व आयु।</p></details>`;
     return { h, s, V };
   }
 
@@ -263,7 +263,7 @@ const EV = (() => {
     let h = '', s = '';
     if (fp && age >= 20) { h += `<div class="ev-v past"><b>🔙 बीते वर्षों का प्रबल रोज़गार-योग:</b> <b>${rng(fp)}</b> (${ageR(fp)}) — नौकरी/काम इसी समय शुरू या बदला हो, तो कुंडली सही।</div>`; }
     if (ff) { h += `<div class="ev-v fut"><b>${fp && age >= 24 ? '📈 आगे नई नौकरी / पदोन्नति / काम में बढ़त:' : '📌 नौकरी / काम लगने का सबसे संभावित समय:'}</b> <b>${rng(ff)}</b> (${ageR(ff)}) — ${H(ff.M)}–${H(ff.A)}${ff.dt ? ', गुरु-शनि का दोहरा गोचर दशम पर' : ''}।</div>`; s = `रोज़गार: ${mY(ff.s)} – ${mY(ff.e)}`; }
-    h += `<details class="ev-dd"><summary>📅 पूरी समयरेखा — सभी रोज़गार-योग (${W.length})</summary>${tlHtml(W)}</details>`;
+    h += `<details class="ev-dd"><summary>🕰️ पूरी समयरेखा — सभी रोज़गार-योग (${W.length})</summary>${tlHtml(W)}</details>`;
     return { h, s };
   }
 
