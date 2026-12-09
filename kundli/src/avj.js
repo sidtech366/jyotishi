@@ -535,7 +535,7 @@ window.avDs = i => { AVD.dsel = i; const e = document.getElementById('avV'); if 
 window.avVy = d => { const run = LKX.ageOn(AVK.B, new Date()) + 1; AVD.vy = Math.max(1, Math.min(120, (AVD.vy || run) + d)); const e = document.getElementById('avV'); if (e) e.innerHTML = avVBody(); };
 function avSecQ() {
   const Q = AVK.qa, sel = AVD.ask || Q[0].id;
-  const b = `<p class="dim">प्रश्न पर टैप करें — इसी कुंडली की दशा, गोचर (गुरु-शनि) और लाल किताब वर्षफल से तुरंत सटीक उत्तर।</p><div class="qa-g">${Q.map(x => `<button type="button" class="${x.id === sel ? 'on' : ''}" onclick="avAsk('${x.id}')"><i>${x.ic}</i><span>${x.t}</span></button>`).join('')}</div><div id="qaA">${qaHtml(Q.find(x => x.id === sel))}</div><div class="qa-all">${Q.filter(x => x.id !== sel).map(qaHtml).join('')}</div>`;
+  const b = `<p class="dim">प्रश्न पर टैप करें — इसी कुंडली की दशा, गोचर (गुरु-शनि) और लाल किताब वर्षफल से तुरंत सटीक उत्तर।</p><div class="qa-g">${Q.map(x => `<button type="button" class="${x.id === sel ? 'on' : ''}" onclick="avAsk('${x.id}')"><i>${x.ic}</i><span>${x.t}</span></button>`).join('')}</div><div id="qaA">${qaHtml(Q.find(x => x.id === sel))}</div><div class="qa-all">${Q.filter(x => x.id !== sel).map(qaHtml).join('')}</div>${typeof QV !== 'undefined' ? QV.html() : ''}`;
   return sec('Q', 'ASK SIDDHANT', 'सिद्धांत से पूछें', 'नौकरी, व्यवसाय, विवाह, संतान, धन, मकान, विदेश — कब और कैसे', '❓', b, 25);
 }
 const qaHtml = x => `<div class="qa-a"><div class="qa-q">${x.ic} ${x.t}</div>${x.a}</div>`;
