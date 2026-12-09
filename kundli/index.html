@@ -4751,7 +4751,7 @@ const QV = (() => {
     const self = P.id === 'self', them = mode === 'them' && !self, ref = them ? P.h : 1;
     const T = hn(P.h + M.off);
     const kar = M.id === 'marry' && self ? ((AVK && AVK.u && AVK.u.g === 'F') ? 'Jupiter' : 'Venus') : M.kar;
-    return { ref, T, kar, comp: [hn(ref + 6), hn(ref + 11)], XX, refNm: them ? `${P.rel} के भाव (${ORD[P.h]}) का स्वामी` : 'लग्नेश', P, M, mode: them ? 'them' : 'me' };
+    return { ref, T, kar, comp: [hn(ref + 6), hn(ref + 11)], what: self ? M.ok : `${P.rel} — ${M.ok}`, refNm: them ? `${P.rel} के भाव (${ORD[P.h]}) का स्वामी` : 'लग्नेश', P, M, mode: them ? 'them' : 'me' };
   }
 
   /* ---- उत्तर का सार ---- */
