@@ -5,11 +5,10 @@
    • शीट "Anushthan": हर यूज़र के अनुष्ठान (Data = JSON) + उसकी ब्राह्मण टीम (AnID = 'TEAM_<UserID>')
    • खुलता है केवल: एडमिन या जिसने "अनुष्ठान प्रबंधक" कार्ड (gh_anushthan) का सब्सक्रिप्शन लिया हो
    • मंत्र कभी GitHub पर नहीं — केवल इसी शीट में; टूल को लॉगिन टोकन नहीं मिलता
-   यह फ़ाइल Code.gs के बाद लोड होती है (Apps Script में फ़ाइल-सूची में नीचे रखें)
+   फ़ाइलों का क्रम कुछ भी हो — सब कुछ anApi() कॉल के समय (anInit_) जुड़ता है, इसलिए Code.gs से पहले लोड होने पर भी चलेगा
    ===================================================================== */
 const AN_MOD = 'gh_anushthan';
-H.Mantras = ['MID', 'OwnerID', 'Devta', 'Graha', 'Title', 'Mantra', 'Japa', 'Note', 'Sort', 'Active', 'UpdatedAt'];
-H.Anushthan = ['AnID', 'UserID', 'Title', 'Start', 'Days', 'Status', 'Data', 'Updated', 'Created'];
+const AN_H = { Mantras: ['MID', 'OwnerID', 'Devta', 'Graha', 'Title', 'Mantra', 'Japa', 'Note', 'Sort', 'Active', 'UpdatedAt'], Anushthan: ['AnID', 'UserID', 'Title', 'Start', 'Days', 'Status', 'Data', 'Updated', 'Created'] };
 const AN_GRAHA = ['सूर्य', 'चंद्र', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'राहु', 'केतु'];
 /* पहली बार के लिए मानक (शास्त्रोक्त) मंत्र — एडमिन बदल/हटा सकता है, अपने परीक्षित मंत्र जोड़ सकता है */
 const AN_SEED = [
@@ -59,7 +58,7 @@ function anCleanTeam(L) {
     mob: String(t.mob || '').replace(/\D/g, '').slice(-10), rate: str(t.rate, 9).replace(/[^\d.]/g, '') })).filter(t => t.name);
 }
 function anRecOut(r) { const d = parseJ(r.Data, {}); d.id = r.AnID; d.u = r.Updated; return d; }
-Object.assign(ACT, {
+function anActs_() { return {
   an_boot(p, u) {
     anCheck(u); anSheet('Anushthan');
     const recs = rows('Anushthan').filter(r => r.UserID === u.UserID && r.AnID && r.AnID.indexOf('TEAM_') !== 0).map(anRecOut);
@@ -115,4 +114,8 @@ Object.assign(ACT, {
     add('Lists', { ListID: id, UserID: u.UserID, Title: str(p.title, 80) || 'अनुष्ठान सामग्री', ItemsJSON: js, Meta: JSON.stringify(cleanMeta(p.meta)), UpdatedAt: now(), CreatedAt: now(), Shared: 'FALSE' });
     return { ListID: id };
   }
-});
+}; }
+/* कॉल के समय जोड़ें (तब तक Code.gs के H, ACT बन चुके होते हैं) */
+function anInit_() { if (ACT.an_boot) return; Object.assign(H, AN_H); Object.assign(ACT, anActs_()); }
+/* ऐप (Index.html) अनुष्ठान प्रबंधक के लिए यही फ़ंक्शन बुलाता है — बाकी सब Code.gs के api() जैसा (लॉगिन, लॉक, कैश) */
+function anApi(action, token, p) { anInit_(); if (String(action || '').indexOf('an_') !== 0) return JSON.stringify({ ok: false, error: 'अज्ञात क्रिया' }); return api(action, token, p); }
