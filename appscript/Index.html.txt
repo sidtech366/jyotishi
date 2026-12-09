@@ -366,6 +366,12 @@ header.hero .hph{display:flex;flex-direction:column;align-items:center}
 .mcats .chip{flex:none;padding:6px 12px;font-size:13px}.mcats .chip.sel{background:var(--mar);color:#fff;border-color:var(--mar)}
 .mcat{margin-top:14px}.mcat:first-of-type{margin-top:6px}.mcath{display:flex;align-items:center;gap:8px;margin:0 2px 9px;color:var(--mar);font-weight:700;font-size:15px}
 .mcath:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#e9c98a,transparent)}.mcath small{order:2;font-weight:500;color:var(--mut);font-size:12px}
+/* सेक्शन-वार अलग रंग (हल्के) — हर कैटेगरी का अपना बैकग्राउंड, किनारी और शीर्षक-रंग */
+.mc0{--sb:#fff1de;--sl:#f1c68a;--sc:#b4530a}.mc1{--sb:#f2ecfd;--sl:#cbb6f1;--sc:#5b2bb0}.mc2{--sb:#e6f3fc;--sl:#a6d1ef;--sc:#0b5a8f}.mc3{--sb:#e8f6ea;--sl:#a6d8ae;--sc:#1c6a35}
+.mc4{--sb:#fdebf1;--sl:#f0b3c9;--sc:#a3224f}.mc5{--sb:#e3f6f4;--sl:#9cd8d0;--sc:#0b6a63}.mc6{--sb:#fbe9e6;--sl:#eeb1a5;--sc:#8e2a1a}.mc7{--sb:#f5f3dc;--sl:#d7d08e;--sc:#6b6410}
+.mcat{padding:11px 10px 12px;border-radius:18px;background:var(--sb,#fff8ec);border:1px solid var(--sl,#f0d9a9);box-shadow:0 6px 16px -14px var(--sc,#8a1c1c)}
+.mcat .mcath{color:var(--sc,var(--mar))}.mcat .mcath:after{background:linear-gradient(90deg,var(--sl,#e9c98a),transparent)}.mcat .mcath small{color:var(--sc,var(--mut));opacity:.75}
+.mcats .chip[class*=mc]{background:var(--sb);border-color:var(--sl);color:var(--sc)}.mcats .chip.sel[class*=mc]{background:var(--sc);border-color:var(--sc);color:#fff}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(min-width:620px){.mgrid{grid-template-columns:repeat(4,1fr)}}@media(min-width:860px){.mgrid{grid-template-columns:repeat(5,1fr)}}
 .mcard{background:#fff;border-radius:20px;padding:16px 6px 14px;text-align:center;cursor:pointer;border:1px solid #f1e4c8;box-shadow:0 10px 22px -16px #6b141877;position:relative;transition:transform .12s,box-shadow .12s;min-height:122px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .sdpop{position:fixed;inset:0;z-index:9000;background:rgba(20,4,10,.72);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .25s}
@@ -959,12 +965,12 @@ function catOf(m){if(m.Category&&MC().some(c=>c.k===m.Category))return m.Categor
   if(/वास्तु|vastu|टोटक|upay|उपाय|स्वप्न|swapna|शकुन|shakun/.test(t))return 'upay';
   if(/पंचांग|panchang|चौघड़|शिव.*वास|shivvas|मुहूर्त|muhurat|होरा|hora|भद्रा|bhadra|पंचक|ग्रहण|grahan|व्रत|vrat|त्योहार/.test(t))return 'panchang';
   if(/कुंडली|kundli|milan|मिलान|राशि|rashifal|साढ़े|sadesati|गोचर|gochar|लग्न|lagna|रत्न|ratna|अंक|mulank|numerolog|नामाक्षर|namakshar|प्रेम|prem|पूछें|puchhe|ज्योतिष/.test(t))return 'jyotish';
-  if(/पूज|puja|pujan|shodash|संस्कार|गर्भ|garbh|पत्रिका|patrika|संकल्प|sankalp|ध्यान|dhyan|आरती|aarti|चालीसा|chalisa|नामावली|naam|माला|mala|जाप|jaap|दक्षिणा|dakshina|हवन|मंत्र|स्तुति|stuti/.test(t))return 'puja';
+  if(/पूज|puja|pujan|shodash|कर्मकांड|karmkand|संस्कार|गर्भ|garbh|पत्रिका|patrika|संकल्प|sankalp|ध्यान|dhyan|आरती|aarti|चालीसा|chalisa|नामावली|naam|माला|mala|जाप|jaap|दक्षिणा|dakshina|हवन|मंत्र|स्तुति|stuti/.test(t))return 'puja';
   return 'other';}
 function modGrid(mods,fn,g){const by={};let top='';mods.forEach((m,i)=>{if(isSidto(m)){top+=sidtoCard(m,i,fn);return;}const c=catOf(m);(by[c]=by[c]||[]).push([m,i]);});
   const cs=MCATS_();if(MC().length<2)return '<div class="mgrid" id="'+g+'">'+mods.map((m,i)=>modCard(m,i,fn)).join('')+'</div>';
-  return '<div class="mcats" id="'+g+'C"><button class="chip sel" data-c="" onclick="catPick(this,\''+g+'\')">सभी</button>'+cs.map(c=>'<button class="chip" data-c="'+c[0]+'" onclick="catPick(this,\''+g+'\')">'+c[1].split(' ')[0]+' '+c[1].split(' ').slice(1,2).join('').replace(/,$/,'')+'</button>').join('')+'</div>'
-   +'<div id="'+g+'">'+(top?'<div class="mgrid sdtop">'+top+'</div>':'')+cs.map(c=>'<div class="mcat" data-c="'+c[0]+'"><div class="mcath">'+c[1]+'<small>'+(by[c[0]]||[]).length+'</small></div><div class="mgrid">'+((by[c[0]]||[]).map(x=>modCard(x[0],x[1],fn)).join('')||'<div class="mcat-e">🙏 इस श्रेणी में नई सेवाएँ जल्द आ रही हैं</div>')+'</div></div>').join('')+'</div>';}
+  return '<div class="mcats" id="'+g+'C"><button class="chip sel" data-c="" onclick="catPick(this,\''+g+'\')">सभी</button>'+cs.map((c,ci)=>'<button class="chip mc'+(ci%8)+'" data-c="'+c[0]+'" onclick="catPick(this,\''+g+'\')">'+c[1].split(' ')[0]+' '+c[1].split(' ').slice(1,2).join('').replace(/,$/,'')+'</button>').join('')+'</div>'
+   +'<div id="'+g+'">'+(top?'<div class="mgrid sdtop">'+top+'</div>':'')+cs.map((c,ci)=>'<div class="mcat mc'+(ci%8)+'" data-c="'+c[0]+'"><div class="mcath">'+c[1]+'<small>'+(by[c[0]]||[]).length+'</small></div><div class="mgrid">'+((by[c[0]]||[]).map(x=>modCard(x[0],x[1],fn)).join('')||'<div class="mcat-e">🙏 इस श्रेणी में नई सेवाएँ जल्द आ रही हैं</div>')+'</div></div>').join('')+'</div>';}
 function catPick(b,g){const C=$(g+'C');C.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===b));const c=b.dataset.c;
   $(g).querySelectorAll('.mcat').forEach(s=>s.style.display=!c||s.dataset.c===c?'':'none');const inp=C.parentNode.querySelector('.msr input');if(inp&&inp.value)cardFilter(inp,g);}
 function srchBox(g){return '<div class="msr"><input type="search" placeholder="🔍 सेवा खोजें — कुंडली, पंचांग, ध्यान…" oninput="cardFilter(this,\''+g+'\')" autocomplete="off"></div>';}
