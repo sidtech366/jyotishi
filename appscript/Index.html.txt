@@ -367,8 +367,8 @@ header.hero .hph{display:flex;flex-direction:column;align-items:center}
 .mcat{margin-top:14px}.mcat:first-of-type{margin-top:6px}.mcath{display:flex;align-items:center;gap:8px;margin:0 2px 9px;color:var(--mar);font-weight:700;font-size:15px}
 .mcath:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#e9c98a,transparent)}.mcath small{order:2;font-weight:500;color:var(--mut);font-size:12px}
 /* सेक्शन-वार अलग रंग (हल्के) — हर कैटेगरी का अपना बैकग्राउंड, किनारी और शीर्षक-रंग */
-.mc0{--sb:#fff1de;--sl:#f1c68a;--sc:#b4530a}.mc1{--sb:#f2ecfd;--sl:#cbb6f1;--sc:#5b2bb0}.mc2{--sb:#e6f3fc;--sl:#a6d1ef;--sc:#0b5a8f}.mc3{--sb:#e8f6ea;--sl:#a6d8ae;--sc:#1c6a35}
-.mc4{--sb:#fdebf1;--sl:#f0b3c9;--sc:#a3224f}.mc5{--sb:#e3f6f4;--sl:#9cd8d0;--sc:#0b6a63}.mc6{--sb:#fbe9e6;--sl:#eeb1a5;--sc:#8e2a1a}.mc7{--sb:#f5f3dc;--sl:#d7d08e;--sc:#6b6410}
+.mc0{--sb:#fbdcae;--sl:#e0a455;--sc:#9a4106}.mc1{--sb:#e3d6fa;--sl:#b79be8;--sc:#4a1f96}.mc2{--sb:#d0e8f8;--sl:#84bde6;--sc:#07497a}.mc3{--sb:#d2eed6;--sl:#85c791;--sc:#14572a}
+.mc4{--sb:#fbd6e3;--sl:#e68fb0;--sc:#8a1a40}.mc5{--sb:#cdeeea;--sl:#78c8bf;--sc:#07554f}.mc6{--sb:#f8d4cc;--sl:#e48f7f;--sc:#761f12}.mc7{--sb:#ece8c0;--sl:#c4bb68;--sc:#575007}
 .mcat{padding:11px 10px 12px;border-radius:18px;background:var(--sb,#fff8ec);border:1px solid var(--sl,#f0d9a9);box-shadow:0 6px 16px -14px var(--sc,#8a1c1c)}
 .mcat .mcath{color:var(--sc,var(--mar))}.mcat .mcath:after{background:linear-gradient(90deg,var(--sl,#e9c98a),transparent)}.mcat .mcath small{color:var(--sc,var(--mut));opacity:.75}
 .mcats .chip[class*=mc]{background:var(--sb);border-color:var(--sl);color:var(--sc)}.mcats .chip.sel[class*=mc]{background:var(--sc);border-color:var(--sc);color:#fff}
