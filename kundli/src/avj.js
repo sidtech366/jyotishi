@@ -275,7 +275,7 @@ function avQA(k) {
   const ans = (w, hs) => pastL(w) + (w.first ? `📌 ${w.past ? 'आगे का' : 'सबसे'} संभावित समय: ${winTxt(w.first)}<div class="qa-why">कारण: ${winWhy(w.first, hs)}</div>${w.second ? `<p>🔁 दूसरा प्रबल अवसर: ${winTxt(w.second)} <small>(${PHN(w.second.M)}–${PHN(w.second.A)})</small></p>` : ''}` : '<p>अगले 20 वर्षों में कोई विशेष प्रबल समय नहीं बन रहा — दशा सामान्य है।</p>');
   /* 1 नौकरी कब */
   const job = pick(winFind(k, [['L10', 3], ['in10', 2.5], ['L6', 2], ['Sun', 1.2], ['Saturn', 1.5], ['L11', 1.2], ['L2', 0.8]], { houses: [10, 6], minAge: 18, neg: [['L8', 1], ['L12', 0.8]] }));
-  add('job', '💼', 'नौकरी कब लगेगी?', (age >= 30 ? '<p class="qa-why">यदि नौकरी लग चुकी है, तो यही समय पदोन्नति / नई व बेहतर नौकरी का है।</p>' : '') + ans(job, 'दशम (कर्म) भाव') + (lkYears('Saturn', [10, 11, 2]).length ? `<p>📕 लाल किताब वर्षफल: ${yrsTxt(lkYears('Saturn', [10, 11, 2]))} में शनि कर्म/लाभ खाने में — रोज़गार के लिए शुभ।</p>` : ''), job.first ? 'नौकरी: ' + mY(job.first.blk ? job.first.blk.s : job.first.s) + ' – ' + mY(job.first.blk ? job.first.blk.e : job.first.e) : '');
+  { const ev = EV.jobHtml(k); add('job', '💼', 'नौकरी / काम कब? (बीते व आने वाले योग)', ev.h + (lkYears('Saturn', [10, 11, 2]).length ? `<p>📕 लाल किताब वर्षफल: ${yrsTxt(lkYears('Saturn', [10, 11, 2]))} में शनि कर्म/लाभ खाने में — रोज़गार के लिए शुभ।</p>` : ''), ev.s || (job.first ? 'नौकरी: ' + mY(job.first.s) : '')); }
   /* 2 नौकरी या व्यवसाय */
   let J = 0, Bz = 0; const jr = [], br = []; const l10 = lordOf(k, 10), h10 = q[l10].house, l7 = lordOf(k, 7);
   if ([6, 10, 2].includes(h10)) { J += 2; jr.push('दशमेश ' + PHN(l10) + ' ' + h10 + 'वें (सेवा/कर्म) भाव में'); }
@@ -293,7 +293,7 @@ function avQA(k) {
   if (AVK && AVK.o.cha.Saturn === 10) { J += 1; jr.push('लाल किताब: शनि पक्के घर (10) में'); }
   const jp = Math.round(100 * (J + 0.5) / (J + Bz + 1)), bz = 100 - jp;
   const vj = jp >= 60 ? 'नौकरी अधिक अनुकूल' : bz >= 60 ? 'व्यवसाय अधिक अनुकूल' : 'दोनों संभव — नौकरी के साथ साइड-बिज़नेस सबसे उत्तम';
-  add('jobbiz', '🏪', 'नौकरी करें या व्यवसाय?', `<div class="qa-meter"><span style="width:${jp}%">नौकरी ${jp}%</span><i style="width:${bz}%">व्यवसाय ${bz}%</i></div><p>✅ <b>${vj}</b></p>${jr.length ? `<p class="qa-why">नौकरी के पक्ष में: ${jr.join('; ')}</p>` : ''}${br.length ? `<p class="qa-why">व्यवसाय के पक्ष में: ${br.join('; ')}</p>` : ''}<p>सबसे उपयुक्त क्षेत्र: <b>${K.CAREER[l10].slice(0, 4).join(', ')}</b></p>`, vj + ` (नौकरी ${jp}%, व्यवसाय ${bz}%)`);
+  { const ev = EV.careerHtml(k); add('jobbiz', '🏪', 'नौकरी या व्यवसाय — और कौन-सा काम?', ev.h, ev.s); }
   /* 3 सरकारी नौकरी */
   let G = 0; const gr = [];
   if ([10, 11, 1, 9].includes(q.Sun.house)) { G += 1.5; gr.push('सूर्य ' + q.Sun.house + 'वें भाव में'); } if (['uchch', 'swa'].includes(q.Sun.dignity)) { G += 1.5; gr.push('सूर्य ' + K.DIG[q.Sun.dignity] + ' में'); }
@@ -306,7 +306,7 @@ function avQA(k) {
   const mar = pick(winFind(k, [['L7', 3], ['in7', 2.5], ['Venus', GN === 'F' ? 1.5 : 2.5], ['Jupiter', GN === 'F' ? 2.8 : GN === 'M' ? 1 : 1.8], ['L2', 1.3], ['L11', 1.3], ['L1', 0.5]].concat(GN === 'F' ? [['Mars', 0.8]] : []), { houses: [7, 1], minAge: 21, neg: [['L6', 0.6], ['L8', 0.8]] }));
   const late = inHouse(k, 7).some(p => ['Saturn', 'Rahu', 'Ketu', 'Sun'].includes(p)) || (GN !== 'F' && (q.Venus.dignity === 'neech' || q.Venus.combust)) || (GN === 'F' && (q.Jupiter.dignity === 'neech' || q.Jupiter.combust || [6, 8, 12].includes(q.Jupiter.house))) || q.Saturn.house === 1 || aspects(k, 'Saturn', 7);
   const vy = lkYears('Venus', [7, 2, 1], 15);
-  add('marriage', '💍', 'विवाह कब होगा?', (KAR ? `<p class="qa-why">${SP}-कारक ${PHN(KAR)} ${q[KAR].house}वें भाव में, ${K.DIG[q[KAR].dignity] || ''} — ${STR(k, KAR) >= 4 ? 'विवाह-सुख का योग अच्छा' : STR(k, KAR) <= 2 ? 'कारक कमज़ोर, उपाय लाभकारी' : 'सामान्य'}।</p>` : '') + (age >= 35 ? '<p class="qa-why">यदि विवाह हो चुका है, तो नीचे का समय दांपत्य में शुभ घटनाओं (उन्नति, सुख, संतान-समाचार) का है।</p>' : '') + ans(mar, 'सप्तम भाव') + (late ? '<p>⏳ ग्रह स्थिति से विवाह में कुछ देरी का योग है — उपरोक्त समय में प्रयास तेज़ करें।</p>' : '') + (vy.length ? `<p>📕 लाल किताब वर्षफल: ${yrsTxt(vy)} में शुक्र विवाह-योग वाले खाने में।</p>` : ''), mar.first ? 'विवाह: ' + mY(mar.first.blk ? mar.first.blk.s : mar.first.s) + ' – ' + mY(mar.first.blk ? mar.first.blk.e : mar.first.e) : '');
+  { const ev = EV.vivahHtml(k); add('marriage', '💍', 'विवाह कब होगा? (बीते व आने वाले सभी योग)', (KAR ? `<p class="qa-why">${SP}-कारक ${PHN(KAR)} ${q[KAR].house}वें भाव में, ${K.DIG[q[KAR].dignity] || ''} — ${STR(k, KAR) >= 4 ? 'विवाह-सुख का योग अच्छा' : STR(k, KAR) <= 2 ? 'कारक कमज़ोर, उपाय लाभकारी' : 'सामान्य'}।</p>` : '') + ev.h + (vy.length ? `<p>📕 लाल किताब वर्षफल: ${yrsTxt(vy)} में शुक्र विवाह-योग वाले खाने में।</p>` : ''), ev.s); }
   /* 5 विवाह की दिशा */
   const vd = vivahDisha(k);
   add('disha', '🧭', 'विवाह किस दिशा में होगा?', `<p>सप्तम भाव में <b>${K.SIGN[vd.s7]} (${vd.s7 + 1})</b> राशि है — अतः विवाह <b>${vd.d} दिशा</b> में होने का योग है।</p><p class="qa-why">सप्तमेश ${PHN(vd.l7)} ${q[vd.l7].house}वें भाव में — ${vd.dist}। सहायक दिशा (सप्तमेश की राशि से): ${vd.sd}।</p>`, 'विवाह की दिशा: ' + vd.d);
@@ -340,7 +340,7 @@ function avQA(k) {
   /* 11 स्वास्थ्य */
   const hw = winFind(k, [['L6', 2], ['L8', 3], ['L12', 1.2], ['in8', 2], ['in6', 1], ['Saturn', 0.8], ['Rahu', 0.8], ['Mars', 0.6]], { houses: [8, 1], span: 12 }).filter(w => w.sc >= 2).sort((a, b) => b.tot - a.tot).slice(0, 2).sort((a, b) => a.s - b.s);
   const L = K.LAGNA[k.lagnaSign];
-  add('health', '❤️', 'स्वास्थ्य — कब सावधानी रखें?', `<p>ध्यान देने वाले अंग: <b>${L.health}</b></p>${hw.length ? `<p>⚠️ अगले 12 वर्षों में सावधानी का समय: ${hw.map(w => `<b>${mY(w.s)} – ${mY(w.e)}</b> (${PHN(w.M)}–${PHN(w.A)})`).join(', ')}</p>` : '<p>✅ अगले 12 वर्षों में कोई बड़ा स्वास्थ्य संकट-काल नहीं।</p>'}`, hw.length ? 'सावधानी: ' + hw.map(w => mY(w.s)).join(', ') : 'स्वास्थ्य सामान्य');
+  { const ev = EV.rogHtml(k); add('health', '❤️', 'स्वास्थ्य — कौन-सा रोग, कब सावधानी?', ev.h, ev.s); }
   /* 12 अभी का समय */
   const cm = k.dasha.list.find(d => d.start <= now && d.end > now) || k.dasha.list[0], ca = cm.antar.find(a => a.start <= now && a.end > now) || cm.antar[0], na = cm.antar[cm.antar.indexOf(ca) + 1];
   const sM = STR(k, cm.lord), sA = STR(k, ca.lord), tv = sM + sA >= 8 ? 'बहुत अच्छा — उन्नति, नए अवसर' : sM + sA >= 6 ? 'सामान्य से अच्छा — मेहनत का पूरा फल' : sM + sA >= 4 ? 'मिश्रित — धैर्य व सावधानी से' : 'संघर्ष का समय — उपाय अवश्य करें';
