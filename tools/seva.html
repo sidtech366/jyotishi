@@ -1,0 +1,79 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>निःशुल्क कुंडली एवं अनुष्ठान — Astro Vikass</title>
+<meta property="og:title" content="निःशुल्क कुंडली दिखवाएँ — Astro Vikass"><meta property="og:description" content="कुंडली, ग्रह शांति, रुद्राभिषेक, संस्कार — फॉर्म भरें">
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font-family:'Noto Sans Devanagari',sans-serif;background:#fdf5e6;color:#2e1a12;line-height:1.65}
+h1,h2{font-family:'Yatra One',serif;font-weight:400;line-height:1.35}
+.hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:34px 16px 60px;background:radial-gradient(circle at 50% 0,#b4451e,#5a0f2e 45%,#16082b)}
+.hero::before{content:"";position:absolute;width:640px;height:640px;left:calc(50% - 320px);top:-250px;border-radius:50%;opacity:.13;background:repeating-conic-gradient(#ffd98a 0 3deg,transparent 3deg 15deg);animation:r 90s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+.hero>*{position:relative}.om{width:92px;height:92px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:50px;color:#5a0f2e;background:radial-gradient(circle at 35% 30%,#fff3c9,#e6b44a);box-shadow:0 0 40px #ffcf6b99}
+.hero h1{font-size:clamp(28px,8vw,46px);color:#ffe29a;margin:14px 0 4px}
+.btn{display:inline-block;border:0;border-radius:40px;padding:12px 24px;font:700 16px inherit;font-family:inherit;color:#3b0a0a;background:linear-gradient(135deg,#ffe29a,#f59e0b);cursor:pointer;text-decoration:none;box-shadow:0 10px 22px -10px #f59e0b}
+section{max-width:940px;margin:auto;padding:34px 16px}h2{text-align:center;color:#6b1418;font-size:28px;margin-bottom:16px}
+.card{background:#fffdf8;border:1px solid #efdcb6;border-radius:22px;padding:20px;box-shadow:0 18px 40px -24px #6b1418}
+#form{margin-top:-36px;position:relative;padding-top:0}#form .card{border-top:6px solid #c99a2e;max-width:620px;margin:auto}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{font-size:13px;font-weight:700;color:#6b1418;display:block}
+input,select,textarea{width:100%;font:16px inherit;padding:11px;margin-top:3px;border:1.5px solid #efd9ae;border-radius:12px;background:#fff}
+.full{grid-column:1/-1}.note{background:#eef8ef;border:1px dashed #5aa86f;border-radius:12px;padding:10px;font-size:14px}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;border:1.5px solid #c99a2e;background:#fff;color:#6b1418;border-radius:30px;padding:9px;font:700 14px inherit;cursor:pointer}.tabs .on{background:#6b1418;color:#ffe29a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.s h3{color:#6b1418;font-size:19px}.s i{font-style:normal;font-size:38px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chips button{font:14px inherit;border:1px solid #e6c37c;background:#fff6e0;border-radius:20px;padding:6px 12px;cursor:pointer;color:#5a2a10}
+footer{background:#2a0a1e;color:#f3d9b8;text-align:center;padding:30px 16px;font-size:14px}.hide{display:none}
+</style></head><body>
+<main id="site">
+<header class="hero"><div class="om">ॐ</div><h1>Astro Vikass</h1><p>वैदिक ज्योतिष एवं वास्तु • ॥ कर्मसु कौशलं ॥</p><p style="margin-top:18px"><a class="btn" href="#form">🪔 निःशुल्क कुंडली दिखवाने के लिए फॉर्म भरें</a></p></header>
+<section id="form"><div class="card"><h2>अपना विवरण भरें</h2>
+<div class="tabs"><button id="t1" class="on" type="button">🔮 निःशुल्क कुंडली</button><button id="t2" type="button">🔥 पूजा / अनुष्ठान बुकिंग</button></div>
+<form id="fm" class="f">
+<label>पूरा नाम *<input name="name" required></label><label>मोबाइल (WhatsApp) *<input name="mobile" inputmode="numeric" maxlength="10" required></label>
+<label class="full">ईमेल *<input name="email" type="email" required></label>
+<label class="k">लिंग<select name="gender"><option>पुरुष</option><option>स्त्री</option><option>अन्य</option></select></label><label class="k">जन्म तिथि *<input name="dob" type="date"></label>
+<label class="k">जन्म समय *<input name="tob" type="time"></label><label class="k">जन्म स्थान (शहर, जिला) *<input name="place"></label>
+<label class="b">सेवा *<select name="service" id="svc"><option value="">— चुनें —</option></select></label><label class="b">इच्छित तिथि<input name="pdate" type="date"></label>
+<label class="full">आपकी समस्या / प्रश्न<textarea name="message" rows="3" maxlength="1500"></textarea></label>
+<input name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">
+<div class="note full">📧 जानकारी आपके <b>ईमेल</b> पर भेजी जाएगी। Inbox के साथ Spam फ़ोल्डर भी देखें।</div>
+<label class="full" style="font-weight:400"><input type="checkbox" required style="width:auto"> परामर्श के लिए मेरा विवरण सुरक्षित रखने और संपर्क करने की सहमति है।</label>
+<button class="btn full" id="go">🙏 फॉर्म जमा करें</button></form><div id="msg" role="status" style="text-align:center;margin-top:12px"></div></div></section>
+<section><h2>हमारे बारे में</h2><div class="card" style="text-align:center"><p>Astro Vikass वैदिक ज्योतिष, कर्मकांड और वास्तु से जुड़ी सेवाएँ देता है। जन्म कुंडली देखकर ग्रह स्थिति सरल भाषा में समझाई जाती है और शास्त्रीय विधि से उपाय, पूजन व अनुष्ठान कराए जाते हैं। डराना नहीं, सही मार्ग दिखाना हमारा उद्देश्य है।</p></div></section>
+<section><h2>हमारी सेवाएँ</h2><p style="text-align:center;margin-bottom:14px">सेवा पर टैप करें और बुकिंग करें</p><div class="grid" id="list"></div></section>
+<footer><h2 style="color:#ffe29a">॥ शुभम् भवतु ॥</h2><p><a class="btn" href="https://wa.me/917069492135">💬 WhatsApp: 7069492135</a></p><p style="margin-top:14px">ज्योतिषीय उपाय आस्था पर आधारित हैं; परिणाम की गारंटी नहीं। चिकित्सा या कानूनी सलाह का विकल्प नहीं।</p><p><a href="#admin" style="color:#a98" >एडमिन</a></p></footer></main>
+<main id="adm" class="hide"><section><h2>एडमिन पैनल</h2>
+<form id="lg" class="card f"><label>एडमिन मोबाइल<input id="am" inputmode="numeric"></label><label>पासवर्ड<input id="ap" type="password"></label><button class="btn full">लॉगिन</button></form>
+<div id="bar" class="hide"><div class="f"><input id="q" placeholder="🔍 नाम / मोबाइल / सेवा"><button class="btn" type="button" id="rf">↻ ताज़ा करें</button></div><div id="rows"></div></div>
+<p style="text-align:center;margin-top:14px"><a href="#">← वेबसाइट</a></p></section></main>
+<script>
+const EXEC='https://script.google.com/macros/s/AKfycbwTrBGp5lijkmEOn1D81-Pz_k6ijV0Pnp06K9V8cYssdwG7EfTaBjrZcnMzexKM2cgPPQ/exec';
+const S=[['🔮','कुंडली एवं परामर्श',['जन्म कुंडली निर्माण','कुंडली विश्लेषण','विवाह कुंडली मिलान','वास्तु परामर्श']],
+['🔱','शिव आराधना',['रुद्राभिषेक','महामृत्युंजय जाप','पार्थिव शिवलिंग पूजन']],
+['🔥','यज्ञ एवं अनुष्ठान',['पुत्रेष्टि यज्ञ','महाविद्या अनुष्ठान','दुर्गा सप्तशती पाठ','नवचंडी यज्ञ','बगलामुखी अनुष्ठान','संतान गोपाल अनुष्ठान']],
+['🪐','ग्रह एवं दोष शांति',['नवग्रह शांति','कालसर्प दोष शांति','मांगलिक दोष शांति','पितृ दोष शांति','मूल नक्षत्र शांति','कार्तिक प्रसूता शांति','साढ़ेसाती शांति']],
+['🌸','सोलह संस्कार',['गर्भाधान संस्कार','पुंसवन संस्कार','नामकरण संस्कार','अन्नप्राशन','मुंडन संस्कार','कर्णवेध संस्कार','यज्ञोपवीत संस्कार','विवाह संस्कार']],
+['🏡','कथा एवं गृह पूजन',['सत्यनारायण कथा','गृह प्रवेश','वास्तु शांति','भागवत कथा','सुंदरकांड पाठ','लक्ष्मी पूजन']]];
+const $=i=>document.getElementById(i),E=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function api(o){const r=await(await fetch(EXEC,{method:'POST',body:JSON.stringify(o)})).json();if(!r.ok)throw Error(r.error);return r.data}
+$('list').innerHTML=S.map(g=>`<div class="card s"><i>${g[0]}</i><h3>${g[1]}</h3><div class="chips">${g[2].map(x=>`<button data-s="${x}">${x}</button>`).join('')}</div></div>`).join('');
+$('svc').innerHTML+=S.map(g=>`<optgroup label="${g[1]}">${g[2].map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('');
+let type='kundli';
+function mode(t){type=t;const k=t==='kundli';$('t1').classList.toggle('on',k);$('t2').classList.toggle('on',!k);
+document.querySelectorAll('.k,.b').forEach(e=>{const on=e.classList.contains(k?'k':'b');e.classList.toggle('hide',!on);const i=e.querySelector('input,select');i.required=on&&['dob','tob','place','service'].includes(i.name)})}
+$('t1').onclick=()=>mode('kundli');$('t2').onclick=()=>mode('booking');mode('kundli');
+$('list').onclick=e=>{const s=e.target.dataset.s;if(!s)return;mode('booking');$('svc').value=s;$('form').scrollIntoView()};
+$('fm').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('msg').textContent='⏳ भेज रहे हैं…';
+try{const d=Object.fromEntries(new FormData($('fm')));d.type=type;if(type==='kundli')d.service='निःशुल्क कुंडली';const r=await api({act:'ld_add',d});
+$('msg').innerHTML=`<div class="note">🎉 बधाई! फॉर्म जमा हुआ। क्रमांक <b>${E(r.id)}</b><br>${r.mailed?'पुष्टि ईमेल भेज दिया गया है।':'पुष्टि ईमेल अभी नहीं जा सका, हम संपर्क करेंगे।'}</div>`;$('fm').reset();mode(type)}
+catch(x){$('msg').textContent='❌ '+x.message}$('go').disabled=false};
+let tk='',L=[];
+function view(){const a=location.hash==='#admin';$('adm').classList.toggle('hide',!a);$('site').classList.toggle('hide',a)}onhashchange=view;view();
+$('lg').onsubmit=async e=>{e.preventDefault();try{tk=(await api({act:'ld_login',mobile:$('am').value,password:$('ap').value})).token;$('lg').classList.add('hide');$('bar').classList.remove('hide');load()}catch(x){alert(x.message)}};
+async function load(){try{L=await api({act:'ld_list',token:tk});draw()}catch(x){alert(x.message)}}
+function draw(){const q=$('q').value.toLowerCase();$('rows').innerHTML=L.filter(r=>(r.Name+r.Mobile+r.Service).toLowerCase().includes(q)).map(r=>`<details class="card" style="margin-top:12px" data-id="${E(r.ID)}"><summary><b>${E(r.Name)}</b> • ${E(r.Service)} • <b>${E(r.Status)}</b><br><small>${E(r.At)}</small></summary>
+<p>📱 ${E(r.Mobile)}<br>📧 ${E(r.Email)}<br>🎂 ${E(r.Gender)} ${E(r.DOB)} ${E(r.TOB)} • ${E(r.Place)}<br>🗓️ ${E(r.PujaDate)}<br>💬 ${E(r.Message)}</p>
+<label>समस्या / ग्रह स्थिति<textarea rows="3">${E(r.Problem)}</textarea></label><label>उपाय<textarea rows="3">${E(r.Remedy)}</textarea></label>
+<div class="chips"><button data-a="ld_reply">📧 ईमेल भेजें</button><button data-a="ld_status">✅ पूरा हुआ</button><button data-a="wa">💬 WhatsApp</button></div></details>`).join('')||'<p>कोई एंट्री नहीं</p>'}
+$('q').oninput=draw;$('rf').onclick=load;
+$('rows').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const c=e.target.closest('details'),r=L.find(x=>x.ID===c.dataset.id),t=c.querySelectorAll('textarea');
+if(a==='wa')return open('https://wa.me/91'+r.Mobile+'?text='+encodeURIComponent('🙏 '+r.Name+' जी\n'+t[0].value+'\n\nउपाय: '+t[1].value));
+e.target.disabled=true;try{await api({act:a,token:tk,id:r.ID,problem:t[0].value,remedy:t[1].value,status:'पूरा'});alert(a==='ld_reply'?'ईमेल भेज दिया ✅':'अपडेट हो गया');load()}catch(x){alert(x.message);e.target.disabled=false}};
+</script></body></html>
