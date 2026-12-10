@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/", "destination": "/app.html" },
     { "source": "/seva", "destination": "/tools/seva.html" }
   ]
 }
