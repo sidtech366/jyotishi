@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/seva", "destination": "/tools/seva.html" }
+  ]
+}
