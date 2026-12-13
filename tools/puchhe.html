@@ -88,8 +88,9 @@ body{margin:0;background:#fbf3e6;overflow:hidden}
 <script src="lib/ui.js"></script>
 <script src="lib/calendar.js"></script>
 <script src="lib/vratinfo.js"></script>
+<script src="ai/siddhant-brain.js"></script>
 <script>
-const { $, esc, store } = AVUI, A = AVAstro;
+const { $, esc, store } = AVUI, A = AVAstro, SB = window.SiddhantBrain;
 const EXEC = 'https://script.google.com/macros/s/AKfycbwTrBGp5lijkmEOn1D81-Pz_k6ijV0Pnp06K9V8cYssdwG7EfTaBjrZcnMzexKM2cgPPQ/exec';
 const NOINFO = '🙏 क्षमा करें, इस प्रश्न की जानकारी अभी मेरे पास उपलब्ध नहीं है। विस्तृत परामर्श के लिए संपर्क करें — ☎ 7069492135';
 let DEV = store.get('ai_dev', ''); if (!DEV) { DEV = 'd' + Math.random().toString(36).slice(2, 12); store.set('ai_dev', DEV); }
@@ -155,13 +156,44 @@ function panchangCtx() {
       + `सूर्योदय ${A.fmtH(I.rise)}, सूर्यास्त ${A.fmtH(I.set)}; राहु काल ${A.fmtH(rs)}–${A.fmtH(rs + seg)}।\nआने वाले व्रत-त्योहार:\n${up}`;
   } catch (e) { return ''; }
 }
-/* ---------- कुंडली ---------- */
-const KD = (() => { try { return JSON.parse(localStorage.getItem('av_kundli_last') || 'null'); } catch (e) { return null; } })();
-let useK = !!KD;
-if (KD) {
-  $('kbx').innerHTML = `<div class="kb">🪔 <div><b>${esc(KD.n)}</b> की कुंडली<br><small>${esc(KD.d)} • ${esc(KD.t)} • ${esc(KD.p || '')}</small></div><label><input type="checkbox" id="uk" ${useK ? 'checked' : ''}> शामिल करें</label></div>`;
-  $('uk').onchange = () => useK = $('uk').checked;
-} else $('kbx').innerHTML = `<div class="kb">🪔 <div>अपनी कुंडली के बारे में पूछना है? पहले <a href="../kundli/?embed=1" style="color:#a8321e;font-weight:700">कुंडली बनाएं</a> — फिर यहाँ अपने आप जुड़ जाएगी।</div></div>`;
+/* ---------- कुंडली (लाइव लोड + यूज़र आइसोलेशन) ---------- */
+let KD = SB ? SB.loadKD() : (() => { try { return JSON.parse(localStorage.getItem('av_kundli_last') || 'null'); } catch (e) { return null; } })();
+let useK = !!KD, activeKKey = SB ? SB.kundliKey(KD) : 'anon', lastUsedK = !!KD;
+function drawKBox() {
+  if (KD) {
+    $('kbx').innerHTML = `<div class="kb">🪔 <div><b>${esc(KD.n)}</b> की कुंडली<br><small>${esc(KD.d)} • ${esc(KD.t)} • ${esc(KD.p || '')}</small></div><label><input type="checkbox" id="uk" ${useK ? 'checked' : ''}> शामिल करें</label></div>`;
+    $('uk').onchange = () => { useK = $('uk').checked; };
+  } else {
+    $('kbx').innerHTML = `<div class="kb">🪔 <div>अपनी कुंडली के बारे में पूछना है? पहले <a href="../kundli/?embed=1" style="color:#a8321e;font-weight:700">कुंडली बनाएं</a> — फिर यहाँ अपने आप जुड़ जाएगी।</div></div>`;
+  }
+}
+function refreshKD() {
+  const fresh = SB ? SB.loadKD() : KD;
+  const newKey = SB ? SB.kundliKey(fresh) : activeKKey;
+  if (newKey !== activeKKey) {
+    KD = fresh;
+    activeKKey = newKey;
+    useK = !!KD;
+    lastUsedK = !!KD;
+    HIST.length = 0;
+    if (SB) SB.loadHistory(activeKKey).forEach(h => HIST.push(h));
+    drawKBox();
+    if (typeof fqDraw === 'function') fqDraw();
+  } else if (fresh && (!KD || fresh.at !== KD.at)) {
+    KD = fresh;
+    drawKBox();
+  }
+}
+drawKBox();
+window.addEventListener('storage', e => { if (!e.key || e.key === 'av_kundli_last') refreshKD(); });
+window.addEventListener('message', e => {
+  if (e.data && e.data.avLogout) {
+    if (SB) SB.clearUserData();
+    KD = null; useK = false; lastUsedK = false; activeKKey = 'anon'; HIST.length = 0;
+    drawKBox();
+    if (typeof fqDraw === 'function') fqDraw();
+  }
+});
 /* ===== अक्सर पूछे जाने वाले प्रश्न — बटन दबाते ही सटीक उत्तर (हर प्रश्न सीधे गणना/ज्ञान भंडार से, AI पर निर्भर नहीं) ===== */
 const FAQ = [
   ['🧿 मेरी कुंडली', 'k', [['🌅', 'मेरा लग्न', 'मेरा लग्न क्या है'], ['🌙', 'मेरी राशि', 'मेरी राशि क्या है'], ['⭐', 'मेरा नक्षत्र', 'मेरा जन्म नक्षत्र कौन सा है'], ['🔤', 'नाम का अक्षर', 'मेरे नाम का अक्षर क्या है'],
@@ -531,54 +563,85 @@ async function muAns(q) {
   h += '\n\n<small>समय के साथ लिखा लग्न स्थिर/शुभ लग्न है। वर-वधू या यजमान की राशि से चंद्र-तारा बल मिलाने के लिए मुहूर्त पेज पर नाम-राशि भरें।</small>';
   return { h, src: `<div class="src"><a href="muhurat.html?ev=${I.k}&ym=${first.y}-${String(first.m).padStart(2, '0')}">🕉️ ${T} — पूरा मुहूर्त पेज खोलें</a></div>` };
 }
+if (SB) SB.loadHistory(activeKKey).forEach(h => HIST.push(h));
+let lastReqSig = '', lastReqAt = 0;
 async function ask(qq, quick) {
+  refreshKD();
   const q0 = (qq || $('q').value).trim(); if (!q0 || busy) return;
+  const sig = activeKKey + '|' + q0;
+  if (sig === lastReqSig && Date.now() - lastReqAt < 2500) return;
+  lastReqSig = sig; lastReqAt = Date.now();
   await ask0(qq, quick);
-  try { const b = [...chat.querySelectorAll('.msg.b')].pop(); if (b) HIST.push([q0, (b.innerText || '').replace(/\s+/g, ' ').slice(0, 450)]); while (HIST.length > 4) HIST.shift(); } catch (e) { }
+  try {
+    const b = [...chat.querySelectorAll('.msg.b')].pop();
+    if (b && !b.classList.contains('sys')) {
+      HIST.push([q0, (b.innerText || '').replace(/\s+/g, ' ').slice(0, 650)]);
+      while (HIST.length > 6) HIST.shift();
+      if (SB) SB.saveHistory(activeKKey, HIST);
+    }
+  } catch (e) { }
 }
 async function ask0(qq, quick) {
   const q = (qq || $('q').value).trim(); if (!q || busy) return;
-  const hist = HIST.slice(), follow = hist.length && q.split(/\s+/).length <= 7 && FU.test(q);
+  const hist = HIST.slice();
+  const intent = SB ? SB.analyzeIntent(q, useK ? KD : null, hist, lastUsedK) : { system: 'vedic', isPureNonK: false, isFollowUp: false, wantsKundli: !!(useK && KD && PERS.test(q)), topics: [], isDetailedAnalysis: false };
+  const follow = intent.isFollowUp || (hist.length && q.split(/\s+/).length <= 7 && FU.test(q));
   try { AVTRK('search', '🙏 सिद्धांत से प्रश्न: ' + q); } catch (e) { }
   busy = true; $('go').disabled = true; $('q').value = ''; $('q').style.height = 'auto';
   add('u', esc(q)); const w = add('b', '<span class="dots"><i></i><i></i><i></i></span>');
   await new Promise(r => setTimeout(r, 30));
-  let a = null;
+  let a = null, fallbackA = null;
   try {
-    if (follow) a = null; else if (/^(आज|कल)(\s|$)/.test(q)) a = todayAns(q);          // ‘आज …/कल …’ ➜ पहले आज का पंचांग
-    if (!a && !follow) a = await muAns(q).catch(() => null);                    // 1. कार्य-मुहूर्त (गृह प्रवेश, विवाह, मुंडन… की असली तारीखें)
-    if (!a && !follow) a = vratAns(q);                                          // 1. व्रत-त्योहार (तिथि, मुहूर्त, विधि, कथा…)
-    if (!a || a.I) { a = a || todayAns(q); if (a && /चौघड़िया|choghadiya|chaughadiya|choghdiya/i.test(q)) a.h = chogTxt(a.I) + '\n\n' + a.h.split('\n').slice(0, 1).join(''); }   // 2. आज/कल का पंचांग
-    if (!a && !KD && /मेरी|मेरा|मेरे|मुझे|meri|mera|mere|mujhe/i.test(q) && /कुंडली|kundli|kundali|लग्न|lagna|दशा|dasha|रत्न|ratna|ratn|इष्ट|isht|दोष|dosh|मांगलिक|manglik/i.test(q)) a = { h: '🪔 आपकी व्यक्तिगत जानकारी (रत्न, दशा, दोष, इष्ट) के लिए पहले अपनी कुंडली बनाएं — फिर मैं उसी से सटीक उत्तर दूँगा।', src: '<div class="src"><a href="../kundli/?embed=1">🪔 कुंडली बनाएं</a></div>' };
-    if (!a && KD && useK) { const KFa = (PERS.test(q) || /जन्म|janm|janam|birth|\bdob\b|पैदा|paida/i.test(q)) ? kFacts(q) : null, LA = PERS.test(q) && (!KFa || /रत्न|ratn|इष्ट|isht|उपाय|upay|दशा|dasha|दोष|dosh/i.test(q)) ? localAns(q) : null;   // 3. अपनी कुंडली — जो पूछा वही तथ्य
-      let h = [KFa, LA].filter(Boolean).join('\n\n━━━━━━\n\n'); if (!h && PERS.test(q)) h = kSearch(q);
-      if (h) a = { h, src: '<div class="src"><a href="../kundli/?embed=1">🪔 ' + esc(KD.n) + ' की कुंडली से गणना</a></div>' }; }
-    if (!a && !follow) { await kbLoad().catch(() => { }); a = kbAns(q); } // 4. साइट का ज्ञान भंडार (सटीक मेल)
+    if (!intent.wantsKundli) {
+      if (follow) a = null; else if (/^(आज|कल)(\s|$)/.test(q)) a = todayAns(q);
+      if (!a && !follow) a = await muAns(q).catch(() => null);
+      if (!a && !follow) a = vratAns(q);
+      if (!a || a.I) { a = a || todayAns(q); if (a && /चौघड़िया|choghadiya|chaughadiya|choghdiya/i.test(q)) a.h = chogTxt(a.I) + '\n\n' + a.h.split('\n').slice(0, 1).join(''); }
+    }
+    if (!a && !KD && (/मेरी|मेरा|मेरे|मुझे|meri|mera|mere|mujhe/i.test(q) && /कुंडली|kundli|kundali|लग्न|lagna|राशि|rashi|नक्षत्र|nakshatra|दशा|dasha|रत्न|ratna|ratn|इष्ट|isht|दोष|dosh|मांगलिक|manglik|कालसर्प|साढ़ेसाती|लाल किताब|नौकरी|विवाह|धन/i.test(q))) {
+      a = { h: '🪔 आपकी व्यक्तिगत कुंडली की जानकारी (लग्न, राशि, दशा, दोष, रत्न, करियर, विवाह आदि) के लिए पहले अपनी कुंडली बनाएं — मैं बिना वास्तविक गणना के कोई फलादेश नहीं गढ़ूँगा।', src: '<div class="src"><a href="../kundli/?embed=1">🪔 कुंडली बनाएं</a></div>', exact: true };
+    }
+    if (!a && KD && useK && intent.wantsKundli) {
+      const exactH = SB ? SB.exactFactAnswer(q, KD, A) : null;
+      if (exactH) {
+        a = { h: exactH, src: '<div class="src"><a href="../kundli/?embed=1">🪔 ' + esc(KD.n) + ' की कुंडली से सत्यापित गणना</a></div>', exact: true };
+      } else {
+        const fbH = SB ? SB.analyticalFallback(q, KD, intent, A) : null;
+        if (fbH) fallbackA = { h: fbH, src: '<div class="src"><a href="../kundli/?embed=1">🪔 ' + esc(KD.n) + ' की कुंडली से गणना</a></div>' };
+      }
+    }
+    if (!a && !intent.wantsKundli && !follow) { await kbLoad().catch(() => { }); a = kbAns(q); }
   } catch (e) { a = null; }
-  // बटन वाले प्रश्न ➜ तुरंत गणना से। लिखे गए प्रश्न ➜ AI स्वाभाविक भाषा में (गणना के तथ्य साथ भेजकर); AI न चले तो गणना वाला उत्तर।
+  lastUsedK = !!intent.wantsKundli;
   const aiOff = +store.get('ai_off_until', 0) > Date.now();
-  if (a && (quick || aiOff) && !follow) return done(w, a);
-  w.innerHTML = '<span class="dots"><i></i><i></i><i></i></span> <small>सिद्धांत विचार कर रहे हैं…</small>';
-  const R = retrieve(q), kq = useK && KD && PERS.test(q);
-  let ctx = '### निर्देश: आप Astro Vikass के ज्योतिषाचार्य “सिद्धांत” हैं — एक समझदार, आत्मीय सहायक जो Google/ChatGPT की तरह हर प्रश्न का सीधा, पूरा उत्तर देता है। (1) पहले “पिछली बातचीत” पढ़ें; प्रश्न उसका सुधार या अगला सवाल हो (जैसे “नहीं, मैं उत्पन्ना पूछ रहा हूँ”) तो उसी के अनुसार उत्तर दें, पिछला उत्तर न दोहराएँ। (2) तिथि, समय, मुहूर्त, ग्रह-स्थिति और कुंडली के तथ्य केवल नीचे की गणना से लें, अपनी ओर से न गढ़ें; वे संदर्भ में न हों तभी “उपलब्ध नहीं” कहें। (3) बाकी हर प्रश्न — भजन/आरती/कविता/कहानी लिखना, मंत्र या शब्द का अर्थ, देवी-देवता, पूजा-परंपरा, सामान्य ज्ञान, सलाह — अपनी जानकारी से पूरा उत्तर दें; ऐसे प्रश्न पर “उपलब्ध नहीं” कभी न लिखें। भजन माँगा जाए तो भावपूर्ण हिंदी भजन (मुखड़ा और 3-4 अंतरे) लिखें। (4) “आज कौन सा दिन है” जैसे प्रश्न में वार, तारीख, तिथि, नक्षत्र और आज के व्रत-त्योहार बताएँ। (5) प्रश्न की वर्तनी/हिंग्लिश समझकर उत्तर हिंदी में दें; किसी दूसरे ज्योतिषी से मिलने को न कहें। गंभीर स्वास्थ्य, कानून या धन के प्रश्न में विशेषज्ञ की सलाह भी जोड़ें।\n\n';
-  if (hist.length) ctx += '### पिछली बातचीत (पुरानी से नई):\n' + hist.map(h => 'यूज़र: ' + h[0] + '\nसिद्धांत: ' + h[1]).join('\n') + '\n\n';
-
-  if (a) ctx += '### सिस्टम की गणना से तथ्य (मुख्य आधार):\n' + (a.h || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').slice(0, 3500) + '\n\n';
-  const P = panchangCtx(); if (P) ctx += '### ' + P + '\n\n';
-  if (kq) ctx += `### यजमान की कुंडली (${KD.n}, ${KD.d} ${KD.t}, ${KD.p || ''}):\n${kSel(q)}\n\n`;
-  if (R.length) ctx += '### साइट का ज्ञान भंडार:\n' + R.map(o => `[${o.k.t}] ${o.k.x}`).join('\n\n');
+  // सटीक तथ्य वाले क्विक-बटन या गैर-कुंडली पंचांग/व्रत/मुहूर्त ➜ तुरंत सत्यापित उत्तर; गहन ज्योतिष विश्लेषण ➜ Gemini AI (पूरे v3 कुंडली संदर्भ + RAG सहित)
+  if (a && ((quick && (a.exact || !intent.wantsKundli)) || aiOff) && !follow) return done(w, a);
+  if (!a && fallbackA && aiOff) return done(w, fallbackA);
+  w.innerHTML = '<span class="dots"><i></i><i></i><i></i></span> <small>सिद्धांत कुंडली और शास्त्रों का विश्लेषण कर रहे हैं…</small>';
+  await kbLoad().catch(() => { });
+  const kq = !!(useK && KD && intent.wantsKundli);
+  const R = (SB && KB) ? SB.retrieveSmart(q, KB, kq ? KD : null, intent, tok, hasW, SYN, 6) : retrieve(q);
+  const ctx = SB
+    ? SB.buildContext(q, { KD: kq ? KD : null, hist, a: a || fallbackA, panchangFn: panchangCtx, R, intent, A })
+    : '';
   try {
     let r = await askParent(q, ctx);                          // मुख्य ऐप में खुला ➜ लॉगिन क्लाइंट की पहचान से (प्रति क्लाइंट सीमा)
     if (!r || r.error === 'NOLOGIN') { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
       r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'ask', q, ctx, dev: DEV }), signal: ac.signal }).then(x => x.json()); clearTimeout(tm); }
     if (!r.ok) throw new Error(r.error || 'त्रुटि');
     store.set('ai_off_until', 0);
-    w.innerHTML = esc(r.data.a).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[\*\-] /gm, '• ') + (r.data.a.includes('उपलब्ध नहीं') ? '' : (kq ? '<div class="src"><a href="../kundli/?embed=1">🪔 आपकी कुंडली</a></div>' : a && a.src ? a.src : /स्रोत/.test(r.data.a) ? srcHtml(R) : ''));
+    w.innerHTML = esc(r.data.a).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[\*\-] /gm, '• ') + (r.data.a.includes('उपलब्ध नहीं') ? '' : (kq ? '<div class="src"><a href="../kundli/?embed=1">🪔 ' + esc(KD.n) + ' की कुंडली</a></div>' : a && a.src ? a.src : /स्रोत/.test(r.data.a) ? srcHtml(R) : ''));
     $('left').textContent = r.data.left >= 0 ? `आज ${r.data.left} प्रश्न और पूछ सकते हैं` : '';
   } catch (e) {
     const em = String((e && e.message) || '');
     if (!/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) store.set('ai_off_until', Date.now() + 10 * 60000);   // AI बंद/त्रुटि ➜ 10 मिनट गणना वाले उत्तर
-    if (a) { if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) a = { h: a.h, src: (a.src || '') + '<div class="src"><small>🙏 आज के AI प्रश्न पूरे — यह उत्तर सीधे गणना से है</small></div>' }; return done(w, a); }
+    const fb = a || fallbackA;
+    if (fb) {
+      const note = /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)
+        ? '<div class="src"><small>🙏 आज के AI प्रश्न पूरे — यह उत्तर सीधे गणना से है</small></div>'
+        : '<div class="src"><small>ℹ️ AI सेवा अभी व्यस्त है — यह उत्तर सीधे सत्यापित गणना से है</small></div>';
+      return done(w, { h: fb.h, src: (fb.src || '') + note });
+    }
     w.classList.add('sys');
     if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) { w.innerHTML = '🙏 ' + esc(em.replace(/^🙏\s*/, '')) + '\n\n<small>व्रत, पंचांग, आपकी कुंडली और ज्ञान भंडार वाले प्रश्नों के उत्तर बिना सीमा मिलते रहेंगे।</small><div style="margin-top:8px"><button type="button" class="btn sm" data-retry="' + esc(q).replace(/"/g, '&quot;') + '">🔄 फिर से प्रयास करें</button></div>'; down(); busy = false; $('go').disabled = false; return; }
     w.innerHTML = esc(NOINFO) + '\n\n<small>प्रश्न ऐसे पूछें: “करवा चौथ की पूजा विधि”, “अगली एकादशी का पारण कब है”, “आज राहुकाल”, “मेरी कुंडली के दोष”, “पूजा घर किस दिशा में”</small><div style="margin-top:8px"><button type="button" class="btn sm" data-retry="' + esc(q).replace(/"/g, '&quot;') + '">🔄 फिर से प्रयास करें</button></div>';

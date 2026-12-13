@@ -2061,23 +2061,166 @@ async function onSubmit(e) {
     REPLAY = false;
   }, 700);
 }
-/* बिना AI के उत्तर देने हेतु संरचित सार */
+/* बिना AI व सिद्धांत AI के सटीक विश्लेषण हेतु संरचित सार (v3 — केवल मौजूदा गणना इंजन के तथ्य) */
 function kSummary(k, inp) {
   const q = k.planets, now = new Date(), cm = k.dasha.list.find(d => d.start <= now && d.end > now) || k.dasha.list[0], ca = cm.antar.find(a => a.start <= now && a.end > now) || cm.antar[0];
   const pl = ratnaPlan(k), D = (() => { try { return doshAll(k, inp); } catch (e) { return null; } })();
-  const gem = p => Object.assign({ p: K.P[p].hi }, RATNA[p], { daan: K.P[p].daan, role: pl.role(p), why: pl.why(p) });
+  const iso = dt => { try { return dt ? dt.toISOString().slice(0, 10) : ''; } catch (e) { return ''; } };
+  const hiP = p => (K.P[p] && K.P[p].hi) || p;
+  const gem = p => Object.assign({ p: hiP(p), pk: p }, RATNA[p], { daan: K.P[p].daan, role: pl.role(p), why: pl.why(p), h: q[p].house, dg: K.DIG[q[p].dignity] || '', c: !!q[p].combust, r: !!q[p].retro, dualD: [6, 8, 12].filter(hx => Astro.SIGN_LORD[(k.lagnaSign + hx - 1) % 12] === p) });
   const L5 = Astro.SIGN_LORD[(k.lagnaSign + 4) % 12];
-  return { lagna: K.SIGN[k.lagnaSign], rashi: K.SIGN[q.Moon.sign], nak: K.NAK[q.Moon.nak][0], maha: K.P[cm.lord].hi, mahaEnd: cm.end.getFullYear(), antar: K.P[ca.lord].hi, antarEnd: ca.end.toLocaleDateString('hi-IN'), mahaMantra: K.P[cm.lord].mantra,
-    main: gem(pl.main), sup: pl.sup.map(gem), avoid: pl.avoid.map(p => RATNA[p].g + ' (' + K.P[p].hi + ')'),
+  // 12 भाव, स्वामी और बैठे ग्रह
+  const hl = Array.from({ length: 12 }, (_, i) => {
+    const h = i + 1, si = (k.lagnaSign + i) % 12, lp = Astro.SIGN_LORD[si];
+    return { h, si, s: K.SIGN[si], lp, l: hiP(lp), ps: Object.keys(q).filter(p => q[p].house === h).map(hiP) };
+  });
+  // पाराशरी ग्रह दृष्टि (aspects) व युति (conjunctions)
+  const ASP_OFF = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] };
+  const asp = {};
+  Object.keys(q).forEach(p => {
+    const offs = ASP_OFF[p] || [7], hs = offs.map(o => ((q[p].house + o - 2) % 12) + 1);
+    const on = Object.keys(q).filter(x => x !== p && hs.includes(q[x].house)).map(hiP);
+    asp[hiP(p)] = { h: q[p].house, to: hs, on };
+  });
+  const conj = hl.filter(x => x.ps.length >= 2).map(x => ({ h: x.h, s: x.s, ps: x.ps }));
+  // प्रत्यंतर दशा (मौजूदा विंशोत्तरी अंतर्दशा अनुपात से)
+  const praty = (() => {
+    try {
+      const spanMs = ca.end.getTime() - ca.start.getTime(), idx0 = Astro.DASHA.findIndex(x => x[0] === ca.lord);
+      if (idx0 < 0 || spanMs <= 0) return null;
+      let cur = ca.start.getTime();
+      for (let j = 0; j < 9; j++) {
+        const [pld, py] = Astro.DASHA[(idx0 + j) % 9], nxt = cur + spanMs * (py / 120);
+        if (now.getTime() >= cur && now.getTime() < nxt) return { l: pld, hi: hiP(pld), s: iso(new Date(cur)), e: iso(new Date(nxt)) };
+        cur = nxt;
+      }
+      return null;
+    } catch (e) { return null; }
+  })();
+  // दोष — पद्धति के अनुसार अलग-अलग (जनन / ग्रह / लाल किताब ऋण) + मांगलिक व कालसर्प का पूर्ण विवरण
+  const tagD = (arr, sys) => (arr || []).filter(d => d.st === 'yes' || d.st === 'mild').map(d => ({ n: d.n, st: d.st, sys, how: d.how, f: d.f || '', u: d.u || '', sh: d.sh || '', pr: (d.pr || []).join('; ') }));
+  const doshList = D ? [...tagD(D.J, 'janan'), ...tagD(D.G, 'grah'), ...tagD(D.L, 'lalkitab')] : [];
+  const rawMg = D ? (D.G || []).find(d => /मांगलिक|मंगल दोष/.test(d.n)) : null;
+  const rawKs = D ? (D.G || []).find(d => /कालसर्प/.test(d.n)) : null;
+  const fromMoon = p => ((q[p].sign - q.Moon.sign + 12) % 12) + 1;
+  const fromVenus = p => ((q[p].sign - q.Venus.sign + 12) % 12) + 1;
+  const mgH = [1, 4, 7, 8, 12];
+  const manglik = {
+    st: rawMg ? rawMg.st : 'no',
+    how: rawMg ? rawMg.how : '',
+    f: rawMg ? rawMg.f : '',
+    u: rawMg ? rawMg.u : '',
+    mL: mgH.includes(q.Mars.house),
+    mM: mgH.includes(fromMoon('Mars')),
+    mV: mgH.includes(fromVenus('Mars')),
+    marsH: q.Mars.house,
+    marsFromMoon: fromMoon('Mars'),
+    marsFromVenus: fromVenus('Mars'),
+    marsSign: K.SIGN[q.Mars.sign],
+    marsDig: K.DIG[q.Mars.dignity] || ''
+  };
+  const kalsarp = {
+    st: rawKs ? rawKs.st : 'no',
+    how: rawKs ? rawKs.how : '',
+    f: rawKs ? rawKs.f : '',
+    u: rawKs ? rawKs.u : '',
+    rahuH: q.Rahu.house,
+    ketuH: q.Ketu.house
+  };
+  // साढ़ेसाती / ढैय्या (मौजूदा sadeSati से सटीक अवधि)
+  const ss = (() => {
+    try {
+      const s0 = sadeSati(k);
+      const ym = dt => dt ? dt.toLocaleDateString('hi-IN', { month: 'short', year: 'numeric' }) : '';
+      return { ph: s0.ph, cur: K.SIGN[s0.cur], curIdx: s0.cur, start: ym(s0.start), end: ym(s0.end), dhaiya: s0.dhaiya || '' };
+    } catch (e) { return null; }
+  })();
+  // वर्ग कुंडलियाँ: D9 नवमांश, D10 दशमांश, D7 सप्तांश, D2 होरा + जैमिनी व अष्टकवर्ग
+  const vargas = (() => {
+    const out = {};
+    try {
+      if (typeof NAVA !== 'undefined' && NAVA.calc) {
+        const d9 = NAVA.calc(k), pl9 = {};
+        Astro.PLANETS.forEach(p => { const x = d9.pl[p]; pl9[hiP(p)] = { s: K.SIGN[x.sign], h: x.house, dg: NAVA.nm(x.d9), vg: !!x.varg }; });
+        out.d9 = { lag: K.SIGN[d9.lag], lagIdx: d9.lag, varg: Astro.PLANETS.filter(p => d9.pl[p].varg).map(hiP), pl: pl9 };
+      }
+    } catch (e) { }
+    try {
+      if (typeof VARGA !== 'undefined' && VARGA.d10) {
+        const lagLon = k.lagnaSign * 30 + k.lagnaDeg;
+        const buildV = fn => {
+          const lg = fn(lagLon), plv = {};
+          Astro.PLANETS.forEach(p => { const sg = fn(q[p].lon); plv[hiP(p)] = { s: K.SIGN[sg], h: ((sg - lg + 12) % 12) + 1 }; });
+          return { lag: K.SIGN[lg], l10: hiP(Astro.SIGN_LORD[(lg + 9) % 12]), pl: plv };
+        };
+        out.d10 = buildV(VARGA.d10);
+        out.d7 = buildV(VARGA.d7);
+      }
+    } catch (e) { }
+    try {
+      const d2s = lon => { const s = Math.floor(lon / 30), h2 = (lon % 30) < 15; return s % 2 === 0 ? (h2 ? 4 : 3) : (h2 ? 3 : 4); };
+      const sunH = [], moonH = [];
+      Astro.PLANETS.forEach(p => (d2s(q[p].lon) === 4 ? sunH : moonH).push(hiP(p)));
+      out.d2 = { sunHora: sunH, moonHora: moonH };
+    } catch (e) { }
+    try {
+      if (typeof VEDX !== 'undefined') {
+        if (VEDX.karakas) {
+          const kr = VEDX.karakas(k);
+          out.jaimini = kr.map(r => ({ c: r.code, nm: r.nm, p: hiP(r.p) }));
+        }
+        if (VEDX.ashtak) {
+          const ak = VEDX.ashtak(k);
+          if (ak && ak.ok) out.sav = Array.from({ length: 12 }, (_, i) => ak.sav[(k.lagnaSign + i) % 12]);
+        }
+      }
+    } catch (e) { }
+    return out;
+  })();
+  // लाल किताब (मौजूदा AVK.o व AVLK इंजन से — KP भाव-चलित, वर्षफल, ऋण, सोए ग्रह, 35-साला दशा)
+  const lk = (() => {
+    try {
+      if (!AVK || !AVK.o || typeof AVLK === 'undefined') return null;
+      const o = AVK.o, B = AVK.B, run = AVLK.ageOn(B, now) + 1;
+      const v = AVLK.varsh(o, run), rn = AVLK.rin(o), sy = AVLK.soye(o), sb = AVLK.shubh(o), d35 = AVLK.dashas(o, 110);
+      const cur35 = d35.find(x => (run - 1) >= x.from && (run - 1) < x.to) || d35[0];
+      const cha = {}, varsh = {};
+      AVLK.PL.forEach(p => { cha[hiP(p)] = o.cha[p]; varsh[hiP(p)] = v[p]; });
+      return {
+        age: run,
+        cha,
+        varsh,
+        kismat: hiP(o.kismat.p),
+        shubh: sb.s.map(hiP),
+        ashubh: sb.a.map(hiP),
+        rin: rn.map(r => ({ nm: r.nm, by: r.by.map(hiP), u: r.u })),
+        soyeP: sy.p.map(hiP),
+        soyeH: sy.h,
+        nabalig: AVLK.nabalig(o),
+        upKhana: AVLK.upKhana(o, run),
+        d35Cur: cur35 ? { p: hiP(cur35.p), from: cur35.from, to: cur35.to, y1: AVLK.bday(B, cur35.from).getFullYear(), y2: AVLK.bday(B, cur35.to).getFullYear() } : null,
+        d35Next: d35.filter(x => x.from >= (run - 1)).slice(0, 4).map(x => ({ p: hiP(x.p), y1: AVLK.bday(B, x.from).getFullYear(), y2: AVLK.bday(B, x.to).getFullYear() }))
+      };
+    } catch (e) { return null; }
+  })();
+  return {
+    lagna: K.SIGN[k.lagnaSign], rashi: K.SIGN[q.Moon.sign], sunSign: K.SIGN[q.Sun.sign], sunIdx: q.Sun.sign,
+    nak: K.NAK[q.Moon.nak][0], maha: hiP(cm.lord), mahaStart: iso(cm.start), mahaEnd: cm.end.getFullYear(), mahaEndIso: iso(cm.end),
+    antar: hiP(ca.lord), antarStart: iso(ca.start), antarEnd: ca.end.toLocaleDateString('hi-IN'), antarEndIso: iso(ca.end),
+    praty, antars: cm.antar.map(a => ({ l: hiP(a.lord), s: iso(a.start), e: iso(a.end) })), mahaMantra: K.P[cm.lord].mantra,
+    main: gem(pl.main), sup: pl.sup.map(gem), avoid: pl.avoid.map(p => RATNA[p].g + ' (' + hiP(p) + ')'),
     ishta: ISHTA_FULL[pl.main], ishtaM: ISHTA_MANTRA[pl.main], ishta5: ISHTA_FULL[L5], ishta5M: ISHTA_MANTRA[L5], day: K.P[pl.main].day, color: K.P[pl.main].color,
-    dosh: D ? [...D.J, ...D.G, ...D.L].filter(d => d.st === 'yes' || d.st === 'mild').map(d => ({ n: d.n, st: d.st, how: d.how, u: d.u || '', sh: d.sh || '' })) : [],
-    /* सिद्धांत के सटीक उत्तर हेतु — हर ग्रह की स्थिति, लग्न अंश, चंद्र नक्षत्र-चरण, योग, पूरी दशा */
-    v: 2, lagnaIdx: k.lagnaSign, lagnaDeg: +k.lagnaDeg.toFixed(2), lagnaNak: K.NAK[k.lagnaNak][0], moonIdx: q.Moon.sign, nakIdx: q.Moon.nak, pada: q.Moon.pada,
-    pl: Object.keys(q).map(p => ({ p, hi: K.P[p].hi, s: K.SIGN[q[p].sign], si: q[p].sign, h: q[p].house, d: +q[p].deg.toFixed(2), nk: K.NAK[q[p].nak][0], pd: q[p].pada, dg: K.DIG[q[p].dignity] || '', r: !!q[p].retro, c: !!q[p].combust })),
+    dosh: doshList, manglik, kalsarp, ss,
+    /* सिद्धांत v3 — संपूर्ण संरचित कुंडली तथ्य */
+    v: 3, owner: AVK ? AVK.key : '', ay: +k.ayanamsa.toFixed(2),
+    lagnaIdx: k.lagnaSign, lagnaDeg: +k.lagnaDeg.toFixed(2), lagnaNak: K.NAK[k.lagnaNak][0], moonIdx: q.Moon.sign, nakIdx: q.Moon.nak, pada: q.Moon.pada,
+    pl: Object.keys(q).map(p => ({ p, hi: hiP(p), s: K.SIGN[q[p].sign], si: q[p].sign, h: q[p].house, d: +q[p].deg.toFixed(2), lon: +q[p].lon.toFixed(2), nk: K.NAK[q[p].nak][0], pd: q[p].pada, dg: K.DIG[q[p].dignity] || '', av: q[p].avastha || '', r: !!q[p].retro, c: !!q[p].combust })),
+    hl, asp, conj, vargas, lk,
     yog: (() => { try { return findYogas(k).Y.map(y => ({ n: y.n, how: y.how, f: y.f })); } catch (e) { return []; } })(),
-    dl: k.dasha.list.map(d => ({ l: K.P[d.lord].hi, a: d.start.getFullYear(), b: d.end.getFullYear() })),
-    /* एस्ट्रो विकास — सिद्धांत के सीधे उत्तर (नौकरी/विवाह/संतान… कब) */
-    g: AVK ? AVK.u.g : '', qa: AVK ? AVK.qa.map(x => ({ id: x.id, q: x.t, s: x.s, a: x.a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() })) : [], kismat: AVK ? K.P[AVK.o.kismat.p].hi : '' };
+    dl: k.dasha.list.map(d => ({ l: hiP(d.lord), a: d.start.getFullYear(), b: d.end.getFullYear(), s: iso(d.start), e: iso(d.end) })),
+    /* एस्ट्रो विकास — संदर्भ सारांश */
+    g: AVK ? AVK.u.g : '', qa: AVK ? AVK.qa.map(x => ({ id: x.id, q: x.t, s: x.s, a: x.a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() })) : [], kismat: AVK ? hiP(AVK.o.kismat.p) : ''
+  };
 }
 async function saveLead(s) {
   if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return;
