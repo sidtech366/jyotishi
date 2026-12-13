@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>जन्म पत्रिका | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Tiro+Devanagari+Hindi&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+.pw{margin:0 auto 12px;box-shadow:0 8px 22px -12px #3d0a0d99;border-radius:4px;overflow:hidden;background:#fffaf0}
+.pg{width:794px;height:1123px;position:relative;background:#fffaf0;overflow:hidden;font-family:'Tiro Devanagari Hindi','Noto Sans Devanagari',serif;color:#2b1a14;transform-origin:0 0}
+.pg .f1{position:absolute;inset:14px;border:3px solid #7a1f1f}
+.pg .f2{position:absolute;inset:32px;border:1.5px solid #b8862b}
+.pg .bd{position:absolute;background-image:radial-gradient(circle,#b8862b 2.2px,transparent 2.8px);background-size:14px 14px}
+.pg .bt{left:17px;right:17px;top:17px;height:14px}.pg .bb{left:17px;right:17px;bottom:17px;height:14px}
+.pg .bl{top:31px;bottom:31px;left:17px;width:14px}.pg .br{top:31px;bottom:31px;right:17px;width:14px}
+.pg .bx{position:absolute;inset:50px 52px 62px;display:flex;flex-direction:column}
+.pg .ft{position:absolute;left:52px;right:52px;bottom:40px;text-align:center;font-family:'Noto Sans Devanagari',sans-serif;font-size:12.5px;color:#7a4a12}
+.pg .pn{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);min-width:30px;height:30px;line-height:30px;text-align:center;background:#fffaf0;border:2px solid #7a1f1f;border-radius:50%;font:700 14px 'Noto Sans Devanagari',sans-serif;color:#7a1f1f;z-index:2}
+.pg h2{font-family:'Yatra One','Tiro Devanagari Hindi',serif;font-weight:400;color:#c0262d;text-align:center;font-size:30px;margin:0}
+.pg .tb{border:2px solid #c0262d;border-radius:8px;padding:8px 14px;margin:6px 0 18px}
+.pg .sl{font-size:25px;line-height:1.62;text-align:center;color:#c0262d}
+.pg .tx{font-size:22.5px;line-height:2.05;color:#c0262d}
+.pg .v{color:#16337a;font-family:'Noto Sans Devanagari',sans-serif;font-weight:600;font-size:.86em;border-bottom:1px dotted #16337a99;padding:0 4px}
+.pg .bl2{display:inline-block;min-width:90px;border-bottom:1px dotted #c0262d}
+.pg .rl{border-top:2px solid #c0262d;border-bottom:2px solid #c0262d;padding:10px 6px;margin-top:auto;font-size:25px;line-height:1.6;text-align:center;color:#c0262d}
+.pg table{border-collapse:collapse;width:100%;font-family:'Noto Sans Devanagari',sans-serif}
+.pg td,.pg th{border:1.5px solid #c0262d;text-align:center;padding:0 2px;color:#16337a;font-size:15px;font-weight:600}
+.pg th{color:#c0262d;font-size:16px}
+.pg .rh{background:#fdecea}
+.pg table.dz td,.pg table.dz th{font-size:15.5px;padding:5px 6px;border-color:#b8862b}
+.pg table.dz th{background:#7a1f1f;color:#fff6dc}
+.pg table.dz tr.cur td{background:#f6e2a6;font-weight:700}
+#cap{position:fixed;left:-12000px;top:0;width:794px}
+.upl{display:flex;gap:10px;align-items:center}
+.upl img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #c99a2e;background:#fff}
+.wa{display:flex;gap:8px}.wa .in{flex:1}
+</style>
+</head>
+<body>
+<header class="av-head"><div class="ic">📜</div><h1>जन्म पत्रिका</h1><p>जन्म-विवरण भरें — पारंपरिक जन्म पत्रिका बने, PDF डाउनलोड हो या सीधे WhatsApp पर जाए</p><span class="brand">ASTRO VIKASS</span></header>
+<main class="av-wrap">
+<div class="av-card"><div id="bf"></div>
+  <div class="av-row"><div><label class="l">पिता का नाम</label><input class="in" id="fa" placeholder="श्री ____"></div><div><label class="l">माता का नाम</label><input class="in" id="mo" placeholder="श्रीमती ____"></div></div>
+  <label class="l">जाति / गोत्र (वैकल्पिक — खाली रहे तो पंक्ति खाली छूटेगी)</label><input class="in" id="jt" placeholder="जैसे: ब्राह्मण, भारद्वाज गोत्र">
+</div>
+<div class="av-card">
+  <h4>🪔 आपका पैड (हर पत्रिका पर छपेगा)</h4>
+  <label class="l">ज्योतिषी / संस्था का नाम</label><input class="in" id="bn">
+  <label class="l">पंक्ति (टैगलाइन)</label><input class="in" id="bt">
+  <div class="av-row"><div><label class="l">फ़ोन</label><input class="in" id="bp" type="tel" inputmode="numeric"></div><div><label class="l">पता</label><input class="in" id="ba" placeholder="शहर / गाँव"></div></div>
+  <label class="l">लोगो (वैकल्पिक)</label>
+  <div class="upl"><img id="lg" alt="" style="display:none"><input type="file" id="lf" accept="image/*" style="flex:1;font-size:13px"><button class="btn" id="lx" style="display:none">हटाएँ</button></div>
+  <p class="note">एक बार भरें — अगली बार अपने-आप भरा मिलेगा।</p>
+  <button class="btn ok" id="mk" style="margin-top:12px">📜 पत्रिका बनाएँ</button>
+</div>
+<div class="av-card" id="outc" style="display:none">
+  <h4>📖 आपकी पत्रिका (7 पन्ने)</h4>
+  <div id="prev"></div>
+  <div class="btns"><button class="btn ok" id="pdf">⬇️ PDF डाउनलोड</button><button class="btn" id="sh">📤 शेयर करें</button></div>
+  <h4 style="margin-top:16px">💬 WhatsApp पर भेजें</h4>
+  <label class="l">किसे भेजना है — WhatsApp नंबर</label>
+  <div class="wa"><input class="in" id="ph" type="tel" inputmode="numeric" placeholder="98xxxxxxxx"><button class="btn ok" id="send">💬 भेजें</button></div>
+  <label class="l">संदेश (बदल सकते हैं)</label><textarea class="in" id="msg" rows="3"></textarea>
+  <p class="note" id="wnote"></p>
+</div>
+</main>
+<div id="cap"></div>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/akshar.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/html2canvas.min.js"></script>
+<script>
+const { $, esc, store, toast } = AVUI, A = AVAstro, N = A.N;
+const bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण');
+const dp = x => String(x).padStart(2, '0');
+
+/* ---------- पैड (ब्रांड) ---------- */
+const BR0 = { n: 'ASTRO VIKASS', t: 'वैदिक ज्योतिष • लाल किताब • कुंडली परामर्श', p: '7069492135', a: '', logo: '' };
+let BR = Object.assign({}, BR0, store.get('av_jp_brand', {}));
+function brFill() { $('bn').value = BR.n; $('bt').value = BR.t; $('bp').value = BR.p; $('ba').value = BR.a; const im = $('lg'); if (BR.logo) { im.src = BR.logo; im.style.display = ''; $('lx').style.display = ''; } else { im.style.display = 'none'; $('lx').style.display = 'none'; } }
+function brRead() { BR.n = $('bn').value.trim() || BR0.n; BR.t = $('bt').value.trim(); BR.p = $('bp').value.replace(/\D/g, '') || BR0.p; BR.a = $('ba').value.trim(); store.set('av_jp_brand', BR); }
+$('lf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = 240, c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'), k = Math.max(s / im.width, s / im.height); x.fillStyle = '#fff'; x.fillRect(0, 0, s, s); x.drawImage(im, (s - im.width * k) / 2, (s - im.height * k) / 2, im.width * k, im.height * k); BR.logo = c.toDataURL('image/jpeg', .85); brFill(); store.set('av_jp_brand', BR); }; im.src = r.result; }; r.readAsDataURL(f); };
+$('lx').onclick = () => { BR.logo = ''; $('lf').value = ''; brFill(); store.set('av_jp_brand', BR); };
+brFill();
+
+/* ---------- सहायक ---------- */
+const n360 = A.n360;
+const dms = x => { x = Math.max(0, x); let d = Math.floor(x), t = (x - d) * 60, m = Math.floor(t), s = Math.round((t - m) * 60); if (s === 60) { s = 0; m++; } if (m === 60) { m = 0; d++; } return [d, m, s]; };
+const gpTxt = days => { const g = days * 60; let gh = Math.floor(g), p = Math.round((g - gh) * 60); if (p === 60) { p = 0; gh++; } return gh + ' घ० ' + p + ' प०'; };
+function prevChange(jd0, fn) { const s0 = fn(jd0); let a = jd0; for (let i = 1; i < 400; i++) { const b = jd0 - i * 0.05; if (fn(b) !== s0) { let lo = b, hi = a; for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (fn(mid) === s0) hi = mid; else lo = mid; } return hi; } a = b; } return jd0 - 1; }
+const YOGA = ['विष्कम्भ', 'प्रीति', 'आयुष्मान्', 'सौभाग्य', 'शोभन', 'अतिगण्ड', 'सुकर्मा', 'धृति', 'शूल', 'गण्ड', 'वृद्धि', 'ध्रुव', 'व्याघात', 'हर्षण', 'वज्र', 'सिद्धि', 'व्यतीपात', 'वरीयान्', 'परिघ', 'शिव', 'सिद्ध', 'साध्य', 'शुभ', 'शुक्ल', 'ब्रह्म', 'ऐन्द्र', 'वैधृति'];
+const KARAN7 = ['बव', 'बालव', 'कौलव', 'तैतिल', 'गर', 'वणिज', 'विष्टि (भद्रा)'];
+const karanName = k => k === 1 ? 'किंस्तुघ्न' : k === 58 ? 'शकुनि' : k === 59 ? 'चतुष्पद' : k === 60 ? 'नाग' : KARAN7[(k - 2) % 7];
+/* अष्टकूट सारणियाँ — मिलान टूल जैसी ही */
+const VARNA_N = ['ब्राह्मण', 'क्षत्रिय', 'वैश्य', 'शूद्र'], VARNA_OF = s => [1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0][s];
+function vashyaOf(lon) { const s = Math.floor(lon / 30), d = lon % 30; if ([0, 1].includes(s)) return 0; if (s === 8) return d < 15 ? 1 : 0; if (s === 9) return d < 15 ? 0 : 2; if ([2, 5, 6, 10].includes(s)) return 1; if ([3, 11].includes(s)) return 2; if (s === 4) return 3; return 4; }
+const VASHYA_N = ['चतुष्पद', 'मानव', 'जलचर', 'वनचर', 'कीट'];
+const YONI = [0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11, 13, 0, 13, 7, 1];
+const YONI_N = ['अश्व', 'गज', 'मेष', 'सर्प', 'श्वान', 'मार्जार', 'मूषक', 'गौ', 'महिष', 'व्याघ्र', 'मृग', 'वानर', 'नकुल', 'सिंह'];
+const GANA = [0, 1, 2, 1, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 0, 2, 0, 2, 2, 1, 1, 0, 2, 2, 1, 1, 0], GANA_N = ['देव', 'मनुष्य', 'राक्षस'];
+const NADI_N = ['आदि', 'मध्य', 'अंत्य'], nadiOf = n => [0, 1, 2, 2, 1, 0][n % 6];
+const YRS = { Ketu: 7, Venus: 20, Sun: 6, Moon: 10, Mars: 7, Rahu: 18, Jupiter: 16, Saturn: 19, Mercury: 17 };
+const PLO = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
+const PAB = { Sun: 'सू', Moon: 'चं', Mars: 'मं', Mercury: 'बु', Jupiter: 'गु', Venus: 'शु', Saturn: 'श', Rahu: 'रा', Ketu: 'के' };
+const KARAK = { Sun: 'पिता, आत्मा', Moon: 'माता, मन', Mars: 'भाई, भूमि', Mercury: 'विद्या, वाणी', Jupiter: 'संतान, धन', Venus: 'पत्नी, सुख', Saturn: 'आयु, कर्म', Rahu: 'पितामह', Ketu: 'मातामह' };
+const AVAS = ['बाल', 'कुमार', 'युवा', 'वृद्ध', 'मृत'];
+const avastha = lon => { const s = Math.floor(lon / 30), i = Math.min(4, Math.floor((lon % 30) / 6)); return AVAS[s % 2 === 0 ? i : 4 - i]; };
+const navSign = lon => { const s = Math.floor(lon / 30), n = Math.floor((lon % 30) / (30 / 9)), st = [0, 9, 6, 3][s % 4]; return (st + n) % 12; };
+const fd = l => dp(l.d) + '-' + dp(l.m) + '-' + l.y;
+const addDays = (jd, d) => jd + d;
+
+/* ---------- गणना ---------- */
+function calc(b) {
+  const jd = b.jd, tz = b.tz, L = b.L, P = A.planets(jd);
+  let [y, m, d] = b.date.split('-').map(Number); const [hh, mm] = b.time.split(':').map(Number); let hb = hh + mm / 60;
+  let vy = y, vm = m, vd = d, st = A.sunTimes(y, m, d, L.lat, L.lon, tz);
+  if (st.rise != null && hb < st.rise) { const t = new Date(Date.UTC(y, m - 1, d - 1)); vy = t.getUTCFullYear(); vm = t.getUTCMonth() + 1; vd = t.getUTCDate(); st = A.sunTimes(vy, vm, vd, L.lat, L.lon, tz); hb += 24; }
+  const rise = st.rise == null ? 6 : st.rise, set = st.set == null ? 18 : st.set, jdRise = A.jdOf(vy, vm, vd, rise - tz);
+  const vaar = new Date(Date.UTC(vy, vm - 1, vd)).getUTCDay();
+  const asc = A.ascendant(jd, L.lat, L.lon), lsign = Math.floor(asc / 30), msign = Math.floor(P.Moon / 30);
+  // पंचांग अंग
+  const t = A.tithiNo(jd), nk = A.nakNo(jd), yg = A.yogaNo(jd), kr = A.karanaNo(jd);
+  const tE = A.nextChange(jd, A.tithiNo), nE = A.nextChange(jd, A.nakNo), yE = A.nextChange(jd, A.yogaNo);
+  const nS = prevChange(jd, A.nakNo);
+  const lm = A.lunarMonth(jd), ms = A.maasOf(lm.maas, t, lm.adhik), vs = A.vsOf(y, m, lm.maas);
+  const nkSpan = 360 / 27, ch = Math.floor((P.Moon % nkSpan) / (nkSpan / 4)) + 1;
+  // दशा
+  const frac = (P.Moon % nkSpan) / nkSpan, dl = N.NAK_LORD[nk % 9], dyr = YRS[dl], bhuk = frac * dyr, bhog = (1 - frac) * dyr;
+  const ymd = yrs => { let Y = Math.floor(yrs), r = (yrs - Y) * 12, M = Math.floor(r), D = Math.round((r - M) * 30); if (D === 30) { D = 0; M++; } if (M === 12) { M = 0; Y++; } return Y + ' वर्ष ' + M + ' मास ' + D + ' दिन'; };
+  const order = []; for (let i = 0; i < 9; i++) order.push(N.NAK_LORD[(nk % 9 + i) % 9]);
+  const DY = 365.2425; let cur = jd - bhuk * DY; const maha = order.map(p => { const s = cur, e = cur + YRS[p] * DY; cur = e; return { p, s, e, yrs: YRS[p] }; });
+  const nowJd = A.jdFromDate(new Date()); const cm = maha.find(x => nowJd >= x.s && nowJd < x.e) || maha[0];
+  const ai = order.indexOf(cm.p); let c2 = cm.s; const antar = []; for (let j = 0; j < 9; j++) { const q = order[(ai + j) % 9], len = cm.yrs * YRS[q] / 120 * DY; antar.push({ p: q, s: c2, e: c2 + len }); c2 += len; }
+  // ग्रह
+  const gr = PLO.map(p => { const lon = P[p], s = Math.floor(lon / 30), [dd, mi, se] = dms(lon % 30); return { p, lon, s, dd, mi, se, retro: A.retro(p, jd), av: avastha(lon), k: KARAK[p] }; });
+  const house = (lon, base) => ((Math.floor(lon / 30) - base + 12) % 12);
+  const lagC = {}, mooC = {}, navC = {}, navL = navSign(asc);
+  gr.forEach(g => { (lagC[house(g.lon, lsign)] = lagC[house(g.lon, lsign)] || []).push(g.p); (mooC[house(g.lon, msign)] = mooC[house(g.lon, msign)] || []).push(g.p); const ns = navSign(g.lon), h = (ns - navL + 12) % 12; (navC[h] = navC[h] || []).push(g.p); });
+  const day = hb < set;
+  return {
+    b, jd, P, asc, lsign, msign, lagC, mooC, navC, navL, gr, maha, antar, cm, dl, order,
+    vs, shaka: vs - 135, masa: ms.name, paksha: t > 15 ? 'कृष्ण' : 'शुक्ल',
+    tithi: t === 30 ? N.TITHI[15] : N.TITHI[(t - 1) % 15], tithiEnd: gpTxt(tE - jdRise),
+    vaar: N.VAAR[vaar], nak: N.NAK[nk], nakEnd: gpTxt(nE - jdRise), charan: ch, akshar: (AVAkshar.SYL[nk] || [])[ch - 1] || '',
+    yoga: YOGA[yg], yogaEnd: gpTxt(yE - jdRise), karan: karanName(kr),
+    rashi: N.SIGN[msign], rashish: N.P[N.LORD[msign]], lagna: N.SIGN[lsign],
+    varna: VARNA_N[VARNA_OF(msign)], vashya: VASHYA_N[vashyaOf(P.Moon)], yoni: YONI_N[YONI[nk]], gana: GANA_N[GANA[nk]], nadi: NADI_N[nadiOf(nk)],
+    dinman: gpTxt((set - rise) / 24), ishta: gpTxt((hb - rise) / 24), dn: day ? 'दिवा' : 'रात्रौ',
+    sunG: dms(P.Sun % 30), moonG: dms(P.Moon % 30), lagG: dms(asc % 30),
+    bhayat: gpTxt(jd - nS), bhabhog: gpTxt(nE - nS), bhukta: ymd(bhuk), bhogya: ymd(bhog),
+    h: hh, mi: mm, civil: fd({ d, m, y }), ymd
+  };
+}
+
+/* ---------- उत्तर भारतीय चक्र (SVG) ---------- */
+const POS = { 1: [180, 80, 180, 124], 2: [90, 30, 90, 72], 3: [30, 90, 66, 90], 4: [84, 178, 124, 182], 5: [30, 270, 66, 270], 6: [90, 336, 90, 298], 7: [180, 284, 180, 240], 8: [270, 336, 270, 298], 9: [330, 270, 294, 270], 10: [276, 178, 236, 182], 11: [330, 90, 294, 90], 12: [270, 30, 270, 72] };
+function chart(lsign, byHouse, mid, size) {
+  let s = `<svg width="${size}" height="${size}" viewBox="-6 -6 372 372" role="img" aria-label="कुंडली चक्र"><rect x="0" y="0" width="360" height="360" fill="#fffdf6" stroke="#c0262d" stroke-width="2.6"/><path d="M0 0L360 360M360 0L0 360M180 0L360 180L180 360L0 180Z" fill="none" stroke="#c0262d" stroke-width="1.7"/><circle cx="180" cy="180" r="16" fill="#fffdf6" stroke="#c0262d" stroke-width="1.2"/><text x="180" y="188" text-anchor="middle" font-size="22" fill="#c0262d" font-family="Tiro Devanagari Hindi,serif">${mid}</text>`;
+  for (let h = 1; h <= 12; h++) {
+    const [px, py, nx, ny] = POS[h], num = (lsign + h - 1) % 12 + 1, arr = (byHouse[h - 1] || []).map(p => PAB[p]);
+    s += `<text x="${nx}" y="${ny + 5}" text-anchor="middle" font-size="13.5" fill="#8a6212" font-family="Noto Sans Devanagari,sans-serif">${num}</text>`;
+    const lines = []; for (let i = 0; i < arr.length; i += 2) lines.push(arr.slice(i, i + 2).join(' '));
+    lines.forEach((ln, i) => { s += `<text x="${px}" y="${py + 6 + (i - (lines.length - 1) / 2) * 20}" text-anchor="middle" font-size="18" font-weight="700" fill="#16337a" font-family="Noto Sans Devanagari,sans-serif">${ln}</text>`; });
+  }
+  return s + '</svg>';
+}
+
+/* ---------- पन्ने ---------- */
+const V = (x, min) => `<span class="v">${esc(x)}</span>`;
+const BL = (w) => `<span class="bl2" style="min-width:${w || 120}px">&nbsp;</span>`;
+const dm = a => a[0] + '° ' + a[1] + '′ ' + a[2] + '″';
+function frame(inner, n) { const B = BR; return `<div class="pg"><div class="f1"></div><div class="f2"></div><div class="bd bt"></div><div class="bd bb"></div><div class="bd bl"></div><div class="bd br"></div><div class="bx">${inner}</div><div class="ft">${esc(B.n)}${B.p ? ' • ☎ ' + esc(B.p) : ''}${B.a ? ' • ' + esc(B.a) : ''}</div><div class="pn">${n}</div></div>`; }
+function pages(c) {
+  const b = c.b, Bn = BR, name = b.name || '';
+  const lg = Bn.logo ? `<img src="${Bn.logo}" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #b8862b">` : `<div style="width:120px;height:120px;border-radius:50%;border:3px solid #b8862b;background:#fbefc8;display:flex;align-items:center;justify-content:center;font-size:64px;color:#7a1f1f">ॐ</div>`;
+  const out = [];
+  // 1 आवरण
+  out.push(frame(`<div style="text-align:center;margin-top:40px;color:#c0262d;font-size:26px">॥ श्री गणेशाय नमः ॥</div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-top:46px">${lg}
+    <div style="font-family:'Yatra One',serif;font-size:42px;color:#7a1f1f;margin-top:16px;letter-spacing:1px">${esc(Bn.n)}</div>
+    <div style="font-family:'Noto Sans Devanagari',sans-serif;font-size:16px;color:#7a4a12;margin-top:6px">${esc(Bn.t)}</div></div>
+    <div style="margin:64px 30px 0;border-top:3px double #7a1f1f;border-bottom:3px double #7a1f1f;padding:34px 0;text-align:center">
+    <div style="font-family:'Yatra One',serif;font-size:66px;color:#c0262d;line-height:1.1">जन्म पत्रिका</div>
+    <div style="font-size:21px;color:#7a4a12;margin-top:10px">(जन्मपत्रिका — जन्म-कालीन ग्रह-स्थिति एवं दशा)</div></div>
+    <div style="text-align:center;margin-top:56px;font-size:20px;color:#7a1f1f">नाम</div>
+    <div style="text-align:center;font-family:'Yatra One','Tiro Devanagari Hindi',serif;font-size:40px;color:#16337a;margin-top:4px">${esc(name) || '________'}</div>
+    <div style="text-align:center;margin-top:30px;font-family:'Noto Sans Devanagari',sans-serif;font-size:18px;color:#2b1a14;line-height:1.9">जन्म: ${esc(c.vaar)}, ${esc(c.civil)}<br>समय: ${dp(c.h)}:${dp(c.mi)} • स्थान: ${esc(b.L.name)}</div>
+    <div style="margin-top:auto;text-align:center;color:#c0262d;font-size:24px;padding-bottom:8px">श्रीरस्तु देवब्राह्मण प्रसादात् दीर्घायुर्भूयात् शुभंभवतु</div>`, '१'));
+  // 2 मंगलमूर्ति + पंचांग
+  const sl = ['स जयति सिन्धुरवदनो देवो यत्पादपंकजस्मरणम् ।', 'वासरमणिरिव तमसां राशिन्नाशयति विघ्नानाम् ॥', 'ब्रह्म करोतु दीर्घायुर्विष्णुः कुर्याच्च संपदम् ।', 'हरो रक्षतु गात्राणि यस्यैषा जन्मपत्रिका ॥', 'भद्रं पंकजिनीपतिः कुमुदिनी प्राणेश्वरः सद्द्युतिम् ।', 'माहेयो विभवं बुधो निपुणतां दीर्घायुषं गीष्पतिः॥', 'दैत्येज्यो प्रभुतां शनिर्विजयतां सिंहीसुतोऽभीष्टतां ।', 'केतुश्चैव कुलोन्नति वितरतु पत्रीयदीयोत्तमा ॥'];
+  out.push(frame(`<h2 style="margin-top:6px">॥ श्रीमंगलमूर्तये नमः ॥</h2><div class="sl" style="margin-top:14px">${sl.join('<br>')}</div>
+    <div class="tx" style="margin-top:14px">स्वस्ति श्रीमन्नृपतिवीरविक्रमार्कवत्सरेषु संवत् ${V(c.vs)}<br>
+    श्रीशालिवाहनशकाब्देषु ${V(c.shaka)} मांगल्यप्रदमासोत्तमे<br>
+    ${V(c.masa)} मासे ${V(c.paksha)} पक्षे ${V(c.tithi)} तिथौ ${V(c.tithiEnd)} परं<br>
+    ${V(c.civil)} जन्मतिथौ ${V(c.vaar)} वासरे<br>
+    ${V(c.nak)} नक्षत्रे ${V(c.nakEnd)} परं<br>
+    जन्मर्क्षे ${V(c.nak)} ${V(c.yoga)} योगे ${V(c.yogaEnd)} परं<br>
+    जन्मयोगे सामयिके ${V(c.karan)} करणे ${V(c.rashi)} राशिस्थिते<br>
+    चन्द्रे एवं पञ्चाङ्गशुद्धावत्र दिनमानम् ${V(c.dinman)}<br>
+    श्रीसूर्य संक्रान्तेर्गतांशाः ${V(dm(c.sunG))}<br>
+    श्रीमन्भास्करोदयादिष्टम् ${V(c.ishta)} ${V(c.dn)}</div>`, '२'));
+  // 3 विवरण
+  const cast = $('jt').value.trim(), fa = $('fa').value.trim(), mo = $('mo').value.trim();
+  out.push(frame(`<div class="tx" style="margin-top:18px;line-height:2.45;font-size:25px">${V(dp(c.h))} घं० ${V(dp(c.mi))} मि० वादनोपरि<br>
+    जन्मस्थले ${V(b.L.name)} लग्ने ${V(c.lagna)} ज्ञातौ ${cast ? V(cast) : BL(110)}<br>
+    श्रीयुत् ${fa ? V(fa) : BL(230)} महोदयस्य<br>
+    भार्यायां ${mo ? V(mo) : BL(170)} कुक्षौ रत्नमजीजनम् ।<br>
+    अस्य ${V(c.nak)} नक्षत्रस्य ${V(c.charan)} चरणानुगतं ${V(c.akshar)}<br>
+    अक्षरोपरि जन्मनाम ${name ? V(name) : BL(150)}<br>
+    राशि ${V(c.rashi)} राशीश ${V(c.rashish)} वरणे ${V(c.varna)} वश्ये ${V(c.vashya)}<br>
+    योनौ ${V(c.yoni)} गणे ${V(c.gana)} नाड्यां ${V(c.nadi)}<br>
+    वर्गस्थिते एतेषुविवाहादौचिंतनियतः ।<br>
+    चन्द्रः ${V(dm(c.moonG))} भयातम् ${V(c.bhayat)} भभोगः ${V(c.bhabhog)}<br>
+    अस्यपूर्वकर्मानुसारेण ${V(N.P[c.dl])} महादशाया जन्म ।<br>
+    तत्र भुक्तवर्षाणि ${V(c.bhukta)}<br>
+    जन्मतोऽग्रे भोग्यवर्षाणि ${V(c.bhogya)}<br>
+    लग्नगतांशाः ${V(dm(c.lagG))}</div>
+    <div class="rl" style="font-weight:600">।। श्रीरस्तु देवब्राह्मण प्रसादात् दीर्घायुर्भूयात् शुभंभवतु ।।</div>`, '३'));
+  // 4 जन्माङ्ग चक्र
+  out.push(frame(`<h2 class="tb" style="font-size:28px">।। अथ जन्माङ्ग चक्रम ।।</h2>
+    <div style="font-size:25px;color:#c0262d;margin:2px 6px 8px">स्पष्टलग्नम् ${V(c.lagna + ' ' + dm(c.lagG))}</div>
+    <div style="display:flex;justify-content:center;margin-top:14px">${chart(c.lsign, c.lagC, 'ॐ', 640)}</div>
+    <div class="rl">शरीरं वर्ण चिंह्नायु-र्वयोमानं सुखा-सुखम् ।<br>जाति शीलं च मतिमान् लग्नात् सर्व विचिन्तयेत् ।</div>`, '४'));
+  // 5 राशिचक्र
+  out.push(frame(`<h2 class="tb" style="font-size:28px">।। अथ राशिचक्रम् ।।</h2>
+    <div style="font-size:21px;color:#7a4a12;margin:0 6px 4px;font-family:'Noto Sans Devanagari',sans-serif">चंद्र राशि: ${V(c.rashi)}</div>
+    <div style="display:flex;justify-content:center;margin-top:20px">${chart(c.msign, c.mooC, 'श्री', 640)}</div>
+    <div class="rl">चन्द्रः सर्वत्र वीजांभो लग्नञ्च कुसुमप्रभम् ।<br>फलेन सदृशोंऽशश्च भावः स्वादुरसः स्मृतः॥</div>`, '५'));
+  // 6 तात्कालिक ग्रह स्पष्ट
+  const cols = c.gr.map(g => ({ h: N.P[g.p], rs: N.SIGN[g.s], a: g.dd, k: g.mi, v: g.se, gt: g.retro ? 'वक्री' : 'मार्गी', av: (g.p === 'Rahu' || g.p === 'Ketu') ? '—' : g.av, kr: g.k }));
+  const lg2 = { h: 'लग्न', rs: c.lagna, a: c.lagG[0], k: c.lagG[1], v: c.lagG[2], gt: '—', av: '—', kr: '—' };
+  const all = cols.concat([lg2]);
+  const row = (lab, key, hh) => `<tr style="height:${hh || 60}px"><th class="rh">${lab}</th>${all.map(x => `<td>${esc(x[key])}</td>`).join('')}</tr>`;
+  out.push(frame(`<h2 class="tb" style="font-size:28px">।। तात्कालिकग्रहाः स्पष्टाः ।।</h2>
+    <table><tr style="height:56px"><th class="rh">ग्रहाः</th>${all.map(x => `<th>${esc(x.h)}</th>`).join('')}</tr>${row('राशि', 'rs', 56)}${row('अंश', 'a', 56)}${row('कला', 'k', 56)}${row('विकला', 'v', 56)}${row('गतिः', 'gt', 56)}${row('बालाद्यवस्था', 'av', 70)}${row('कारकः', 'kr', 110)}</table>
+    <div class="rl">।। यात्राविवाहोत्सवजातकादौ<br>खेटैः स्फुटैरेव फलस्फुटत्वम् ।।</div>`, '६'));
+  // 7 दशा + नवांश
+  const D1 = c.maha.map(x => `<tr class="${x === c.cm ? 'cur' : ''}"><td>${N.P[x.p]}</td><td>${x.yrs}</td><td>${fd(A.localOf(x.s, b.tz))}</td><td>${fd(A.localOf(x.e, b.tz))}</td></tr>`).join('');
+  const D2 = c.antar.map(x => `<tr><td>${N.P[x.p]}</td><td>${fd(A.localOf(x.s, b.tz))}</td><td>${fd(A.localOf(x.e, b.tz))}</td></tr>`).join('');
+  out.push(frame(`<h2 class="tb" style="font-size:28px">।। विंशोत्तरी दशा ।।</h2>
+    <div style="font-family:'Noto Sans Devanagari',sans-serif;font-size:15px;color:#7a4a12;margin:-8px 4px 8px">जन्म-नक्षत्र: ${esc(c.nak)} • जन्म के समय ${esc(N.P[c.dl])} की महादशा (शेष: ${esc(c.bhogya)})</div>
+    <div style="display:flex;gap:16px">
+    <div style="flex:1.15"><table class="dz"><tr><th>महादशा</th><th>वर्ष</th><th>से</th><th>तक</th></tr>${D1}</table></div>
+    <div style="flex:1"><table class="dz"><tr><th colspan="3">${esc(N.P[c.cm.p])} महादशा की अंतर्दशा</th></tr><tr><th>अंतर्दशा</th><th>से</th><th>तक</th></tr>${D2}</table></div></div>
+    <div style="text-align:center;margin-top:14px;font-family:'Tiro Devanagari Hindi',serif;font-size:21px;color:#c0262d">नवांश कुंडली</div>
+    <div style="display:flex;justify-content:center;margin-top:4px">${chart(c.navL, c.navC, 'ॐ', 420)}</div>`, '७'));
+  return out;
+}
+
+/* ---------- पूर्वावलोकन ---------- */
+let CUR = null, PGH = [];
+function scaleAll() { const w = Math.min(760, $('prev').clientWidth), k = w / 794; document.querySelectorAll('#prev .pw').forEach(el => { el.style.width = 794 * k + 'px'; el.style.height = 1123 * k + 'px'; el.firstChild.style.transform = 'scale(' + k + ')'; }); }
+window.addEventListener('resize', () => { if (CUR) scaleAll(); });
+function msgText() { const n = (bf._last && bf._last.name) || ''; return '🙏 ' + (n ? n + ' की ' : '') + 'जन्म पत्रिका' + '\n\n— ' + BR.n + (BR.p ? ' • ☎ ' + BR.p : ''); }
+$('mk').onclick = async () => {
+  const b = bf.get(); if (!b) return; brRead(); bf._last = b;
+  try { CUR = calc(b); } catch (e) { console.error(e); toast('गणना में त्रुटि — तारीख/स्थान जाँचें'); return; }
+  PGH = pages(CUR);
+  $('prev').innerHTML = PGH.map(h => `<div class="pw">${h}</div>`).join('');
+  $('outc').style.display = ''; $('msg').value = msgText(); scaleAll();
+  $('wnote').textContent = AVUI.hasApp() ? 'Astro Vikass ऐप में नंबर डालकर भेजने पर पत्रिका सीधे उसी नंबर पर WhatsApp से जाएगी।' : 'ब्राउज़र में WhatsApp किसी फ़ाइल को नंबर पर अपने-आप नहीं जोड़ने देता: "भेजें" दबाने पर PDF डाउनलोड होगी और उस नंबर की चैट खुलेगी — वहाँ 📎 से PDF जोड़ें। बिना नंबर के "📤 शेयर करें" से PDF सीधे WhatsApp में लगती है।';
+  $('outc').scrollIntoView({ behavior: 'smooth' });
+};
+
+/* ---------- PDF (हर पन्ना JPEG → A4) ---------- */
+async function captureAll() {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const cap = $('cap'), out = [];
+  for (const h of PGH) {
+    cap.innerHTML = h; const el = cap.firstChild, cv = await html2canvas(el, { scale: 2, backgroundColor: '#fffaf0', useCORS: true, logging: false, width: 794, height: 1123, windowWidth: 794 });
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+    out.push({ w: cv.width, h: cv.height, bytes: new Uint8Array(await blob.arrayBuffer()) });
+  }
+  cap.innerHTML = ''; return out;
+}
+function buildPdf(imgs) {
+  const enc = new TextEncoder(), parts = [], xref = []; let off = 0;
+  const push = u => { parts.push(u); off += u.length; }, str = s => push(enc.encode(s));
+  const W = 595.28, H = 841.89, n = imgs.length;
+  str('%PDF-1.4\n');
+  const obj = (id, body, stream) => { xref[id] = off; str(id + ' 0 obj\n' + body + (stream ? '\nstream\n' : '\n')); if (stream) { push(stream); str('\nendstream\n'); } str('endobj\n'); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Count ' + n + ' /Kids [' + imgs.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ') + '] >>');
+  imgs.forEach((im, i) => {
+    const pid = 3 + 3 * i, cid = pid + 1, iid = pid + 2, cs = enc.encode('q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q');
+    obj(pid, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>');
+    obj(cid, '<< /Length ' + cs.length + ' >>', cs);
+    obj(iid, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>', im.bytes);
+  });
+  const total = 3 + 3 * n, xo = off; str('xref\n0 ' + total + '\n0000000000 65535 f \n');
+  for (let i = 1; i < total; i++) str(String(xref[i]).padStart(10, '0') + ' 00000 n \n');
+  str('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+let PDF = null;
+const fname = () => 'janma-patrika-' + (CUR ? CUR.b.date : 'x') + '.pdf';
+async function getPdf() { if (PDF && PDF.k === PGH.join('').length) return PDF.f; toast('PDF बन रही है… कुछ क्षण'); const f = new File([buildPdf(await captureAll())], fname(), { type: 'application/pdf' }); PDF = { k: PGH.join('').length, f }; return f; }
+$('pdf').onclick = async () => { try { const f = await getPdf(); if (AVUI.hasApp()) { await AVUI.appFile(f, 'save'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('PDF डाउनलोड हो गई'); } catch (e) { console.error(e); toast('PDF नहीं बन सकी — फिर कोशिश करें'); } };
+$('sh').onclick = async () => { try { const f = await getPdf(); if (AVUI.hasApp()) { await AVUI.appFile(f, 'share', '', $('msg').value); return; } if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: $('msg').value }); } catch (e) { } } else { toast('इस ब्राउज़र में सीधे शेयर नहीं हो सकता — PDF डाउनलोड कर रहे हैं'); $('pdf').click(); } } catch (e) { console.error(e); toast('PDF नहीं बन सकी'); } };
+$('ph').value = store.get('av_jp_ph', '');
+$('send').onclick = async () => {
+  const num = $('ph').value.replace(/\D/g, ''); store.set('av_jp_ph', $('ph').value);
+  if (num.length < 10) { toast('WhatsApp नंबर (10 अंक) डालें'); return; }
+  try { const f = await getPdf();
+    if (AVUI.hasApp()) { await AVUI.appFile(f, 'share', num, $('msg').value); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    toast('PDF डाउनलोड हो गई — WhatsApp में 📎 से जोड़ें');
+    setTimeout(() => window.open(AVUI.waUrl($('msg').value, num), '_blank'), 900);
+  } catch (e) { console.error(e); toast('PDF नहीं बन सकी'); }
+};
+</script>
+</body>
+</html>
