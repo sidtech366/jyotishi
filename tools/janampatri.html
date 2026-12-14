@@ -171,7 +171,13 @@ function calc(b) {
   const frac = (P.Moon % nkSpan) / nkSpan, dl = N.NAK_LORD[nk % 9], dyr = YRS[dl], bhuk = frac * dyr, bhog = (1 - frac) * dyr;
   const ymd = yrs => { let Y = Math.floor(yrs), r = (yrs - Y) * 12, M = Math.floor(r), D = Math.round((r - M) * 30); if (D === 30) { D = 0; M++; } if (M === 12) { M = 0; Y++; } return Y + ' वर्ष ' + M + ' मास ' + D + ' दिन'; };
   const order = []; for (let i = 0; i < 9; i++) order.push(N.NAK_LORD[(nk % 9 + i) % 9]);
-  const DY = 365.2425; let cur = jd - bhuk * DY; const maha = order.map(p => { const s = cur, e = cur + YRS[p] * DY; cur = e; return { p, s, e, yrs: YRS[p] }; });
+  const DY = 365.2425; let cur = jd;
+  const maha = order.map((p, i) => {
+    const full = YRS[p], yrs = i === 0 ? bhog : full;
+    const s = cur, e = cur + yrs * DY;
+    cur = e;
+    return { p, s, e, yrs };
+  });
   const nowJd = A.jdFromDate(new Date()); const cm = maha.find(x => nowJd >= x.s && nowJd < x.e) || maha[0];
   const ai = order.indexOf(cm.p); let c2 = cm.s; const antar = []; for (let j = 0; j < 9; j++) { const q = order[(ai + j) % 9], len = cm.yrs * YRS[q] / 120 * DY; antar.push({ p: q, s: c2, e: c2 + len }); c2 += len; }
   // ग्रह
@@ -379,7 +385,7 @@ function pages(c) {
     <table><tr style="height:54px"><th class="rh">ग्रहाः</th>${all.map(x => `<th>${esc(x.h)}</th>`).join('')}</tr>${row('राशि', 'rs', 54)}${row('अंश', 'a', 54)}${row('कला', 'k', 54)}${row('विकला', 'v', 54)}${row('गतिः', 'gt', 54)}${row('बालाद्यवस्था', 'av', 66)}${row('कारकः', 'kr', 104)}</table>
     <div class="rl">।। यात्राविवाहोत्सवजातकादौ<br>खेटैः स्फुटैरेव फलस्फुटत्वम् ।।</div>`, '६'));
   // 7 दशा + नवांश
-  const D1 = c.maha.map(x => `<tr class="${x === c.cm ? 'cur' : ''}"><td>${N.P[x.p]}</td><td>${x.yrs}</td><td>${fd(A.localOf(x.s, b.tz))}</td><td>${fd(A.localOf(x.e, b.tz))}</td></tr>`).join('');
+  const D1 = c.maha.map(x => `<tr class="${x === c.cm ? 'cur' : ''}"><td>${N.P[x.p]}</td><td>${Number.isInteger(x.yrs) ? x.yrs : x.yrs.toFixed(2)}</td><td>${fd(A.localOf(x.s, b.tz))}</td><td>${fd(A.localOf(x.e, b.tz))}</td></tr>`).join('');
   const D2 = c.antar.map(x => `<tr><td>${N.P[x.p]}</td><td>${fd(A.localOf(x.s, b.tz))}</td><td>${fd(A.localOf(x.e, b.tz))}</td></tr>`).join('');
   out.push(frame(`<h2 class="tb" style="font-size:27px">।। विंशोत्तरी दशा ।।</h2>
     <div style="font-family:'Noto Sans Devanagari',sans-serif;font-size:14px;color:#7a4a12;margin:-4px 4px 8px">जन्म-नक्षत्र: ${esc(c.nak)} • जन्म के समय ${esc(N.P[c.dl])} की महादशा (शेष: ${esc(c.bhogya)})</div>
