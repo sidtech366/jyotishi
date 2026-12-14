@@ -41,6 +41,7 @@
 .upl{display:flex;gap:10px;align-items:center}
 .upl img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #c99a2e;background:#fff}
 .wa{display:flex;gap:8px}.wa .in{flex:1}
+
 .sg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .sg span{padding:8px 12px;border-radius:12px;border:1.5px solid #e6cf9f;background:#fff;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--mar)}
 .sg span.on{background:var(--mar);color:#fff;border-color:var(--mar)}
@@ -58,16 +59,9 @@
 <main class="av-wrap">
 <div class="av-card"><div id="bf"></div>
   <div class="av-row"><div><label class="l">पिता का नाम</label><input class="in" id="fa" placeholder="श्री ____"></div><div><label class="l">माता का नाम</label><input class="in" id="mo" placeholder="श्रीमती ____"></div></div>
+  <div class="av-row"><div><label class="l">संतान</label><select class="in" id="sx"><option value="M">पुत्र (दक्षिण कुक्षि)</option><option value="F">पुत्री (वाम कुक्षि)</option></select></div><div><label class="l">संतान का क्रम</label><select class="in" id="ord"><option value="0">— छोड़ें —</option><option value="1" selected>पहली</option><option value="2">दूसरी</option><option value="3">तीसरी</option><option value="4">चौथी</option><option value="5">पाँचवीं</option><option value="6">छठी</option><option value="7">सातवीं</option><option value="8">आठवीं</option></select></div></div>
+  <p class="note">नाम खाली छोड़ सकते हैं — पत्रिका बनने के बाद नामाक्षर से नाम सुझाव अपने-आप आएँगे, एक चुनने पर वही पत्रिका में छपेगा।</p>
   <label class="l">जाति / गोत्र (वैकल्पिक — खाली रहे तो पंक्ति खाली छूटेगी)</label><input class="in" id="jt" placeholder="जैसे: ब्राह्मण, भारद्वाज गोत्र">
-</div>
-<div class="av-card">
-  <h4>🔢 नाम अंक विद्या (वैकल्पिक)</h4>
-  <label class="l">नाम की अंग्रेज़ी वर्तनी (जैसे Vikas)</label><input class="in" id="en" placeholder="Vikas" autocapitalize="words" autocomplete="off" spellcheck="false">
-  <p class="note" id="enr"></p>
-  <label class="l">इच्छित नामांक (खाली = सुझाव नहीं)</label>
-  <select class="in" id="tg"><option value="">— चुनें —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
-  <button class="btn" id="sgb" style="margin-top:8px">💡 नाम की वर्तनी के सुझाव देखें</button>
-  <div class="sg" id="sg"></div><p class="note" id="sgn"></p>
 </div>
 <div class="av-card">
   <h4>🪔 आपका पैड (हर पत्रिका पर छपेगा)</h4>
@@ -84,6 +78,7 @@
 </div>
 <div class="av-card" id="outc" style="display:none">
   <h4>📖 आपकी पत्रिका (7 पन्ने)</h4>
+  <div id="nmc" style="display:none;margin-bottom:10px"><h4 style="margin:0 0 4px">🔤 नाम सुझाव</h4><p class="note" id="nmn"></p><div class="sg" id="nml"></div></div>
   <div id="prev"></div>
   <div class="btns"><button class="btn ok" id="pdf">⬇️ PDF डाउनलोड</button><button class="btn" id="sh">📤 शेयर करें</button></div>
   <h4 style="margin-top:16px">💬 WhatsApp पर भेजें</h4>
@@ -224,42 +219,44 @@ function chart(lsign, byHouse, mid, size) {
   return s + '</svg>';
 }
 
-/* ---------- नाम अंक विद्या (चाल्डियन अंक; गणना यहीं, बिना सर्वर) ---------- */
-const CH = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 8, g: 3, h: 5, i: 1, j: 1, k: 2, l: 3, m: 4, n: 5, o: 7, p: 8, q: 1, r: 2, s: 3, t: 4, u: 6, v: 6, w: 6, x: 5, y: 1, z: 7 };
-const nsum = w => String(w).toLowerCase().replace(/[^a-z]/g, '').split('').reduce((a, c) => a + CH[c], 0);
-const ndig = n => { while (n > 9) n = String(n).split('').reduce((a, c) => a + +c, 0); return n; };
-function variants(base, target) {
-  base = base.replace(/[^A-Za-z ]/g, '').trim(); if (base.length < 2) return [];
-  const lv1 = w => {
-    const o = [];
-    for (let i = 0; i < w.length; i++) {
-      const ch = w[i].toLowerCase();
-      if (/[aeiou]/.test(ch)) o.push([w.slice(0, i + 1) + w[i] + w.slice(i + 1), 'स्वर दीर्घ']);
-      if (i > 0 && /[lnmtdkpsrgbj]/.test(ch) && w[i - 1] !== w[i]) o.push([w.slice(0, i + 1) + w[i] + w.slice(i + 1), 'व्यंजन दोहरा']);
-    }
-    if (/i$/i.test(w)) o.push([w.replace(/i$/i, 'ee'), 'अंत में i → ee']);
-    if (/s$/i.test(w)) o.push([w.replace(/s$/i, 'sh'), 'उच्चारण में थोड़ा अंतर']);
-    return o;
-  };
-  const seen = new Map(), base0 = base.toLowerCase();
-  const add = (w, tag, n) => { const k = w.toLowerCase(); if (k === base0 || w[0].toLowerCase() !== base[0].toLowerCase()) return false; if (seen.has(k)) return false; seen.set(k, { s: w, tags: tag, n }); return true; };
-  lv1(base).forEach(([w, t]) => { if (add(w, [t], 1)) lv1(w).forEach(([w2, t2]) => add(w2, [t, t2], 2)); });
-  return [...seen.values()].map(v => ({ ...v, sum: nsum(v.s), dig: ndig(nsum(v.s)) })).filter(v => v.dig === target).sort((a, b) => a.n - b.n || a.s.length - b.s.length).slice(0, 12);
-}
-let SEL = null;
-const enr = () => { const v = $('en').value.trim(), el = $('enr'); if (!v) { el.textContent = ''; return; } const n = nsum(v); el.textContent = v + ' = ' + n + (n > 9 ? ' → ' + ndig(n) : '') + ' (चाल्डियन अंक: A1 B2 C3 D4 E5 F8 G3 H5 I1 J1 K2 L3 M4 N5 O7 P8 Q1 R2 S3 T4 U6 V6 W6 X5 Y1 Z7)'; };
-$('en').oninput = () => { enr(); SEL = null; $('sg').innerHTML = ''; $('sgn').textContent = ''; };
-$('sgb').onclick = () => {
-  const v = $('en').value.trim(), t = +$('tg').value; SEL = null;
-  if (!v) { toast('पहले नाम की अंग्रेज़ी वर्तनी लिखें'); return; } if (!t) { toast('इच्छित नामांक चुनें'); return; }
-  const cur = ndig(nsum(v)), L = variants(v, t);
-  if (cur === t) { $('sg').innerHTML = ''; $('sgn').textContent = v + ' का नामांक पहले से ' + t + ' है — बदलाव की ज़रूरत नहीं।'; return; }
-  if (!L.length) { $('sg').innerHTML = ''; $('sgn').textContent = 'इस नाम के लिए उच्चारण बचाकर ' + t + ' नामांक वाली वर्तनी नहीं मिली। किसी ज्योतिषी से पूछें।'; return; }
-  $('sg').innerHTML = L.map((x, i) => `<span data-i="${i}">${esc(x.s)}<small>${x.sum}${x.sum > 9 ? ' → ' + x.dig : ''} • ${esc(x.tags.join(' + '))}</small></span>`).join('');
-  $('sgn').textContent = 'सुझाव में पहला अक्षर वही रखा है (नामाक्षर न बदले)। एक चुनें — वह पत्रिका के कवर पर "सुझाया नाम" के रूप में छपेगा। "उच्चारण में अंतर" वाली वर्तनी हिंदी उच्चारण बदल सकती है, सोच-समझकर चुनें।';
-  $('sg').querySelectorAll('span').forEach(el => el.onclick = () => { SEL = L[+el.dataset.i]; $('sg').querySelectorAll('span').forEach(x => x.classList.toggle('on', x === el)); });
+/* ---------- नामाक्षर से नाम सुझाव (जाँची हुई सूची; शब्द कहीं से बनाए नहीं जाते) ---------- */
+const NM = {
+  चे: ['चेतन,चेतस', 'चेतना'], ला: ['लालित्य', 'लावण्या'], ली: ['लीलाधर,लीलांश', 'लीला,लीलावती'], ले: ['लेखराज', 'लेखा'], लो: ['लोकेश,लोकेंद्र,लोकनाथ', 'लोचना,लोपामुद्रा'],
+  अ: ['अमित,अजय,अर्जुन,अभिषेक,अनिल,अंकित,अनुज,अरुण,अक्षय,अनंत', 'अंजलि,अदिति,अनन्या,अमृता,अपर्णा,अर्चना,अनीता'], ई: ['ईश,ईशान,ईश्वर', 'ईशा,ईशिता,ईरा'],
+  उ: ['उदय,उमेश,उत्कर्ष,उमंग,उपेंद्र', 'उमा,उर्वशी,उषा,उन्नति'], ए: ['एकांश,एकलव्य', 'एकता,एषा'], ओ: ['ओम,ओंकार', 'ओजस्वी'],
+  वा: ['वासुदेव,वामन,वाचस्पति', 'वाणी,वारुणी'], वी: ['वीर,वीरेंद्र,वीरेश', 'वीणा,वीरा'], वे: ['वेदांत,वेदप्रकाश,वेणुगोपाल', 'वेदिका,वेदांशी'],
+  का: ['कान्हा,कार्तिक,कामेश', 'काव्या,कावेरी,कामना,कामिनी'], की: ['कीर्तिमान,कीर्तन', 'कीर्ति'], घ: ['घनश्याम,घनानंद', ''], छ: ['', 'छवि'],
+  के: ['केशव,केदार,केतन', 'केतकी'], को: ['कोमल,कोविद', 'कोमल,कोकिला'], हा: ['हार्दिक', ''], ही: ['हीरालाल', 'हीना,हीरा'], हे: ['हेमंत,हेमराज,हेमेंद्र', 'हेमा,हेमलता,हेमांगी'],
+  मा: ['माधव,मानव,मानस,मार्कंडेय', 'माधवी,मानसी,माया,मानवी,मालती'], मी: ['मीत,मीनेश', 'मीरा,मीना,मीनाक्षी,मीता'], मू: ['मूलचंद', ''], मे: ['मेघ,मेहुल,मेघनाथ', 'मेघा,मेघना,मेनका'],
+  मो: ['मोहन,मोहित,मोक्ष,मोहनलाल', 'मोहिनी,मोनिका'], पा: ['पार्थ,पावन,पारस,पार्श्व', 'पार्वती,पारुल,पायल'], पी: ['पीयूष,पीतांबर', ''], पू: ['पूरन,पूर्ण', 'पूजा,पूर्वी,पूनम,पूर्णिमा'],
+  रा: ['राम,राज,राहुल,राकेश,राघव,राजेश,राधेश्याम', 'राधा,रानी,राखी,राशि,रागिनी,राजेश्वरी'], री: ['रीतेश', 'रीता,रीति,रीमा'], रू: ['रूपेश,रूपक', 'रूपा,रूपाली'],
+  रे: ['रेवंत', 'रेवती,रेखा,रेणु,रेशमा'], रो: ['रोहित,रोहन,रोशन', 'रोहिणी,रोशनी,रोली'], ता: ['तारक,ताराचंद', 'तारा,तारिका'], ती: ['तीर्थ,तीर्थंकर', ''],
+  ते: ['तेजस,तेजपाल,तेजेंद्र', 'तेजस्वी,तेजल,तेजस्विनी'], ना: ['नागेश,नारायण,नानक', ''], नी: ['नीरज,नीलेश,नीतीश,नीरव,नीलकंठ', 'नीता,नीतू,नीलम,नीलिमा,नीरू,नीरजा'],
+  नू: ['नूतन', 'नूतन'], ने: ['नेमिचंद', 'नेहा,नेत्रा,नेहल'], या: ['यादव', 'यामिनी'], यो: ['योगेश,योगेंद्र,योगी', 'योगिता,योगिनी,योगेश्वरी'],
+  भा: ['भानु,भास्कर,भावेश,भारत,भाविक', 'भाविका,भानुमति,भामिनी,भारती'], भी: ['भीम,भीष्म,भीमसेन', ''], भू: ['भूपेंद्र,भूषण,भूपति', 'भूमि,भूमिका'],
+  धा: ['', 'धारा,धात्री'], फा: ['फाल्गुन', 'फाल्गुनी'], भो: ['भोलानाथ,भोजराज', ''], जा: ['जानकीप्रसाद', 'जानकी,जाह्नवी,जागृति'], जी: ['जीवन,जीतेंद्र,जीत,जीवेश', 'जीविका'],
+  गा: ['गार्गेय', 'गायत्री,गार्गी'], गी: ['गीतांश', 'गीता,गीतिका,गीतांजलि'], गे: ['गेंदालाल', ''], गो: ['गोविंद,गोपाल,गोपेश,गोकुल,गोरख', 'गोपिका,गोदावरी,गोमती'],
+  सा: ['सागर,साहिल,सात्विक,साकेत,सारंग', 'सावित्री,सारिका,साक्षी,सानवी,साधना'], सी: ['सीताराम,सीताकांत', 'सीता,सीमा'], सू: ['सूरज,सूर्य,सूर्यांश', 'सूर्या,सूचिता'],
+  से: ['सेवाराम', 'सेजल'], सो: ['सोमेश,सोहन,सोमनाथ,सोहम', 'सोनम,सोनाली,सोनिका,सोनल'], दा: ['दामोदर', 'दामिनी,दाक्षायणी'], दी: ['दीपक,दीपेश,दीनदयाल,दीपांशु,दीनानाथ', 'दीपा,दीपिका,दीपाली,दीक्षा,दीप्ति'],
+  दे: ['देवेश,देवेंद्र,देव,देवांश,देवराज,देवदत्त', 'देवी,देविका,देवांशी,देवयानी'], चा: ['चाणक्य,चारुदत्त', 'चारु,चारुलता,चारुशीला']
 };
-const nameBox = () => { const v = $('en').value.trim(); if (!v) return ''; const n = nsum(v); return `<div class="nb" style="margin-top:22px">नामांक: <b style="color:#16337a">${esc(v)}</b> = ${n}${n > 9 ? ' → ' + ndig(n) : ''}${SEL ? `<br>सुझाया नाम (इच्छित नामांक ${$('tg').value}): <b style="color:#16337a">${esc(SEL.s)}</b> = ${SEL.sum}${SEL.sum > 9 ? ' → ' + SEL.dig : ''}` : ''}</div>`; };
+const MAT = /[ािीुूृेैोौ़्]/;
+function nameList(ak, sx) {
+  const e = NM[ak]; if (!e) return [];
+  return (e[sx === 'F' ? 1 : 0] || '').split(',').filter(n => n && n.startsWith(ak) && (ak.length > 1 || !MAT.test(n[1] || '')));
+}
+let NSEL = '';
+function drawNames() {
+  const box = $('nmc'); if (!CUR) { box.style.display = 'none'; return; }
+  const ak = CUR.akshar, sx = $('sx').value, L = nameList(ak, sx); box.style.display = '';
+  $('nmn').textContent = 'जन्म नक्षत्र ' + CUR.nak + ' (चरण ' + CUR.charan + ') — नामाक्षर "' + ak + '"। ' + (sx === 'F' ? 'कन्या' : 'बालक') + ' के नाम:' + (L.length ? ' एक चुनें, वही पत्रिका में छपेगा।' : ' इस अक्षर के लिए सूची में नाम नहीं है — ऊपर फ़ॉर्म में नाम खुद भरें।');
+  $('nml').innerHTML = L.map(n => `<span class="${n === NSEL ? 'on' : ''}" data-n="${esc(n)}">${esc(n)}</span>`).join('');
+}
+$('nml').onclick = e => { const t = e.target.closest('[data-n]'); if (!t) return; NSEL = NSEL === t.dataset.n ? '' : t.dataset.n; drawNames(); renderPrev(); drawNames(); $('msg').value = msgText(); };
+$('sx').onchange = () => { NSEL = ''; if (CUR) { drawNames(); renderPrev(); } };
+$('ord').onchange = () => { if (CUR) renderPrev(); };
+const ORDW = ['', 'प्रथमं', 'द्वितीयं', 'तृतीयं', 'चतुर्थं', 'पञ्चमं', 'षष्ठं', 'सप्तमं', 'अष्टमं'];
+const kuk = () => { const f = $('sx').value === 'F', o = ORDW[+$('ord').value || 0]; return (f ? 'वामकुक्षौ ' : 'दक्षिणकुक्षौ ') + (o ? o + ' ' : '') + (f ? 'पुत्रीरत्नमजीजनम्' : 'पुत्ररत्नमजीजनम्'); };
 
 /* ---------- पन्ने ---------- */
 const V = (x) => `<span class="v">${esc(x)}</span>`;
@@ -271,7 +268,7 @@ function frame(inner, n) {
 <div class="co" style="left:-4px;top:-4px"></div><div class="co" style="right:-4px;top:-4px"></div><div class="co" style="left:-4px;bottom:-4px"></div><div class="co" style="right:-4px;bottom:-4px"></div>${medal(TH.c, TH.g)}<div class="bx">${inner}</div><div class="ft">${esc(B.n)}${B.p ? ' • ☎ ' + esc(B.p) : ''}${B.a ? ' • ' + esc(B.a) : ''}</div><div class="pn">${n}</div></div>`;
 }
 function pages(c) {
-  const b = c.b, Bn = BR, name = b.name || '';
+  const b = c.b, Bn = BR, name = NSEL || b.name || '';
   const lg = Bn.logo ? `<img src="${Bn.logo}" alt="" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid ${TH.g}">` : `<div style="width:112px;height:112px;border-radius:50%;border:3px solid ${TH.g};background:#fbefc8;display:flex;align-items:center;justify-content:center;font-size:60px;color:${TH.c2}">ॐ</div>`;
   const out = [];
   // 1 आवरण
@@ -285,7 +282,6 @@ function pages(c) {
     <div style="text-align:center;margin-top:28px;font-size:19px;color:${TH.c2}">नाम</div>
     <div style="text-align:center;font-family:'Yatra One','Tiro Devanagari Hindi',serif;font-size:38px;color:#16337a;margin-top:2px">${esc(name) || '________'}</div>
     <div style="text-align:center;margin-top:12px;font-family:'Noto Sans Devanagari',sans-serif;font-size:17px;color:#2b1a14;line-height:1.8">जन्म: ${esc(c.vaar)}, ${esc(c.civil)} • समय ${dp(c.h)}:${dp(c.mi)}<br>स्थान: ${esc(b.L.name)}<br>जन्म नक्षत्र: <b>${esc(c.nak)}</b> (चरण ${c.charan}) • नामाक्षर: <b style="color:${TH.c};font-size:1.25em">${esc(c.akshar)}</b></div>
-    ${nameBox()}
     <div style="margin-top:auto;text-align:center;color:${TH.c};font-size:22px">श्रीरस्तु देवब्राह्मण प्रसादात् दीर्घायुर्भूयात् शुभंभवतु</div>`, '१'));
   // 2 मंगलमूर्ति + पंचांग
   const sl = ['स जयति सिन्धुरवदनो देवो यत्पादपंकजस्मरणम् ।', 'वासरमणिरिव तमसां राशिन्नाशयति विघ्नानाम् ॥', 'ब्रह्म करोतु दीर्घायुर्विष्णुः कुर्याच्च संपदम् ।', 'हरो रक्षतु गात्राणि यस्यैषा जन्मपत्रिका ॥', 'भद्रं पंकजिनीपतिः कुमुदिनी प्राणेश्वरः सद्द्युतिम् ।', 'माहेयो विभवं बुधो निपुणतां दीर्घायुषं गीष्पतिः॥', 'दैत्येज्यो प्रभुतां शनिर्विजयतां सिंहीसुतोऽभीष्टतां ।', 'केतुश्चैव कुलोन्नति वितरतु पत्रीयदीयोत्तमा ॥'];
@@ -305,7 +301,7 @@ function pages(c) {
   out.push(frame(`<div class="tx" style="margin-top:6px;line-height:2.1;font-size:22.5px">${V(dp(c.h))} घं० ${V(dp(c.mi))} मि० वादनोपरि<br>
     जन्मस्थले ${V(b.L.name)} लग्ने ${V(c.lagna)} ज्ञातौ ${cast ? V(cast) : BL(110)}<br>
     श्रीयुत् ${fa ? V(fa) : BL(230)} महोदयस्य<br>
-    भार्यायां ${mo ? V(mo) : BL(170)} कुक्षौ रत्नमजीजनम् ।<br>
+    भार्यायां ${mo ? V(mo) : BL(170)} ${V(kuk())} ।<br>
     अस्य ${V(c.nak)} नक्षत्रस्य ${V(c.charan)} चरणानुगतं ${V(c.akshar)}<br>
     अक्षरोपरि जन्मनाम ${name ? V(name) : BL(150)}<br>
     राशि ${V(c.rashi)} राशीश ${V(c.rashish)} वरणे ${V(c.varna)} वश्ये ${V(c.vashya)}<br>
@@ -353,12 +349,12 @@ let CUR = null, PGH = [];
 function scaleAll() { const w = Math.min(760, $('prev').clientWidth), k = w / 794; document.querySelectorAll('#prev .pw').forEach(el => { el.style.width = 794 * k + 'px'; el.style.height = 1123 * k + 'px'; el.firstChild.style.transform = 'scale(' + k + ')'; }); }
 window.addEventListener('resize', () => { if (CUR) scaleAll(); });
 function renderPrev() { PGH = pages(CUR); PDF = null; $('prev').innerHTML = PGH.map(h => `<div class="pw">${h}</div>`).join(''); scaleAll(); }
-function msgText() { const n = (CUR && CUR.b.name) || ''; return '🙏 ' + (n ? n + ' की ' : '') + 'जन्म पत्रिका' + '\n\n— ' + BR.n + (BR.p ? ' • ☎ ' + BR.p : ''); }
+function msgText() { const n = NSEL || (CUR && CUR.b.name) || ''; return '🙏 ' + (n ? n + ' की ' : '') + 'जन्म पत्रिका' + '\n\n— ' + BR.n + (BR.p ? ' • ☎ ' + BR.p : ''); }
 let bfLast = null;
 async function makeIt(silent) {
   const b = bf.get(); if (!b) return; brRead(); bfLast = b;
   try { CUR = calc(b); } catch (e) { console.error(e); toast('गणना में त्रुटि — तारीख/स्थान जाँचें'); return; }
-  $('outc').style.display = ''; renderPrev(); $('msg').value = msgText();
+  $('outc').style.display = ''; NSEL = ''; renderPrev(); drawNames(); drawNames(); $('msg').value = msgText();
   $('wnote').textContent = AVUI.hasApp() ? 'Astro Vikass ऐप में नंबर डालकर भेजने पर पत्रिका सीधे उसी नंबर पर WhatsApp से जाएगी।' : 'ब्राउज़र में WhatsApp किसी फ़ाइल को नंबर पर अपने-आप नहीं जोड़ने देता: "भेजें" दबाने पर PDF डाउनलोड होगी और उस नंबर की चैट खुलेगी — वहाँ 📎 से PDF जोड़ें। बिना नंबर के "📤 शेयर करें" से PDF सीधे WhatsApp में लगती है।';
   saveEntry(b); $('outc').scrollIntoView({ behavior: 'smooth' });
 }
@@ -368,7 +364,7 @@ $('mk').onclick = () => makeIt();
 const SK = 'av_jp_saved';
 const getSaved = () => store.get(SK, []);
 function saveEntry(b) {
-  const e = { id: Date.now(), name: b.name, date: b.date, time: b.time, L: b.L, fa: $('fa').value.trim(), mo: $('mo').value.trim(), jt: $('jt').value.trim(), en: $('en').value.trim(), tg: $('tg').value, sel: SEL };
+  const e = { id: Date.now(), name: b.name, date: b.date, time: b.time, L: b.L, fa: $('fa').value.trim(), mo: $('mo').value.trim(), jt: $('jt').value.trim(), sx: $('sx').value, ord: $('ord').value, nm: NSEL };
   let L = getSaved().filter(x => !(x.name === e.name && x.date === e.date && x.time === e.time)); L.unshift(e); store.set(SK, L.slice(0, 30)); drawSaved();
 }
 function drawSaved() {
@@ -381,8 +377,8 @@ $('svl').onclick = e => {
   if (!o) return; const x = getSaved().find(y => String(y.id) === o.dataset.o); if (!x) return;
   store.set('av_jp_b', { name: x.name, date: x.date, time: x.time }); store.set('av_jp_b_loc', x.L);
   bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण');
-  $('fa').value = x.fa || ''; $('mo').value = x.mo || ''; $('jt').value = x.jt || ''; $('en').value = x.en || ''; $('tg').value = x.tg || ''; enr(); SEL = x.sel || null; $('sg').innerHTML = ''; $('sgn').textContent = SEL ? 'चुना हुआ सुझाव: ' + SEL.s : '';
-  makeIt();
+  $('fa').value = x.fa || ''; $('mo').value = x.mo || ''; $('jt').value = x.jt || ''; $('sx').value = x.sx || 'M'; $('ord').value = x.ord || '0'; window.__nm = x.nm || '';
+  makeIt(); if (window.__nm) { NSEL = window.__nm; drawNames(); renderPrev(); $('msg').value = msgText(); window.__nm = ''; }
 };
 $('svall').onclick = () => { if (confirm('सभी सेव की हुई पत्रिकाएँ हटा दें?')) { store.set(SK, []); drawSaved(); toast('सब हटा दी गईं'); } };
 drawSaved();
