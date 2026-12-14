@@ -137,7 +137,7 @@
 
   /* ===================== 3. INTENT & SYSTEM CLASSIFIER ===================== */
   const PURE_NON_KUNDLI = /^(आज|कल|aaj|kal|today|tomorrow)\b|(अगली|आने वाली|next).{0,15}(एकादशी|पूर्णिमा|अमावस्या|प्रदोष|व्रत|त्योहार|संकष्टी|चतुर्थी|नवरात्रि|शिवरात्रि)|राहुकाल|चौघड़िया|अभिजित मुहूर्त|दिशा शूल|सूर्योदय|सूर्यास्त|भद्रा कब|करवा चौथ|पूजा विधि|कथा सुना|आरती लिख|भजन लिख|सपने में|swapna|हस्तरेखा|वास्तु|vastu|पूजा घर किस दिशा/i;
-  const KUNDLI_SIGNALS = /मेरी|मेरा|मेरे|मुझे|मैं|हमारी|हमारा|meri|mera|mere|mujhe|main\b|hamari|hamara|\bmy\b|mine|कुंडली|kundli|kundali|लग्न|lagna|राशि|rashi|नक्षत्र|nakshatra|महादशा|अंतर्दशा|प्रत्यंतर|विंशोत्तरी|दशा|dasha|रत्न|ratna|ratn|gemstone|इष्ट|isht|दोष|dosh|मांगलिक|manglik|कालसर्प|kalsarp|साढ़ेसाती|साढ़े साती|sadesati|ढैय्या|ढैया|dhaiya|लाल किताब|lal kitab|वर्षफल|varshphal|ऋण|rin|नौकरी|job|naukri|करियर|career|सरकारी|govt|sarkari|व्यापार|business|vyapar|विवाह|शादी|marriage|shadi|vivah|प्रेम|love|जीवनसाथी|spouse|संतान|child|santan|धन|पैसा|wealth|money|आर्थिक|कर्ज|स्वास्थ्य|health|रोग|शिक्षा|पढ़ाई|education|विदेश|foreign|abroad|मकान|प्रॉपर्टी|वाहन|property|भाग्योदय|अच्छा समय|अनुकूल समय|उपाय|upay|remedy|नवमांश|दशमांश|सप्तांश|द्वादशांश|होरा|वर्ग|अष्टकवर्ग|जैमिनी|\bD[1-9]\d?\b|भाव|bhav|house|ग्रह|planet|योग|yog|yoga/i;
+  const KUNDLI_SIGNALS = /मेरी|मेरा|मेरे|मुझे|मैं|हमारी|हमारा|meri|mera|mere|mujhe|main\b|hamari|hamara|\bmy\b|mine|कुंडली|kundli|kundali|लग्न|lagna|राशि|rashi|नक्षत्र|nakshatra|महादशा|अंतर्दशा|प्रत्यंतर|विंशोत्तरी|दशा|dasha|रत्न|ratna|ratn|gemstone|इष्ट|isht|दोष|dosh|मांगलिक|manglik|कालसर्प|kalsarp|साढ़ेसाती|साढ़े साती|sadesati|ढैय्या|ढैया|dhaiya|लाल किताब|lal kitab|वर्षफल|varshphal|ऋण|rin|नौकरी|job|naukri|करियर|career|सरकारी|govt|sarkari|व्यापार|business|vyapar|विवाह|शादी|marriage|shadi|vivah|प्रेम|love|जीवनसाथी|spouse|संतान|child|santan|भाई|बहन|siblings?|brother|sister|धन|पैसा|wealth|money|आर्थिक|कर्ज|स्वास्थ्य|health|रोग|शिक्षा|पढ़ाई|education|विदेश|foreign|abroad|मकान|प्रॉपर्टी|वाहन|property|भाग्योदय|अच्छा समय|अनुकूल समय|उपाय|upay|remedy|नवमांश|दशमांश|सप्तांश|द्वादशांश|होरा|वर्ग|अष्टकवर्ग|जैमिनी|\bD[1-9]\d?\b|भाव|bhav|house|ग्रह|planet|योग|yog|yoga/i;
   const FOLLOWUP_RX = /^(नहीं|नही|nahi|nahin|nhi|और|aur|तो|toh|फिर|fir|phir|कब|kab|क्यों|kyu|kyon|कैसे|kaise|कौन[- ]?सा|kaun ?sa|क्या उपाय|kya upay|उपाय बता|इसका|उसका|इसमें|उसमें|इस समय|अगला|आगे|सरकारी|प्राइवेट|विदेश|प्रेम|व्यापार|धन|समय|what about|when|which|how|why|remedy|remedies|and\b)/i;
 
   function analyzeIntent(q, KD, hist, lastUsedKundli) {
@@ -155,6 +155,7 @@
     if (/प्रेम|लव|love|prem|रिलेशनशिप|relationship/i.test(q)) topics.push('love');
     if (/धन|पैसा|आर्थिक|wealth|money|finance|कर्ज|debt|लक्ष्मी|आय|बचत|निवेश|2रे|द्वितीय|11वें?|लाभ|होरा|\bD2\b/i.test(q)) topics.push('wealth');
     if (/संतान|बच्च|पुत्र|पुत्री|child|santan|गर्भ|सप्तांश|\bD7\b|5वें?|पंचम/i.test(q)) topics.push('children');
+    if (/भाई|बहन|siblings?|brothers?|sisters?|तृतीय भाव|त्रितीय भाव/i.test(q)) topics.push('siblings');
     if (/स्वास्थ्य|सेहत|बीमार|रोग|health|disease|ऑपरेशन|दुर्घटना|आयु|मानसिक/i.test(q)) topics.push('health');
     if (/शिक्षा|पढ़ाई|education|study|विदेश|foreign|abroad|\bPR\b|वीज़ा|visa|12वें?/i.test(q)) topics.push('education_foreign');
     if (/मकान|घर कब|ज़मीन|जमीन|प्रॉपर्टी|property|वाहन|गाड़ी|vehicle|4थे|चतुर्थ/i.test(q)) topics.push('property');
@@ -220,6 +221,20 @@
     const mi = S.moonIdx != null ? S.moonIdx : kIdx(SIGN_HI, S.rashi);
     const li = S.lagnaIdx != null ? S.lagnaIdx : kIdx(SIGN_HI, S.lagna);
     const needRe = '— पूरी जानकारी के लिए कृपया एक बार अपनी कुंडली दोबारा बनाएं।';
+
+    // भाई-बहन की निश्चित संख्या जन्म कुंडली से विश्वसनीय रूप से तय नहीं की जा सकती।
+    // भाव/भावेश के संकेत दिखाएँ, पर संख्या या लिंग की गारंटी न दें।
+    if (/कितने भाई|भाइयों की संख्या|भाई बहन|भाई-बहन|siblings?|brothers?|sisters?|भाई कितने|बहन कितनी/i.test(qClean)) {
+      const thirdSignIdx = li >= 0 ? (li + 2) % 12 : -1;
+      const thirdLord = thirdSignIdx >= 0 ? SIGN_LORD_HI[thirdSignIdx] : '—';
+      const thirdPlanets = (S.pl || []).filter(x => x.h === 3).map(x => x.hi);
+      const mars = (S.pl || []).find(x => x.hi === 'मंगल');
+      return `👥 <b>भाई-बहनों की निश्चित संख्या</b>\nजन्म कुंडली से भाई या बहन की exact संख्या, लिंग और जीवित/मृत अवस्था का विश्वसनीय निर्धारण नहीं किया जा सकता। कारक स्थितियाँ संकेत देती हैं, प्रमाण नहीं।`
+        + `\n• <b>तृतीय भाव:</b> ${li >= 0 ? ord(3) : '—'} भाव से भाई-बहन और छोटे परिवार-संबंध देखें`
+        + `\n• <b>तृतीय भावेश:</b> ${thirdLord}${thirdPlanets.length ? ` • तीसरे भाव में ग्रह: ${thirdPlanets.join(', ')}` : ''}`
+        + (mars ? `\n• <b>मंगल स्थिति:</b> ${mars.s} राशि, ${ord(mars.h)} भाव${mars.r ? ' • वक्री' : ''}${mars.dg ? ' • ' + mars.dg : ''}` : '')
+        + `\n• <b>निष्कर्ष:</b> संबंधों की प्रकृति, सहयोग या तनाव के संभावित संकेत मिल सकते हैं, लेकिन “कितने भाई/बहन हैं” इसका दावा वास्तविक परिवार विवरण/अनुभवी ज्योतिषी से मिलान पर ही सुरक्षित है।`;
+    }
 
     // Guard: NEVER short-circuit analytical questions (D12, कर्ज, नाड़ी/भकूट मिलान, संपूर्ण विश्लेषण, भाव-विश्लेषण, कब/क्यों/कैसे, धन/नौकरी/विवाह/संतान के योग)
     const isAnalytical = /विश्लेषण|संपूर्ण|सारांश|कारण|संभावित समय|कब होगा|कब होगी|कब लगेगी|क्यों|कैसे बढ़ेगी|प्रभाव|भविष्य|संभावना|अनुकूल|चुनौत|अवसर|सफलता|उन्नति|पदोन्नति|प्रमोशन|ट्रांसफर|व्यापार|व्यवसाय|सरकारी|प्राइवेट|विदेश|प्रेम|जीवनसाथी|संतान|स्वास्थ्य|बीमार|शिक्षा|मकान|प्रॉपर्टी|वाहन|कर्ज|ऋण मुक्ति|नाड़ी दोष|भकूट|द्वादशांश|दशमांश|नवमांश|सप्तांश|\bD\d+\b|अष्टकवर्ग|जैमिनी|लाल किताब|वर्षफल/i.test(qClean);
@@ -817,6 +832,8 @@
 
     const topicGuide = intent.topics.includes('career') || intent.topics.includes('govt_job')
       ? 'करियर/नौकरी विश्लेषण: 10वाँ भाव व दशमेश, 6वाँ भाव, 2रा व 11वाँ भाव, शनि-सूर्य-बुध (सरकारी नौकरी में सूर्य-गुरु-शनि-दशम संबंध), D10 दशमांश, वर्तमान महादशा-अंतर्दशा व गोचर सबको मिलाकर संतुलित निष्कर्ष दें।'
+      : intent.topics.includes('siblings')
+        ? 'भाई-बहन विश्लेषण: 3रा भाव, तृतीयेश, तीसरे भाव में ग्रह, मंगल और दशा-गोचर देखें। भाई/बहन की exact संख्या, लिंग या जीवित स्थिति को कुंडली से निश्चित न बताएँ; केवल संबंध और संभावित सहयोग/विवाद के संकेत दें और परिवार विवरण को प्रमाण मानें।'
       : intent.topics.includes('marriage') || intent.topics.includes('love')
         ? 'विवाह/प्रेम विश्लेषण: 7वाँ भाव व सप्तमेश, 2रा, 11वाँ व 5वाँ भाव (प्रेम हेतु), शुक्र व गुरु (लिंग के अनुसार कारक), D9 नवमांश, मांगलिक स्थिति व परिहार, तथा दशा-गोचर सबको मिलाकर निष्कर्ष दें।'
         : intent.topics.includes('wealth')
