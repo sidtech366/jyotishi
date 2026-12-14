@@ -65,7 +65,7 @@
 </div>
 <div class="av-card">
   <h4>🪔 आपका पैड (हर पत्रिका पर छपेगा)</h4>
-  <p class="note" id="pnote">ऐप में लॉगिन होने पर ब्रांड नाम, लोगो, फ़ोन और पता प्रोफ़ाइल से अपने-आप आ जाते हैं।</p>
+  <p class="note" id="pnote">डिफ़ॉल्ट ब्रांड Astro Vikass है। चाहें तो नीचे अपना नाम, फ़ोन, पता और लोगो भरें — वही हर पत्रिका पर छपेगा।</p>
   <label class="l">ज्योतिषी / संस्था का नाम</label><input class="in" id="bn">
   <label class="l">पंक्ति (टैगलाइन)</label><input class="in" id="bt">
   <div class="av-row"><div><label class="l">फ़ोन</label><input class="in" id="bp" type="tel" inputmode="numeric"></div><div><label class="l">पता</label><input class="in" id="ba" placeholder="शहर / गाँव"></div></div>
@@ -110,26 +110,20 @@ const dp = x => String(x).padStart(2, '0');
 /* ---------- पैड (ब्रांड) — ऐप में प्रोफ़ाइल से, अन्यथा हाथ से ---------- */
 const BR0 = { n: 'ASTRO VIKASS', t: 'वैदिक ज्योतिष • लाल किताब • कुंडली परामर्श', p: '7069492135', a: '', logo: '', th: 0 };
 const THEMES = [{ c: '#b3122a', c2: '#8c0f22', g: '#c58a1c' }, { c: '#8c1c1c', c2: '#6b1418', g: '#b8862b' }, { c: '#b45309', c2: '#8a3d06', g: '#b8862b' }];
-let BR = Object.assign({}, BR0, store.get('av_jp_brand', {})), TH = THEMES[BR.th] || THEMES[0];
+let BR = Object.assign({}, BR0, store.get('av_jp_brand2', {})), TH = THEMES[BR.th] || THEMES[0];
 function brFill() {
   $('bn').value = BR.n; $('bt').value = BR.t; $('bp').value = BR.p; $('ba').value = BR.a;
   const im = $('lg'); if (BR.logo) { im.src = BR.logo; im.style.display = ''; $('lx').style.display = ''; } else { im.style.display = 'none'; $('lx').style.display = 'none'; }
   document.querySelectorAll('#thm span').forEach(x => x.classList.toggle('on', +x.dataset.t === BR.th));
 }
-function brRead() { BR.n = $('bn').value.trim() || BR0.n; BR.t = $('bt').value.trim(); BR.p = $('bp').value.replace(/\D/g, '') || BR0.p; BR.a = $('ba').value.trim(); TH = THEMES[BR.th] || THEMES[0]; store.set('av_jp_brand', BR); }
-document.querySelectorAll('#thm span').forEach(x => x.onclick = () => { BR.th = +x.dataset.t; TH = THEMES[BR.th]; brFill(); store.set('av_jp_brand', BR); if (CUR) renderPrev(); });
+function brRead() { BR.n = $('bn').value.trim() || BR0.n; BR.t = $('bt').value.trim(); BR.p = $('bp').value.replace(/\D/g, '') || BR0.p; BR.a = $('ba').value.trim(); TH = THEMES[BR.th] || THEMES[0]; store.set('av_jp_brand2', BR); }
+document.querySelectorAll('#thm span').forEach(x => x.onclick = () => { BR.th = +x.dataset.t; TH = THEMES[BR.th]; brFill(); store.set('av_jp_brand2', BR); if (CUR) renderPrev(); });
 const sq = (src, size) => new Promise(r => { if (!src) return r(''); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), k = Math.max(size / im.width, size / im.height); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.drawImage(im, (size - im.width * k) / 2, (size - im.height * k) / 2, im.width * k, im.height * k); r(c.toDataURL('image/jpeg', .85)); } catch (e) { r(''); } }; im.onerror = () => r(''); im.src = src; });
-$('lf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const d = await sq(r.result, 240); if (d) { BR.logo = d; brFill(); store.set('av_jp_brand', BR); } }; r.readAsDataURL(f); };
-$('lx').onclick = () => { BR.logo = ''; $('lf').value = ''; brFill(); store.set('av_jp_brand', BR); };
-window.addEventListener('message', async e => {
-  const w = e.data && e.data.avWhoR; if (!w) return;
-  if (w.brand || w.name) BR.n = w.brand || w.name; if (w.tag) BR.t = w.tag;
-  const m = String(w.mob || '').replace(/\D/g, '').slice(-10); if (m) BR.p = m; if (w.place) BR.a = w.place;
-  let ok = true; if (w.photo) { const d = await sq(w.photo, 240); if (d) BR.logo = d; else ok = false; }
-  store.set('av_jp_brand', BR); brFill(); if (CUR) renderPrev();
-  $('pnote').textContent = '✓ प्रोफ़ाइल से लिया: ' + [w.brand || w.name ? 'ब्रांड नाम' : '', w.photo && ok ? 'लोगो' : '', m ? 'फ़ोन' : '', w.place ? 'पता' : ''].filter(Boolean).join(', ') + (w.photo && !ok ? ' — लोगो नहीं आ सका, नीचे से चुनें' : '') + '। चाहें तो यहीं बदल सकते हैं।';
-});
-if (window.parent !== window) window.parent.postMessage({ avWho: 1 }, '*');
+$('lf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const d = await sq(r.result, 240); if (d) { BR.logo = d; brFill(); store.set('av_jp_brand2', BR); } }; r.readAsDataURL(f); };
+$('lx').onclick = () => { BR.logo = ''; $('lf').value = ''; brFill(); store.set('av_jp_brand2', BR); };
+/* डिफ़ॉल्ट ब्रांड हमेशा Astro Vikass; चाहें तो ऊपर के खानों में अपना नाम/लोगो भरें (प्रोफ़ाइल से अपने-आप नहीं लिया जाता) */
+let LOGO_DEF = '';
+sq('lib/av-logo.png', 240).then(d => { LOGO_DEF = d || ''; if (CUR) renderPrev(); });
 brFill();
 
 /* ---------- सहायक ---------- */
@@ -322,7 +316,7 @@ function frame(inner, n) {
 }
 function pages(c) {
   const b = c.b, Bn = BR, name = NSEL || b.name || '';
-  const lg = Bn.logo ? `<img src="${Bn.logo}" alt="" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid ${TH.g}">` : `<div style="width:112px;height:112px;border-radius:50%;border:3px solid ${TH.g};background:#fbefc8;display:flex;align-items:center;justify-content:center;font-size:60px;color:${TH.c2}">ॐ</div>`;
+  const lg = (Bn.logo || LOGO_DEF) ? `<img src="${Bn.logo || LOGO_DEF}" alt="" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid ${TH.g}">` : `<div style="width:112px;height:112px;border-radius:50%;border:3px solid ${TH.g};background:#fbefc8;display:flex;align-items:center;justify-content:center;font-size:60px;color:${TH.c2}">ॐ</div>`;
   const out = [];
   // 1 आवरण
   out.push(frame(`<div style="text-align:center;margin-top:6px;color:${TH.c};font-size:25px">॥ श्री गणेशाय नमः ॥</div>

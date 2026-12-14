@@ -142,6 +142,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageFinished(WebView v, String url) {
                 CookieManager.getInstance().flush();
+                if (!offline && url != null && url.startsWith("http")) loadedOnce = true;
                 if (splash != null && splash.getParent() != null) {
                     splash.animate().alpha(0f).setDuration(300).withEndAction(new Runnable() {
                         @Override public void run() { if (splash.getParent() != null) ((ViewGroup) splash.getParent()).removeView(splash); }
@@ -157,7 +158,11 @@ public class MainActivity extends Activity {
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 // इंटरनेट न हो तो Android/Chrome का अंग्रेज़ी error पेज (जिसमें सर्वर का पता दिखता है) कभी न दिखे —
                 // मुख्य पेज या अंदर का ऐप-पेज (Apps Script / GitHub) फेल हो तो अपना ब्रांडेड पेज दिखाएँ
-                if (r.isForMainFrame() || isAppFrame(r.getUrl())) showOffline();
+                // इंटरनेट सिर्फ़ ऐप खुलते समय चाहिए। खुलने के बाद (बैकग्राउंड/दूसरे ऐप से लौटने पर) कोई अंदरूनी फ्रेम फेल हो
+                // तो चालू पेज/कुंडली न मिटाएँ — बस एक छोटा संदेश।
+                if (!loadedOnce) { if (r.isForMainFrame() || isAppFrame(r.getUrl())) showOffline(); }
+                else if (r.isForMainFrame()) showOffline();
+                else if (isAppFrame(r.getUrl()) && System.currentTimeMillis() - lastNetToast > 8000) { lastNetToast = System.currentTimeMillis(); toast("इंटरनेट नहीं है — खुला पेज जैसा है वैसा ही रहेगा"); }
             }
         });
 
@@ -204,7 +209,8 @@ public class MainActivity extends Activity {
 
     /** Website se bulaya jata hai: window.AVApp.shareApp() */
 
-    boolean offline = false;
+    boolean offline = false, loadedOnce = false;   // loadedOnce: ऐप एक बार खुल चुका ➜ बाद में पेज कभी न मिटाएँ
+    long lastNetToast = 0;
     /** ऐप के अपने पेज (जिनके फेल होने पर अंग्रेज़ी error पेज दिखता) — छोटी फ़ाइलें/फ़ोटो नहीं */
     static boolean isAppFrame(Uri u) {
         String h = u.getHost() == null ? "" : u.getHost(), p = u.getPath() == null ? "" : u.getPath();
