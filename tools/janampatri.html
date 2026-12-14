@@ -60,7 +60,7 @@
 <div class="av-card"><div id="bf"></div>
   <div class="av-row"><div><label class="l">पिता का नाम</label><input class="in" id="fa" placeholder="श्री ____"></div><div><label class="l">माता का नाम</label><input class="in" id="mo" placeholder="श्रीमती ____"></div></div>
   <div class="av-row"><div><label class="l">संतान</label><select class="in" id="sx"><option value="M">पुत्र (दक्षिण कुक्षि)</option><option value="F">पुत्री (वाम कुक्षि)</option></select></div><div><label class="l">संतान का क्रम</label><select class="in" id="ord"><option value="0">— छोड़ें —</option><option value="1" selected>पहली</option><option value="2">दूसरी</option><option value="3">तीसरी</option><option value="4">चौथी</option><option value="5">पाँचवीं</option><option value="6">छठी</option><option value="7">सातवीं</option><option value="8">आठवीं</option></select></div></div>
-  <p class="note">नाम खाली छोड़ सकते हैं — पत्रिका बनने के बाद नामाक्षर से नाम सुझाव अपने-आप आएँगे, एक चुनने पर वही पत्रिका में छपेगा।</p>
+  <p class="note">जातक का नाम नहीं भरना है — पत्रिका बनते ही नामाक्षर से नाम सुझाव अपने-आप आएँगे; एक चुनने पर वही पत्रिका में छपेगा।</p>
   <label class="l">जाति / गोत्र (वैकल्पिक — खाली रहे तो पंक्ति खाली छूटेगी)</label><input class="in" id="jt" placeholder="जैसे: ब्राह्मण, भारद्वाज गोत्र">
 </div>
 <div class="av-card">
@@ -77,7 +77,7 @@
   <button class="btn ok" id="mk" style="margin-top:12px">📜 पत्रिका बनाएँ</button>
 </div>
 <div class="av-card" id="outc" style="display:none">
-  <h4>📖 आपकी पत्रिका (7 पन्ने)</h4>
+  <h4>📖 आपकी पत्रिका (9 पन्ने)</h4>
   <div id="nmc" style="display:none;margin-bottom:10px"><h4 style="margin:0 0 4px">🔤 नाम सुझाव</h4><p class="note" id="nmn"></p><div class="sg" id="nml"></div></div>
   <div id="prev"></div>
   <div class="btns"><button class="btn ok" id="pdf">⬇️ PDF डाउनलोड</button><button class="btn" id="sh">📤 शेयर करें</button></div>
@@ -103,7 +103,8 @@
 <script src="lib/html2canvas.min.js"></script>
 <script>
 const { $, esc, store, toast } = AVUI, A = AVAstro, N = A.N;
-let bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण');
+const hideNm = () => { const i = document.querySelector('#bf input[id$="nm"]'); if (i) { i.value = ''; i.style.display = 'none'; if (i.previousElementSibling && i.previousElementSibling.tagName === 'LABEL') i.previousElementSibling.style.display = 'none'; } };
+let bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण'); hideNm();
 const dp = x => String(x).padStart(2, '0');
 
 /* ---------- पैड (ब्रांड) — ऐप में प्रोफ़ाइल से, अन्यथा हाथ से ---------- */
@@ -186,7 +187,7 @@ function calc(b) {
   gr.forEach(g => { (lagC[house(g.lon, lsign)] = lagC[house(g.lon, lsign)] || []).push(g.p); (mooC[house(g.lon, msign)] = mooC[house(g.lon, msign)] || []).push(g.p); const ns = navSign(g.lon), h = (ns - navL + 12) % 12; (navC[h] = navC[h] || []).push(g.p); });
   const day = hb < set;
   return {
-    b, jd, P, asc, lsign, msign, lagC, mooC, navC, navL, gr, maha, antar, cm, dl, order,
+    b, jd, P, nk, asc, lsign, msign, lagC, mooC, navC, navL, gr, maha, antar, cm, dl, order,
     vs, shaka: vs - 135, masa: ms.name, paksha: t > 15 ? 'कृष्ण' : 'शुक्ल',
     tithi: t === 30 ? N.TITHI[15] : N.TITHI[(t - 1) % 15], tithiEnd: gpTxt(tE - jdRise),
     vaar: N.VAAR[vaar], nak: N.NAK[nk], nakEnd: gpTxt(nE - jdRise), charan: ch, akshar: (AVAkshar.SYL[nk] || [])[ch - 1] || '',
@@ -257,6 +258,58 @@ $('sx').onchange = () => { NSEL = ''; if (CUR) { drawNames(); renderPrev(); } };
 $('ord').onchange = () => { if (CUR) renderPrev(); };
 const ORDW = ['', 'प्रथमं', 'द्वितीयं', 'तृतीयं', 'चतुर्थं', 'पञ्चमं', 'षष्ठं', 'सप्तमं', 'अष्टमं'];
 const kuk = () => { const f = $('sx').value === 'F', o = ORDW[+$('ord').value || 0]; return (f ? 'वामकुक्षौ ' : 'दक्षिणकुक्षौ ') + (o ? o + ' ' : '') + (f ? 'पुत्रीरत्नमजीजनम्' : 'पुत्ररत्नमजीजनम्'); };
+
+/* ---------- संक्षिप्त कुंडली विश्लेषण, दोष-योग जाँच, दशा-फल (सामान्य मार्गदर्शन) ---------- */
+const LAG_T = ['साहसी, ऊर्जावान, स्वतंत्र और नेतृत्व पसंद करने वाले; जल्दबाज़ी से बचना शुभ।', 'धैर्यवान, स्थिर, सुख-सुविधा और सौंदर्य के प्रेमी; मेहनती और भरोसेमंद।', 'बुद्धिमान, बातचीत में कुशल, जिज्ञासु और बहुमुखी; सीखने की ललक।', 'भावुक, संवेदनशील, परिवार से गहरा जुड़ाव; देखभाल करने वाला स्वभाव।', 'आत्मविश्वासी, स्वाभिमानी, उदार और नेतृत्व-क्षमता वाले; मान-सम्मान प्रिय।', 'विश्लेषण करने वाले, व्यवस्थित, सेवा-भाव वाले; बारीकी से काम करने वाले।', 'संतुलित, न्यायप्रिय, मिलनसार और कला-प्रेमी; शांति पसंद।', 'गहरे, दृढ़ इच्छाशक्ति वाले, रहस्य-प्रिय; ठान लें तो पूरा करके रहते हैं।', 'आशावादी, ज्ञान और धर्म में रुचि वाले, स्पष्टवक्ता; यात्रा व शिक्षा के प्रेमी।', 'अनुशासित, गंभीर, मेहनती और ज़िम्मेदार; देर से पर स्थायी सफलता।', 'विचारशील, मौलिक सोच वाले, मानवीय; मित्रों और समाज से जुड़ाव।', 'करुणामय, कल्पनाशील, आध्यात्मिक झुकाव वाले; दूसरों की मदद को तत्पर।'];
+const MOON_T = ['मन में उत्साह और जोश रहता है; भावनाएँ जल्दी उभरती हैं और जल्दी शांत भी होती हैं।', 'मन स्थिर और सुख-शांति पसंद करने वाला; बदलाव को धीरे-धीरे अपनाते हैं।', 'मन चंचल और जिज्ञासु; नई बातें जानने में रुचि, विचार बदलते रहते हैं।', 'मन कोमल और भावुक; घर-परिवार में सुकून मिलता है।', 'मन में गर्व और उदारता; सराहना और सम्मान की चाह रहती है।', 'मन व्यावहारिक और सोच-विचार वाला; चिंता करने की प्रवृत्ति हो सकती है।', 'मन शांति और सामंजस्य चाहता है; निर्णय में कभी दुविधा आती है।', 'मन गहरा और तीव्र; भावनाएँ भीतर रखते हैं, याददाश्त अच्छी होती है।', 'मन खुला और आशावादी; स्वतंत्रता और ज्ञान की चाह रहती है।', 'मन संयमी और गंभीर; लक्ष्य पर टिके रहने वाला।', 'मन तटस्थ और विचारशील; अलग ढंग से सोचने वाला।', 'मन दयालु, भावुक और कल्पनाशील; अंतर्ज्ञान प्रबल रहता है।'];
+const OWN = { Sun: [4], Moon: [3], Mars: [0, 7], Mercury: [2, 5], Jupiter: [8, 11], Venus: [1, 6], Saturn: [9, 10] }, EXA = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6 }, DEB = { Sun: 6, Moon: 7, Mars: 3, Mercury: 11, Jupiter: 9, Venus: 5, Saturn: 0 };
+const dig = (p, sg) => (OWN[p] && OWN[p].includes(sg)) || EXA[p] === sg ? 1 : DEB[p] === sg ? -1 : 0;
+const HCLS = h => [1, 4, 5, 7, 9, 10].includes(h) ? 'K' : [2, 11].includes(h) ? 'D' : h === 3 ? 'T' : 'X';
+const AREA = [
+  ['करियर', 10, { K: 'कार्यक्षेत्र में स्थिरता और प्रगति के अच्छे संकेत।', D: 'आय-व्यवसाय से धन-लाभ के योग; मेहनत का फल मिलता है।', T: 'अपने प्रयास, संवाद और पुरुषार्थ से आगे बढ़ने का मार्ग।', X: 'करियर में उतार-चढ़ाव या देरी संभव; धैर्य, कौशल-वृद्धि और लगातार प्रयास से सफलता।' }],
+  ['धन', 2, { K: 'धन-संग्रह की अच्छी क्षमता; परिवार का सहयोग।', D: 'आमदनी और बचत के अच्छे साधन।', T: 'अपने पराक्रम और प्रयास से कमाई; भाई-बहनों से सहयोग।', X: 'खर्च और बचत में संतुलन ज़रूरी; निवेश सोच-समझकर करें।' }],
+  ['विवाह', 7, { K: 'वैवाहिक सुख के अच्छे संकेत; जीवनसाथी का सहयोग।', D: 'जीवनसाथी और ससुराल पक्ष से लाभ व सहयोग।', T: 'साथी के साथ मेल प्रयास से और मज़बूत होता है।', X: 'आपसी समझ और संवाद पर विशेष ध्यान; विलंब या उतार-चढ़ाव संभव, धैर्य से सुखद परिणाम।' }],
+  ['संतान', 5, { K: 'संतान-सुख और बुद्धि-विद्या के शुभ संकेत।', D: 'संतान से लाभ और सुख।', T: 'संतान को समय और ध्यान देने से संबंध अच्छे रहते हैं।', X: 'संतान-विषय में विलंब या अतिरिक्त देखभाल की ज़रूरत संभव; धैर्य और उचित सलाह।' }],
+  ['स्वास्थ्य', 1, { K: 'सामान्यतः अच्छी जीवन-शक्ति।', D: 'स्वास्थ्य सामान्य; खान-पान से संतुलन बना रहता है।', T: 'साहस और स्फूर्ति रहती है; थकान से बचें।', X: 'स्वास्थ्य पर नियमित ध्यान रखें; दिनचर्या और आराम संतुलित रखें।' }]
+];
+const MD = { Sun: 'आत्मविश्वास, मान-सम्मान और अधिकार का समय; सरकारी/प्रशासनिक कार्य और पिता-पक्ष के विषय सक्रिय रहते हैं। अहंकार और जल्दबाज़ी से बचें, स्वास्थ्य पर ध्यान दें।', Moon: 'मन, परिवार, माता और घर-संपत्ति पर केंद्रित समय; भावनाएँ संवेदनशील रहती हैं। यात्रा और जन-संपर्क से लाभ; दिनचर्या नियमित रखें।', Mars: 'ऊर्जा, साहस और पुरुषार्थ का समय; ज़मीन-जायदाद, तकनीकी और प्रतियोगी कार्यों में प्रगति। क्रोध और जोखिम से बचें, वाहन चलाने में सावधानी रखें।', Rahu: 'तेज़ बदलाव, महत्वाकांक्षा और विदेश/नई तकनीक के अवसरों का समय; कभी-कभी भ्रम या अनिश्चितता। जल्दबाज़ी के निर्णय और अधूरी जानकारी पर भरोसा न करें, योजना स्पष्ट रखें।', Jupiter: 'ज्ञान, शिक्षा, धर्म, संतान और सम्मान का शुभ समय; आर्थिक और पारिवारिक विस्तार। गुरुजनों का मार्गदर्शन लाभदायक; अति-आत्मविश्वास और आलस्य से बचें।', Saturn: 'परिश्रम, अनुशासन और ज़िम्मेदारी का समय; सफलता देर से पर ठोस मिलती है। धैर्य, नियमितता और सेवा-भाव से मार्ग सरल होता है; थकान और जोड़ों पर ध्यान दें।', Mercury: 'बुद्धि, व्यापार, संवाद, शिक्षा और कौशल का समय; लेखन, लेखा और तकनीक के कार्यों में लाभ। अधिक सोचने और चिंता से बचें, त्वचा-नसों पर ध्यान दें।', Ketu: 'आध्यात्मिकता, अंतर्मुखता और वैराग्य की ओर झुकाव का समय; पुरानी उलझनों से मुक्ति मिलती है। भौतिक चीज़ों में अनमनापन संभव; ध्यान-जप लाभ देता है।', Venus: 'सुख, सुविधा, कला, सौंदर्य, वाहन और दांपत्य का समय; आर्थिक उन्नति के अवसर। भोग-विलास और खर्च में संयम रखें।' };
+const AD = { Sun: 'मान-प्रतिष्ठा और अधिकार संबंधी कार्यों में गति; आत्मबल बढ़ता है।', Moon: 'मन और परिवार पर ध्यान; यात्रा, माता का सहयोग; भावनात्मक संवेदनशीलता।', Mars: 'ऊर्जा और साहस बढ़ता है; ज़मीन-भवन और तकनीकी कार्यों में गति; क्रोध पर संयम।', Rahu: 'अचानक बदलाव, नए अवसर और भ्रम दोनों संभव; निर्णय सोचकर लें।', Jupiter: 'ज्ञान, शिक्षा, शुभ कार्य और धन-सम्मान में वृद्धि।', Saturn: 'परिश्रम और धैर्य की परीक्षा; अनुशासन से स्थिर लाभ।', Mercury: 'व्यापार, संवाद, पढ़ाई और कौशल में सफलता।', Ketu: 'अंतर्मुखता और आध्यात्मिक रुचि; अनमनापन संभव, ध्यान लाभकारी।', Venus: 'सुख-सुविधा, कला, वाहन और दांपत्य में अनुकूलता; खर्च पर संयम।' };
+const CLS_DASHA = { K: 'यह ग्रह आपकी कुंडली में शुभ स्थान पर है, इसलिए फल देने में सहायक रहेगा।', D: 'यह ग्रह धन-लाभ वाले स्थान में है, आर्थिक पक्ष में सहायक रहेगा।', T: 'यह ग्रह पराक्रम वाले स्थान में है; फल परिश्रम से मिलेगा।', X: 'यह ग्रह चुनौती वाले स्थान में है, फल मिश्रित रहेंगे; धैर्य और प्रयास से अनुकूल बनेंगे।' };
+function analyse(c) {
+  const sgn = p => Math.floor(c.P[p] / 30), hs = p => (sgn(p) - c.lsign + 12) % 12 + 1, hm = p => (sgn(p) - c.msign + 12) % 12 + 1;
+  const dgt = p => { const d = dig(p, sgn(p)); return d > 0 ? ' (ग्रह बलवान)' : d < 0 ? ' (ग्रह निर्बल — फल में धैर्य रखें)' : ''; };
+  const areas = AREA.map(([n, hh, t]) => { const lord = N.LORD[(c.lsign + hh - 1) % 12], h = hs(lord); return { n, txt: N.P[lord] + ' ' + h + ' भाव में' + dgt(lord) + ' — ' + t[HCLS(h)] }; });
+  // शुभ योग
+  const yg = [], pl5 = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'], PM = { Mars: 'रुचक', Mercury: 'भद्र', Jupiter: 'हंस', Venus: 'मालव्य', Saturn: 'शश' };
+  pl5.forEach(p => { if (dig(p, sgn(p)) > 0 && [1, 4, 7, 10].includes(hs(p))) yg.push(PM[p] + ' (पंचमहापुरुष) योग — ' + N.P[p] + ' अपनी/उच्च राशि में केंद्र में; मान, बल और विशेष उपलब्धि का संकेत।'); });
+  if ([1, 4, 7, 10].includes((sgn('Jupiter') - c.msign + 12) % 12 + 1)) yg.push('गजकेसरी योग — गुरु चंद्र से केंद्र में; बुद्धि, मान-सम्मान और स्थायी यश का संकेत।');
+  if (sgn('Sun') === sgn('Mercury')) yg.push('बुधादित्य योग — सूर्य-बुध साथ; तेज़ बुद्धि और निर्णय-क्षमता।');
+  if (sgn('Moon') === sgn('Mars')) yg.push('चंद्र-मंगल योग — धन कमाने की क्षमता और पुरुषार्थ।');
+  // दोष-जाँच
+  const ds = [], row = (n, on, t) => ds.push({ n, on, t });
+  const mh = hs('Mars'), mm = hm('Mars'), MG = [1, 4, 7, 8, 12];
+  const mOn = MG.includes(mh) || MG.includes(mm);
+  row('मांगलिक', mOn, mOn ? 'मंगल ' + (MG.includes(mh) ? 'लग्न से ' + mh + ' भाव' : '') + (MG.includes(mh) && MG.includes(mm) ? ' तथा ' : '') + (MG.includes(mm) ? 'चंद्र से ' + mm + ' भाव' : '') + ' में है। विवाह-मिलान में परंपरा से इसका विचार होता है; दोनों कुंडलियों में संतुलन हो तो प्रभाव सामान्य माना जाता है।' + (dig('Mars', sgn('Mars')) > 0 ? ' मंगल बलवान राशि में है, इसलिए प्रभाव अपेक्षाकृत कम।' : '') : 'मंगल इन स्थानों में नहीं है।');
+  const rl = c.P.Rahu, dd = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].map(p => (c.P[p] - rl + 360) % 360);
+  const ks = dd.every(x => x < 180) || dd.every(x => x > 180);
+  row('कालसर्प योग', ks, ks ? 'सभी सात ग्रह राहु-केतु के एक ओर हैं। इसे परिश्रम से आगे बढ़ने और जीवन में अचानक मोड़ का संकेत माना जाता है; श्रद्धा, धैर्य और निरंतर प्रयास सहायक रहते हैं।' : 'ग्रह राहु-केतु के दोनों ओर हैं।');
+  const gc = sgn('Jupiter') === sgn('Rahu');
+  row('गुरु-चांडाल', gc, gc ? 'गुरु-राहु एक राशि में हैं; निर्णय और मान्यताओं में भ्रम संभव। गुरुजनों/बड़ों की सलाह लाभदायक।' : 'गुरु-राहु साथ नहीं हैं।');
+  const gh = ['Sun', 'Moon'].some(p => ['Rahu', 'Ketu'].some(q => sgn(p) === sgn(q)));
+  row('ग्रहण योग', gh, gh ? 'सूर्य या चंद्र के साथ राहु/केतु है; आत्मविश्वास या मन में उतार-चढ़ाव संभव। ध्यान और नियमित दिनचर्या सहायक।' : 'सूर्य-चंद्र के साथ राहु/केतु नहीं हैं।');
+  const oth = ['Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'], inM = k => oth.some(p => hm(p) === k);
+  const km = !inM(1) && !inM(2) && !inM(12) && !inM(4) && !inM(7) && !inM(10);
+  row('केमद्रुम', km, km ? 'चंद्र के आसपास सहायक ग्रह नहीं हैं; कभी अकेलेपन या असुरक्षा का भाव संभव। मित्र-परिवार से जुड़ाव और नियमित दिनचर्या सहायक।' : 'चंद्र के आसपास/केंद्र में ग्रह हैं — यह योग नहीं बनता।');
+  const GM = [0, 8, 9, 17, 18, 26], gm = GM.includes(c.nk);
+  row('गंडमूल नक्षत्र', gm, gm ? 'जन्म-नक्षत्र ' + c.nak + ' गंडमूल श्रेणी का है। परंपरा में नक्षत्र-शांति की रीति है; किसी विद्वान पंडित से परामर्श लें।' : 'जन्म-नक्षत्र ' + c.nak + ' गंडमूल श्रेणी का नहीं है।');
+  const sat = Math.floor(A.planets(A.jdFromDate(new Date())).Saturn / 30), rel = (sat - c.msign + 12) % 12;
+  const ss = rel === 11 || rel === 0 || rel === 1;
+  row('साढ़ेसाती (आज की स्थिति)', ss, ss ? 'शनि चंद्र-राशि से ' + (rel === 11 ? 'पहले (पूर्व) चरण' : rel === 0 ? 'मध्य चरण' : 'अंतिम चरण') + ' में है। यह धैर्य, अनुशासन और परिश्रम का समय माना जाता है।' : (rel === 3 || rel === 7 ? 'साढ़ेसाती नहीं है, पर शनि की ढैया का प्रभाव माना जाता है — काम में परिश्रम और धैर्य रखें।' : 'अभी साढ़ेसाती या ढैया नहीं चल रही।'));
+  // दशा
+  const nowJd = A.jdFromDate(new Date()), cm = c.cm, ca = c.antar.find(x => nowJd >= x.s && nowJd < x.e) || c.antar[0], ci = c.antar.indexOf(ca), nx = c.antar[ci + 1];
+  const dh = p => { const h = hs(p), d = dig(p, sgn(p)); return N.P[p] + ' आपकी कुंडली में ' + h + ' भाव में (' + N.SIGN[sgn(p)] + ')' + (d > 0 ? ' बलवान' : d < 0 ? ' निर्बल' : '') + ' है। ' + CLS_DASHA[HCLS(h)]; };
+  return { areas, yg, ds, cm, ca, nx, dh, mdT: MD[cm.p], adT: AD[ca.p], ad2: nx ? AD[nx.p] : '' };
+}
 
 /* ---------- पन्ने ---------- */
 const V = (x) => `<span class="v">${esc(x)}</span>`;
@@ -341,6 +394,26 @@ function pages(c) {
     <div style="flex:1"><table class="dz"><tr><th colspan="3">${esc(N.P[c.cm.p])} महादशा की अंतर्दशा</th></tr><tr><th>अंतर्दशा</th><th>से</th><th>तक</th></tr>${D2}</table></div></div>
     <div style="text-align:center;margin-top:14px;font-family:'Tiro Devanagari Hindi',serif;font-size:21px;color:${TH.c}">नवांश कुंडली</div>
     <div style="display:flex;justify-content:center;margin-top:4px">${chart(c.navL, c.navC, 'ॐ', 380)}</div>`, '७'));
+  // 8 कुंडली सार   9 दोष-योग व दशा-फल
+  const an = analyse(c), fsz = 'font-family:\'Noto Sans Devanagari\',sans-serif;font-size:18px;line-height:1.85;color:#2b1a14';
+  const li = (a, b) => `<div style="margin:0 0 7px"><b style="color:${TH.c2}">${a}:</b> ${b}</div>`;
+  out.push(frame(`<h2 class="tb" style="font-size:27px">।। कुंडली सार ।।</h2><div style="${fsz}">
+    <div style="margin:0 0 8px;color:#7a4a12;font-size:15px">लग्न <b>${esc(c.lagna)}</b> • चंद्र राशि <b>${esc(c.rashi)}</b> • नक्षत्र <b>${esc(c.nak)}</b> (चरण ${c.charan}) • नामाक्षर <b>${esc(c.akshar)}</b></div>
+    ${li('व्यक्तित्व (लग्न)', LAG_T[c.lsign])}${li('मन-स्वभाव (चंद्र राशि)', MOON_T[c.msign])}
+    <div style="margin:10px 0 6px;font-family:'Yatra One',serif;font-size:21px;color:${TH.c}">जीवन के मुख्य क्षेत्र</div>
+    ${an.areas.map(x => li(x.n, x.txt)).join('')}
+    <div style="margin:10px 0 6px;font-family:'Yatra One',serif;font-size:21px;color:${TH.c}">शुभ योग</div>
+    ${an.yg.length ? an.yg.map(x => `<div style="margin:0 0 6px">✦ ${x}</div>`).join('') : '<div>कोई प्रमुख विशेष योग इस जाँच में नहीं मिला; कुंडली के फल ग्रहों की दशा और स्थिति से तय होंगे।</div>'}
+    <div style="margin-top:12px;font-size:13.5px;color:#7a4a12">यह कुंडली का संक्षिप्त सामान्य मार्गदर्शन है; विस्तृत फल के लिए पूरी कुंडली देखें।</div></div>`, '८'));
+  out.push(frame(`<h2 class="tb" style="font-size:27px">।। दोष-योग व दशा फल ।।</h2><div style="${fsz}">
+    <table style="width:100%;border-collapse:collapse;font-size:16px;line-height:1.65">${an.ds.map(d => `<tr><td style="width:150px;padding:6px 8px;border:1px solid #e3c9a0;background:#fff7e0;font-weight:700;color:${TH.c2};vertical-align:top">${d.n}</td><td style="width:54px;padding:6px 4px;border:1px solid #e3c9a0;text-align:center;font-weight:700;color:${d.on ? '#b3261e' : '#1d7d4b'};vertical-align:top">${d.on ? 'है' : 'नहीं'}</td><td style="padding:6px 8px;border:1px solid #e3c9a0;vertical-align:top">${d.t}</td></tr>`).join('')}</table>
+    <div style="margin:14px 0 6px;font-family:'Yatra One',serif;font-size:21px;color:${TH.c}">वर्तमान महादशा — ${esc(N.P[an.cm.p])}</div>
+    <div style="font-size:14px;color:#7a4a12;margin-bottom:4px">${fd(A.localOf(an.cm.s, b.tz))} से ${fd(A.localOf(an.cm.e, b.tz))}</div>
+    <div>${an.mdT} ${an.dh(an.cm.p)}</div>
+    <div style="margin:12px 0 4px;font-family:'Yatra One',serif;font-size:19px;color:${TH.c}">वर्तमान अंतर्दशा — ${esc(N.P[an.ca.p])} <span style="font-size:14px;font-family:'Noto Sans Devanagari',sans-serif;color:#7a4a12">(${fd(A.localOf(an.ca.s, b.tz))} से ${fd(A.localOf(an.ca.e, b.tz))})</span></div>
+    <div>${an.adT}</div>
+    ${an.nx ? `<div style="margin:10px 0 4px;font-weight:700;color:${TH.c2}">अगली अंतर्दशा — ${esc(N.P[an.nx.p])} (${fd(A.localOf(an.nx.s, b.tz))} से)</div><div>${an.ad2}</div>` : ''}
+    <div style="margin-top:12px;font-size:13.5px;color:#7a4a12">दशा-फल गोचर, कुंडली की पूरी स्थिति और कर्म से बदलते हैं; यह सामान्य संकेत हैं। दोष-सूची परंपरागत नियमों से बनी है।</div></div>`, '९'));
   return out;
 }
 
@@ -369,14 +442,14 @@ function saveEntry(b) {
 }
 function drawSaved() {
   const L = getSaved(); $('svc').style.display = L.length ? '' : 'none';
-  $('svl').innerHTML = L.map(x => `<div class="sv"><div><b>${esc(x.name || 'नाम नहीं')}</b><br><small>${esc(x.date.split('-').reverse().join('-'))} • ${esc(x.time)} • ${esc(x.L.name)}</small></div><button style="background:#e9f6ee;color:#1d7d4b" data-o="${x.id}">खोलें</button><button style="background:#fdecea;color:#b3261e" data-d="${x.id}">🗑 हटाएँ</button></div>`).join('');
+  $('svl').innerHTML = L.map(x => `<div class="sv"><div><b>${esc(x.nm || x.name || 'जन्म पत्रिका')}</b><br><small>${esc(x.date.split('-').reverse().join('-'))} • ${esc(x.time)} • ${esc(x.L.name)}</small></div><button style="background:#e9f6ee;color:#1d7d4b" data-o="${x.id}">खोलें</button><button style="background:#fdecea;color:#b3261e" data-d="${x.id}">🗑 हटाएँ</button></div>`).join('');
 }
 $('svl').onclick = e => {
   const o = e.target.closest('[data-o]'), d = e.target.closest('[data-d]');
   if (d) { store.set(SK, getSaved().filter(x => String(x.id) !== d.dataset.d)); drawSaved(); toast('हटा दी गई'); return; }
   if (!o) return; const x = getSaved().find(y => String(y.id) === o.dataset.o); if (!x) return;
-  store.set('av_jp_b', { name: x.name, date: x.date, time: x.time }); store.set('av_jp_b_loc', x.L);
-  bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण');
+  store.set('av_jp_b', { name: '', date: x.date, time: x.time }); store.set('av_jp_b_loc', x.L);
+  bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण'); hideNm();
   $('fa').value = x.fa || ''; $('mo').value = x.mo || ''; $('jt').value = x.jt || ''; $('sx').value = x.sx || 'M'; $('ord').value = x.ord || '0'; window.__nm = x.nm || '';
   makeIt(); if (window.__nm) { NSEL = window.__nm; drawNames(); renderPrev(); $('msg').value = msgText(); window.__nm = ''; }
 };
