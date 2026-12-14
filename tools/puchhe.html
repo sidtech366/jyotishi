@@ -598,9 +598,6 @@ async function ask0(qq, quick) {
       if (!a && !follow) a = vratAns(q);
       if (!a || a.I) { a = a || todayAns(q); if (a && /चौघड़िया|choghadiya|chaughadiya|choghdiya/i.test(q)) a.h = chogTxt(a.I) + '\n\n' + a.h.split('\n').slice(0, 1).join(''); }
     }
-    if (!a && !KD && (/मेरी|मेरा|मेरे|मुझे|meri|mera|mere|mujhe/i.test(q) && /कुंडली|kundli|kundali|लग्न|lagna|राशि|rashi|नक्षत्र|nakshatra|दशा|dasha|रत्न|ratna|ratn|इष्ट|isht|दोष|dosh|मांगलिक|manglik|कालसर्प|साढ़ेसाती|लाल किताब|नौकरी|विवाह|धन/i.test(q))) {
-      a = { h: '🪔 आपकी व्यक्तिगत कुंडली की जानकारी (लग्न, राशि, दशा, दोष, रत्न, करियर, विवाह आदि) के लिए पहले अपनी कुंडली बनाएं — मैं बिना वास्तविक गणना के कोई फलादेश नहीं गढ़ूँगा।', src: '<div class="src"><a href="../kundli/?embed=1">🪔 कुंडली बनाएं</a></div>', exact: true };
-    }
     if (!a && KD && useK && intent.wantsKundli) {
       const exactH = SB ? SB.exactFactAnswer(q, KD, A) : null;
       if (exactH) {
