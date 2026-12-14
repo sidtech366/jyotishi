@@ -247,7 +247,7 @@ function drawNames() {
   $('nmn').textContent = 'जन्म नक्षत्र ' + CUR.nak + ' (चरण ' + CUR.charan + ') — नामाक्षर "' + ak + '"। ' + (sx === 'F' ? 'कन्या' : 'बालक') + ' के नाम:' + (L.length ? ' एक चुनें, वही पत्रिका में छपेगा।' : ' इस अक्षर के लिए सूची में नाम नहीं है — ऊपर फ़ॉर्म में नाम खुद भरें।');
   $('nml').innerHTML = L.map(n => `<span class="${n === NSEL ? 'on' : ''}" data-n="${esc(n)}">${esc(n)}</span>`).join('');
 }
-$('nml').onclick = e => { const t = e.target.closest('[data-n]'); if (!t) return; NSEL = NSEL === t.dataset.n ? '' : t.dataset.n; drawNames(); renderPrev(); drawNames(); $('msg').value = msgText(); };
+$('nml').onclick = e => { const t = e.target.closest('[data-n]'); if (!t) return; NSEL = t.dataset.n; saveName(); drawNames(); renderPrev(); drawNames(); $('msg').value = msgText(); };
 $('sx').onchange = () => { NSEL = ''; if (CUR) { drawNames(); renderPrev(); } };
 $('ord').onchange = () => { if (CUR) renderPrev(); };
 const ORDW = ['', 'प्रथमं', 'द्वितीयं', 'तृतीयं', 'चतुर्थं', 'पञ्चमं', 'षष्ठं', 'सप्तमं', 'अष्टमं'];
@@ -421,7 +421,7 @@ let bfLast = null;
 async function makeIt(silent) {
   const b = bf.get(); if (!b) return; brRead(); bfLast = b;
   try { CUR = calc(b); } catch (e) { console.error(e); toast('गणना में त्रुटि — तारीख/स्थान जाँचें'); return; }
-  $('outc').style.display = ''; NSEL = ''; renderPrev(); drawNames(); drawNames(); $('msg').value = msgText();
+  $('outc').style.display = ''; NSEL = nameList(CUR.akshar, $('sx').value)[0] || ''; renderPrev(); drawNames(); drawNames(); $('msg').value = msgText();
   $('wnote').textContent = AVUI.hasApp() ? 'Astro Vikass ऐप में नंबर डालकर भेजने पर पत्रिका सीधे उसी नंबर पर WhatsApp से जाएगी।' : 'ब्राउज़र में WhatsApp किसी फ़ाइल को नंबर पर अपने-आप नहीं जोड़ने देता: "भेजें" दबाने पर PDF डाउनलोड होगी और उस नंबर की चैट खुलेगी — वहाँ 📎 से PDF जोड़ें। बिना नंबर के "📤 शेयर करें" से PDF सीधे WhatsApp में लगती है।';
   saveEntry(b); $('outc').scrollIntoView({ behavior: 'smooth' });
 }
@@ -431,9 +431,10 @@ $('mk').onclick = () => makeIt();
 const SK = 'av_jp_saved';
 const getSaved = () => store.get(SK, []);
 function saveEntry(b) {
-  const e = { id: Date.now(), name: b.name, date: b.date, time: b.time, L: b.L, fa: $('fa').value.trim(), mo: $('mo').value.trim(), jt: $('jt').value.trim(), sx: $('sx').value, ord: $('ord').value, nm: NSEL };
-  let L = getSaved().filter(x => !(x.name === e.name && x.date === e.date && x.time === e.time)); L.unshift(e); store.set(SK, L.slice(0, 30)); drawSaved();
+  const e = { id: Date.now(), name: b.name, date: b.date, time: b.time, L: b.L, fa: $('fa').value.trim(), mo: $('mo').value.trim(), jt: $('jt').value.trim(), sx: $('sx').value, ord: $('ord').value, nm: NSEL, ak: CUR ? CUR.akshar : '' };
+  let L = getSaved().filter(x => !(x.date === e.date && x.time === e.time && x.L.name === e.L.name)); L.unshift(e); store.set(SK, L.slice(0, 30)); drawSaved();
 }
+function saveName() { if (!bfLast) return; const L = getSaved(), e = L.find(x => x.date === bfLast.date && x.time === bfLast.time && x.L.name === bfLast.L.name); if (e) { e.nm = NSEL; store.set(SK, L); drawSaved(); } }
 function drawSaved() {
   const L = getSaved(); $('svc').style.display = L.length ? '' : 'none';
   $('svl').innerHTML = L.map(x => `<div class="sv"><div><b>${esc(x.nm || x.name || 'जन्म पत्रिका')}</b><br><small>${esc(x.date.split('-').reverse().join('-'))} • ${esc(x.time)} • ${esc(x.L.name)}</small></div><button style="background:#e9f6ee;color:#1d7d4b" data-o="${x.id}">खोलें</button><button style="background:#fdecea;color:#b3261e" data-d="${x.id}">🗑 हटाएँ</button></div>`).join('');
