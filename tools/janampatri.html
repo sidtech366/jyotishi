@@ -11,32 +11,46 @@
 <style>
 .pw{margin:0 auto 12px;box-shadow:0 8px 22px -12px #3d0a0d99;border-radius:4px;overflow:hidden;background:#fffaf0}
 .pg{width:794px;height:1123px;position:relative;background:#fffaf0;overflow:hidden;font-family:'Tiro Devanagari Hindi','Noto Sans Devanagari',serif;color:#2b1a14;transform-origin:0 0}
-.pg .f1{position:absolute;inset:14px;border:3px solid #7a1f1f}
-.pg .f2{position:absolute;inset:32px;border:1.5px solid #b8862b}
-.pg .bd{position:absolute;background-image:radial-gradient(circle,#b8862b 2.2px,transparent 2.8px);background-size:14px 14px}
-.pg .bt{left:17px;right:17px;top:17px;height:14px}.pg .bb{left:17px;right:17px;bottom:17px;height:14px}
-.pg .bl{top:31px;bottom:31px;left:17px;width:14px}.pg .br{top:31px;bottom:31px;right:17px;width:14px}
-.pg .bx{position:absolute;inset:50px 52px 62px;display:flex;flex-direction:column}
-.pg .ft{position:absolute;left:52px;right:52px;bottom:40px;text-align:center;font-family:'Noto Sans Devanagari',sans-serif;font-size:12.5px;color:#7a4a12}
-.pg .pn{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);min-width:30px;height:30px;line-height:30px;text-align:center;background:#fffaf0;border:2px solid #7a1f1f;border-radius:50%;font:700 14px 'Noto Sans Devanagari',sans-serif;color:#7a1f1f;z-index:2}
-.pg h2{font-family:'Yatra One','Tiro Devanagari Hindi',serif;font-weight:400;color:#c0262d;text-align:center;font-size:30px;margin:0}
-.pg .tb{border:2px solid #c0262d;border-radius:8px;padding:8px 14px;margin:6px 0 18px}
-.pg .sl{font-size:25px;line-height:1.62;text-align:center;color:#c0262d}
-.pg .tx{font-size:22.5px;line-height:2.05;color:#c0262d}
+.pg .f1{position:absolute;inset:12px;border:3px solid var(--c)}
+.pg .f2{position:absolute;inset:44px;border:2px solid var(--c)}
+.pg .f3{position:absolute;inset:49px;border:1px solid var(--g)}
+.pg .bd{position:absolute;background-image:var(--tile);background-size:28px 28px;background-repeat:repeat;background-color:#fff4ea}
+.pg .bt{left:15px;right:15px;top:15px;height:28px}.pg .bb{left:15px;right:15px;bottom:15px;height:28px}
+.pg .bl{top:43px;bottom:43px;left:15px;width:28px}.pg .br{top:43px;bottom:43px;right:15px;width:28px}
+.pg .co{position:absolute;width:46px;height:46px;background:var(--rose) center/contain no-repeat}
+.pg .medal{position:absolute;top:2px;left:50%;margin-left:-52px;width:104px;height:104px;z-index:3}
+.pg .bx{position:absolute;inset:112px 72px 88px;display:flex;flex-direction:column}
+.pg .ft{position:absolute;left:72px;right:72px;bottom:58px;text-align:center;font-family:'Noto Sans Devanagari',sans-serif;font-size:12.5px;color:#7a4a12;z-index:2}
+.pg .pn{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);min-width:56px;height:34px;line-height:30px;text-align:center;background:#fffaf0;border:3px double var(--c);border-radius:10px;font:700 17px 'Noto Sans Devanagari',sans-serif;color:var(--c);z-index:3}
+.pg h2{font-family:'Yatra One','Tiro Devanagari Hindi',serif;font-weight:400;color:var(--c);text-align:center;font-size:30px;margin:0}
+.pg .tb{border:2px solid var(--c);border-radius:8px;padding:8px 14px;margin:0 0 14px;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px var(--g)}
+.pg .sl{font-size:23px;line-height:1.52;text-align:center;color:var(--c)}
+.pg .tx{font-size:21px;line-height:1.95;color:var(--c)}
 .pg .v{color:#16337a;font-family:'Noto Sans Devanagari',sans-serif;font-weight:600;font-size:.86em;border-bottom:1px dotted #16337a99;padding:0 4px}
-.pg .bl2{display:inline-block;min-width:90px;border-bottom:1px dotted #c0262d}
-.pg .rl{border-top:2px solid #c0262d;border-bottom:2px solid #c0262d;padding:10px 6px;margin-top:auto;font-size:25px;line-height:1.6;text-align:center;color:#c0262d}
+.pg .bl2{display:inline-block;min-width:90px;border-bottom:1px dotted var(--c)}
+.pg .rl{border-top:3px double var(--c);border-bottom:3px double var(--c);padding:10px 6px;margin-top:auto;font-size:24px;line-height:1.55;text-align:center;color:var(--c)}
 .pg table{border-collapse:collapse;width:100%;font-family:'Noto Sans Devanagari',sans-serif}
-.pg td,.pg th{border:1.5px solid #c0262d;text-align:center;padding:0 2px;color:#16337a;font-size:15px;font-weight:600}
-.pg th{color:#c0262d;font-size:16px}
+.pg td,.pg th{border:1.5px solid var(--c);text-align:center;padding:0 2px;color:#16337a;font-size:14px;font-weight:600}
+.pg th{color:var(--c);font-size:15px}
 .pg .rh{background:#fdecea}
-.pg table.dz td,.pg table.dz th{font-size:15.5px;padding:5px 6px;border-color:#b8862b}
-.pg table.dz th{background:#7a1f1f;color:#fff6dc}
+.pg table.dz td,.pg table.dz th{font-size:14.5px;padding:5px 5px;border-color:var(--g)}
+.pg table.dz th{background:var(--c2);color:#fff6dc}
 .pg table.dz tr.cur td{background:#f6e2a6;font-weight:700}
+.pg .nb{border:1.5px dashed var(--g);border-radius:10px;padding:10px 16px;font-family:'Noto Sans Devanagari',sans-serif;font-size:16px;line-height:1.8;color:#2b1a14;background:#fff7e0}
 #cap{position:fixed;left:-12000px;top:0;width:794px}
 .upl{display:flex;gap:10px;align-items:center}
 .upl img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #c99a2e;background:#fff}
 .wa{display:flex;gap:8px}.wa .in{flex:1}
+.sg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sg span{padding:8px 12px;border-radius:12px;border:1.5px solid #e6cf9f;background:#fff;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--mar)}
+.sg span.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+.sg small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
+.sv{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #efdcb6}
+.sv div{flex:1;min-width:0;font-size:14.5px}.sv small{color:#86664f}
+.sv button{border:0;border-radius:10px;padding:8px 11px;cursor:pointer;font-weight:700;font-size:13.5px}
+.thm2{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.thm2 span{flex:1;min-width:88px;text-align:center;padding:9px 6px;border-radius:12px;border:2px solid transparent;cursor:pointer;font-weight:700;font-size:13px;color:#fff}
+.thm2 span.on{border-color:#222;box-shadow:0 0 0 3px #fff inset}
 </style>
 </head>
 <body>
@@ -47,12 +61,24 @@
   <label class="l">जाति / गोत्र (वैकल्पिक — खाली रहे तो पंक्ति खाली छूटेगी)</label><input class="in" id="jt" placeholder="जैसे: ब्राह्मण, भारद्वाज गोत्र">
 </div>
 <div class="av-card">
+  <h4>🔢 नाम अंक विद्या (वैकल्पिक)</h4>
+  <label class="l">नाम की अंग्रेज़ी वर्तनी (जैसे Vikas)</label><input class="in" id="en" placeholder="Vikas" autocapitalize="words" autocomplete="off" spellcheck="false">
+  <p class="note" id="enr"></p>
+  <label class="l">इच्छित नामांक (खाली = सुझाव नहीं)</label>
+  <select class="in" id="tg"><option value="">— चुनें —</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+  <button class="btn" id="sgb" style="margin-top:8px">💡 नाम की वर्तनी के सुझाव देखें</button>
+  <div class="sg" id="sg"></div><p class="note" id="sgn"></p>
+</div>
+<div class="av-card">
   <h4>🪔 आपका पैड (हर पत्रिका पर छपेगा)</h4>
+  <p class="note" id="pnote">ऐप में लॉगिन होने पर ब्रांड नाम, लोगो, फ़ोन और पता प्रोफ़ाइल से अपने-आप आ जाते हैं।</p>
   <label class="l">ज्योतिषी / संस्था का नाम</label><input class="in" id="bn">
   <label class="l">पंक्ति (टैगलाइन)</label><input class="in" id="bt">
   <div class="av-row"><div><label class="l">फ़ोन</label><input class="in" id="bp" type="tel" inputmode="numeric"></div><div><label class="l">पता</label><input class="in" id="ba" placeholder="शहर / गाँव"></div></div>
   <label class="l">लोगो (वैकल्पिक)</label>
   <div class="upl"><img id="lg" alt="" style="display:none"><input type="file" id="lf" accept="image/*" style="flex:1;font-size:13px"><button class="btn" id="lx" style="display:none">हटाएँ</button></div>
+  <label class="l">पन्नों का रंग</label>
+  <div class="thm2" id="thm"><span data-t="0" style="background:linear-gradient(135deg,#a3122a,#e0447a)">लाल-गुलाबी</span><span data-t="1" style="background:linear-gradient(135deg,#6b1418,#b8862b)">मरून-सुनहरा</span><span data-t="2" style="background:linear-gradient(135deg,#b45309,#e8912d)">केसरिया</span></div>
   <p class="note">एक बार भरें — अगली बार अपने-आप भरा मिलेगा।</p>
   <button class="btn ok" id="mk" style="margin-top:12px">📜 पत्रिका बनाएँ</button>
 </div>
@@ -66,6 +92,12 @@
   <label class="l">संदेश (बदल सकते हैं)</label><textarea class="in" id="msg" rows="3"></textarea>
   <p class="note" id="wnote"></p>
 </div>
+<div class="av-card" id="svc" style="display:none">
+  <h4>💾 बनाई हुई पत्रिकाएँ (इसी फ़ोन में सेव)</h4>
+  <div id="svl"></div>
+  <button class="btn" id="svall" style="margin-top:8px;color:#b3261e">🗑 सब हटाएँ</button>
+  <p class="note">पत्रिकाएँ इसी ब्राउज़र/ऐप की कैश में सेव रहती हैं; "खोलें" से तुरंत दोबारा बनती हैं, "हटाएँ" से मिट जाती हैं।</p>
+</div>
 </main>
 <div id="cap"></div>
 <div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
@@ -76,16 +108,32 @@
 <script src="lib/html2canvas.min.js"></script>
 <script>
 const { $, esc, store, toast } = AVUI, A = AVAstro, N = A.N;
-const bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण');
+let bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण');
 const dp = x => String(x).padStart(2, '0');
 
-/* ---------- पैड (ब्रांड) ---------- */
-const BR0 = { n: 'ASTRO VIKASS', t: 'वैदिक ज्योतिष • लाल किताब • कुंडली परामर्श', p: '7069492135', a: '', logo: '' };
-let BR = Object.assign({}, BR0, store.get('av_jp_brand', {}));
-function brFill() { $('bn').value = BR.n; $('bt').value = BR.t; $('bp').value = BR.p; $('ba').value = BR.a; const im = $('lg'); if (BR.logo) { im.src = BR.logo; im.style.display = ''; $('lx').style.display = ''; } else { im.style.display = 'none'; $('lx').style.display = 'none'; } }
-function brRead() { BR.n = $('bn').value.trim() || BR0.n; BR.t = $('bt').value.trim(); BR.p = $('bp').value.replace(/\D/g, '') || BR0.p; BR.a = $('ba').value.trim(); store.set('av_jp_brand', BR); }
-$('lf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = 240, c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'), k = Math.max(s / im.width, s / im.height); x.fillStyle = '#fff'; x.fillRect(0, 0, s, s); x.drawImage(im, (s - im.width * k) / 2, (s - im.height * k) / 2, im.width * k, im.height * k); BR.logo = c.toDataURL('image/jpeg', .85); brFill(); store.set('av_jp_brand', BR); }; im.src = r.result; }; r.readAsDataURL(f); };
+/* ---------- पैड (ब्रांड) — ऐप में प्रोफ़ाइल से, अन्यथा हाथ से ---------- */
+const BR0 = { n: 'ASTRO VIKASS', t: 'वैदिक ज्योतिष • लाल किताब • कुंडली परामर्श', p: '7069492135', a: '', logo: '', th: 0 };
+const THEMES = [{ c: '#b3122a', c2: '#8c0f22', g: '#c58a1c' }, { c: '#8c1c1c', c2: '#6b1418', g: '#b8862b' }, { c: '#b45309', c2: '#8a3d06', g: '#b8862b' }];
+let BR = Object.assign({}, BR0, store.get('av_jp_brand', {})), TH = THEMES[BR.th] || THEMES[0];
+function brFill() {
+  $('bn').value = BR.n; $('bt').value = BR.t; $('bp').value = BR.p; $('ba').value = BR.a;
+  const im = $('lg'); if (BR.logo) { im.src = BR.logo; im.style.display = ''; $('lx').style.display = ''; } else { im.style.display = 'none'; $('lx').style.display = 'none'; }
+  document.querySelectorAll('#thm span').forEach(x => x.classList.toggle('on', +x.dataset.t === BR.th));
+}
+function brRead() { BR.n = $('bn').value.trim() || BR0.n; BR.t = $('bt').value.trim(); BR.p = $('bp').value.replace(/\D/g, '') || BR0.p; BR.a = $('ba').value.trim(); TH = THEMES[BR.th] || THEMES[0]; store.set('av_jp_brand', BR); }
+document.querySelectorAll('#thm span').forEach(x => x.onclick = () => { BR.th = +x.dataset.t; TH = THEMES[BR.th]; brFill(); store.set('av_jp_brand', BR); if (CUR) renderPrev(); });
+const sq = (src, size) => new Promise(r => { if (!src) return r(''); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), k = Math.max(size / im.width, size / im.height); x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.drawImage(im, (size - im.width * k) / 2, (size - im.height * k) / 2, im.width * k, im.height * k); r(c.toDataURL('image/jpeg', .85)); } catch (e) { r(''); } }; im.onerror = () => r(''); im.src = src; });
+$('lf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const d = await sq(r.result, 240); if (d) { BR.logo = d; brFill(); store.set('av_jp_brand', BR); } }; r.readAsDataURL(f); };
 $('lx').onclick = () => { BR.logo = ''; $('lf').value = ''; brFill(); store.set('av_jp_brand', BR); };
+window.addEventListener('message', async e => {
+  const w = e.data && e.data.avWhoR; if (!w) return;
+  if (w.brand || w.name) BR.n = w.brand || w.name; if (w.tag) BR.t = w.tag;
+  const m = String(w.mob || '').replace(/\D/g, '').slice(-10); if (m) BR.p = m; if (w.place) BR.a = w.place;
+  let ok = true; if (w.photo) { const d = await sq(w.photo, 240); if (d) BR.logo = d; else ok = false; }
+  store.set('av_jp_brand', BR); brFill(); if (CUR) renderPrev();
+  $('pnote').textContent = '✓ प्रोफ़ाइल से लिया: ' + [w.brand || w.name ? 'ब्रांड नाम' : '', w.photo && ok ? 'लोगो' : '', m ? 'फ़ोन' : '', w.place ? 'पता' : ''].filter(Boolean).join(', ') + (w.photo && !ok ? ' — लोगो नहीं आ सका, नीचे से चुनें' : '') + '। चाहें तो यहीं बदल सकते हैं।';
+});
+if (window.parent !== window) window.parent.postMessage({ avWho: 1 }, '*');
 brFill();
 
 /* ---------- सहायक ---------- */
@@ -157,10 +205,16 @@ function calc(b) {
   };
 }
 
+/* ---------- सजावट (अपनी बनाई — स्क्रॉल पट्टी, गुलाब-कोने, श्री-पदक) ---------- */
+const enc = svg => "url('data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, '%27') + "')";
+const tileSvg = c => enc(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" fill="#fff4ea"/><path d="M3 21C3 11 12 7 17 11s2 10-4 8-4-7 0-8" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/><path d="M25 7c-3 8-10 9-12 4" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/><circle cx="23" cy="21" r="2.2" fill="${c}"/><circle cx="6" cy="5" r="1.5" fill="${c}"/></svg>`);
+const roseSvg = (c, g) => enc(`<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="44" fill="#fffaf0" stroke="${c}" stroke-width="3"/><g fill="none" stroke="${c}" stroke-width="2">${Array.from({ length: 8 }, (_, i) => `<ellipse cx="46" cy="25" rx="8" ry="17" transform="rotate(${i * 45} 46 46)"/>`).join('')}</g><circle cx="46" cy="46" r="13" fill="${g}" stroke="${c}" stroke-width="2"/><circle cx="46" cy="46" r="5" fill="#fffaf0"/></svg>`);
+const medal = (c, g) => `<svg class="medal" viewBox="0 0 104 104"><circle cx="52" cy="52" r="50" fill="#fffaf0" stroke="${c}" stroke-width="3.5"/><g fill="none" stroke="${g}" stroke-width="1.6">${Array.from({ length: 16 }, (_, i) => `<ellipse cx="52" cy="14" rx="4.5" ry="9" transform="rotate(${i * 22.5} 52 52)"/>`).join('')}</g><circle cx="52" cy="52" r="33" fill="#fff4ea" stroke="${c}" stroke-width="2"/><text x="52" y="63" text-anchor="middle" font-size="31" fill="${c}" font-family="Yatra One,Tiro Devanagari Hindi,serif">श्री</text></svg>`;
+
 /* ---------- उत्तर भारतीय चक्र (SVG) ---------- */
 const POS = { 1: [180, 80, 180, 124], 2: [90, 30, 90, 72], 3: [30, 90, 66, 90], 4: [84, 178, 124, 182], 5: [30, 270, 66, 270], 6: [90, 336, 90, 298], 7: [180, 284, 180, 240], 8: [270, 336, 270, 298], 9: [330, 270, 294, 270], 10: [276, 178, 236, 182], 11: [330, 90, 294, 90], 12: [270, 30, 270, 72] };
 function chart(lsign, byHouse, mid, size) {
-  let s = `<svg width="${size}" height="${size}" viewBox="-6 -6 372 372" role="img" aria-label="कुंडली चक्र"><rect x="0" y="0" width="360" height="360" fill="#fffdf6" stroke="#c0262d" stroke-width="2.6"/><path d="M0 0L360 360M360 0L0 360M180 0L360 180L180 360L0 180Z" fill="none" stroke="#c0262d" stroke-width="1.7"/><circle cx="180" cy="180" r="16" fill="#fffdf6" stroke="#c0262d" stroke-width="1.2"/><text x="180" y="188" text-anchor="middle" font-size="22" fill="#c0262d" font-family="Tiro Devanagari Hindi,serif">${mid}</text>`;
+  let s = `<svg width="${size}" height="${size}" viewBox="-6 -6 372 372" role="img" aria-label="कुंडली चक्र"><rect x="-4" y="-4" width="368" height="368" fill="none" stroke="${TH.g}" stroke-width="1.2"/><rect x="0" y="0" width="360" height="360" fill="#fffdf6" stroke="${TH.c}" stroke-width="2.8"/><path d="M0 0L360 360M360 0L0 360M180 0L360 180L180 360L0 180Z" fill="none" stroke="${TH.c}" stroke-width="1.8"/><circle cx="180" cy="180" r="17" fill="#fffdf6" stroke="${TH.c}" stroke-width="1.4"/><text x="180" y="189" text-anchor="middle" font-size="22" fill="${TH.c}" font-family="Tiro Devanagari Hindi,serif">${mid}</text>`;
   for (let h = 1; h <= 12; h++) {
     const [px, py, nx, ny] = POS[h], num = (lsign + h - 1) % 12 + 1, arr = (byHouse[h - 1] || []).map(p => PAB[p]);
     s += `<text x="${nx}" y="${ny + 5}" text-anchor="middle" font-size="13.5" fill="#8a6212" font-family="Noto Sans Devanagari,sans-serif">${num}</text>`;
@@ -170,31 +224,73 @@ function chart(lsign, byHouse, mid, size) {
   return s + '</svg>';
 }
 
+/* ---------- नाम अंक विद्या (चाल्डियन अंक; गणना यहीं, बिना सर्वर) ---------- */
+const CH = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 8, g: 3, h: 5, i: 1, j: 1, k: 2, l: 3, m: 4, n: 5, o: 7, p: 8, q: 1, r: 2, s: 3, t: 4, u: 6, v: 6, w: 6, x: 5, y: 1, z: 7 };
+const nsum = w => String(w).toLowerCase().replace(/[^a-z]/g, '').split('').reduce((a, c) => a + CH[c], 0);
+const ndig = n => { while (n > 9) n = String(n).split('').reduce((a, c) => a + +c, 0); return n; };
+function variants(base, target) {
+  base = base.replace(/[^A-Za-z ]/g, '').trim(); if (base.length < 2) return [];
+  const lv1 = w => {
+    const o = [];
+    for (let i = 0; i < w.length; i++) {
+      const ch = w[i].toLowerCase();
+      if (/[aeiou]/.test(ch)) o.push([w.slice(0, i + 1) + w[i] + w.slice(i + 1), 'स्वर दीर्घ']);
+      if (i > 0 && /[lnmtdkpsrgbj]/.test(ch) && w[i - 1] !== w[i]) o.push([w.slice(0, i + 1) + w[i] + w.slice(i + 1), 'व्यंजन दोहरा']);
+    }
+    if (/i$/i.test(w)) o.push([w.replace(/i$/i, 'ee'), 'अंत में i → ee']);
+    if (/s$/i.test(w)) o.push([w.replace(/s$/i, 'sh'), 'उच्चारण में थोड़ा अंतर']);
+    return o;
+  };
+  const seen = new Map(), base0 = base.toLowerCase();
+  const add = (w, tag, n) => { const k = w.toLowerCase(); if (k === base0 || w[0].toLowerCase() !== base[0].toLowerCase()) return false; if (seen.has(k)) return false; seen.set(k, { s: w, tags: tag, n }); return true; };
+  lv1(base).forEach(([w, t]) => { if (add(w, [t], 1)) lv1(w).forEach(([w2, t2]) => add(w2, [t, t2], 2)); });
+  return [...seen.values()].map(v => ({ ...v, sum: nsum(v.s), dig: ndig(nsum(v.s)) })).filter(v => v.dig === target).sort((a, b) => a.n - b.n || a.s.length - b.s.length).slice(0, 12);
+}
+let SEL = null;
+const enr = () => { const v = $('en').value.trim(), el = $('enr'); if (!v) { el.textContent = ''; return; } const n = nsum(v); el.textContent = v + ' = ' + n + (n > 9 ? ' → ' + ndig(n) : '') + ' (चाल्डियन अंक: A1 B2 C3 D4 E5 F8 G3 H5 I1 J1 K2 L3 M4 N5 O7 P8 Q1 R2 S3 T4 U6 V6 W6 X5 Y1 Z7)'; };
+$('en').oninput = () => { enr(); SEL = null; $('sg').innerHTML = ''; $('sgn').textContent = ''; };
+$('sgb').onclick = () => {
+  const v = $('en').value.trim(), t = +$('tg').value; SEL = null;
+  if (!v) { toast('पहले नाम की अंग्रेज़ी वर्तनी लिखें'); return; } if (!t) { toast('इच्छित नामांक चुनें'); return; }
+  const cur = ndig(nsum(v)), L = variants(v, t);
+  if (cur === t) { $('sg').innerHTML = ''; $('sgn').textContent = v + ' का नामांक पहले से ' + t + ' है — बदलाव की ज़रूरत नहीं।'; return; }
+  if (!L.length) { $('sg').innerHTML = ''; $('sgn').textContent = 'इस नाम के लिए उच्चारण बचाकर ' + t + ' नामांक वाली वर्तनी नहीं मिली। किसी ज्योतिषी से पूछें।'; return; }
+  $('sg').innerHTML = L.map((x, i) => `<span data-i="${i}">${esc(x.s)}<small>${x.sum}${x.sum > 9 ? ' → ' + x.dig : ''} • ${esc(x.tags.join(' + '))}</small></span>`).join('');
+  $('sgn').textContent = 'सुझाव में पहला अक्षर वही रखा है (नामाक्षर न बदले)। एक चुनें — वह पत्रिका के कवर पर "सुझाया नाम" के रूप में छपेगा। "उच्चारण में अंतर" वाली वर्तनी हिंदी उच्चारण बदल सकती है, सोच-समझकर चुनें।';
+  $('sg').querySelectorAll('span').forEach(el => el.onclick = () => { SEL = L[+el.dataset.i]; $('sg').querySelectorAll('span').forEach(x => x.classList.toggle('on', x === el)); });
+};
+const nameBox = () => { const v = $('en').value.trim(); if (!v) return ''; const n = nsum(v); return `<div class="nb" style="margin-top:22px">नामांक: <b style="color:#16337a">${esc(v)}</b> = ${n}${n > 9 ? ' → ' + ndig(n) : ''}${SEL ? `<br>सुझाया नाम (इच्छित नामांक ${$('tg').value}): <b style="color:#16337a">${esc(SEL.s)}</b> = ${SEL.sum}${SEL.sum > 9 ? ' → ' + SEL.dig : ''}` : ''}</div>`; };
+
 /* ---------- पन्ने ---------- */
-const V = (x, min) => `<span class="v">${esc(x)}</span>`;
+const V = (x) => `<span class="v">${esc(x)}</span>`;
 const BL = (w) => `<span class="bl2" style="min-width:${w || 120}px">&nbsp;</span>`;
 const dm = a => a[0] + '° ' + a[1] + '′ ' + a[2] + '″';
-function frame(inner, n) { const B = BR; return `<div class="pg"><div class="f1"></div><div class="f2"></div><div class="bd bt"></div><div class="bd bb"></div><div class="bd bl"></div><div class="bd br"></div><div class="bx">${inner}</div><div class="ft">${esc(B.n)}${B.p ? ' • ☎ ' + esc(B.p) : ''}${B.a ? ' • ' + esc(B.a) : ''}</div><div class="pn">${n}</div></div>`; }
+function frame(inner, n) {
+  const B = BR, rs = roseSvg(TH.c, TH.g);
+  return `<div class="pg" style="--c:${TH.c};--c2:${TH.c2};--g:${TH.g};--tile:${tileSvg(TH.c)};--rose:${rs}"><div class="f1"></div><div class="bd bt"></div><div class="bd bb"></div><div class="bd bl"></div><div class="bd br"></div><div class="f2"></div><div class="f3"></div>
+<div class="co" style="left:-4px;top:-4px"></div><div class="co" style="right:-4px;top:-4px"></div><div class="co" style="left:-4px;bottom:-4px"></div><div class="co" style="right:-4px;bottom:-4px"></div>${medal(TH.c, TH.g)}<div class="bx">${inner}</div><div class="ft">${esc(B.n)}${B.p ? ' • ☎ ' + esc(B.p) : ''}${B.a ? ' • ' + esc(B.a) : ''}</div><div class="pn">${n}</div></div>`;
+}
 function pages(c) {
   const b = c.b, Bn = BR, name = b.name || '';
-  const lg = Bn.logo ? `<img src="${Bn.logo}" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #b8862b">` : `<div style="width:120px;height:120px;border-radius:50%;border:3px solid #b8862b;background:#fbefc8;display:flex;align-items:center;justify-content:center;font-size:64px;color:#7a1f1f">ॐ</div>`;
+  const lg = Bn.logo ? `<img src="${Bn.logo}" alt="" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid ${TH.g}">` : `<div style="width:112px;height:112px;border-radius:50%;border:3px solid ${TH.g};background:#fbefc8;display:flex;align-items:center;justify-content:center;font-size:60px;color:${TH.c2}">ॐ</div>`;
   const out = [];
   // 1 आवरण
-  out.push(frame(`<div style="text-align:center;margin-top:40px;color:#c0262d;font-size:26px">॥ श्री गणेशाय नमः ॥</div>
-    <div style="display:flex;flex-direction:column;align-items:center;margin-top:46px">${lg}
-    <div style="font-family:'Yatra One',serif;font-size:42px;color:#7a1f1f;margin-top:16px;letter-spacing:1px">${esc(Bn.n)}</div>
-    <div style="font-family:'Noto Sans Devanagari',sans-serif;font-size:16px;color:#7a4a12;margin-top:6px">${esc(Bn.t)}</div></div>
-    <div style="margin:64px 30px 0;border-top:3px double #7a1f1f;border-bottom:3px double #7a1f1f;padding:34px 0;text-align:center">
-    <div style="font-family:'Yatra One',serif;font-size:66px;color:#c0262d;line-height:1.1">जन्म पत्रिका</div>
-    <div style="font-size:21px;color:#7a4a12;margin-top:10px">(जन्मपत्रिका — जन्म-कालीन ग्रह-स्थिति एवं दशा)</div></div>
-    <div style="text-align:center;margin-top:56px;font-size:20px;color:#7a1f1f">नाम</div>
-    <div style="text-align:center;font-family:'Yatra One','Tiro Devanagari Hindi',serif;font-size:40px;color:#16337a;margin-top:4px">${esc(name) || '________'}</div>
-    <div style="text-align:center;margin-top:30px;font-family:'Noto Sans Devanagari',sans-serif;font-size:18px;color:#2b1a14;line-height:1.9">जन्म: ${esc(c.vaar)}, ${esc(c.civil)}<br>समय: ${dp(c.h)}:${dp(c.mi)} • स्थान: ${esc(b.L.name)}</div>
-    <div style="margin-top:auto;text-align:center;color:#c0262d;font-size:24px;padding-bottom:8px">श्रीरस्तु देवब्राह्मण प्रसादात् दीर्घायुर्भूयात् शुभंभवतु</div>`, '१'));
+  out.push(frame(`<div style="text-align:center;margin-top:6px;color:${TH.c};font-size:25px">॥ श्री गणेशाय नमः ॥</div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-top:22px">${lg}
+    <div style="font-family:'Yatra One',serif;font-size:38px;color:${TH.c2};margin-top:12px;letter-spacing:1px;text-align:center;line-height:1.15">${esc(Bn.n)}</div>
+    <div style="font-family:'Noto Sans Devanagari',sans-serif;font-size:15px;color:#7a4a12;margin-top:6px;text-align:center">${esc(Bn.t)}</div></div>
+    <div style="margin:34px 6px 0;border-top:4px double ${TH.c2};border-bottom:4px double ${TH.c2};padding:26px 0;text-align:center">
+    <div style="font-family:'Yatra One',serif;font-size:62px;color:${TH.c};line-height:1.1">जन्म पत्रिका</div>
+    <div style="font-size:20px;color:#7a4a12;margin-top:8px">जन्म-कालीन ग्रह-स्थिति एवं दशा</div></div>
+    <div style="text-align:center;margin-top:28px;font-size:19px;color:${TH.c2}">नाम</div>
+    <div style="text-align:center;font-family:'Yatra One','Tiro Devanagari Hindi',serif;font-size:38px;color:#16337a;margin-top:2px">${esc(name) || '________'}</div>
+    <div style="text-align:center;margin-top:12px;font-family:'Noto Sans Devanagari',sans-serif;font-size:17px;color:#2b1a14;line-height:1.8">जन्म: ${esc(c.vaar)}, ${esc(c.civil)} • समय ${dp(c.h)}:${dp(c.mi)}<br>स्थान: ${esc(b.L.name)}<br>जन्म नक्षत्र: <b>${esc(c.nak)}</b> (चरण ${c.charan}) • नामाक्षर: <b style="color:${TH.c};font-size:1.25em">${esc(c.akshar)}</b></div>
+    ${nameBox()}
+    <div style="margin-top:auto;text-align:center;color:${TH.c};font-size:22px">श्रीरस्तु देवब्राह्मण प्रसादात् दीर्घायुर्भूयात् शुभंभवतु</div>`, '१'));
   // 2 मंगलमूर्ति + पंचांग
   const sl = ['स जयति सिन्धुरवदनो देवो यत्पादपंकजस्मरणम् ।', 'वासरमणिरिव तमसां राशिन्नाशयति विघ्नानाम् ॥', 'ब्रह्म करोतु दीर्घायुर्विष्णुः कुर्याच्च संपदम् ।', 'हरो रक्षतु गात्राणि यस्यैषा जन्मपत्रिका ॥', 'भद्रं पंकजिनीपतिः कुमुदिनी प्राणेश्वरः सद्द्युतिम् ।', 'माहेयो विभवं बुधो निपुणतां दीर्घायुषं गीष्पतिः॥', 'दैत्येज्यो प्रभुतां शनिर्विजयतां सिंहीसुतोऽभीष्टतां ।', 'केतुश्चैव कुलोन्नति वितरतु पत्रीयदीयोत्तमा ॥'];
-  out.push(frame(`<h2 style="margin-top:6px">॥ श्रीमंगलमूर्तये नमः ॥</h2><div class="sl" style="margin-top:14px">${sl.join('<br>')}</div>
-    <div class="tx" style="margin-top:14px">स्वस्ति श्रीमन्नृपतिवीरविक्रमार्कवत्सरेषु संवत् ${V(c.vs)}<br>
+  out.push(frame(`<h2 class="tb" style="font-size:27px">॥ श्रीमंगलमूर्तये नमः ॥</h2><div class="sl">${sl.join('<br>')}</div>
+    <div class="tx" style="margin-top:12px">स्वस्ति श्रीमन्नृपतिवीरविक्रमार्कवत्सरेषु संवत् ${V(c.vs)}<br>
     श्रीशालिवाहनशकाब्देषु ${V(c.shaka)} मांगल्यप्रदमासोत्तमे<br>
     ${V(c.masa)} मासे ${V(c.paksha)} पक्षे ${V(c.tithi)} तिथौ ${V(c.tithiEnd)} परं<br>
     ${V(c.civil)} जन्मतिथौ ${V(c.vaar)} वासरे<br>
@@ -206,7 +302,7 @@ function pages(c) {
     श्रीमन्भास्करोदयादिष्टम् ${V(c.ishta)} ${V(c.dn)}</div>`, '२'));
   // 3 विवरण
   const cast = $('jt').value.trim(), fa = $('fa').value.trim(), mo = $('mo').value.trim();
-  out.push(frame(`<div class="tx" style="margin-top:18px;line-height:2.45;font-size:25px">${V(dp(c.h))} घं० ${V(dp(c.mi))} मि० वादनोपरि<br>
+  out.push(frame(`<div class="tx" style="margin-top:6px;line-height:2.1;font-size:22.5px">${V(dp(c.h))} घं० ${V(dp(c.mi))} मि० वादनोपरि<br>
     जन्मस्थले ${V(b.L.name)} लग्ने ${V(c.lagna)} ज्ञातौ ${cast ? V(cast) : BL(110)}<br>
     श्रीयुत् ${fa ? V(fa) : BL(230)} महोदयस्य<br>
     भार्यायां ${mo ? V(mo) : BL(170)} कुक्षौ रत्नमजीजनम् ।<br>
@@ -220,35 +316,35 @@ function pages(c) {
     तत्र भुक्तवर्षाणि ${V(c.bhukta)}<br>
     जन्मतोऽग्रे भोग्यवर्षाणि ${V(c.bhogya)}<br>
     लग्नगतांशाः ${V(dm(c.lagG))}</div>
-    <div class="rl" style="font-weight:600">।। श्रीरस्तु देवब्राह्मण प्रसादात् दीर्घायुर्भूयात् शुभंभवतु ।।</div>`, '३'));
+    <div class="rl" style="font-weight:600;font-size:22px">।। श्रीरस्तु देवब्राह्मण प्रसादात् दीर्घायुर्भूयात् शुभंभवतु ।।</div>`, '३'));
   // 4 जन्माङ्ग चक्र
-  out.push(frame(`<h2 class="tb" style="font-size:28px">।। अथ जन्माङ्ग चक्रम ।।</h2>
-    <div style="font-size:25px;color:#c0262d;margin:2px 6px 8px">स्पष्टलग्नम् ${V(c.lagna + ' ' + dm(c.lagG))}</div>
-    <div style="display:flex;justify-content:center;margin-top:14px">${chart(c.lsign, c.lagC, 'ॐ', 640)}</div>
-    <div class="rl">शरीरं वर्ण चिंह्नायु-र्वयोमानं सुखा-सुखम् ।<br>जाति शीलं च मतिमान् लग्नात् सर्व विचिन्तयेत् ।</div>`, '४'));
+  out.push(frame(`<h2 class="tb" style="font-size:27px">।। अथ जन्माङ्ग चक्रम ।।</h2>
+    <div style="font-size:24px;color:${TH.c};margin:0 6px 4px">स्पष्टलग्नम् ${V(c.lagna + ' ' + dm(c.lagG))}</div>
+    <div style="display:flex;justify-content:center;margin-top:10px">${chart(c.lsign, c.lagC, 'ॐ', 580)}</div>
+    <div class="rl" style="margin-top:auto">शरीरं वर्ण चिंह्नायु-र्वयोमानं सुखा-सुखम् ।<br>जाति शीलं च मतिमान् लग्नात् सर्व विचिन्तयेत् ।</div>`, '४'));
   // 5 राशिचक्र
-  out.push(frame(`<h2 class="tb" style="font-size:28px">।। अथ राशिचक्रम् ।।</h2>
-    <div style="font-size:21px;color:#7a4a12;margin:0 6px 4px;font-family:'Noto Sans Devanagari',sans-serif">चंद्र राशि: ${V(c.rashi)}</div>
-    <div style="display:flex;justify-content:center;margin-top:20px">${chart(c.msign, c.mooC, 'श्री', 640)}</div>
-    <div class="rl">चन्द्रः सर्वत्र वीजांभो लग्नञ्च कुसुमप्रभम् ।<br>फलेन सदृशोंऽशश्च भावः स्वादुरसः स्मृतः॥</div>`, '५'));
+  out.push(frame(`<h2 class="tb" style="font-size:27px">।। अथ राशिचक्रम् ।।</h2>
+    <div style="font-size:20px;color:#7a4a12;margin:0 6px 4px;font-family:'Noto Sans Devanagari',sans-serif">चंद्र राशि: ${V(c.rashi)}</div>
+    <div style="display:flex;justify-content:center;margin-top:16px">${chart(c.msign, c.mooC, 'श्री', 580)}</div>
+    <div class="rl" style="margin-top:auto">चन्द्रः सर्वत्र वीजांभो लग्नञ्च कुसुमप्रभम् ।<br>फलेन सदृशोंऽशश्च भावः स्वादुरसः स्मृतः॥</div>`, '५'));
   // 6 तात्कालिक ग्रह स्पष्ट
   const cols = c.gr.map(g => ({ h: N.P[g.p], rs: N.SIGN[g.s], a: g.dd, k: g.mi, v: g.se, gt: g.retro ? 'वक्री' : 'मार्गी', av: (g.p === 'Rahu' || g.p === 'Ketu') ? '—' : g.av, kr: g.k }));
   const lg2 = { h: 'लग्न', rs: c.lagna, a: c.lagG[0], k: c.lagG[1], v: c.lagG[2], gt: '—', av: '—', kr: '—' };
   const all = cols.concat([lg2]);
   const row = (lab, key, hh) => `<tr style="height:${hh || 60}px"><th class="rh">${lab}</th>${all.map(x => `<td>${esc(x[key])}</td>`).join('')}</tr>`;
-  out.push(frame(`<h2 class="tb" style="font-size:28px">।। तात्कालिकग्रहाः स्पष्टाः ।।</h2>
-    <table><tr style="height:56px"><th class="rh">ग्रहाः</th>${all.map(x => `<th>${esc(x.h)}</th>`).join('')}</tr>${row('राशि', 'rs', 56)}${row('अंश', 'a', 56)}${row('कला', 'k', 56)}${row('विकला', 'v', 56)}${row('गतिः', 'gt', 56)}${row('बालाद्यवस्था', 'av', 70)}${row('कारकः', 'kr', 110)}</table>
+  out.push(frame(`<h2 class="tb" style="font-size:27px">।। तात्कालिकग्रहाः स्पष्टाः ।।</h2>
+    <table><tr style="height:54px"><th class="rh">ग्रहाः</th>${all.map(x => `<th>${esc(x.h)}</th>`).join('')}</tr>${row('राशि', 'rs', 54)}${row('अंश', 'a', 54)}${row('कला', 'k', 54)}${row('विकला', 'v', 54)}${row('गतिः', 'gt', 54)}${row('बालाद्यवस्था', 'av', 66)}${row('कारकः', 'kr', 104)}</table>
     <div class="rl">।। यात्राविवाहोत्सवजातकादौ<br>खेटैः स्फुटैरेव फलस्फुटत्वम् ।।</div>`, '६'));
   // 7 दशा + नवांश
   const D1 = c.maha.map(x => `<tr class="${x === c.cm ? 'cur' : ''}"><td>${N.P[x.p]}</td><td>${x.yrs}</td><td>${fd(A.localOf(x.s, b.tz))}</td><td>${fd(A.localOf(x.e, b.tz))}</td></tr>`).join('');
   const D2 = c.antar.map(x => `<tr><td>${N.P[x.p]}</td><td>${fd(A.localOf(x.s, b.tz))}</td><td>${fd(A.localOf(x.e, b.tz))}</td></tr>`).join('');
-  out.push(frame(`<h2 class="tb" style="font-size:28px">।। विंशोत्तरी दशा ।।</h2>
-    <div style="font-family:'Noto Sans Devanagari',sans-serif;font-size:15px;color:#7a4a12;margin:-8px 4px 8px">जन्म-नक्षत्र: ${esc(c.nak)} • जन्म के समय ${esc(N.P[c.dl])} की महादशा (शेष: ${esc(c.bhogya)})</div>
-    <div style="display:flex;gap:16px">
+  out.push(frame(`<h2 class="tb" style="font-size:27px">।। विंशोत्तरी दशा ।।</h2>
+    <div style="font-family:'Noto Sans Devanagari',sans-serif;font-size:14px;color:#7a4a12;margin:-4px 4px 8px">जन्म-नक्षत्र: ${esc(c.nak)} • जन्म के समय ${esc(N.P[c.dl])} की महादशा (शेष: ${esc(c.bhogya)})</div>
+    <div style="display:flex;gap:14px">
     <div style="flex:1.15"><table class="dz"><tr><th>महादशा</th><th>वर्ष</th><th>से</th><th>तक</th></tr>${D1}</table></div>
     <div style="flex:1"><table class="dz"><tr><th colspan="3">${esc(N.P[c.cm.p])} महादशा की अंतर्दशा</th></tr><tr><th>अंतर्दशा</th><th>से</th><th>तक</th></tr>${D2}</table></div></div>
-    <div style="text-align:center;margin-top:14px;font-family:'Tiro Devanagari Hindi',serif;font-size:21px;color:#c0262d">नवांश कुंडली</div>
-    <div style="display:flex;justify-content:center;margin-top:4px">${chart(c.navL, c.navC, 'ॐ', 420)}</div>`, '७'));
+    <div style="text-align:center;margin-top:14px;font-family:'Tiro Devanagari Hindi',serif;font-size:21px;color:${TH.c}">नवांश कुंडली</div>
+    <div style="display:flex;justify-content:center;margin-top:4px">${chart(c.navL, c.navC, 'ॐ', 380)}</div>`, '७'));
   return out;
 }
 
@@ -256,16 +352,40 @@ function pages(c) {
 let CUR = null, PGH = [];
 function scaleAll() { const w = Math.min(760, $('prev').clientWidth), k = w / 794; document.querySelectorAll('#prev .pw').forEach(el => { el.style.width = 794 * k + 'px'; el.style.height = 1123 * k + 'px'; el.firstChild.style.transform = 'scale(' + k + ')'; }); }
 window.addEventListener('resize', () => { if (CUR) scaleAll(); });
-function msgText() { const n = (bf._last && bf._last.name) || ''; return '🙏 ' + (n ? n + ' की ' : '') + 'जन्म पत्रिका' + '\n\n— ' + BR.n + (BR.p ? ' • ☎ ' + BR.p : ''); }
-$('mk').onclick = async () => {
-  const b = bf.get(); if (!b) return; brRead(); bf._last = b;
+function renderPrev() { PGH = pages(CUR); PDF = null; $('prev').innerHTML = PGH.map(h => `<div class="pw">${h}</div>`).join(''); scaleAll(); }
+function msgText() { const n = (CUR && CUR.b.name) || ''; return '🙏 ' + (n ? n + ' की ' : '') + 'जन्म पत्रिका' + '\n\n— ' + BR.n + (BR.p ? ' • ☎ ' + BR.p : ''); }
+let bfLast = null;
+async function makeIt(silent) {
+  const b = bf.get(); if (!b) return; brRead(); bfLast = b;
   try { CUR = calc(b); } catch (e) { console.error(e); toast('गणना में त्रुटि — तारीख/स्थान जाँचें'); return; }
-  PGH = pages(CUR);
-  $('prev').innerHTML = PGH.map(h => `<div class="pw">${h}</div>`).join('');
-  $('outc').style.display = ''; $('msg').value = msgText(); scaleAll();
+  $('outc').style.display = ''; renderPrev(); $('msg').value = msgText();
   $('wnote').textContent = AVUI.hasApp() ? 'Astro Vikass ऐप में नंबर डालकर भेजने पर पत्रिका सीधे उसी नंबर पर WhatsApp से जाएगी।' : 'ब्राउज़र में WhatsApp किसी फ़ाइल को नंबर पर अपने-आप नहीं जोड़ने देता: "भेजें" दबाने पर PDF डाउनलोड होगी और उस नंबर की चैट खुलेगी — वहाँ 📎 से PDF जोड़ें। बिना नंबर के "📤 शेयर करें" से PDF सीधे WhatsApp में लगती है।';
-  $('outc').scrollIntoView({ behavior: 'smooth' });
+  saveEntry(b); $('outc').scrollIntoView({ behavior: 'smooth' });
+}
+$('mk').onclick = () => makeIt();
+
+/* ---------- सेव (इसी फ़ोन की कैश) / हटाना ---------- */
+const SK = 'av_jp_saved';
+const getSaved = () => store.get(SK, []);
+function saveEntry(b) {
+  const e = { id: Date.now(), name: b.name, date: b.date, time: b.time, L: b.L, fa: $('fa').value.trim(), mo: $('mo').value.trim(), jt: $('jt').value.trim(), en: $('en').value.trim(), tg: $('tg').value, sel: SEL };
+  let L = getSaved().filter(x => !(x.name === e.name && x.date === e.date && x.time === e.time)); L.unshift(e); store.set(SK, L.slice(0, 30)); drawSaved();
+}
+function drawSaved() {
+  const L = getSaved(); $('svc').style.display = L.length ? '' : 'none';
+  $('svl').innerHTML = L.map(x => `<div class="sv"><div><b>${esc(x.name || 'नाम नहीं')}</b><br><small>${esc(x.date.split('-').reverse().join('-'))} • ${esc(x.time)} • ${esc(x.L.name)}</small></div><button style="background:#e9f6ee;color:#1d7d4b" data-o="${x.id}">खोलें</button><button style="background:#fdecea;color:#b3261e" data-d="${x.id}">🗑 हटाएँ</button></div>`).join('');
+}
+$('svl').onclick = e => {
+  const o = e.target.closest('[data-o]'), d = e.target.closest('[data-d]');
+  if (d) { store.set(SK, getSaved().filter(x => String(x.id) !== d.dataset.d)); drawSaved(); toast('हटा दी गई'); return; }
+  if (!o) return; const x = getSaved().find(y => String(y.id) === o.dataset.o); if (!x) return;
+  store.set('av_jp_b', { name: x.name, date: x.date, time: x.time }); store.set('av_jp_b_loc', x.L);
+  bf = AVUI.birthForm($('bf'), 'av_jp_b', '👶 जन्म विवरण');
+  $('fa').value = x.fa || ''; $('mo').value = x.mo || ''; $('jt').value = x.jt || ''; $('en').value = x.en || ''; $('tg').value = x.tg || ''; enr(); SEL = x.sel || null; $('sg').innerHTML = ''; $('sgn').textContent = SEL ? 'चुना हुआ सुझाव: ' + SEL.s : '';
+  makeIt();
 };
+$('svall').onclick = () => { if (confirm('सभी सेव की हुई पत्रिकाएँ हटा दें?')) { store.set(SK, []); drawSaved(); toast('सब हटा दी गईं'); } };
+drawSaved();
 
 /* ---------- PDF (हर पन्ना JPEG → A4) ---------- */
 async function captureAll() {
@@ -297,7 +417,7 @@ function buildPdf(imgs) {
   str('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF');
   return new Blob(parts, { type: 'application/pdf' });
 }
-let PDF = null;
+var PDF = null;
 const fname = () => 'janma-patrika-' + (CUR ? CUR.b.date : 'x') + '.pdf';
 async function getPdf() { if (PDF && PDF.k === PGH.join('').length) return PDF.f; toast('PDF बन रही है… कुछ क्षण'); const f = new File([buildPdf(await captureAll())], fname(), { type: 'application/pdf' }); PDF = { k: PGH.join('').length, f }; return f; }
 $('pdf').onclick = async () => { try { const f = await getPdf(); if (AVUI.hasApp()) { await AVUI.appFile(f, 'save'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('PDF डाउनलोड हो गई'); } catch (e) { console.error(e); toast('PDF नहीं बन सकी — फिर कोशिश करें'); } };
