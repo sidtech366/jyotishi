@@ -2838,17 +2838,21 @@ function santan(k) {
   if ([6, 8, 12].includes(l5h) || l5s <= 2) { sc -= 1.2; why.push('पंचमेश ' + PHN(L5) + ' ' + l5h + 'वें भाव में / कमज़ोर'); }
   const js = STR(k, 'Jupiter'); if (js >= 4) { sc += 1; why.push('संतान कारक गुरु बलवान'); } if (js <= 2 || [6, 8, 12].includes(q.Jupiter.house)) { sc -= 1; why.push('संतान कारक गुरु कमज़ोर/' + q.Jupiter.house + 'वें भाव में'); }
   if (aspects(k, 'Jupiter', 5)) { sc += 0.8; why.push('गुरु की पंचम पर दृष्टि'); }
+  /* कुटुंब (2रा) व लाभ (11वाँ) भाव — परिवार/संतति-वृद्धि के सहायक */
+  const in2 = inHouse(k, 2), in11 = inHouse(k, 11);
+  if (in2.length >= 2) { sc += 0.8; why.push('दूसरे (कुटुंब) भाव में ' + in2.length + ' ग्रह — परिवार बड़ा होने का सहारा'); }
+  in11.forEach(p => { if (['Jupiter', 'Moon', 'Venus', 'Mercury'].includes(p)) { sc += 0.5; why.push(PHN(p) + ' 11वें (लाभ) भाव में — संतति-वृद्धि में सहायक'); } });
   /* सप्तांश */
   const d7L = d7Sign(k.asc), d75 = (d7L + 4) % 12, d7lord = Astro.SIGN_LORD[d75], d7 = {}; P.forEach(p => d7[p] = d7Sign(q[p].lon));
   const d7in5 = P.filter(p => d7[p] === d75), d7lh = (d7[d7lord] - d7L + 12) % 12 + 1;
   if ([1, 4, 5, 7, 9, 10].includes(d7lh)) { sc += 0.7; why.push('सप्तांश (D7) में पंचमेश ' + PHN(d7lord) + ' शुभ भाव में'); } else if ([6, 8, 12].includes(d7lh)) { sc -= 0.7; why.push('सप्तांश (D7) में पंचमेश ' + PHN(d7lord) + ' ' + d7lh + 'वें भाव में'); }
   d7in5.forEach(p => { if (['Jupiter', 'Venus', 'Moon'].includes(p)) sc += 0.4; if (['Saturn', 'Rahu', 'Ketu'].includes(p)) sc -= 0.4; });
-  const n = sc <= -2 ? '1 (देर से, उपाय सहित)' : sc < 0 ? '1' : sc < 1.5 ? '1–2' : sc < 3 ? '2' : sc < 4.5 ? '2–3' : '3 या अधिक';
-  const nNum = sc < 0 ? 1 : sc < 3 ? 2 : 3;
+  const n = sc <= -2 ? 'कम से कम 1 (देर से, उपाय सहित)' : sc < 1.5 ? 'कम से कम 1' : sc < 3 ? 'कम से कम 2' : sc < 4.5 ? 'कम से कम 2–3' : '3 या अधिक';
+  const nNum = sc < 0 ? 1 : sc < 3 ? 2 : sc < 4.5 ? 3 : 4;
   /* पुत्र-पुत्री: क्रम से पंचम, सप्तम, नवम (पंचम से 1, 3, 5) */
   const g = h => { const s = (k.lagnaSign + h - 1) % 12, lo = Astro.SIGN_LORD[s], occ = inHouse(k, h); let m = (s % 2 === 0 ? 1 : -1) + (MALE.includes(lo) ? 1 : FEMALE.includes(lo) ? -1 : 0);
     occ.forEach(p => { if (MALE.includes(p)) m += 0.8; if (FEMALE.includes(p)) m -= 0.8; }); if (h === 5) d7in5.forEach(p => { if (MALE.includes(p)) m += 0.5; if (FEMALE.includes(p)) m -= 0.5; }); return m; };
-  const seq = [5, 7, 9].slice(0, nNum).map((h, i) => { const m = g(h); return { i: i + 1, h, g: m > 0.3 ? 'पुत्र' : m < -0.3 ? 'पुत्री' : 'पुत्र/पुत्री (बराबर)', m }; });
+  const seq = [5, 7, 9, 11].slice(0, nNum).map((h, i) => { const m = g(h); return { i: i + 1, h, g: m > 0.3 ? 'पुत्र' : m < -0.3 ? 'पुत्री' : 'पुत्र/पुत्री (बराबर)', m }; });
   const sons = seq.filter(x => x.g === 'पुत्र').length, dau = seq.filter(x => x.g === 'पुत्री').length;
   const twins = [2, 5, 8, 11].includes(s5) && sc >= 1.5;
   return { sc, n, seq, sons, dau, twins, why, L5, s5, d7L, d75, d7lord, d7in5 };
@@ -2909,7 +2913,7 @@ function avQA(k) {
   /* 7 संतान */
   const mW = mar.past || (age < 26 ? mar.first : null), mAt = mW ? new Date((mW.blk ? mW.blk.s : mW.s).getTime() + 300 * 864e5) : 0;   // विवाह (बीता, या कम आयु में आगे का) के बाद
   const st = santan(k), cw = pick(winFind(k, [['L5', 3], ['in5', 2], ['Jupiter', 2.5], ['L9', 1.3], ['Moon', 0.5]], { houses: [5, 9], minAge: 23, after: mAt }));
-  add('child', '👶', 'संतान कब और कितनी?', (age >= 45 ? '<p class="qa-why">आयु अनुसार — यदि संतान हो चुकी है तो बताया गया समय संतान से शुभ समाचार का है।</p>' : '') + `<p>संतान संख्या का संकेत: <b>${st.n}</b>${st.sons || st.dau ? ` — <b>${st.sons} पुत्र, ${st.dau} पुत्री</b> की प्रबलता` : ''}${st.twins ? ' • जुड़वाँ संतान का भी योग' : ''}</p><p>क्रम: ${st.seq.map(x => `${['पहली', 'दूसरी', 'तीसरी'][x.i - 1]} संतान — <b>${x.g}</b>`).join(' • ')}</p>${pastL(cw)}${cw.first ? `<p>📌 संतान-प्राप्ति का ${cw.past ? 'आगे का ' : ''}प्रबल समय${mAt ? ' (विवाह के बाद)' : ''}: ${winTxt(cw.first)}</p>${cw.second ? `<p>🔁 दूसरा अवसर: ${winTxt(cw.second)}</p>` : ''}` : ''}<p class="qa-why">पति-पत्नी दोनों की कुंडली देखकर पुष्टि करें — दोनों में योग हो तो फल पक्का।</p>`, 'संतान: ' + st.n + ' (' + st.sons + ' पुत्र, ' + st.dau + ' पुत्री)');
+  add('child', '👶', 'संतान कब और कितनी?', (age >= 45 ? '<p class="qa-why">आयु अनुसार — यदि संतान हो चुकी है तो बताया गया समय संतान से शुभ समाचार का है।</p>' : '') + `<p>संतान संख्या का संकेत: <b>${st.n}</b>${st.twins ? ' • जुड़वाँ संतान का भी योग' : ''}</p><p>क्रम: ${st.seq.map(x => `${['पहली', 'दूसरी', 'तीसरी', 'चौथी'][x.i - 1]} संतान — <b>${x.g}</b>`).join(' • ')}</p>${pastL(cw)}${cw.first ? `<p>📌 संतान-प्राप्ति का ${cw.past ? 'आगे का ' : ''}प्रबल समय${mAt ? ' (विवाह के बाद)' : ''}: ${winTxt(cw.first)}</p>${cw.second ? `<p>🔁 दूसरा अवसर: ${winTxt(cw.second)}</p>` : ''}` : ''}<p class="qa-why">पति-पत्नी दोनों की कुंडली देखकर पुष्टि करें — दोनों में योग हो तो फल पक्का।</p>`, 'संतान: ' + st.n + ' (' + st.sons + ' पुत्र, ' + st.dau + ' पुत्री)');
   /* 8 धन */
   const dh = pick(winFind(k, [['L2', 2.5], ['L11', 2.5], ['in2', 1.3], ['in11', 1.3], ['Jupiter', 2], ['Venus', 1.3], ['L9', 1]], { houses: [2, 11], minAge: 18, neg: [['L12', 0.8], ['L8', 0.8]] }));
   const l2 = lordOf(k, 2), l11 = lordOf(k, 11);
@@ -3145,11 +3149,11 @@ function avS5(k) {
   return `<h4>🧭 विवाह की दिशा</h4><div class="finding"><b>${vd.d} दिशा</b><p>सप्तम भाव में ${K.SIGN[vd.s7]} (${vd.s7 + 1}) राशि — ${vd.d} दिशा में विवाह का योग। सप्तमेश ${PHN(vd.l7)} ${k.planets[vd.l7].house}वें भाव में — ${vd.dist}।</p><p class="dim">नियम: मेष-सिंह-धनु = पूर्व • वृषभ-कन्या-मकर = दक्षिण • मिथुन-तुला-कुंभ = पश्चिम • कर्क-वृश्चिक-मीन = उत्तर</p></div>
   <h4>⏳ विवाह का समय</h4><div class="qa-a">${qm}</div>
   <h4>👶 संतान विचार (पंचम भाव, गुरु एवं सप्तांश D7)</h4><div class="avg">
-   <div class="avg-c"><small>संतान संख्या (संकेत)</small><b>${st.n}</b></div><div class="avg-c"><small>पुत्र / पुत्री</small><b>${st.sons} पुत्र • ${st.dau} पुत्री</b></div>
+   <div class="avg-c"><small>संतान संख्या (संकेत)</small><b>${st.n}</b></div><div class="avg-c"><small>पहली संतान (संकेत)</small><b>${st.seq[0].g}</b></div>
    <div class="avg-c"><small>पंचम भाव राशि</small><b>${K.SIGN[st.s5]}</b></div><div class="avg-c"><small>पंचमेश</small><b>${PHN(st.L5)} (${k.planets[st.L5].house}वाँ भाव)</b></div>
    <div class="avg-c"><small>सप्तांश लग्न</small><b>${K.SIGN[st.d7L]}</b></div><div class="avg-c"><small>D7 पंचम / स्वामी</small><b>${K.SIGN[st.d75]} / ${PHN(st.d7lord)}</b></div></div>
-  <p><b>कौन बड़ा, कौन छोटा:</b> ${st.seq.map(x => `${x.i === 1 ? 'पहली' : x.i === 2 ? 'दूसरी' : 'तीसरी'} संतान (${x.h}वाँ भाव) — <b>${x.g}</b>`).join(' • ')}${st.twins ? ' • द्विस्वभाव राशि से जुड़वाँ संतान का भी योग' : ''}</p>
-  <p class="dim">आधार: ${st.why.join('; ')}। संख्या व पुत्र-पुत्री प्रतीकात्मक संकेत हैं — पति-पत्नी दोनों की कुंडली में योग समान हो तो फल पक्का।</p>${qc.a ? `<div class="qa-a">${qc.a.split('<p class="qa-why">पति')[0]}</div>` : ''}`;
+  <p><b>कौन बड़ा, कौन छोटा:</b> ${st.seq.map(x => `${['पहली', 'दूसरी', 'तीसरी', 'चौथी'][x.i - 1]} संतान (${x.h}वाँ भाव) — <b>${x.g}</b>`).join(' • ')}${st.twins ? ' • द्विस्वभाव राशि से जुड़वाँ संतान का भी योग' : ''}</p>
+  <p class="dim">आधार: ${st.why.join('; ')}। संतान की सही संख्या और पुत्र-पुत्री कुंडली से पक्के नहीं कहे जा सकते — यहाँ दिया अंक न्यूनतम संकेत है, वास्तविक संख्या अधिक भी हो सकती है। पति-पत्नी दोनों की कुंडली में योग समान हो तो फल पक्का।</p>${qc.a ? `<div class="qa-a">${qc.a.split('<p class="qa-why">पति')[0]}</div>` : ''}`;
 }
 
 /* =====================================================================
