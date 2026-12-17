@@ -1,0 +1,169 @@
+/* =====================================================================
+   ⚡ SidPay.gs — SidPay ऑटो-वेरिफ़ाइड UPI गेटवे (0% शुल्क, खुद पहचान)
+   Apps Script में Code.gs के साथ एक नई फ़ाइल "SidPay" बनाकर यह पूरा पेस्ट करें।
+   ग्राहक UPI से पे करे ➜ आपका SidPay सर्वर बैंक/PhonePe अलर्ट से पहचानता है ➜ यहाँ सब्सक्रिप्शन अपने-आप चालू।
+   API key केवल Script Properties (SIDPAY_KEY) में रहती है — एडमिन ➜ सेटिंग ➜ ⚡ SidPay से डालें।
+   Code.gs में केवल 2 छोटे बदलाव चाहिए (appscript/SIDPAY_README.md देखें):
+     1) apiRaw में  const fn = ...  वाली लाइन     2) READONLY में  spState: 1, spCreate: 1, spCheck: 1,
+   ===================================================================== */
+const SP_WINDOW_MS = 30 * 60000;                 // SidPay ऑर्डर इतने समय तक भुगतान स्वीकार करता है
+
+/* ---------- सेटिंग ---------- */
+function spCfg_() {
+  const s = settings(), key = !!prop('SIDPAY_KEY'), url = String(s.SpUrl || '').trim().replace(/\/+$/, '');
+  return { enabled: isT(s.SpOn), url: url, keySet: key, on: isT(s.SpOn) && /^https:\/\/[^\s"'<>]+$/i.test(url) && key };
+}
+function spErr_(e) { try { PropertiesService.getScriptProperties().setProperty('SP_ERR', now() + ' — ' + String((e && e.message) || e).slice(0, 240)); } catch (_) { } }
+function spCall_(method, path, body) {           // SidPay सर्वर कॉल — सोए हुए (free) सर्वर के लिए 2 कोशिश
+  const c = spCfg_(); if (!c.url || !c.keySet) throw new Error('SidPay सेट नहीं है');
+  const opt = { method: method, muteHttpExceptions: true, headers: { 'x-api-key': prop('SIDPAY_KEY') } };
+  if (body) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(body); }
+  let r = null, last = null;
+  for (let a = 1; a <= 2; a++) {
+    try { r = UrlFetchApp.fetch(c.url + path, opt); last = null; } catch (e) { r = null; last = e; if (a < 2) { Utilities.sleep(2500); continue; } break; }
+    const cd = r.getResponseCode(); if ((cd >= 500 || cd === 429) && a < 2) { Utilities.sleep(3000); continue; } break;
+  }
+  if (!r) throw new Error('SidPay सर्वर से जुड़ नहीं पाए' + (last ? ': ' + String(last.message || last).slice(0, 80) : ''));
+  return { code: r.getResponseCode(), j: parseJ(r.getContentText() || '{}', {}) };
+}
+
+/* ---------- भुगतान दर्ज करना (लॉक में, ताज़ा शीट पर) ---------- */
+function spLock_() { return _HOLD ? null : LockService.getScriptLock(); }          // apiRaw पहले से लॉक लिए हो तो दोबारा नहीं
+function spSettle_(payId, uid, order) {          // SidPay ने PAID कहा ➜ रकम व ऑर्डर मिलाकर सब्सक्रिप्शन चालू
+  const lock = spLock_(); if (lock) lock.waitLock(15000);
+  const nc = _C.noCache;
+  try {
+    _C.noCache = true; delete _C.rPayments; delete _C.rUsers; delete _C.rCoupons;
+    const pay = rows('Payments').find(x => x.PayID === payId && x.UserID === uid && x.Method === 'SidPay');
+    if (!pay) return false;
+    if (pay.Status === 'Paid') return true;
+    const d = (order && order.paymentDetails) || {}, got = Number(d.amount || (order && order.amount)) || 0, need = Number(pay.Amount) || 0;
+    if (!order || String(order.orderId) !== String(pay.OrderID) || order.status !== 'PAID') return false;
+    if (!(got + 0.005 >= need)) { spErr_('रकम कम मिली: ₹' + got + ' < ₹' + need + ' (' + pay.OrderID + ')'); return false; }
+    const utr = String(d.utr || d.txnId || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    ensureCols('Payments', ['UTR']); upd('Payments', pay._r, { UTR: utr });
+    const done = markPaid(pay, 'SP-' + (utr || pay.OrderID));
+    return !!done || rows('Payments').some(x => x.PayID === payId && x.Status === 'Paid');
+  } finally { _C.noCache = nc; delete _C.rPayments; delete _C.rUsers; bumpVer(); if (lock) lock.releaseLock(); }
+}
+function spMark_(payId, status) {                // अधूरे ऑर्डर को SPExpired / SPCancel करना
+  const lock = spLock_(); if (lock && !lock.tryLock(4000)) return;
+  const nc = _C.noCache;
+  try { _C.noCache = true; delete _C.rPayments;
+    const p = rows('Payments').find(x => x.PayID === payId && x.Method === 'SidPay' && x.Status === 'SPPending'); if (p) upd('Payments', p._r, { Status: status });
+  } catch (e) { } finally { _C.noCache = nc; delete _C.rPayments; bumpVer(); if (lock) lock.releaseLock(); }
+}
+function spIsPaid_(r) { return !!(r && r.code === 200 && r.j && r.j.verified && r.j.order && r.j.order.status === 'PAID'); }
+function spRecheckUser_(u) {                     // इस यूज़र के हाल के SidPay ऑर्डर दोबारा जाँचना (“भुगतान जाँचें” बटन)
+  const since = Date.now() - 6 * 3600000; let n = 0;
+  rows('Payments').filter(x => x.UserID === u.UserID && x.Method === 'SidPay' && x.Status !== 'Paid' && tsMs(x.CreatedAt) > since).slice(-3).forEach(pay => {
+    try { const r = spCall_('get', '/api/v1/checkout/status/' + encodeURIComponent(pay.OrderID)); if (spIsPaid_(r) && spSettle_(pay.PayID, pay.UserID, r.j.order)) n++; } catch (e) { spErr_(e); }
+  });
+  return n;
+}
+function spSweep() {                             // हर 10 मिनट (ट्रिगर) — ग्राहक ऐप बंद कर दे तब भी भुगतान चढ़ जाए
+  _C = {}; if (!spCfg_().on) return 0;
+  const since = Date.now() - 6 * 3600000; let n = 0;
+  rows('Payments').filter(x => x.Method === 'SidPay' && ['SPPending', 'SPExpired', 'SPCancel'].indexOf(x.Status) >= 0 && tsMs(x.CreatedAt) > since).slice(-12).forEach(pay => {
+    try {
+      const r = spCall_('get', '/api/v1/checkout/status/' + encodeURIComponent(pay.OrderID));
+      if (spIsPaid_(r)) { if (spSettle_(pay.PayID, pay.UserID, r.j.order)) n++; }
+      else if (pay.Status === 'SPPending' && Date.now() - tsMs(pay.CreatedAt) > SP_WINDOW_MS) spMark_(pay.PayID, 'SPExpired');
+    } catch (e) { spErr_(e); }
+  });
+  return n;
+}
+function spInstallTrigger() {                    // Apps Script एडिटर से एक बार Run करें (या एडमिन ➜ ⚡ SidPay ➜ ऑटो-जाँच चालू)
+  const has = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'spSweep');
+  if (!has) ScriptApp.newTrigger('spSweep').timeBased().everyMinutes(10).create();
+  return true;
+}
+function spTriggerOn_() { try { return ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'spSweep'); } catch (e) { return false; } }
+
+/* ---------- API क्रियाएँ (apiRaw इन्हें ACT से पहले खोजता है) ---------- */
+function spFn_(a) {
+  if (Object.prototype.hasOwnProperty.call(SP_ACT, a)) return SP_ACT[a];
+  return (typeof aipFn_ === 'function') ? aipFn_(a) : null;               // AIPro.gs लगी हो तो उसकी क्रियाएँ भी
+}
+const SP_ACT = {
+  spState(p, u) { return { on: spCfg_().on }; },
+  spCreate(p, u) {
+    if (u._imp) throw new Error('एडमिन व्यू में भुगतान नहीं — एडमिन पैनल से +दिन / सब्सक्रिप्शन दें');
+    const c = spCfg_(); if (!c.on) throw new Error('ऑटो-भुगतान अभी बंद है');
+    const plan = resolvePlan(p, u), price = plan ? Number(plan.Price) : 0;
+    if (!plan || !(price > 0)) throw new Error('यह प्लान खरीदने के लिए उपलब्ध नहीं है');
+    const mine = rows('Payments').filter(x => x.UserID === u.UserID && x.Method === 'SidPay' && x.Status === 'SPPending');
+    const last = mine[mine.length - 1];
+    try {
+      if (last && last.Plan === plan.Plan && Number(last.Amount) === price && Date.now() - tsMs(last.CreatedAt) < 18 * 60000) {      // वही ऑर्डर दोबारा दिखाओ
+        const g = spCall_('get', '/api/v1/checkout/' + encodeURIComponent(last.OrderID)), o = g.j && g.j.order;
+        if (g.code === 200 && o && o.status === 'PENDING' && o.dynamicUpiUrl && o.dynamicQrDataUrl)
+          return { id: last.OrderID, amount: Number(o.amount), plan: plan.Plan, upi: o.dynamicUpiUrl, qr: o.dynamicQrDataUrl, reused: 1 };
+      }
+      const r = spCall_('post', '/api/v1/checkout/create', { amount: price, customerName: str(u.Name, 40), note: 'AstroVikass' });
+      if (r.code !== 200 || !r.j.success || !r.j.orderId) throw new Error('SidPay ' + r.code + (r.j && r.j.error ? ': ' + r.j.error : ''));
+      const lock = spLock_(); if (lock) lock.waitLock(15000);
+      const nc = _C.noCache;
+      try {
+        _C.noCache = true; delete _C.rPayments;
+        ensureCols('Payments', ['Method', 'UTR', 'Note', 'Cats', 'Coupon']);
+        rows('Payments').filter(x => x.UserID === u.UserID && x.Method === 'SidPay' && x.Status === 'SPPending').forEach(x => upd('Payments', x._r, { Status: 'SPCancel' }));
+        add('Payments', { PayID: 'SP' + Date.now() + Math.floor(Math.random() * 900 + 100), UserID: u.UserID, Plan: plan.Plan, Days: plan.Days, Amount: price, OrderID: r.j.orderId, Status: 'SPPending', CreatedAt: now(), Method: 'SidPay',
+          Note: 'ऑटो UPI ₹' + r.j.amount, Cats: plan.Cats, Coupon: plan.Coupon });
+      } finally { _C.noCache = nc; delete _C.rPayments; bumpVer(); if (lock) lock.releaseLock(); }
+      return { id: r.j.orderId, amount: Number(r.j.amount), plan: plan.Plan, upi: r.j.dynamicUpiUrl, qr: r.j.dynamicQrDataUrl };
+    } catch (e) {
+      spErr_(e);
+      throw new Error('ऑटो-भुगतान अभी उपलब्ध नहीं — सामान्य UPI तरीके से भुगतान करें');      // सर्वर का पता/विवरण यूज़र को नहीं दिखता
+    }
+  },
+  spCheck(p, u) {
+    const id = str(p.id, 40), pay = rows('Payments').find(x => x.OrderID === id && x.UserID === u.UserID && x.Method === 'SidPay');
+    if (!pay) throw new Error('भुगतान रिकॉर्ड नहीं मिला');
+    if (pay.Status === 'Paid') return { paid: 1, plan: pay.Plan, me: meOut(findId(u.UserID)) };
+    const age = Date.now() - tsMs(pay.CreatedAt);
+    let r = null; try { r = spCall_('get', '/api/v1/checkout/status/' + encodeURIComponent(id)); } catch (e) { spErr_(e); return { paid: 0, busy: 1 }; }
+    if (spIsPaid_(r) && spSettle_(pay.PayID, u.UserID, r.j.order)) return { paid: 1, plan: pay.Plan, me: meOut(findId(u.UserID)) };
+    if (age > SP_WINDOW_MS) { spMark_(pay.PayID, 'SPExpired'); return { paid: 0, expired: 1 }; }
+    return { paid: 0 };
+  },
+  payRecheck(p, u) {                             // “🔄 भुगतान जाँचें” — Razorpay के साथ SidPay भी
+    let n = 0; try { if (spCfg_().on) n = spRecheckUser_(u); } catch (e) { spErr_(e); }
+    const r = ACT.payRecheck(p, u); r.credited = (Number(r.credited) || 0) + n; if (n) r.me = meOut(findId(u.UserID));
+    return r;
+  },
+
+  adm_spGet() {
+    const c = spCfg_(), P = PropertiesService.getScriptProperties(), month = today().slice(0, 7);
+    const L = rows('Payments').filter(x => x.Method === 'SidPay'), paid = L.filter(x => x.Status === 'Paid');
+    return { on: c.enabled, url: c.url, keySet: c.keySet, err: P.getProperty('SP_ERR') || '', trig: spTriggerOn_(),
+      pend: L.filter(x => x.Status === 'SPPending').length, nMonth: paid.filter(x => String(x.PaidAt || '').slice(0, 7) === month).length,
+      amtMonth: paid.filter(x => String(x.PaidAt || '').slice(0, 7) === month).reduce((s, x) => s + Number(x.Amount || 0), 0), nTotal: paid.length };
+  },
+  adm_spSave(p) {
+    if (p.On !== undefined) setSetting('SpOn', p.On ? 'TRUE' : 'FALSE');
+    if (p.Url !== undefined) {
+      const v = String(p.Url || '').trim().replace(/\/+$/, '');
+      if (v && !/^https:\/\/[^\s"'<>]+$/i.test(v)) throw new Error('सर्वर का पता https:// से शुरू होना चाहिए (जैसे https://sidpay.onrender.com)');
+      setSetting('SpUrl', v);
+    }
+    if (p.Key) {
+      const k = String(p.Key).replace(/[\s"'`<>]/g, '').slice(0, 200);
+      if (!/^[\w\-.~+\/=]{16,200}$/.test(k)) throw new Error('API key सही नहीं लग रही — SidPay डैशबोर्ड / Render से पूरी key दोबारा कॉपी करें');
+      PropertiesService.getScriptProperties().setProperty('SIDPAY_KEY', k);
+    }
+    const c = spCfg_(); if (c.enabled && !c.on) throw new Error('चालू करने से पहले सर्वर का पता और API key दोनों डालें');
+    return SP_ACT.adm_spGet();
+  },
+  adm_spTest() {
+    const c = spCfg_(); if (!c.url || !c.keySet) throw new Error('पहले सर्वर का पता और API key सेव करें');
+    const t0 = Date.now();
+    const ping = spCall_('get', '/api/v1/checkout/status/AV-TEST-0');
+    if (!(ping.code === 404 || ping.code === 200)) throw new Error('सर्वर जवाब नहीं दे रहा (कोड ' + ping.code + ') — Render पर सर्वर चालू है?');
+    const r = spCall_('post', '/api/v1/checkout/create', { amount: 1, customerName: 'AV Test', note: 'AstroVikass' });
+    if (r.code === 401 || r.code === 403) throw new Error('API key गलत है — SidPay की सही key डालें');
+    if (r.code !== 200 || !r.j.success) throw new Error('टेस्ट ऑर्डर नहीं बना (कोड ' + r.code + ')');
+    return { ok: 1, order: r.j.orderId, amount: r.j.amount, ms: Date.now() - t0 };
+  },
+  adm_spTrigger() { spInstallTrigger(); return SP_ACT.adm_spGet(); }
+};

@@ -1064,7 +1064,8 @@ const perTxt=d=>{d=Number(d)||0;return !d?'आजीवन':d>=28&&d<=31?'मा
 function catPlans(c){return (S.pub.plans||[]).filter(p=>Number(p.Price)>0&&p.Cats&&String(p.Cats).split(',').map(x=>x.trim()).includes(c)).sort((a,b)=>Number(a.Price)-Number(b.Price));}
 function catPrice(m){const sk=specKey(m);if(!sk||!m.locked)return '';if(!spcOnly(m)&&!catPlans(sk).length)return '';const cp=catPlans(sk);if(!cp.length)return '';
   return '<span class="pr">₹'+esc(cp[0].Price)+'<small> / '+perTxt(cp[0].Days)+'</small>'+(cp.length>1?'<small> +'+(cp.length-1)+'</small>':'')+'</span>';}
-function catBuy(c,title){const cp=catPlans(c),pay=S.pub.payOn||(S.pub.upi&&S.pub.upi.on);S.subCat=c;
+function catBuy(c,title){const cp=catPlans(c),pay=S.pub.payOn||(S.pub.upi&&S.pub.upi.on)||(S.sp&&S.sp.on);S.subCat=c;
+  if(cp.length&&!pay&&S.sp===undefined){spInfo().then(()=>catBuy(c,title));return;}
   if(!cp.length||!pay){toast('💎 “'+title+'” के लिए '+(c.indexOf('m:')===0?'इसका':((S.pub.catNames||{})[c]||'')+' का')+' विशेष प्लान चाहिए',1);tab('sub');return;}
   if(cp.length===1)return payPick(cp[0].Plan);
   modal('<h4>💎 '+esc(title)+'</h4><div class="note" style="margin:0 0 10px">'+esc(c.indexOf('m:')===0?'इस कार्ड का विशेष प्लान':(S.pub.catNames||{})[c]||'')+' — प्लान चुनें</div>'+cp.map(p=>'<div class="prow"><div class="nm"><b style="color:var(--mar)">'+esc(p.Plan)+'</b><small>'+perTxt(p.Days)+'</small></div><div class="num" style="font-weight:700;color:var(--saf);font-size:18px">₹'+esc(p.Price)+'</div><button class="btn sm"'+act('payPick',p.Plan)+'>खरीदें</button></div>').join('')+'<div class="bar"><button class="btn ghost sm"'+act('closeModal')+'>रद्द</button></div>');}
@@ -2078,6 +2079,7 @@ function aSettings(s){
   +'<div class="two"><div><label class="l">हर क्लाइंट / फ़ोन पर रोज़ प्रश्न</label><input id="aiDaily" type="number" min="1" max="100" value="'+esc(s.AiDaily||10)+'"></div><div><label class="l">पूरी साइट पर रोज़ अधिकतम</label><input id="aiCap" type="number" min="10" max="5000" value="'+esc(s.AiCap||400)+'"></div></div>'
   +'<label class="l">मॉडल (खाली छोड़ें — अपने-आप सबसे नया चुना जाएगा)</label><input id="aiModel" value="'+esc(s.AiModel||'')+'">'
   +'<div class="bar"><button class="btn sm ghost"'+act('aiTest')+'>🧪 टेस्ट करें</button><button class="btn sm"'+act('aiSave')+'>💾 AI सेटिंग सेव</button></div></div>'
+  +'<div class="card mt" id="spBox"><div class="note">SidPay लोड हो रहा है…</div></div>'
   +'<div class="card mt"><div class="row-b"><b style="color:var(--mar)">📲 UPI / QR पेमेंट (मैनुअल अप्रूवल)</b><label class="switch" style="margin:0"><input type="checkbox" id="uqOn"'+(String(s.UpiOn).toUpperCase()==='TRUE'?' checked':'')+'><span></span></label></div><div class="note" style="margin-top:4px">यूज़र प्लान चुनकर “Pay Now” दबाएगा ➜ फ़ोन के UPI ऐप खुलेंगे ➜ भुगतान ➜ UTR डालेगा ➜ आप ✅ अप्रूव करेंगे तो प्लान चालू।</div>'
   +'<label class="l">1️⃣ अपना PhonePe बिज़नेस QR अपलोड करें (UPI ID अपने आप भर जाएगी)</label><div style="display:flex;gap:10px;align-items:center"><div id="uqPv" class="uqpv">'+(s.UpiQr?'<img src="'+s.UpiQr+'">':'<span>📷</span>')+'</div><div><button class="btn sm ghost" onclick="$(\'uqF\').click()">📷 QR चुनें</button>'+(s.UpiQr?' <button class="btn sm ghost" onclick="upiQrDel()">🗑</button>':'')+'</div><input id="uqF" type="file" accept="image/*" class="hide" onchange="upiQrPick(this)"></div>'
   +'<label class="l">2️⃣ UPI ID (QR में लिखी होती है)</label><input id="uqId" value="'+esc(s.UpiId||'')+'" placeholder="जैसे Q123456789@ybl" autocapitalize="off"><div class="two"><div><label class="l">नाम (ऐप में दिखेगा)</label><input id="uqNm" value="'+esc(s.UpiName||'')+'" placeholder="Astro Vikass"></div><div><label class="l">मर्चेंट कोड (वैकल्पिक)</label><input id="uqMc" value="'+esc(s.UpiMc||'')+'" inputmode="numeric" placeholder="QR से अपने आप"></div></div>'
@@ -2096,7 +2098,7 @@ function aSettings(s){
   +'<div class="card mt"><div class="row-b"><b style="color:var(--mar)">🎟️ कूपन कोड</b><button class="btn sm"'+act('cpAdd')+'>＋ नया</button></div><div class="note" style="margin:2px 0 8px">बने कूपन यहाँ एक-एक पंक्ति में — 📋 से कॉपी, ✏️ से बदलें। क्लाइंट भुगतान से पहले कूपन डालेगा, छूट अपने-आप घटेगी।</div><div id="cpL"><div class="note">लोड हो रहा है…</div></div></div>'
   +'<div class="card mt"><b style="color:var(--mar)">💎 विशेष चार्ज — कैटेगरी या कार्ड</b><div class="note" style="margin:2px 0 8px">किसी कैटेगरी (जैसे मंत्र प्रयोग, साधनाएँ) या किसी एक कार्ड का अलग चार्ज। <b>केवल कैटेगरी</b> चुनें ➜ उस कैटेगरी के सभी कार्ड इस प्लान से खुलेंगे। <b>कैटेगरी + कार्ड</b> चुनें ➜ केवल वह कार्ड, अलग से चार्ज (कैटेगरी प्लान में शामिल नहीं)। ये कार्ड 💎 विशेष टैग के साथ दिखते हैं; फ्री/प्रीमियम/सुप्रीम पैक इनमें शामिल नहीं। दिन = 0 ➜ असीमित • कीमत 0 = प्लान बंद।</div><div class="plrow" style="font-size:11.5px;color:var(--mut);font-weight:600"><span>नाम</span><span>दिन</span><span>₹</span><span>टैग</span><span></span></div><div id="plL"></div><div class="bar"><button class="btn sm ghost"'+act('plAdd')+'>＋ प्लान जोड़ें</button><button class="btn sm"'+act('plSave')+'>💾 प्लान सेव</button></div></div>'
   +'<div class="card mt"><b style="color:var(--mar)">🧭 और</b><div class="bar"><button class="btn sm ghost"'+act('aTab','i')+'>🧺 आइटम</button><button class="btn sm ghost"'+act('aTab','m')+'>🧩 टूल्स</button><button class="btn sm ghost"'+act('aTab','p')+'>💳 भुगतान</button><button class="btn sm red"'+act('logout')+'>'+'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>'+' लॉगआउट</button></div></div>';
-  A.tm=null;A.cm=null;plRender();tierRender();cpLoad();
+  A.tm=null;A.cm=null;plRender();tierRender();cpLoad();spAdm();
 }
 function plRender(){const el=$('plL');if(!el)return;if(!(A.mods||[]).length&&!A._ml){A._ml=1;api('adm_modules').then(x=>{A.mods=x||[];A._ml=0;A.tm=null;plRender();tierRender();}).catch(()=>{A._ml=0;});}
   const mods=((A.mods||[]).length?A.mods:(S.mods||[])).filter(m=>m.Active!=='FALSE'),cats=MC();
@@ -2270,11 +2272,13 @@ function upiLink(plan,amt){const u=S.pub.upi||{};
   const q=['pa='+encodeURIComponent(u.pa).replace(/%40/g,'@'),'pn='+encodeURIComponent(u.pn||S.pub.agency||''),'am='+Number(amt).toFixed(2),'cu=INR','tn='+encodeURIComponent('Subscription '+(S.me&&S.me.Mobile||''))];
   if(u.mc)q.push('mc='+u.mc,'tr='+('AV'+Date.now()));
   return 'upi://pay?'+q.join('&');}
-function payPick(plan){const p=planOf(plan);if(!p)return;
-  const upi=S.pub.upi&&S.pub.upi.on,rz=S.pub.payOn;
+async function payPick(plan){const p=planOf(plan);if(!p)return;
+  const sp=await spInfo();
+  const upi=(S.pub.upi&&S.pub.upi.on)||sp.on,rz=S.pub.payOn;
   if(upi&&!rz)return upiPay(plan);if(rz&&!upi)return buy(plan);
   modal('<h4>💳 '+esc(p.Plan)+' • ₹'+esc(p.Price)+'</h4><div class="note" style="margin:0 0 10px">भुगतान का तरीका चुनें</div><div class="bar" style="flex-direction:column"><button class="btn"'+act('upiPay',plan)+'>📲 UPI से पे करें (PhonePe / GPay / Paytm)</button><button class="btn ghost"'+act('buy',plan)+'>💳 कार्ड / नेट बैंकिंग (Razorpay)</button><button class="btn ghost"'+act('closeModal')+'>रद्द</button></div>');}
 async function upiPay(plan){closeModal();const p=planOf(plan);if(!p)return;const u=S.pub.upi||{};
+  if((await spInfo()).on){if(await spPay(plan,p))return;if(!(u.on&&u.pa)){toast('ऑटो-भुगतान अभी उपलब्ध नहीं — थोड़ी देर बाद कोशिश करें',1);return;}}
   const link=upiLink(p.Plan,p.Price);
   modal('<div class="upi"><h4 style="margin:0">📲 UPI भुगतान</h4><div class="uamt"><small>'+esc(p.Plan)+' • '+(Number(p.Days)?esc(p.Days)+' दिन':'♾️ असीमित')+'</small><b>₹'+esc(p.Price)+'</b><small>'+esc(u.pn||'')+' • '+esc(u.pa)+'</small></div>'
    +'<a class="btn blk upbtn" href="'+esc(link)+'" target="_top" onclick="upiOpened()">📲 Pay Now — ₹'+esc(p.Price)+'</a>'
@@ -2288,6 +2292,55 @@ async function upiPay(plan){closeModal();const p=planOf(plan);if(!p)return;const
   if(!q)q='https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data='+encodeURIComponent(link);
   S._qrNow=q;if($('uqrI'))$('uqrI').innerHTML='<img src="'+esc(q)+'" alt="UPI QR" crossorigin="anonymous"><div class="uqn">'+esc(S.pub.agency||'Astro Vikass')+'</div>';
 }
+/* ===================== ⚡ SidPay — ऑटो UPI (भुगतान अपने-आप जाँचा जाता है) ===================== */
+async function spInfo(){if(S.sp&&Date.now()-(S.sp.t||0)<300000)return S.sp;
+  try{const r=await api('spState');S.sp={on:!!(r&&r.on),t:Date.now()};}catch(e){S.sp={on:false,t:Date.now()};}return S.sp;}
+async function spPay(plan,p){
+  const r=await run(()=>api('spCreate',{plan:plan,coupon:cpOf(plan)}),'भुगतान तैयार हो रहा है…');
+  if(!r||!r.id||!r.upi)return false;
+  S._sp={id:r.id,end:Date.now()+(r.reused?12:28)*60000,plan:plan,tries:0};spModal(r,p);spTick();return true;}
+function spFmt(a){return '₹'+Number(a).toFixed(2);}
+function spModal(r,p){
+  modal('<div class="upi" id="spM"><h4 style="margin:0">⚡ ऑटो UPI भुगतान</h4><div class="uamt"><small>'+esc((p&&p.Plan)||r.plan)+'</small><b style="color:#c62828">'+spFmt(r.amount)+'</b><small style="color:#c62828;font-weight:700">ठीक यही रकम (पैसों सहित) चुकाएँ — तभी अपने-आप पहचान होगी</small></div>'
+   +'<a class="btn blk upbtn" href="'+esc(r.upi)+'" target="_top">📲 Pay Now — '+spFmt(r.amount)+'</a>'
+   +'<div class="note" style="text-align:center;margin:6px 0 2px">PhonePe, Google Pay, Paytm, BHIM — जो ऐप खुले उसी से भुगतान करें</div>'
+   +(r.qr?'<div class="uqb uqrb"><div class="uqt">📷 या QR स्कैन करें</div><div class="uqri"><img src="'+esc(r.qr)+'" alt="UPI QR"></div></div>':'')
+   +'<div class="note" id="spS" style="text-align:center;margin-top:10px">⏳ भुगतान की प्रतीक्षा… <b id="spT"></b></div>'
+   +'<div class="bar"><button class="btn sm"'+act('spNow')+'>🔄 अभी जाँचें</button><button class="btn ghost sm"'+act('spClose')+'>बंद करें</button></div>'
+   +'<div class="note" style="text-align:center">भुगतान होते ही प्लान अपने-आप चालू हो जाएगा। ऐप बंद भी कर दें तो कुछ देर में चालू हो जाएगा।</div></div>');}
+async function spTick(now){const st=S._sp;if(!st||!$('spM'))return;
+  const left=Math.max(0,st.end-Date.now()),t=$('spT');if(t)t.textContent=Math.floor(left/60000)+':'+('0'+Math.floor(left/1000)%60).slice(-2);
+  if(st.busy&&!now){st.tm=setTimeout(spTick,3500);return;}
+  st.busy=1;let r=null;try{r=await api('spCheck',{id:st.id});}catch(e){r=null;}st.busy=0;
+  if(!S._sp||S._sp!==st||!$('spM'))return;
+  if(r&&r.paid){spDone(r);return;}
+  if(r&&r.expired||left<=0){const s=$('spS');if(s)s.innerHTML='<span style="color:#c62828;font-weight:700">समय समाप्त — यदि पैसे कट गए हों तो चिंता न करें, 🔄 जाँचें या एडमिन को बताएँ; नहीं तो नया भुगतान शुरू करें।</span>';return;}
+  clearTimeout(st.tm);st.tm=setTimeout(spTick,3500);}
+function spNow(){if(S._sp){clearTimeout(S._sp.tm);const s=$('spS');if(s)s.innerHTML='⏳ जाँच रहे हैं…';spTick(1);}}
+function spClose(){if(S._sp){clearTimeout(S._sp.tm);}closeModal();}
+function spDone(r){if(S._sp){clearTimeout(S._sp.tm);S._sp=null;}
+  if(r.me){S.me=r.me;try{head();}catch(e){}}
+  modal('<div class="upi" style="text-align:center"><div style="font-size:54px">✅</div><h4 style="margin:4px 0">भुगतान सफल!</h4><div class="note">'+esc(r.plan||'')+' चालू हो गया 🙏</div><div class="bar"><button class="btn blk"'+act('spOk')+'>ठीक है</button></div></div>');}
+function spOk(){closeModal();try{refreshBoot();}catch(e){}try{tab('home');}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S._sp&&$('spM')){clearTimeout(S._sp.tm);spTick(1);}});
+/* ---- एडमिन: SidPay सेटिंग ---- */
+async function spAdm(){const b=$('spBox');if(!b)return;let r=null;try{r=await api('adm_spGet');}catch(e){b.innerHTML='<div class="note">SidPay का सर्वर-कोड (SidPay.gs) अभी जुड़ा नहीं — SIDPAY_README देखें।</div>';return;}spDraw(r);}
+function spDraw(r){const b=$('spBox');if(!b)return;
+  b.innerHTML='<div class="row-b"><b style="color:var(--mar)">⚡ SidPay — ऑटो UPI (0% शुल्क)</b><label class="switch" style="margin:0"><input type="checkbox" id="spOn"'+(r.on?' checked':'')+'><span></span></label></div>'
+  +'<div class="note" style="margin-top:4px">यूज़र का भुगतान अपने-आप जाँचकर प्लान तुरंत चालू। पैसे सीधे आपके खाते में। चालू होने पर ऐप में पहले यही तरीका दिखेगा; दिक्कत हो तो पुराना UPI+UTR तरीका सहारा बनेगा।</div>'
+  +'<div class="row-b" style="margin-top:6px"><span class="tag '+(r.keySet&&r.url?'ok':'bad')+'">'+(r.keySet&&r.url?'✓ सेट है':'सेट नहीं')+'</span><span class="tag '+(r.trig?'ok':'bad')+'">'+(r.trig?'ऑटो-जाँच चालू':'ऑटो-जाँच बंद')+'</span></div>'
+  +'<label class="l">SidPay सर्वर का पता</label><input id="spU" value="'+esc(r.url||'')+'" placeholder="https://आपका-sidpay.onrender.com" autocapitalize="off">'
+  +'<label class="l">API Key '+(r.keySet?'<span class="tag ok">✓ सेव है</span>':'')+'</label><input id="spK" type="password" autocomplete="off" placeholder="'+(r.keySet?'बदलनी हो तो ही नई key डालें':'SidPay डैशबोर्ड / Render की API key')+'">'
+  +'<div class="note">सर्वर का पता और key SidPay वाले Render प्रोजेक्ट से मिलेंगे। key सुरक्षित रूप से सिर्फ़ Apps Script में रहती है — ऐप या कोड में नहीं दिखती।</div>'
+  +'<div class="bar"><button class="btn sm ghost"'+act('spTest')+'>🧪 टेस्ट</button><button class="btn sm ghost"'+act('spTrig')+'>⏱ ऑटो-जाँच चालू करें</button><button class="btn sm"'+act('spSave')+'>💾 सेव</button></div>'
+  +'<div class="note" style="margin-top:8px">इस महीने: <b>'+esc(r.nMonth||0)+'</b> भुगतान • ₹<b>'+esc(r.amtMonth||0)+'</b> • कुल '+esc(r.nTotal||0)+' • प्रतीक्षा में '+esc(r.pend||0)+'</div>'
+  +(r.err?'<div class="note" style="color:#c62828;word-break:break-word">अंतिम त्रुटि: '+esc(r.err)+'</div>':'');}
+async function spSave(){const o={On:$('spOn').checked,Url:$('spU').value.trim()};const k=$('spK').value.trim();if(k)o.Key=k;
+  const r=await run(()=>api('adm_spSave',o),'सेव हो रहा है…');if(r){S.sp=undefined;toast('SidPay सेटिंग सेव ✅');spDraw(r);}}
+async function spTest(){const k=$('spK').value.trim(),o={On:$('spOn').checked,Url:$('spU').value.trim()};if(k)o.Key=k;
+  const r=await run(async()=>{await api('adm_spSave',o);return await api('adm_spTest');},'SidPay से जुड़ रहे हैं… (सोया सर्वर 30–60 सेकंड ले सकता है)');
+  spAdm();if(r)modal('<h4>🧪 SidPay टेस्ट — सफल ✅</h4><div class="note">सर्वर चालू है और key सही है। ₹'+esc(r.amount)+' का टेस्ट ऑर्डर बना ('+esc(r.ms)+' ms) — इसे पे न करें, 30 मिनट में अपने-आप खत्म हो जाएगा।</div><div class="bar"><button class="btn"'+act('closeModal')+'>ठीक है</button></div>');}
+async function spTrig(){const r=await run(()=>api('adm_spTrigger'),'चालू कर रहे हैं…');if(r){toast('ऑटो-जाँच चालू ✅ (हर 10 मिनट)');spDraw(r);}}
 function upiCopy(){const t=(S.pub.upi||{}).pa||'';const ok=()=>toast('📋 UPI ID कॉपी हो गई: '+t);
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fbc());else fbc();
   function fbc(){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok();}catch(e){toast(t,0);}x.remove();}}
