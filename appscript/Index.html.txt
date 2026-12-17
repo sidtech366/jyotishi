@@ -53,6 +53,22 @@ label.l{display:block;font-size:12.5px;font-weight:600;color:var(--mar);margin:1
 .upi .uamt{text-align:center;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0}
 .upi .uamt b{display:block;font-size:38px;color:var(--mar);line-height:1.15}.upi .uamt small{color:var(--mut);font-size:12.5px}
 .upbtn{background:linear-gradient(135deg,#5f259f,#7c3aed)!important;font-size:17px!important;padding:14px!important;text-decoration:none;box-shadow:0 10px 22px -10px #5f259f}
+
+.spm{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:left}
+.spm-hd{width:100%;text-align:center;background:linear-gradient(135deg,#7a1f12,#c2410c);color:#fff;border-radius:20px;padding:14px 12px;box-shadow:0 12px 26px -12px #7a1f12}
+.spm-hd small{display:block;opacity:.88;font-size:13px}
+.spm-hd b{display:block;font-size:40px;line-height:1.15;color:#ffe08a;letter-spacing:.5px}
+.spm-hd span{font-size:12.5px;opacity:.92}
+.spm-qr{width:100%;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;text-align:center;box-shadow:0 10px 24px -14px #0003}
+.spm-qr img{width:min(70vw,260px);height:auto;aspect-ratio:1;display:block;margin:0 auto;border-radius:12px}
+.spm-qn{margin-top:8px;font-size:12.5px;color:var(--mut)}
+.spm-st{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff7e6;border:1px dashed #e8b96a;border-radius:14px;padding:9px 10px;font-size:14px}
+.spm-dot{width:10px;height:10px;border-radius:50%;background:#f59e0b;animation:spPulse 1.6s infinite;flex:none}
+@keyframes spPulse{0%{box-shadow:0 0 0 0 #f59e0bb0}100%{box-shadow:0 0 0 12px #f59e0b00}}
+.spm-step{width:100%;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px}
+.spm-step b{display:block;color:var(--mar)}
+.spm-step small{display:block;color:var(--mut);margin:2px 0 8px}
+.spm-in{font-family:ui-monospace,Menlo,monospace;letter-spacing:1.5px;text-transform:uppercase;text-align:center;font-size:17px}
 .uqr{margin:8px 0;font-size:13.5px;color:var(--mar)}.uqr summary{cursor:pointer;text-align:center;font-weight:600}
 .uqrb{border:1.5px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;background:#fff;text-align:center}.uqt{font-weight:700;color:var(--mar);margin-bottom:6px}
 .uqri{text-align:center}.uqri img{width:220px;max-width:80%;aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:#fff}.uqn{font-family:'Yatra One',serif;color:var(--mar);font-size:20px;margin-top:4px}
@@ -2301,20 +2317,31 @@ async function spPay(plan,p){
   S._sp={id:r.id,end:Date.now()+(r.reused?12:28)*60000,plan:plan,tries:0};spModal(r,p);spTick();return true;}
 function spFmt(a){return '₹'+Number(a).toFixed(2);}
 function spModal(r,p){
-  modal('<div class="upi" id="spM"><h4 style="margin:0">⚡ ऑटो UPI भुगतान</h4><div class="uamt"><small>'+esc((p&&p.Plan)||r.plan)+'</small><b style="color:#c62828">'+spFmt(r.amount)+'</b><small style="color:#c62828;font-weight:700">ठीक यही रकम (पैसों सहित) चुकाएँ — तभी अपने-आप पहचान होगी</small></div>'
-   +'<a class="btn blk upbtn" href="'+esc(r.upi)+'" target="_top">📲 Pay Now — '+spFmt(r.amount)+'</a>'
-   +'<div class="note" style="text-align:center;margin:6px 0 2px">PhonePe, Google Pay, Paytm, BHIM — जो ऐप खुले उसी से भुगतान करें</div>'
-   +'<div class="uqb uqrb"><div class="uqt">📷 या QR स्कैन करें</div><div class="uqri"><img src="'+esc(r.qr||('https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data='+encodeURIComponent(r.upi)))+'" alt="UPI QR"></div></div>'
-   +'<div class="note" id="spS" style="text-align:center;margin-top:10px">⏳ भुगतान की प्रतीक्षा… <b id="spT"></b></div>'
-   +'<div class="bar"><button class="btn sm"'+act('spNow')+'>🔄 अभी जाँचें</button><button class="btn ghost sm"'+act('spClose')+'>बंद करें</button></div>'
-   +'<div class="note" style="text-align:center">भुगतान होते ही प्लान अपने-आप चालू हो जाएगा। ऐप बंद भी कर दें तो कुछ देर में चालू हो जाएगा।</div></div>');}
+  const plan=(p&&p.Plan)||r.plan,qr=r.qr||('https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(r.upi));
+  modal('<div class="spm" id="spM">'
+   +'<div class="spm-hd"><small>'+esc(plan)+'</small><b>'+spFmt(r.amount)+'</b><span>ठीक यही रकम चुकाएँ — तभी अपने-आप पहचान होगी</span></div>'
+   +'<div class="spm-qr"><img src="'+esc(qr)+'" alt="UPI QR"><div class="spm-qn">PhonePe / GPay / Paytm से स्कैन करें</div></div>'
+   +'<div class="spm-st" id="spS"><span class="spm-dot"></span><span>भुगतान की प्रतीक्षा…</span><b id="spT"></b></div>'
+   +'<div class="spm-step"><b>भुगतान के बाद UTR डालें</b><small>पेमेंट ऐप की रसीद में 12 अंकों का UTR / Transaction ID</small>'
+   +'<input id="spU2" class="spm-in" inputmode="text" autocomplete="off" maxlength="35" placeholder="जैसे 412345678901">'
+   +'<button class="btn blk mt" id="spUb"'+act('spUtrSend',r.id)+'>✅ UTR भेजें</button><div class="note" id="spUn" style="text-align:center"></div></div>'
+   +'<div class="bar"><button class="btn ghost sm"'+act('spNow')+'>🔄 अभी जाँचें</button><button class="btn ghost sm"'+act('spClose')+'>बंद करें</button></div>'
+   +'<div class="note" style="text-align:center">भुगतान सत्यापित होते ही प्लान अपने-आप चालू होगा। समय में सत्यापित न हो तो UTR से एडमिन जाँचकर चालू कर देगा।</div></div>');}
+async function spUtrSend(id){
+  const v=(($('spU2')&&$('spU2').value)||'').toUpperCase().replace(/[\s-]+/g,'');
+  if(!/^[A-Z0-9]{8,35}$/.test(v)){toast('सही UTR लिखिए (12 अंक)',1);return;}
+  const r=await run(()=>api('spUtr',{id:id,utr:v}),'UTR जमा हो रहा है…');
+  if(r&&r.paid){spDone(r);return;}
+  if(r){const n=$('spUn');if(n)n.innerHTML='<span style="color:#15803d;font-weight:700">✅ UTR जमा हो गया — जाँच जारी है। सत्यापित होते ही प्लान चालू होगा।</span>';
+    const b=$('spUb');if(b){b.disabled=true;b.textContent='UTR जमा ✅';}}
+}
 async function spTick(now){const st=S._sp;if(!st||!$('spM'))return;
   const left=Math.max(0,st.end-Date.now()),t=$('spT');if(t)t.textContent=Math.floor(left/60000)+':'+('0'+Math.floor(left/1000)%60).slice(-2);
   if(st.busy&&!now){st.tm=setTimeout(spTick,3500);return;}
   st.busy=1;let r=null;try{r=await api('spCheck',{id:st.id});}catch(e){r=null;}st.busy=0;
   if(!S._sp||S._sp!==st||!$('spM'))return;
   if(r&&r.paid){spDone(r);return;}
-  if(r&&r.expired||left<=0){const s=$('spS');if(s)s.innerHTML='<span style="color:#c62828;font-weight:700">समय समाप्त — यदि पैसे कट गए हों तो चिंता न करें, 🔄 जाँचें या एडमिन को बताएँ; नहीं तो नया भुगतान शुरू करें।</span>';return;}
+  if(r&&r.expired||left<=0){const s=$('spS');if(s)s.innerHTML='<span style="color:#c62828;font-weight:700">⌛ समय समाप्त — पैसे कटे हों तो नीचे UTR भेजें, एडमिन जाँचकर चालू कर देगा।</span>';return;}
   clearTimeout(st.tm);st.tm=setTimeout(spTick,3500);}
 function spNow(){if(S._sp){clearTimeout(S._sp.tm);const s=$('spS');if(s)s.innerHTML='⏳ जाँच रहे हैं…';spTick(1);}}
 function spClose(){if(S._sp){clearTimeout(S._sp.tm);}closeModal();}
@@ -2337,7 +2364,7 @@ function spDraw(r){const b=$('spBox');if(!b)return;
   +(r.err?'<div class="note" style="color:#c62828;word-break:break-word">अंतिम त्रुटि: '+esc(r.err)+'</div>':'')
   +'<div class="sech" style="font-size:15px;margin:12px 0 4px">⏳ अटके / अधूरे भुगतान (48 घंटे)</div><div id="spL"><div class="note">लोड हो रहा है…</div></div>';spList();}
 async function spList(){const b=$('spL');if(!b)return;let L=[];try{L=await api('adm_spList');}catch(e){b.innerHTML='';return;}
-  b.innerHTML=L.length?L.map(x=>'<div class="prow" style="flex-wrap:wrap"><div class="nm"><b>'+esc(x.by)+'</b><small>'+esc(x.plan)+' • ₹'+esc(x.amt)+' • '+esc(x.at)+'<br>'+(x.st==='SPPending'?'प्रतीक्षा में':x.st==='SPExpired'?'समय खत्म':'रद्द')+'</small></div><button class="btn sm ghost"'+act('spRe',x.id)+'>🔄 जाँचें</button><button class="btn sm"'+act('spMan',x.id)+'>✅ हाथ से चढ़ाएँ</button></div>').join(''):'<div class="note">कोई अटका भुगतान नहीं ✅</div>';}
+  b.innerHTML=L.length?L.map(x=>'<div class="prow" style="flex-wrap:wrap"><div class="nm"><b>'+esc(x.by)+'</b><small>'+esc(x.plan)+' • ₹'+esc(x.amt)+' • '+esc(x.at)+(x.utr?' • UTR: '+esc(x.utr):'')+'<br>'+(x.st==='SPPending'?'प्रतीक्षा में':x.st==='SPExpired'?'समय खत्म':'रद्द')+'</small></div><button class="btn sm ghost"'+act('spRe',x.id)+'>🔄 जाँचें</button><button class="btn sm"'+act('spMan',x.id)+'>✅ हाथ से चढ़ाएँ</button></div>').join(''):'<div class="note">कोई अटका भुगतान नहीं ✅</div>';}
 async function spRe(id){const r=await run(()=>api('adm_spRecheck',{id:id}),'SidPay से पूछ रहे हैं…');if(r){toast(r.msg,r.done?0:1);spList();}}
 async function spMan(id){const u=await ask('UTR (बैंक / PhonePe में देखकर)','','text','जैसे 412345678901');if(!u)return;const r=await run(()=>api('adm_spManual',{id:id,utr:u}),'चालू कर रहे हैं…');if(r){toast(r.msg);spList();}}
 async function spSave(){const o={On:$('spOn').checked,Url:$('spU').value.trim()};const k=$('spK').value.trim();if(k)o.Key=k;

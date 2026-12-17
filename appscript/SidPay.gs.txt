@@ -131,6 +131,16 @@ const SP_ACT = {
       throw new Error('ऑटो-भुगतान अभी उपलब्ध नहीं — सामान्य UPI तरीके से भुगतान करें');      // सर्वर का पता/विवरण यूज़र को नहीं दिखता
     }
   },
+  spUtr(p, u) {                                  // ग्राहक UTR भेजे — भुगतान सत्यापित न हो तो एडमिन इसी UTR से चढ़ाए
+    const id = str(p.id, 40), utr = String(p.utr || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (utr.length < 8 || utr.length > 35) throw new Error('सही UTR लिखिए (12 अंक, PhonePe/GPay की रसीद में)');
+    const pay = rows('Payments').find(x => x.OrderID === id && x.UserID === u.UserID && x.Method === 'SidPay');
+    if (!pay) throw new Error('भुगतान रिकॉर्ड नहीं मिला');
+    if (pay.Status === 'Paid') return { ok: 1, paid: 1, plan: pay.Plan, me: meOut(findId(u.UserID)) };
+    ensureCols('Payments', ['UTR', 'Note']);
+    upd('Payments', pay._r, { UTR: utr, Note: 'ग्राहक ने UTR भेजा' });
+    return { ok: 1 };
+  },
   spCheck(p, u) {
     const id = str(p.id, 40), pay = rows('Payments').find(x => x.OrderID === id && x.UserID === u.UserID && x.Method === 'SidPay');
     if (!pay) throw new Error('भुगतान रिकॉर्ड नहीं मिला');
@@ -182,7 +192,7 @@ const SP_ACT = {
   adm_spList() {                                 // अटके / अधूरे SidPay भुगतान (48 घंटे) — एडमिन जाँचे या हाथ से चढ़ाए
     const names = nameMap(), since = Date.now() - 48 * 3600000;
     return rows('Payments').filter(x => x.Method === 'SidPay' && x.Status !== 'Paid' && tsMs(x.CreatedAt) > since).slice(-15).reverse()
-      .map(x => ({ id: x.PayID, by: names[x.UserID] || x.UserID, plan: x.Plan, amt: x.Amount, note: x.Note || '', st: x.Status, at: x.CreatedAt }));
+      .map(x => ({ id: x.PayID, by: names[x.UserID] || x.UserID, plan: x.Plan, amt: x.Amount, note: x.Note || '', st: x.Status, at: x.CreatedAt, utr: x.UTR || '' }));
   },
   adm_spRecheck(p) {                             // 🔄 SidPay से दोबारा पूछकर चढ़ाना
     const pay = rows('Payments').find(x => x.PayID === p.id && x.Method === 'SidPay'); if (!pay) throw new Error('भुगतान नहीं मिला');
