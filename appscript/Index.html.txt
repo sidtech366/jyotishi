@@ -54,6 +54,14 @@ label.l{display:block;font-size:12.5px;font-weight:600;color:var(--mar);margin:1
 .upi .uamt b{display:block;font-size:38px;color:var(--mar);line-height:1.15}.upi .uamt small{color:var(--mut);font-size:12.5px}
 .upbtn{background:linear-gradient(135deg,#5f259f,#7c3aed)!important;font-size:17px!important;padding:14px!important;text-decoration:none;box-shadow:0 10px 22px -10px #5f259f}
 
+.spm-lbl{width:100%;text-align:center;font-size:13.5px;font-weight:700;color:var(--mar)}
+.spm-apps{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spm-app{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 6px 14px -10px #0003}
+.spm-app b{font-size:13.5px}
+.spm-ic{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px}
+.spm-ab{display:flex;gap:6px}
+.spm-ab .btn{padding:6px 10px;font-size:13px}
+
 .spm{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:left}
 .spm-hd{width:100%;text-align:center;background:linear-gradient(135deg,#7a1f12,#c2410c);color:#fff;border-radius:20px;padding:14px 12px;box-shadow:0 12px 26px -12px #7a1f12}
 .spm-hd small{display:block;opacity:.88;font-size:13px}
@@ -2317,9 +2325,11 @@ async function spPay(plan,p){
   S._sp={id:r.id,end:Date.now()+(r.reused?12:28)*60000,plan:plan,tries:0};spModal(r,p);spTick();return true;}
 function spFmt(a){return '₹'+Number(a).toFixed(2);}
 function spModal(r,p){
-  const plan=(p&&p.Plan)||r.plan,qr=r.qr||('https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(r.upi));
+  const plan=(p&&p.Plan)||r.plan,qr=r.qr||('https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(r.upi));S._spQr=qr;
   modal('<div class="spm" id="spM">'
    +'<div class="spm-hd"><small>'+esc(plan)+'</small><b>'+spFmt(r.amount)+'</b><span>ठीक यही रकम चुकाएँ — तभी अपने-आप पहचान होगी</span></div>'
+   +'<div class="spm-lbl">अपना UPI ऐप चुनें — या QR सेव करके उसके Scan में चुनें</div>'
+   +'<div class="spm-apps">'+SP_APPS.map(a=>'<div class="spm-app"><div class="spm-ic" style="background:'+a.c+'">'+a.t+'</div><b>'+a.n+'</b><div class="spm-ab"><button class="btn sm"'+act('spOpenApp',a.k)+'>खोलें</button><button class="btn sm ghost"'+act('spSaveQr')+'>QR</button></div></div>').join('')+'</div>'
    +'<div class="spm-qr"><img src="'+esc(qr)+'" alt="UPI QR"><div class="spm-qn">PhonePe / GPay / Paytm से स्कैन करें</div></div>'
    +'<div class="spm-st" id="spS"><span class="spm-dot"></span><span>भुगतान की प्रतीक्षा…</span><b id="spT"></b></div>'
    +'<div class="spm-step"><b>भुगतान के बाद UTR डालें</b><small>पेमेंट ऐप की रसीद में 12 अंकों का UTR / Transaction ID</small>'
@@ -2335,6 +2345,14 @@ async function spUtrSend(id){
   if(r){const n=$('spUn');if(n)n.innerHTML='<span style="color:#15803d;font-weight:700">✅ UTR जमा हो गया — जाँच जारी है। सत्यापित होते ही प्लान चालू होगा।</span>';
     const b=$('spUb');if(b){b.disabled=true;b.textContent='UTR जमा ✅';}}
 }
+const SP_APPS=[{k:'pp',n:'PhonePe',c:'#5f259f',s:'phonepe://',t:'P'},{k:'gp',n:'Google Pay',c:'#1a73e8',s:'tez://upi/',t:'G'},{k:'pt',n:'Paytm',c:'#00a8e1',s:'paytmmp://',t:'P'},{k:'bh',n:'BHIM',c:'#e0701a',s:'bhim://',t:'B'}];
+function spOpenApp(k){const a=SP_APPS.find(x=>x.k===k);if(!a)return;
+  let gone=false;document.addEventListener('visibilitychange',()=>{gone=true;},{once:true});
+  window.location.href=a.s;
+  setTimeout(()=>{if(!gone&&!document.hidden)toast(a.n+' नहीं खुला — QR सेव करके ऐप के Scan से गैलरी से चुनें',1);},1800);}
+async function spSaveQr(){const q=S._spQr;if(!q){toast('QR अभी तैयार नहीं',1);return;}
+  try{const b=await (await fetch(q)).blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='AstroVikass-QR-'+((S._sp&&S._sp.id)||'pay')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('📥 QR सेव हो गया — अब ऐप के Scan में गैलरी से चुनें');}
+  catch(e){window.open(q,'_blank');toast('QR खुल गया — दबाकर सेव करें');}}
 async function spTick(now){const st=S._sp;if(!st||!$('spM'))return;
   const left=Math.max(0,st.end-Date.now()),t=$('spT');if(t)t.textContent=Math.floor(left/60000)+':'+('0'+Math.floor(left/1000)%60).slice(-2);
   if(st.busy&&!now){st.tm=setTimeout(spTick,3500);return;}
