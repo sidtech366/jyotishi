@@ -2304,7 +2304,7 @@ function spModal(r,p){
   modal('<div class="upi" id="spM"><h4 style="margin:0">⚡ ऑटो UPI भुगतान</h4><div class="uamt"><small>'+esc((p&&p.Plan)||r.plan)+'</small><b style="color:#c62828">'+spFmt(r.amount)+'</b><small style="color:#c62828;font-weight:700">ठीक यही रकम (पैसों सहित) चुकाएँ — तभी अपने-आप पहचान होगी</small></div>'
    +'<a class="btn blk upbtn" href="'+esc(r.upi)+'" target="_top">📲 Pay Now — '+spFmt(r.amount)+'</a>'
    +'<div class="note" style="text-align:center;margin:6px 0 2px">PhonePe, Google Pay, Paytm, BHIM — जो ऐप खुले उसी से भुगतान करें</div>'
-   +(r.qr?'<div class="uqb uqrb"><div class="uqt">📷 या QR स्कैन करें</div><div class="uqri"><img src="'+esc(r.qr)+'" alt="UPI QR"></div></div>':'')
+   +'<div class="uqb uqrb"><div class="uqt">📷 या QR स्कैन करें</div><div class="uqri"><img src="'+esc(r.qr||('https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data='+encodeURIComponent(r.upi)))+'" alt="UPI QR"></div></div>'
    +'<div class="note" id="spS" style="text-align:center;margin-top:10px">⏳ भुगतान की प्रतीक्षा… <b id="spT"></b></div>'
    +'<div class="bar"><button class="btn sm"'+act('spNow')+'>🔄 अभी जाँचें</button><button class="btn ghost sm"'+act('spClose')+'>बंद करें</button></div>'
    +'<div class="note" style="text-align:center">भुगतान होते ही प्लान अपने-आप चालू हो जाएगा। ऐप बंद भी कर दें तो कुछ देर में चालू हो जाएगा।</div></div>');}
@@ -2334,7 +2334,12 @@ function spDraw(r){const b=$('spBox');if(!b)return;
   +'<div class="note">सर्वर का पता और key SidPay वाले Render प्रोजेक्ट से मिलेंगे। key सुरक्षित रूप से सिर्फ़ Apps Script में रहती है — ऐप या कोड में नहीं दिखती।</div>'
   +'<div class="bar"><button class="btn sm ghost"'+act('spTest')+'>🧪 टेस्ट</button><button class="btn sm ghost"'+act('spTrig')+'>⏱ ऑटो-जाँच चालू करें</button><button class="btn sm"'+act('spSave')+'>💾 सेव</button></div>'
   +'<div class="note" style="margin-top:8px">इस महीने: <b>'+esc(r.nMonth||0)+'</b> भुगतान • ₹<b>'+esc(r.amtMonth||0)+'</b> • कुल '+esc(r.nTotal||0)+' • प्रतीक्षा में '+esc(r.pend||0)+'</div>'
-  +(r.err?'<div class="note" style="color:#c62828;word-break:break-word">अंतिम त्रुटि: '+esc(r.err)+'</div>':'');}
+  +(r.err?'<div class="note" style="color:#c62828;word-break:break-word">अंतिम त्रुटि: '+esc(r.err)+'</div>':'')
+  +'<div class="sech" style="font-size:15px;margin:12px 0 4px">⏳ अटके / अधूरे भुगतान (48 घंटे)</div><div id="spL"><div class="note">लोड हो रहा है…</div></div>';spList();}
+async function spList(){const b=$('spL');if(!b)return;let L=[];try{L=await api('adm_spList');}catch(e){b.innerHTML='';return;}
+  b.innerHTML=L.length?L.map(x=>'<div class="prow" style="flex-wrap:wrap"><div class="nm"><b>'+esc(x.by)+'</b><small>'+esc(x.plan)+' • ₹'+esc(x.amt)+' • '+esc(x.at)+'<br>'+(x.st==='SPPending'?'प्रतीक्षा में':x.st==='SPExpired'?'समय खत्म':'रद्द')+'</small></div><button class="btn sm ghost"'+act('spRe',x.id)+'>🔄 जाँचें</button><button class="btn sm"'+act('spMan',x.id)+'>✅ हाथ से चढ़ाएँ</button></div>').join(''):'<div class="note">कोई अटका भुगतान नहीं ✅</div>';}
+async function spRe(id){const r=await run(()=>api('adm_spRecheck',{id:id}),'SidPay से पूछ रहे हैं…');if(r){toast(r.msg,r.done?0:1);spList();}}
+async function spMan(id){const u=await ask('UTR (बैंक / PhonePe में देखकर)','','text','जैसे 412345678901');if(!u)return;const r=await run(()=>api('adm_spManual',{id:id,utr:u}),'चालू कर रहे हैं…');if(r){toast(r.msg);spList();}}
 async function spSave(){const o={On:$('spOn').checked,Url:$('spU').value.trim()};const k=$('spK').value.trim();if(k)o.Key=k;
   const r=await run(()=>api('adm_spSave',o),'सेव हो रहा है…');if(r){S.sp=undefined;toast('SidPay सेटिंग सेव ✅');spDraw(r);}}
 async function spTest(){const k=$('spK').value.trim(),o={On:$('spOn').checked,Url:$('spU').value.trim()};if(k)o.Key=k;
