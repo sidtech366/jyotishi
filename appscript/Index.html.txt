@@ -54,6 +54,7 @@ label.l{display:block;font-size:12.5px;font-weight:600;color:var(--mar);margin:1
 .upi .uamt b{display:block;font-size:38px;color:var(--mar);line-height:1.15}.upi .uamt small{color:var(--mut);font-size:12.5px}
 .upbtn{background:linear-gradient(135deg,#5f259f,#7c3aed)!important;font-size:17px!important;padding:14px!important;text-decoration:none;box-shadow:0 10px 22px -10px #5f259f}
 
+.spm-tip{width:100%;text-align:center;font-size:13px;color:var(--mar);background:#fff7e6;border-radius:12px;padding:8px 10px;font-weight:600}
 .spm-lbl{width:100%;text-align:center;font-size:13.5px;font-weight:700;color:var(--mar)}
 .spm-apps{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .spm-app{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 6px 14px -10px #0003}
@@ -2325,14 +2326,17 @@ async function spPay(plan,p){
   S._sp={id:r.id,end:Date.now()+(r.reused?12:28)*60000,plan:plan,tries:0};spModal(r,p);spTick();return true;}
 function spFmt(a){return '₹'+Number(a).toFixed(2);}
 function spModal(r,p){
-  const plan=(p&&p.Plan)||r.plan,qr=r.qr||('https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(r.upi));S._spQr=qr;
+  const plan=(p&&p.Plan)||r.plan,qr=r.qr||('https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(r.upi));
+  S._spQr=qr;S._qrNow=qr;
+  const pk=(S._sp&&S._sp.plan)||'';
   modal('<div class="spm" id="spM">'
    +'<div class="spm-hd"><small>'+esc(plan)+'</small><b>'+spFmt(r.amount)+'</b><span>ठीक यही रकम चुकाएँ — तभी अपने-आप पहचान होगी</span></div>'
-   +'<div class="spm-lbl">अपना UPI ऐप चुनें — या QR सेव करके उसके Scan में चुनें</div>'
-   +'<div class="spm-apps">'+SP_APPS.map(a=>'<div class="spm-app"><div class="spm-ic" style="background:'+a.c+'">'+a.t+'</div><b>'+a.n+'</b><div class="spm-ab"><button class="btn sm"'+act('spOpenApp',a.k)+'>खोलें</button><button class="btn sm ghost"'+act('spSaveQr')+'>QR</button></div></div>').join('')+'</div>'
-   +'<div class="spm-qr"><img src="'+esc(qr)+'" alt="UPI QR"><div class="spm-qn">PhonePe / GPay / Paytm से स्कैन करें</div></div>'
+   +'<div class="spm-qr"><img src="'+esc(qr)+'" alt="UPI QR"><div class="spm-qn">📷 इस QR को स्कैन करें</div>'
+   +'<button class="btn blk ghost mt" style="margin-top:10px"'+act('upiQrDl',pk)+'>⬇️ QR डाउनलोड करें</button></div>'
+   +'<div class="spm-tip">📲 नीचे किसी UPI ऐप को दबाएँ — वह ऐप खुल जाएगा, वहीं से इस QR को स्कैन करके पेमेंट करें</div>'
+   +'<div class="spm-apps">'+SP_APPS.map(a=>'<div class="spm-app"><div class="spm-ic" style="background:'+a.c+'">'+a.t+'</div><b>'+a.n+'</b><button class="btn sm"'+act('spOpenApp',a.k)+'>ऐप खोलें</button></div>').join('')+'</div>'
    +'<div class="spm-st" id="spS"><span class="spm-dot"></span><span>भुगतान की प्रतीक्षा…</span><b id="spT"></b></div>'
-   +'<div class="spm-step"><b>भुगतान के बाद UTR डालें</b><small>पेमेंट ऐप की रसीद में 12 अंकों का UTR / Transaction ID</small>'
+   +'<div class="spm-step"><b>पेमेंट के बाद UTR डालें</b><small>पेमेंट ऐप की रसीद में 12 अंकों का UTR / Transaction ID</small>'
    +'<input id="spU2" class="spm-in" inputmode="text" autocomplete="off" maxlength="35" placeholder="जैसे 412345678901">'
    +'<button class="btn blk mt" id="spUb"'+act('spUtrSend',r.id)+'>✅ UTR भेजें</button><div class="note" id="spUn" style="text-align:center"></div></div>'
    +'<div class="bar"><button class="btn ghost sm"'+act('spNow')+'>🔄 अभी जाँचें</button><button class="btn ghost sm"'+act('spClose')+'>बंद करें</button></div>'
@@ -2350,9 +2354,6 @@ function spOpenApp(k){const a=SP_APPS.find(x=>x.k===k);if(!a)return;
   let gone=false;document.addEventListener('visibilitychange',()=>{gone=true;},{once:true});
   window.location.href=a.s;
   setTimeout(()=>{if(!gone&&!document.hidden)toast(a.n+' नहीं खुला — QR सेव करके ऐप के Scan से गैलरी से चुनें',1);},1800);}
-async function spSaveQr(){const q=S._spQr;if(!q){toast('QR अभी तैयार नहीं',1);return;}
-  try{const b=await (await fetch(q)).blob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='AstroVikass-QR-'+((S._sp&&S._sp.id)||'pay')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('📥 QR सेव हो गया — अब ऐप के Scan में गैलरी से चुनें');}
-  catch(e){window.open(q,'_blank');toast('QR खुल गया — दबाकर सेव करें');}}
 async function spTick(now){const st=S._sp;if(!st||!$('spM'))return;
   const left=Math.max(0,st.end-Date.now()),t=$('spT');if(t)t.textContent=Math.floor(left/60000)+':'+('0'+Math.floor(left/1000)%60).slice(-2);
   if(st.busy&&!now){st.tm=setTimeout(spTick,3500);return;}
