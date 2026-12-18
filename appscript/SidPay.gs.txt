@@ -77,6 +77,7 @@ function spRecheckUser_(u) {                     // इस यूज़र क�
 }
 function spSweep() {                             // हर 10 मिनट (ट्रिगर) — ग्राहक ऐप बंद कर दे तब भी भुगतान चढ़ जाए
   _C = {}; if (!spCfg_().on) return 0;
+  try { spCall_('get', '/api/v1/checkout/status/AV-KEEPALIVE'); } catch (e) { }   // सर्वर को जगाए रखना (Render free सर्वर ~15 मिनट बाद सोता है)
   const since = Date.now() - SP_LATE_MS; let n = 0;
   rows('Payments').filter(x => x.Method === 'SidPay' && ['SPPending', 'SPExpired', 'SPCancel'].indexOf(x.Status) >= 0 && tsMs(x.CreatedAt) > since).slice(-20).forEach(pay => {
     try {
