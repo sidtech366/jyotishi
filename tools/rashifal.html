@@ -241,13 +241,13 @@ function posterSigns(pos, now) {
 function wrapFit(ctx, text, x, y, maxW, lh, size, maxLines, font) {   // पंक्तियाँ तोड़कर लिखे; जगह कम हो तो छोटा फ़ॉन्ट
   for (let sz = size; sz >= 16; sz -= 2) {
     ctx.font = font.replace('SZ', sz);
-    const words = text.split(''), lines = []; let cur = '';
-    for (const ch of words) { const t = cur + ch; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = ch; } else cur = t; }
+    const words = text.split(' '), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
     if (cur) lines.push(cur);
-    if (lines.length <= maxLines) { lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh * sz / size)); return y + lines.length * lh * sz / size; }
+    if (lines.length <= maxLines) { lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh * sz)); return y + lines.length * lh * sz; }
   }
   ctx.font = font.replace('SZ', 16); let t = text; while (ctx.measureText(t + '…').width > maxW && t) t = t.slice(0, -1);
-  ctx.fillText(t + '…', x, y); return y + lh * 16 / size;
+  ctx.fillText(t + '…', x, y); return y + lh * 16;
 }
 async function drawPoster(c, now, pos) {
   try { await Promise.all([document.fonts.load('700 40px "Noto Sans Devanagari"'), document.fonts.load('400 40px "Yatra One"')]); } catch (e) { }
@@ -293,7 +293,7 @@ async function drawPoster(c, now, pos) {
   ctx.textAlign = 'left'; ctx.font = `700 19px ${DV}`;
   ctx.fillStyle = '#f3d27a'; ctx.fillText('●  करियर व धन', 70, LY + 18);
   ctx.fillText('♥  परिवार व प्रेम', 300, LY + 18);
-  const GY = LY + 34, CW = (W - 120 - 16) / 2, CH = 180, GAP = 8;
+  const GY = LY + 34, CW = (W - 120 - 16) / 2, CH = 176, GAP = 8;
   SG.forEach((s, i) => {
     const col = i % 2, row = Math.floor(i / 2), x = 60 + col * (CW + 16), y = GY + row * (CH + GAP);
     ctx.fillStyle = '#fffaf1'; ctx.beginPath(); ctx.roundRect(x, y, CW, CH, 20); ctx.fill();
@@ -308,10 +308,10 @@ async function drawPoster(c, now, pos) {
     ctx.fillStyle = '#2e1a12'; wrapFit(ctx, s.love, x + 46, y + 144, CW - 66, 1.22, 19, 2, `500 SZpx ${DV}`);
   });
   // फ़ुटर
-  const FY = GY + 6 * (CH + GAP) + 10;
+  const FY = GY + 6 * (CH + GAP) + 6;
   ctx.fillStyle = '#c62828'; ctx.beginPath(); ctx.roundRect(60, FY, W - 120, 56, 16); ctx.fill();
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `700 26px ${DV}`; ctx.fillText('Astro Vikass  •  ☎ 7069492135', W / 2, FY + 37);
-  ctx.fillStyle = '#f3d27a'; ctx.font = `500 17px ${DV}`; ctx.fillText('ज्योतिषीय गणना मार्गदर्शन हेतु है • समय काशी (वाराणसी) के अनुसार', W / 2, H - 52);
+  ctx.fillStyle = '#f3d27a'; ctx.font = `500 17px ${DV}`; ctx.fillText('ज्योतिषीय गणना मार्गदर्शन हेतु है • समय काशी (वाराणसी) के अनुसार', W / 2, FY + 56 + 34);
   ctx.textAlign = 'left';
   return c;
 }
@@ -321,14 +321,18 @@ async function buildPoster(now, pos) {
   pv.innerHTML = ''; c.style.cssText = 'width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 14px 30px -18px #6b1418';
   pv.appendChild(c);
   const name = 'AstroVikass-Rashifal-' + ymd(now) + '.png';
-  const dl = () => { const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-  $('dlImg').onclick = dl;
-  $('shImg').onclick = () => {
-    c.toBlob(async blob => {
-      const f = new File([blob], name, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'आज का राशिफल' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-      dl();
-    }, 'image/png');
+  const getFile = () => new Promise(r => c.toBlob(b => r(new File([b], name, { type: 'image/png' })), 'image/png'));
+  const saveBrowser = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  $('dlImg').onclick = async () => {
+    const f = await getFile();
+    if (await AVUI.appFile(f, 'save')) return;   // Android ऐप: फ़ोन में सेव
+    saveBrowser(f);                               // ब्राउज़र: सीधा डाउनलोड
+  };
+  $('shImg').onclick = async () => {
+    const f = await getFile();
+    if (await AVUI.appFile(f, 'share', '', 'आज का राशिफल — Astro Vikass')) return;   // ऐप: शेयर
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'आज का राशिफल' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    saveBrowser(f);
   };
 }
 if (R != null) pick(R);
