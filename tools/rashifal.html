@@ -183,7 +183,7 @@ function render() {
     const nxt = A.nextChange(noonJd(now), jd => signOf(A.sunMoon(jd).sun), 1);
     h = `<div class="av-card"><h3>${N.SIGN_IC[R]} ${N.SIGN[R]} — इस माह</h3><div class="note">सूर्य ${N.SIGN[signOf(pos.Sun)]} राशि (${sh}वें भाव) में${nxt ? ' — ' + A.fmtJd(nxt, 5.5) + ' तक' : ''}</div><p style="margin-top:8px;font-size:17px">${SUN[sh]}</p><h4>अन्य ग्रहों का असर</h4>${fast}<h4>🙏 माह का उपाय</h4><p>${UPAY[lord]}</p></div>`;
   } else if (tab === 'img') {
-    h = `<div class="av-card"><h3>📸 राशिफल इमेज (9:16)</h3><div class="note">पोस्टर डाउनलोड करें या शेयर करें। फ़ोन में PNG सेव होगा।</div><div style="display:flex;gap:10px;margin:12px 0"><button class="btn" id="dlImg" style="flex:1;padding:14px;font-size:17px">⬇️ डाउनलोड करें</button><button class="btn ok" id="shImg" style="flex:1;padding:14px;font-size:17px">💬 शेयर करें</button></div><div id="pv" style="width:100%"><div class="note">पोस्टर बन रहा है…</div></div></div>`;
+    h = `<div class="av-card"><h3>📸 राशिफल इमेज (9:16 • HD)</h3><div class="note">पोस्टर 2160×3840 HD में सेव होगा — डाउनलोड या शेयर करें।</div><div style="display:flex;gap:10px;margin:12px 0"><button class="btn" id="dlImg" style="flex:1;padding:14px;font-size:17px">⬇️ डाउनलोड करें</button><button class="btn ok" id="shImg" style="flex:1;padding:14px;font-size:17px">💬 शेयर करें</button></div><div id="pv" style="width:100%"><div class="note">पोस्टर बन रहा है…</div></div></div>`;
   } else {
     const jh = house(signOf(pos.Jupiter)), st = house(signOf(pos.Saturn)), rh = house(signOf(pos.Rahu));
     const item = (p, hh, t) => `<div class="pl"><div class="pi">${N.PIC[p]}</div><div><b>${N.P[p]} — ${N.SIGN[signOf(pos[p])]} राशि</b><br>${t}</div></div>`;
@@ -249,69 +249,94 @@ function wrapFit(ctx, text, x, y, maxW, lh, size, maxLines, font) {   // पं�
   ctx.font = font.replace('SZ', 16); let t = text; while (ctx.measureText(t + '…').width > maxW && t) t = t.slice(0, -1);
   ctx.fillText(t + '…', x, y); return y + lh * 16;
 }
+function paraLines(ctx, text, maxW, maxLines) {   // शब्द-आधारित लाइन-ब्रेक; ज़्यादा हो तो आख़िरी लाइन "…" से
+  const words = String(text).split(' '), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) { let l = lines[maxLines - 1]; while (l && ctx.measureText(l + '…').width > maxW) l = l.slice(0, -1); lines.length = maxLines; lines[maxLines - 1] = l.replace(/[ ,;।]+$/, '') + '…'; }
+  return lines;
+}
+function shortOf(t) { t = String(t || ''); if (t.length > 54 && t.indexOf(';') > 12) t = t.split(';')[0] + '।'; return t; }
 async function drawPoster(c, now, pos) {
   try { await Promise.all([document.fonts.load('700 40px "Noto Sans Devanagari"'), document.fonts.load('400 40px "Yatra One"')]); } catch (e) { }
-  const W = 1080, H = 1920, ctx = c.getContext('2d'), P = panchangOf(now, pos), SG = posterSigns(pos, now);
-  c.width = W; c.height = H;
+  const SC = 2, W = 1080, H = 1920, ctx = c.getContext('2d'), P = panchangOf(now, pos), SG = posterSigns(pos, now);
+  c.width = W * SC; c.height = H * SC; ctx.scale(SC, SC);
   const DV = "'Noto Sans Devanagari', sans-serif", YA = "'Yatra One', 'Noto Sans Devanagari', serif";
-  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#4a0c10'); bg.addColorStop(.3, '#6b1418'); bg.addColorStop(1, '#2a0609');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.globalAlpha = .07; ctx.strokeStyle = '#f3d27a'; ctx.lineWidth = 2;
-  for (let r = 120; r < 1000; r += 60) { ctx.beginPath(); ctx.arc(W / 2, 200, r, 0, Math.PI * 2); ctx.stroke(); } ctx.restore();
-  ctx.strokeStyle = '#e8c36a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(20, 20, W - 40, H - 40, 26); ctx.stroke();
-  ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(32, 32, W - 64, H - 64, 20); ctx.stroke();
-  // हेडर
-  ctx.textAlign = 'center'; ctx.fillStyle = '#f3d27a'; ctx.font = `400 26px ${YA}`; ctx.fillText('ॐ  ASTRO VIKASS  ॐ', W / 2, 84);
-  ctx.font = `400 92px ${YA}`; ctx.fillStyle = '#fff3d6'; ctx.fillText('आज का राशिफल', W / 2, 180);
-  const txt = P.date + ' • ' + P.vaar;
-  ctx.font = `700 32px ${DV}`; const pw = ctx.measureText(DEVA(txt)).width + 60;
-  ctx.fillStyle = '#f3d27a'; ctx.beginPath(); ctx.roundRect(W / 2 - pw / 2, 206, pw, 52, 999); ctx.fill();
-  ctx.fillStyle = '#6b1418'; ctx.fillText(DEVA(txt), W / 2, 242);
-  // पंचांग पैनल
-  const PX = 60, PY = 264, PW = W - 120, PH = 376;
-  ctx.fillStyle = 'rgba(255,250,241,.97)'; ctx.beginPath(); ctx.roundRect(PX, PY, PW, PH, 24); ctx.fill();
-  ctx.strokeStyle = '#e8c36a'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.fillStyle = '#6b1418'; ctx.font = `400 40px ${YA}`; ctx.fillText('पंचांग', W / 2, PY + 50);
-  const cells = [['तिथि', P.tithi], ['नक्षत्र', P.nak], ['योग', P.yoga], ['करण', P.karan], ['सूर्योदय', P.rise], ['सूर्यास्त', P.set], ['मास', P.maas], ['राहुकाल', P.rahu]];
-  const cw = (PW - 60) / 2, ch = 56;
-  cells.forEach(([lab, val], i) => {
-    const col = i % 2, row = Math.floor(i / 2), x = PX + 30 + col * cw, y = PY + 72 + row * ch;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#86664f'; ctx.font = `600 18px ${DV}`; ctx.fillText(lab, x + 14, y + 20);
-    ctx.fillStyle = '#2e1a12'; wrapFit(ctx, DEVA(val), x + 14, y + 46, cw - 30, 1.1, 22, 1, `700 SZpx ${DV}`);
-  });
-  const chip = (lab, arr, x, y, w) => {
-    const on = arr.length > 0, t = on ? DEVA(arr[0]) : 'आज नहीं';
-    ctx.fillStyle = on ? '#fdecea' : '#e9f6ee'; ctx.beginPath(); ctx.roundRect(x, y, w, 46, 12); ctx.fill();
-    ctx.textAlign = 'left'; ctx.fillStyle = on ? '#b83227' : '#1d7d4b'; ctx.font = `700 19px ${DV}`; ctx.fillText((on ? '⚠ ' : '✓ ') + lab, x + 14, y + 30);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#2e1a12'; ctx.font = `600 17px ${DV}`; ctx.fillText(t.length > 30 ? t.slice(0, 28) + '…' : t, x + w - 14, y + 30);
+  const sh = (col, blur, oy) => { ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = oy; };
+  const noSh = () => { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; };
+  const lin = (x0, y0, x1, y1, stops) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const m = v => Math.max(0, Math.min(255, Math.round(v * f))); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`; };
+  const slab = (x, y, w, h, r, top, bot, depth) => {      // 3D पट्टी: छाया + चमकदार ऊपरी किनारा
+    ctx.save(); sh('rgba(0,0,0,.55)', depth * 2.2, depth); ctx.fillStyle = bot; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.restore();
+    ctx.fillStyle = lin(0, y, 0, y + h, [[0, top], [1, bot]]); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, r); ctx.stroke();
+    ctx.strokeStyle = 'rgba(90,50,10,.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + r, y + h - 1); ctx.lineTo(x + w - r, y + h - 1); ctx.stroke();
   };
-  const chipW = (PW - 60 - 12) / 2;
-  chip('भद्रा', P.bhadra, PX + 30, PY + 304, chipW);
-  chip('पंचक', P.panchak, PX + 30 + chipW + 12, PY + 304, chipW);
+  // पृष्ठभूमि
+  ctx.fillStyle = lin(0, 0, 0, H, [[0, '#5a1015'], [.4, '#6b1418'], [1, '#230508']]); ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 260, 760); glow.addColorStop(0, 'rgba(255,190,90,.38)'); glow.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = .08; ctx.strokeStyle = '#f3d27a'; ctx.lineWidth = 2;
+  for (let r = 110; r < 1000; r += 55) { ctx.beginPath(); ctx.arc(W / 2, 200, r, 0, Math.PI * 2); ctx.stroke(); } ctx.restore();
+  ctx.strokeStyle = lin(0, 0, W, H, [[0, '#fff0b8'], [.5, '#c9962e'], [1, '#fff0b8']]); ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(18, 18, W - 36, H - 36, 28); ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(32, 32, W - 64, H - 64, 20); ctx.stroke();
+  // शीर्षक (उभरा हुआ 3D)
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f3d27a'; ctx.font = `400 28px ${YA}`; ctx.fillText('ॐ   ASTRO VIKASS   ॐ', W / 2, 86);
+  ctx.font = `400 104px ${YA}`;
+  for (let d = 9; d >= 1; d--) { ctx.fillStyle = d > 5 ? '#1a0305' : '#7a4a10'; ctx.fillText('आज का राशिफल', W / 2, 192 + d); }
+  ctx.save(); sh('rgba(0,0,0,.5)', 18, 6); ctx.fillStyle = lin(0, 110, 0, 200, [[0, '#fffbe6'], [.5, '#ffdf85'], [1, '#e2a936']]); ctx.fillText('आज का राशिफल', W / 2, 192); ctx.restore();
+  const dtx = DEVA(P.date + ' • ' + P.vaar); ctx.font = `700 34px ${DV}`; const pw = ctx.measureText(dtx).width + 80;
+  slab(W / 2 - pw / 2, 220, pw, 56, 28, '#ffe9a6', '#e0a93a', 6);
+  ctx.fillStyle = '#5a1015'; ctx.fillText(dtx, W / 2, 258);
+  // पंचांग पैनल
+  const PX = 56, PY = 304, PW = W - 112, PH = 336;
+  slab(PX, PY, PW, PH, 28, '#fffdf4', '#f1dfb6', 12);
+  ctx.fillStyle = '#6b1418'; ctx.font = `400 44px ${YA}`; ctx.fillText('पंचांग', W / 2, PY + 54);
+  ctx.strokeStyle = '#d9b25a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W / 2 - 130, PY + 70); ctx.lineTo(W / 2 + 130, PY + 70); ctx.stroke();
+  const cells = [['तिथि', P.tithi], ['नक्षत्र', P.nak], ['सूर्योदय', P.rise], ['सूर्यास्त', P.set], ['मास', P.maas], ['राहुकाल', P.rahu]];
+  const cw = (PW - 40) / 2, ch = 62;
+  cells.forEach(([lab, val], i) => {
+    const col = i % 2, row = Math.floor(i / 2), x = PX + 20 + col * cw, y = PY + 82 + row * ch;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9a6a2a'; ctx.font = `700 20px ${DV}`; ctx.fillText(lab, x + 16, y + 22);
+    ctx.fillStyle = '#2e1a12'; wrapFit(ctx, DEVA(val), x + 16, y + 52, cw - 30, 1.1, 27, 1, `700 SZpx ${DV}`);
+  });
+  const chipW = (PW - 40 - 14) / 2, chipY = PY + 82 + 3 * ch + 4;
+  [['भद्रा', P.bhadra, PX + 20], ['पंचक', P.panchak, PX + 20 + chipW + 14]].forEach(([lab, arr, x]) => {
+    const on = arr.length > 0, t = on ? DEVA(arr[0]) : 'आज नहीं';
+    slab(x, chipY, chipW, 52, 14, on ? '#fff1ef' : '#f2fff7', on ? '#f6c6c0' : '#bfe7cf', 5);
+    ctx.textAlign = 'left'; ctx.fillStyle = on ? '#a8281d' : '#17683d'; ctx.font = `700 24px ${DV}`; ctx.fillText((on ? '⚠ ' : '✓ ') + lab, x + 16, chipY + 35);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#2e1a12'; ctx.font = `700 20px ${DV}`; ctx.fillText(t.length > 26 ? t.slice(0, 24) + '…' : t, x + chipW - 14, chipY + 34);
+  });
   // 12 राशियाँ
-  const LY = PY + PH + 16;
-  ctx.textAlign = 'left'; ctx.font = `700 19px ${DV}`;
-  ctx.fillStyle = '#f3d27a'; ctx.fillText('●  करियर व धन', 70, LY + 18);
-  ctx.fillText('♥  परिवार व प्रेम', 300, LY + 18);
-  const GY = LY + 34, CW = (W - 120 - 16) / 2, CH = 176, GAP = 8;
-  SG.forEach((s, i) => {
-    const col = i % 2, row = Math.floor(i / 2), x = 60 + col * (CW + 16), y = GY + row * (CH + GAP);
-    ctx.fillStyle = '#fffaf1'; ctx.beginPath(); ctx.roundRect(x, y, CW, CH, 20); ctx.fill();
-    ctx.fillStyle = s.el; ctx.beginPath(); ctx.roundRect(x, y, 10, CH, [20, 0, 0, 20]); ctx.fill();
-    ctx.beginPath(); ctx.arc(x + 62, y + 52, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `400 36px "Noto Sans Symbols", "Noto Sans Devanagari", sans-serif`; ctx.fillText(s.ic, x + 62, y + 64);
-    ctx.textAlign = 'left'; ctx.fillStyle = '#6b1418'; ctx.font = `700 30px ${DV}`; ctx.fillText(s.name, x + 110, y + 48);
-    ctx.fillStyle = '#86664f'; ctx.font = `500 16px ${DV}`; ctx.fillText(s.en, x + 112, y + 70);
-    ctx.fillStyle = s.el; ctx.font = `700 20px ${DV}`; ctx.fillText('●', x + 22, y + 102);
-    ctx.fillStyle = '#2e1a12'; wrapFit(ctx, s.career, x + 46, y + 100, CW - 66, 1.22, 19, 2, `500 SZpx ${DV}`);
-    ctx.fillStyle = s.el; ctx.font = `700 20px ${DV}`; ctx.fillText('♥', x + 22, y + 146);
-    ctx.fillStyle = '#2e1a12'; wrapFit(ctx, s.love, x + 46, y + 144, CW - 66, 1.22, 19, 2, `500 SZpx ${DV}`);
+  const GY = PY + PH + 26, CW = (W - 112 - 18) / 2, CH = 172, GAP = 12;
+  SG.forEach((g, i) => {
+    const col = i % 2, row = Math.floor(i / 2), x = 56 + col * (CW + 18), y = GY + row * (CH + GAP);
+    slab(x, y, CW, CH, 22, '#fffefa', '#f3e3bf', 11);
+    ctx.fillStyle = lin(x, 0, x + 12, 0, [[0, shade(g.el, 1.25)], [1, shade(g.el, .7)]]); ctx.beginPath(); ctx.roundRect(x + 2, y + 14, 9, CH - 28, 5); ctx.fill();
+    // चमकदार गोला (3D)
+    const cx = x + 66, cy = y + 48;
+    ctx.save(); sh('rgba(0,0,0,.45)', 12, 6);
+    const rg = ctx.createRadialGradient(cx - 12, cy - 14, 4, cx, cy, 36); rg.addColorStop(0, shade(g.el, 1.7)); rg.addColorStop(.55, g.el); rg.addColorStop(1, shade(g.el, .55));
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(cx - 8, cy - 18, 15, 8, -.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = `400 38px "Noto Sans Symbols", "Noto Sans Devanagari", sans-serif`; ctx.fillText(g.ic, cx, cy + 13);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#6b1418'; ctx.font = `700 36px ${DV}`; ctx.fillText(g.name, x + 116, y + 58);
+    ctx.font = `600 22px ${DV}`;
+    const L1f = paraLines(ctx, shortOf(g.career), CW - 70, 9), L2f = paraLines(ctx, shortOf(g.love), CW - 70, 9);
+    const n1 = Math.min(L1f.length, L2f.length >= 2 ? 2 : 2), n2 = Math.min(L2f.length, 3 - n1) || 1, m1 = Math.min(L1f.length, 3 - Math.min(L2f.length, 1));
+    const c1 = Math.min(L1f.length, 2, 3 - 1), c2 = Math.min(L2f.length, 3 - c1);
+    const L1 = paraLines(ctx, shortOf(g.career), CW - 70, c1), L2 = paraLines(ctx, shortOf(g.love), CW - 70, Math.max(1, c2));
+    ctx.fillStyle = '#2e1a12'; const lh = 25;
+    let yy = y + 102;
+    ctx.fillStyle = g.el; ctx.font = `700 22px ${DV}`; ctx.fillText('●', x + 22, yy);
+    ctx.fillStyle = '#2e1a12'; ctx.font = `600 22px ${DV}`; L1.forEach((l, k) => ctx.fillText(l, x + 46, yy + k * lh)); yy += L1.length * lh + 6;
+    ctx.fillStyle = '#c2185b'; ctx.font = `700 22px ${DV}`; ctx.fillText('♥', x + 22, yy);
+    ctx.fillStyle = '#2e1a12'; ctx.font = `600 22px ${DV}`; L2.forEach((l, k) => ctx.fillText(l, x + 46, yy + k * lh));
   });
   // फ़ुटर
-  const FY = GY + 6 * (CH + GAP) + 6;
-  ctx.fillStyle = '#c62828'; ctx.beginPath(); ctx.roundRect(60, FY, W - 120, 56, 16); ctx.fill();
-  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `700 26px ${DV}`; ctx.fillText('Astro Vikass  •  ☎ 7069492135', W / 2, FY + 37);
-  ctx.fillStyle = '#f3d27a'; ctx.font = `500 17px ${DV}`; ctx.fillText('ज्योतिषीय गणना मार्गदर्शन हेतु है • समय काशी (वाराणसी) के अनुसार', W / 2, FY + 56 + 34);
+  const FY = GY + 6 * (CH + GAP) + 4;
+  slab(56, FY, W - 112, 62, 20, '#ee4b3f', '#a31d1d', 9);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `700 30px ${DV}`; ctx.fillText('Astro Vikass  •  ☎ 7069492135', W / 2, FY + 42);
+  ctx.fillStyle = '#f3d27a'; ctx.font = `500 19px ${DV}`; ctx.fillText('ज्योतिषीय गणना मार्गदर्शन हेतु है • समय काशी (वाराणसी) के अनुसार', W / 2, FY + 62 + 30);
   ctx.textAlign = 'left';
   return c;
 }
