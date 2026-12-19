@@ -11,8 +11,16 @@
 <style>.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .mode button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;font-weight:700;font-size:15px;color:var(--mar);cursor:pointer}
 .mode button.on{background:linear-gradient(135deg,var(--mar3),var(--mar));color:#fff;border-color:var(--mar)}
-.cats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
-.cats .chip{white-space:nowrap}.cats .chip i{font-style:normal;font-size:11.5px;opacity:.8;margin-left:3px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.cats .chip{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:14px;padding:10px 11px;font-size:14px;line-height:1.3;box-shadow:0 6px 14px -12px #6b1418}
+.cats .chip.on{background:linear-gradient(135deg,#6b1418,#93301f);color:#ffe7b8;border-color:#6b1418}
+.cats .chip i{font-style:normal;font-size:12px;font-weight:800;background:#fff1dc;color:var(--mar);border-radius:99px;min-width:24px;padding:1px 8px;text-align:center}.cats .chip.on i{background:#ffe7b8}
+.cats .chip.wide{grid-column:1/-1}
+.lh{margin:2px 2px 8px;font-weight:800;color:var(--mar);font-size:15.5px}
+.li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;cursor:pointer;box-shadow:0 8px 18px -16px #6b1418aa}
+.li:active{background:#fff7ea}.li .lt{flex:1;min-width:0}.li b{display:block;color:var(--mar);font-size:15.5px;line-height:1.35}.li small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.li .go{font-size:22px;color:#c8872a;font-weight:800}
+.bk{display:block;width:100%;margin:0 0 10px;padding:10px;border-radius:12px;border:1.5px solid #f1d3a4;background:#fff7ea;color:var(--mar);font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;text-align:left}
 .sd{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 20px -18px #6b141888}
 .sd h3{font-family:'Yatra One','Noto Sans Devanagari',serif;font-weight:400;color:var(--mar);font-size:19px;line-height:1.35}
 .sd .tg{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}
@@ -325,7 +333,7 @@ let M = store.get('av_tantra_m', 'v'), C = KM ? 'karm' : 'all', fs = store.get('
 if (KM) { document.title = 'कर्मकांड | Astro Vikass'; document.querySelector('.av-head .ic').textContent = '🕉️'; document.querySelector('.av-head h1').textContent = 'कर्मकांड'; document.querySelector('.av-head p').textContent = 'त्रिपिंडी श्राद्ध • विवाह संस्कार • गर्भाधान — पूरी विधि, मंत्र व पाठ'; $('ct').style.display = 'none'; $('q').placeholder = 'खोजें — त्रिपिंडी, विवाह, कन्यादान, सप्तपदी…'; const nt = document.querySelector('.note'); if (nt) nt.style.display = 'none'; }
 document.documentElement.style.setProperty('--fs', fs);
 const cnt = k => k === 'all' ? DD.length : DD.filter(x => x.cat === k).length;
-function cats() { $('ct').innerHTML = CATS.filter(c => c[0] !== 'karm').map(([k, n]) => `<span class="chip${k === C ? ' on' : ''}" data-k="${k}">${n}<i>${cnt(k) || 'जल्द'}</i></span>`).join(''); }
+function cats() { $('ct').innerHTML = CATS.filter(c => c[0] !== 'karm').map(([k, n]) => `<span class="chip${k === C ? ' on' : ''}${k === 'all' ? ' wide' : ''}" data-k="${k}">${n}<i>${cnt(k) || 'जल्द'}</i></span>`).join(''); }
 const txt = x => x.t + ' ' + x.dev + ' ' + (x.tags || []).join(' ') + ' ' + x.m + ' ' + x.v.join(' ') + ' ' + x.p + ' ' + (CATS.find(c => c[0] === x.cat) || [])[1];
 function links(x) {
   const b = [], tt = id => { const y = D.find(d => d.id === id); return y ? esc(y.t.split(' — ')[0]) : ''; };
@@ -352,25 +360,46 @@ function card(x) {
 const kmFirst = k => DD.find(x => kgOf(x) === k);
 const kmHead = k => `<div class="kh" id="kh_${k}">${esc(KG.find(g => g[0] === k)[1])}</div>`;
 const kmIndex = () => `<div class="lk kix">${KG.map(g => { const f = kmFirst(g[0]); return f ? `<button class="btn ln" data-g="${f.id}">${esc(g[1])}</button>` : ''; }).join('')}</div>`;
-let yq = [];
+let yq = [], OP = null;
+const catName = k => ((CATS.find(c => c[0] === k) || [])[1] || '');
 function render() {
   $('md').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === M));
   cats();
   const q = $('q').value.trim();
   const L = DD.filter(x => (C === 'all' || x.cat === C) && (!q || AVQ(txt(x), q)));
-  yq = L.filter(x => x.yantra && M === 'v');
-  $('out').innerHTML = L.length ? (KM && !q ? kmIndex() : '') + L.map((x, i) => (KM && !q && kgOf(x) !== kgOf(L[i - 1] || {}) ? kmHead(kgOf(x)) : '') + card(x)).join('') : (q ? '<div class="soon"><b>🔍</b>कुछ नहीं मिला</div>' : `<div class="soon"><b>🪔</b>इस विभाग की साधनाएं जल्द जोड़ी जाएंगी</div>`);
-  yq.forEach(buildYantra);
+  if (KM) {   // कर्मकांड: पुराना क्रम
+    yq = [];
+    $('out').innerHTML = L.length ? (!q ? kmIndex() : '') + L.map((x, i) => (!q && kgOf(x) !== kgOf(L[i - 1] || {}) ? kmHead(kgOf(x)) : '') + card(x)).join('') : (q ? '<div class="soon"><b>🔍</b>कुछ नहीं मिला</div>' : '');
+    return;
+  }
+  const X = OP && DD.find(d => d.id === OP);
+  if (X) {    // एक साधना खुली
+    yq = X.yantra && M === 'v' ? [X] : [];
+    $('ct').style.display = 'none'; document.querySelector('.search').style.display = 'none';
+    $('out').innerHTML = `<button class="bk" id="bk">⬅️ सूची पर वापस — ${esc(catName(X.cat))}</button>` + card(X);
+    yq.forEach(buildYantra);
+    return;
+  }
+  yq = []; $('ct').style.display = ''; document.querySelector('.search').style.display = '';
+  $('out').innerHTML = L.length
+    ? `<div class="lh">${q ? '🔍 खोज परिणाम' : esc(catName(C))} — ${L.length} साधना${C === 'all' && !q ? ' (विभाग चुनें, या सीधे नीचे से)' : ''}</div>` + L.map(x => `<div class="li" data-open="${x.id}"><div class="lt"><b>${esc(x.t)}</b><small>🙏 ${esc(x.dev)}${C === 'all' || q ? ' • ' + esc(catName(x.cat)) : ''}</small></div><span class="go">›</span></div>`).join('')
+    : (q ? '<div class="soon"><b>🔍</b>कुछ नहीं मिला</div>' : `<div class="soon"><b>🪔</b>इस विभाग की साधनाएं जल्द जोड़ी जाएंगी</div>`);
 }
+function openSd(id, push) { OP = id; if (push !== false) { try { history.pushState({ o: id }, ''); } catch (e) { } } render(); window.scrollTo({ top: 0 }); }
+function closeSd() { OP = null; render(); }
+window.addEventListener('popstate', () => { if (OP) closeSd(); });
 $('md').onclick = e => { const b = e.target.closest('button'); if (!b) return; M = b.dataset.m; store.set('av_tantra_m', M); render(); };
-$('ct').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; C = c.dataset.k; render(); };
+$('ct').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; C = c.dataset.k; OP = null; render(); };
 $('q').oninput = render;
 const setFs = d => { fs = Math.min(1.5, Math.max(0.85, +(fs + d).toFixed(2))); store.set('av_tantra_fs', fs); document.documentElement.style.setProperty('--fs', fs); };
 $('fm').onclick = () => setFs(-0.1); $('fp').onclick = () => setFs(0.1);
 $('out').onclick = e => {
+  if (e.target.closest('#bk')) { if (history.state && history.state.o) history.back(); else closeSd(); return; }
+  const li = e.target.closest('[data-open]'); if (li) { openSd(li.dataset.open); return; }
   const ob = e.target.closest('[data-o]');
   if (ob) { const [id, i] = ob.dataset.o.split(':'); SO[id] = +i; const x = D.find(d => d.id === id), el = document.getElementById('s_' + id); if (el) { const op = [...el.querySelectorAll('details.sx')].map(d => d.open); el.outerHTML = card(x); const n = document.getElementById('s_' + id); n.querySelectorAll('details.sx').forEach((d, k) => d.open = !!op[k]); buildYantra(x); } return; }
   const g = e.target.closest('[data-g]');
+  if (g && !KM) { const y = D.find(d => d.id === g.dataset.g); if (y) { C = y.cat; openSd(y.id); } return; }
   if (g) { const y = D.find(d => d.id === g.dataset.g); C = y.cat; $('q').value = ''; render(); const el = document.getElementById('s_' + y.id); if (el) { const dt = el.querySelector('details'); if (dt && y.long) dt.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
   const c = e.target.closest('[data-c]'), w = e.target.closest('[data-w]');
   if (c) { const x = D.find(d => d.id === c.dataset.c); navigator.clipboard.writeText(mOf(x)).then(() => toast('📋 मंत्र कॉपी हो गया'), () => toast('कॉपी नहीं हुआ')); }
@@ -420,6 +449,7 @@ async function buildYantra(x) {
   yb.querySelector('[data-a=h]').onclick = async () => { const f = await getFile(); if (await AVUI.appFile(f, 'share', '', 'श्री हनुमान यंत्र — Astro Vikass')) return; if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'श्री हनुमान यंत्र' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } saveB(f); };
 }
 const h = location.hash.slice(1); if (!KM && CATS.some(c => c[0] === h && h !== 'karm')) C = h;
+if (!KM && D.some(d => d.id === h && d.cat !== 'karm')) { OP = h; C = D.find(d => d.id === h).cat; }
 render();
 </script>
 </body>
