@@ -30,6 +30,17 @@
 .lgd{margin-top:2px}.lgd summary{cursor:pointer;font-weight:700;color:var(--mar);padding:9px 11px;background:#fff1dc;border:1px solid #f1d3a4;border-radius:12px;list-style:none}
 .mn.lg{margin-top:8px;text-align:left;white-space:pre-wrap;font-size:calc(16px * var(--fs));line-height:1.9;font-weight:600;max-height:70vh;overflow:auto}
 .kh{margin:18px 2px 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,#fde7c4,#fff4e0);color:var(--mar);font-weight:700;font-size:16px;border-left:5px solid #c8872a}.kix{margin:2px 0 4px}.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lk .btn{flex:1 1 45%;padding:8px;font-size:13.5px}
+.hban{display:block;width:100%;height:auto;border-radius:14px;margin:2px 0 10px;box-shadow:0 10px 20px -14px #6b1418}
+.opts{display:flex;gap:7px;margin:2px 0 9px}.opts button{flex:1;border:1.5px solid #f1d3a4;background:#fff7ea;color:var(--mar);border-radius:12px;padding:8px 6px;font-weight:700;font-size:13px;line-height:1.35;cursor:pointer;font-family:inherit}.opts button.on{background:linear-gradient(135deg,#6b1418,#93301f);color:#ffe7b8;border-color:#6b1418;box-shadow:0 8px 16px -10px #6b1418}
+.osub{font-size:12.5px;color:var(--mut);margin:-3px 2px 9px;text-align:center}
+.sx{margin-top:8px;border:1px solid #f1d3a4;border-radius:12px;background:#fffaf1}.sx summary{cursor:pointer;font-weight:700;color:var(--mar);padding:10px 12px;list-style:none;font-size:15px}.sx[open] summary{border-bottom:1px dashed #f1d3a4}
+.sx .sb{padding:6px 12px 10px;font-size:14.5px}.sx .sb p{margin:6px 0}
+.sx .ml{background:#fff1dc;border-left:4px solid #c8872a;border-radius:8px;padding:7px 10px;margin:6px 0;font-weight:700;color:#4a1a10;font-size:calc(15px * var(--fs));line-height:1.7}
+.sx .ml small{display:block;font-weight:500;color:var(--mar3);font-size:12.5px}
+.sx .nt{font-size:13px;color:#8d2219}
+.yan{margin-top:10px;text-align:center}.yan canvas{width:100%;max-width:380px;height:auto;border-radius:14px;box-shadow:0 14px 26px -16px #6b1418}
+.yan .yb{display:flex;gap:8px;margin-top:8px}.yan .yb .btn{flex:1;padding:9px 6px;font-size:14px}
+.tl a.btn{text-decoration:none;text-align:center}
 .fs{display:flex;gap:6px;justify-content:flex-end;margin:-4px 0 8px}.fs button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:3px 10px;font-weight:700;color:var(--mar);cursor:pointer}</style>
 </head>
 <body>
@@ -163,6 +174,54 @@ const D = [
     p: 'मंत्र में इच्छापूर्ति प्रणव "ओम", मोक्षदाता माया बीज "ह्रीं" और लक्ष्मीदाता "श्रीं" के संपुट के साथ सूर्य को आदिदेव मानकर स्तुति है। समर्पण और विश्वास से करने पर सूर्य देव की निरंतर कृपा, जीवन में पूर्ण सफलता और नेत्र संबंधी समस्याओं में लाभ बताया गया है। सूर्य साधना भोग और मोक्ष दोनों देती है।',
     w: 'नेत्र रोग में साधना के साथ नेत्र-चिकित्सक का इलाज भी जारी रखें।',
     s: 'सद्गुरुदेव परंपरा — सूर्य साधना' },
+  { id: 'hanuman_darshan', cat: 'dev', t: 'हनुमान प्रत्यक्ष दर्शन साधना — यंत्र, न्यास व विनियोग सहित', dev: 'श्री हनुमान जी (केसरीनन्दन)', tags: ['हनुमान', 'प्रत्यक्ष दर्शन', 'हनुमान यंत्र', 'न्यास', 'विनियोग', 'रुद्रात्मक', 'रामदूत', 'hanuman sadhana', 'hanuman yantra'],
+    m: 'ॐ हं हनुमते रुद्रात्मकाय हुं फट्', mNote: '(दोनों में से कोई एक मंत्र चुनें)',
+    opts: [
+      { n: 'मंत्र १\nरुद्रात्मक', m: 'ॐ हं हनुमते रुद्रात्मकाय हुं फट्', note: 'द्वादशाक्षर हनुमत् मंत्र — पूरा विनियोग व न्यास सहित।',
+        jap: 'रोज़ 3 माला (रुद्राक्ष माला) या 1 माला। यंत्र-साधना के क्रम में 9 दिन में कुल 5,100 जप। सिद्धि के लिए परंपरा में सवा लाख जप और साढ़े बारह हज़ार आहुति का हवन बताया गया है।',
+        vin: ['ॐ अस्य श्री हनुमत द्वादशाक्षर मंत्रस्य शिव ऋषिः, अतिजगती छन्दः, रुद्रात्मक हनुमान देवता, हं बीजं, हुं शक्तिः, फट् कीलकं, श्री हनुमत् वरप्रसाद सिद्ध्यर्थे मम सर्वकामार्थ सिद्ध्यर्थे (यहाँ अपनी अभीष्ट कामना — हनुमान जी के प्रत्यक्ष दर्शन — बोलें) जपे विनियोगः।'],
+        rn: ['शिव ऋषये नमः (सिर पर)', 'अतिजगती छन्दसे नमः (मुख पर)', 'रुद्रात्मक हनुमत देवतायै नमः (हृदय पर)', 'हं बीजाय नमः (गुह्य स्थान पर)', 'हुं शक्तये नमः (दोनों पैरों पर)', 'फट् कीलकाय नमः (नाभि पर)', 'श्री हनुमत् वर प्रसाद सिद्ध्यर्थे विनियोगाय नमः (सर्वांग पर)'] },
+      { n: 'मंत्र २\nयंत्र वाला', m: 'ॐ ह्रीं हनुमते रामदूताय नमः', note: 'यंत्र साधना का मंत्र — विषम संख्या के दिनों में जप।',
+        jap: 'प्रयोजन-पूर्ण साधना में कुल 5,100 मंत्र, 9 दिन में बाँटकर (लगभग 567 प्रतिदिन, यानी 5 माला से कुछ अधिक)। चाहें तो रोज़ और अधिक जप करें, पर दिनों की संख्या विषम (जैसे 9) रखना श्रेयस्कर है।',
+        vin: ['श्री हनुमत् प्रत्यक्ष दर्शन सिद्ध्यर्थे मम सर्वकामार्थ सिद्ध्यर्थे जपे विनियोगः। (दाहिने हाथ में जल लेकर बोलें और भूमि पर छोड़ दें)'],
+        vnote: 'इस मंत्र का ऋषि-छन्द-बीज-शक्ति अपनी गुरु / कुल परंपरा के अनुसार जोड़ें; यहाँ केवल उद्देश्य वाला विनियोग दिया है।' }
+    ],
+    secs: o => [
+      { h: '१. शुद्धि, आचमन और प्राणायाम', l: [
+        { t: 'स्नान करके स्वच्छ वस्त्र पहनें। लाल आसन पर पूर्व या उत्तर मुख बैठें। हाथ में जल लेकर तीन बार आचमन करें:' },
+        { m: 'ॐ केशवाय नमः। ॐ नारायणाय नमः। ॐ माधवाय नमः।' },
+        { t: 'प्राणायाम (3 चक्र): दाएँ अंगूठे से दायाँ नथुना बंद करके बाएँ से धीरे साँस भरें (4 गिनती), दोनों नथुने बंद कर साँस रोकें (8 गिनती), फिर दाएँ से साँस छोड़ें (8 गिनती)। फिर दाएँ से भरकर बाएँ से छोड़ें — यह 1 चक्र। हर साँस के साथ मन में चुना हुआ मंत्र दोहराएँ।' },
+        { n: 'हृदय/रक्तचाप के रोगी या शुरुआती साधक साँस रोकने (कुंभक) की गिनती न बढ़ाएँ — 4-4-4 रखें।' }] },
+      { h: '२. संकल्प और विनियोग', l: [
+        { t: 'दाहिने हाथ में जल, अक्षत और पुष्प लेकर अपना नाम, गोत्र, स्थान, तिथि और उद्देश्य (श्री हनुमान जी के प्रत्यक्ष दर्शन हेतु इतने दिन में इतने मंत्र जप) बोलकर संकल्प करें। संकल्प का विस्तृत रूप हमारे संकल्प टूल में है।' },
+        { t: 'विनियोग — दाहिने हाथ में जल लेकर पढ़ें और भूमि पर छोड़ें:' }].concat(o.vin.map(x => ({ m: x })), o.vnote ? [{ n: o.vnote }] : []) },
+      { h: '३. न्यास (ऋष्यादि • कर • हृदयादि)', l: (o.rn ? [{ t: 'ऋष्यादि न्यास — नाम बोलते हुए दाहिने हाथ की उँगलियों से उस अंग को छुएँ:' }].concat(o.rn.map(x => ({ m: x }))) : [{ t: 'ऋष्यादि न्यास: इस मंत्र के लिए ऋषि-छन्द-देवता-बीज-शक्ति के अनुसार (गुरु / कुल परंपरा से) करें। चाहें तो नीचे वाला कर-न्यास और हृदयादि न्यास पहले मंत्र की तरह ही करें।' }]).concat([
+        { t: 'कर न्यास — बीज बोलते हुए अंगूठे से हर उँगली पर क्रम से न्यास:' },
+        { m: 'हां अंगुष्ठाभ्यां नमः।\nहीं तर्जनीभ्यां नमः।\nहुं मध्यमाभ्यां नमः।\nहैं अनामिकाभ्यां नमः।\nहौं कनिष्ठिकाभ्यां नमः।\nहः करतल-करपृष्ठाभ्यां नमः।' },
+        { t: 'हृदयादि (अंग) न्यास — क्रम से हृदय, सिर, शिखा, दोनों भुजा, तीनों नेत्र, और चारों ओर चुटकी/ताली:' },
+        { m: 'हां हृदयाय नमः।\nहीं शिरसे स्वाहा।\nहुं शिखायै वषट्।\nहैं कवचाय हुम्।\nहौं नेत्रत्रयाय वौषट्।\nहः अस्त्राय फट्।' },
+        { n: 'न्यास की विधि और स्थान-नाम अपने गुरु / कुल परंपरा के अनुसार मिलाकर करें।' }]) },
+      { h: '४. ध्यान और जप', l: [
+        { t: 'यंत्र पर या हनुमान जी के चित्र पर ध्यान लगाकर हनुमान जी का ध्यान श्लोक पढ़ें (नीचे दिए बटन से "सर्वदेव ध्यानमन्त्र" में खुलेगा), फिर जप करें:' },
+        { m: o.m, s: 'जप — मंत्र' },
+        { t: o.jap }] },
+      { h: '५. समापन प्रार्थना', l: [
+        { t: 'हर दिन जप पूरा होने पर यह प्रार्थना पढ़कर, बताई संख्या का जप पूरा करने के बाद ही आसन छोड़ें:' },
+        { m: 'नमस्ते नमस्ते महावायु सूनो, नमस्ते नमस्ते भविष्यत् विधानः।\nनमस्ते नमस्ते सदाभीष्टपूर्ते, नमस्ते नमस्ते निशं रामभक्तः॥' },
+        { t: 'अंतिम दिन दशांश हवन, फिर तर्पण-मार्जन; 7 ब्राह्मणों को भोजन कराकर दक्षिणा दें।' }] }
+    ],
+    yantra: { t: 'श्री हनुमान यंत्र', st: '(हनुमत् प्रत्यक्ष दर्शन)', g: [['नं', 'छं', 'जं', 'चं'], ['दं', 'दं', 'चं', 'चं'], ['जं', 'छं', 'जं', 'दं'], ['छं', 'नं', 'जं', 'हं']] },
+    tl: [['dhyan.html', '🚩 हनुमान जी का ध्यान श्लोक'], ['sankalp.html', '📜 संकल्प'], ['jaap.html', '📿 जाप गिनती']],
+    v: ['यंत्र की रचना शुभ मुहूर्त में शनिवार या मंगलवार की रात को करें — भोजपत्र या सफेद कागज़ पर चंदन से, अनार की कलम से। नीचे दिए यंत्र में अक्षरों की स्थिति बिल्कुल वैसी ही रखें।',
+        'साधना शुरू करने से पहले यंत्र को लाल वस्त्र के आसन पर स्थापित करें और पुष्प, धूप-दीप, अक्षत आदि से पूजन करें।',
+        'साधना 9 दिन की रखें (विषम दिन श्रेयस्कर हैं); रोज़ एक ही समय और एक ही स्थान पर बैठें।',
+        'ऊपर से अपना मंत्र चुनें। फिर क्रम से: आचमन-प्राणायाम ➜ संकल्प ➜ विनियोग ➜ न्यास ➜ ध्यान ➜ जप ➜ समापन प्रार्थना (हर चरण नीचे खुलने वाले खंड में दिया है)।',
+        'प्रतिदिन जप की संख्या पूरी करके, समापन प्रार्थना के बाद ही आसन त्यागें।',
+        'अंतिम दिन दशांश हवन करें; हवन के बाद तर्पण और मार्जन करें, 7 ब्राह्मणों को भोजन कराकर दक्षिणा दें।',
+        'पूरी साधना में शुद्धता, आस्था, धैर्य और अखंड ब्रह्मचर्य रखें। अपनी अनुभूतियाँ किसी से चर्चा न करें — केवल अपने तक रखें।'],
+    p: 'परंपरा में यह यंत्र-साधना केसरीनन्दन हनुमान जी के प्रत्यक्ष दर्शन की अनुभूति कराने वाली मानी गई है; विधिवत की जाए तो दर्शन के साथ उनकी कृपा की प्राप्ति बताई गई है।',
+    w: 'साधना में शुद्धता, ब्रह्मचर्य और नियम का पालन आवश्यक है। "हुं फट्" जैसे तीव्र बीज वाला मंत्र शुद्ध उच्चारण से और गुरु-मार्गदर्शन में करें। अपनी अनुभूतियाँ किसी को न बताएँ।',
+    s: 'परंपरागत हनुमत् साधना' },
   { id: 'tripindi', cat: 'karm', links: ["p_vishnu", "p_brahma", "p_rudra", "p_raksha", "p_pitri", "p_tarpan", "p_devta"], t: 'त्रिपिंडी श्राद्ध — प्रेत/पितृ बाधा शांति (सरल क्रम)', dev: 'विष्णु • ब्रह्मा • रुद्र', tags: ['त्रिपिंडी', 'श्राद्ध', 'पितृ दोष', 'प्रेत बाधा', 'संतान बाधा', 'पिशाचमोचन', 'tripindi shraddh'],
     m: 'ॐ देवताभ्यः पितृभ्यश्च महायोगिभ्य एव च। नमः स्वाहायै स्वधायै नित्यमेव नमो नमः॥', mNote: '(पितृ-गायत्री — श्राद्ध के आरंभ, मध्य और अंत में 3-3 बार)',
     v: ['यह श्राद्ध किसके लिए: कुल में या कुल से जुड़े किसी जीव की अकाल/दुर्मृत्यु हुई हो, जिसका अंतिम संस्कार ठीक से न हुआ हो — और उससे घर में बिना कारण कष्ट, रोग, कलह या संतान में बाधा हो। इसमें नाम-गोत्र जाने बिना सात्त्विक, राजस और तामस — तीनों प्रकार के अतृप्त प्रेतों को तीन पिंड देकर तृप्त किया जाता है।',
@@ -277,22 +336,31 @@ function links(x) {
   (x.links || []).forEach(id => { const y = D.find(d => d.id === id); if (y) b.push(`<button class="btn ln" data-g="${id}">📖 ${esc(y.t.split(' — ')[0])} (पूरा पाठ)</button>`); });
   return b.length ? `<div class="lk">${b.join('')}</div>` : '';
 }
+const SO = {};
+const optOf = x => x.opts ? x.opts[SO[x.id] || 0] : null;
+const mOf = x => { const o = optOf(x); return o ? o.m : x.m; };
+const BAN = '<svg class="hban" viewBox="0 0 360 92" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d0a0d"/><stop offset=".6" stop-color="#6b1418"/><stop offset="1" stop-color="#c2410c"/></linearGradient><linearGradient id="hgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#e2a936"/></linearGradient></defs><rect width="360" height="92" rx="14" fill="url(#hbg)"/><rect x="5" y="5" width="350" height="82" rx="10" fill="none" stroke="#e8c36a" stroke-width="1.4"/><g opacity=".12" stroke="#f3d27a" fill="none"><circle cx="318" cy="46" r="40"/><circle cx="318" cy="46" r="28"/><circle cx="318" cy="46" r="16"/></g><text x="180" y="23" text-anchor="middle" font-size="9.5" letter-spacing="2.4" fill="#f3d27a" font-family="Poppins,sans-serif" font-weight="700">ॐ  ASTRO VIKASS  ॐ</text><text x="180" y="52" text-anchor="middle" font-size="25" fill="url(#hgd)" font-family="Yatra One,Noto Sans Devanagari,serif">हनुमान प्रत्यक्ष दर्शन साधना</text><text x="180" y="74" text-anchor="middle" font-size="12" fill="#ffe7b8" font-family="Noto Sans Devanagari,sans-serif" font-weight="600">यंत्र • विनियोग • न्यास • प्राणायाम सहित</text></svg>';
+const secHtml = (x, o) => x.secs(o).map((sc, i) => `<details class="sx"${i === 0 ? '' : ''}><summary>${esc(sc.h)}</summary><div class="sb">${sc.l.map(it => it.m ? `<div class="ml">${esc(it.m).replace(/\n/g, '<br>')}${it.s ? `<small>${esc(it.s)}</small>` : ''}</div>` : it.n ? `<p class="nt">⚠️ ${esc(it.n)}</p>` : `<p>${esc(it.t)}</p>`).join('')}</div></details>`).join('');
 function card(x) {
   const cn = (CATS.find(c => c[0] === x.cat) || [])[1] || '';
   return `<div class="sd" id="s_${x.id}"><h3>${esc(x.t)}</h3><div class="tg"><span>${esc(cn)}</span><span>🙏 ${esc(x.dev)}</span>${(x.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}</div>
-  ${x.long ? `<details class="lgd"><summary>📖 पूरा पाठ खोलें${x.mNote ? ' ' + esc(x.mNote) : ''}</summary><div class="mn lg">${esc(x.m)}</div></details>` : `<div class="mn">${esc(x.m)}${x.mNote ? `<small>${esc(x.mNote)}</small>` : ''}</div>`}
-  ${M === 'v' ? `<div class="vd"><b>📜 साधना विधि</b><ol>${x.v.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div><div class="ph">✨ <b>फल:</b> ${esc(x.p)}</div>${x.w ? `<div class="wr">⚠️ <b>सावधानी:</b> ${esc(x.w)}</div>` : ''}<div class="src">स्रोत: ${esc(x.s || 'परंपरागत')}</div>` : ''}
+  ${x.opts ? BAN + `<div class="opts">${x.opts.map((o, i) => `<button data-o="${x.id}:${i}" class="${(SO[x.id] || 0) === i ? 'on' : ''}">${esc(o.n).replace(/\n/g, '<br>')}</button>`).join('')}</div><div class="osub">${esc(optOf(x).note)}</div>` : ''}
+  ${x.long ? `<details class="lgd"><summary>📖 पूरा पाठ खोलें${x.mNote ? ' ' + esc(x.mNote) : ''}</summary><div class="mn lg">${esc(x.m)}</div></details>` : `<div class="mn">${esc(mOf(x))}${x.mNote && !x.opts ? `<small>${esc(x.mNote)}</small>` : ''}</div>`}
+  ${M === 'v' ? `<div class="vd"><b>📜 साधना विधि</b><ol>${x.v.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>${x.secs ? secHtml(x, optOf(x)) : ''}${x.yantra ? `<div class="yan" data-y="${x.id}"></div>` : ''}${x.tl ? `<div class="lk tl">${x.tl.map(t => `<a class="btn ln" href="${t[0]}">${t[1]}</a>`).join('')}</div>` : ''}<div class="ph">✨ <b>फल:</b> ${esc(x.p)}</div>${x.w ? `<div class="wr">⚠️ <b>सावधानी:</b> ${esc(x.w)}</div>` : ''}<div class="src">स्रोत: ${esc(x.s || 'परंपरागत')}</div>` : ''}
   ${links(x)}<div class="ac"><button class="btn ln" data-c="${x.id}">📋 मंत्र कॉपी</button><button class="btn" data-w="${x.id}">📤 WhatsApp</button></div></div>`;
 }
 const kmFirst = k => DD.find(x => kgOf(x) === k);
 const kmHead = k => `<div class="kh" id="kh_${k}">${esc(KG.find(g => g[0] === k)[1])}</div>`;
 const kmIndex = () => `<div class="lk kix">${KG.map(g => { const f = kmFirst(g[0]); return f ? `<button class="btn ln" data-g="${f.id}">${esc(g[1])}</button>` : ''; }).join('')}</div>`;
+let yq = [];
 function render() {
   $('md').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === M));
   cats();
   const q = $('q').value.trim();
   const L = DD.filter(x => (C === 'all' || x.cat === C) && (!q || AVQ(txt(x), q)));
+  yq = L.filter(x => x.yantra && M === 'v');
   $('out').innerHTML = L.length ? (KM && !q ? kmIndex() : '') + L.map((x, i) => (KM && !q && kgOf(x) !== kgOf(L[i - 1] || {}) ? kmHead(kgOf(x)) : '') + card(x)).join('') : (q ? '<div class="soon"><b>🔍</b>कुछ नहीं मिला</div>' : `<div class="soon"><b>🪔</b>इस विभाग की साधनाएं जल्द जोड़ी जाएंगी</div>`);
+  yq.forEach(buildYantra);
 }
 $('md').onclick = e => { const b = e.target.closest('button'); if (!b) return; M = b.dataset.m; store.set('av_tantra_m', M); render(); };
 $('ct').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; C = c.dataset.k; render(); };
@@ -300,13 +368,57 @@ $('q').oninput = render;
 const setFs = d => { fs = Math.min(1.5, Math.max(0.85, +(fs + d).toFixed(2))); store.set('av_tantra_fs', fs); document.documentElement.style.setProperty('--fs', fs); };
 $('fm').onclick = () => setFs(-0.1); $('fp').onclick = () => setFs(0.1);
 $('out').onclick = e => {
+  const ob = e.target.closest('[data-o]');
+  if (ob) { const [id, i] = ob.dataset.o.split(':'); SO[id] = +i; const x = D.find(d => d.id === id), el = document.getElementById('s_' + id); if (el) { const op = [...el.querySelectorAll('details.sx')].map(d => d.open); el.outerHTML = card(x); const n = document.getElementById('s_' + id); n.querySelectorAll('details.sx').forEach((d, k) => d.open = !!op[k]); buildYantra(x); } return; }
   const g = e.target.closest('[data-g]');
   if (g) { const y = D.find(d => d.id === g.dataset.g); C = y.cat; $('q').value = ''; render(); const el = document.getElementById('s_' + y.id); if (el) { const dt = el.querySelector('details'); if (dt && y.long) dt.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
   const c = e.target.closest('[data-c]'), w = e.target.closest('[data-w]');
-  if (c) { const x = D.find(d => d.id === c.dataset.c); navigator.clipboard.writeText(x.m).then(() => toast('📋 मंत्र कॉपी हो गया'), () => toast('कॉपी नहीं हुआ')); }
+  if (c) { const x = D.find(d => d.id === c.dataset.c); navigator.clipboard.writeText(mOf(x)).then(() => toast('📋 मंत्र कॉपी हो गया'), () => toast('कॉपी नहीं हुआ')); }
   if (w) { const x = D.find(d => d.id === w.dataset.w);
-    share(`🔱 *${x.t}*\n🙏 ${x.dev}\n\n📿 *मंत्र:* ${x.m}\n\n📜 *विधि:*\n${x.v.map((s, i) => (i + 1) + '. ' + s).join('\n')}\n\n✨ ${x.p}${x.w ? '\n\n⚠️ ' + x.w : ''}`); }
+    share(`🔱 *${x.t}*\n🙏 ${x.dev}\n\n📿 *मंत्र:* ${mOf(x)}\n\n📜 *विधि:*\n${x.v.map((s, i) => (i + 1) + '. ' + s).join('\n')}\n\n✨ ${x.p}${x.w ? '\n\n⚠️ ' + x.w : ''}`); }
 };
+
+/* ===== यंत्र इमेज (HD) — ऐप में नेटिव सेव/शेयर ===== */
+async function drawYantra(c, x) {
+  try { await Promise.all([document.fonts.load('700 40px "Noto Sans Devanagari"'), document.fonts.load('400 40px "Yatra One"')]); } catch (e) { }
+  const SC = 2, W = 1080, H = 1500, ctx = c.getContext('2d'), Y = x.yantra;
+  c.width = W * SC; c.height = H * SC; ctx.scale(SC, SC);
+  const DV = "'Noto Sans Devanagari', sans-serif", YA = "'Yatra One', 'Noto Sans Devanagari', serif";
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4a0c10'); g.addColorStop(.5, '#6b1418'); g.addColorStop(1, '#230508'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const gl = ctx.createRadialGradient(W / 2, 640, 40, W / 2, 640, 700); gl.addColorStop(0, 'rgba(255,190,90,.35)'); gl.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#e8c36a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(18, 18, W - 36, H - 36, 28); ctx.stroke(); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(32, 32, W - 64, H - 64, 20); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f3d27a'; ctx.font = `400 28px ${YA}`; ctx.fillText('ॐ   ASTRO VIKASS   ॐ', W / 2, 88);
+  ctx.font = `400 84px ${YA}`; for (let d = 8; d >= 1; d--) { ctx.fillStyle = d > 4 ? '#1a0305' : '#7a4a10'; ctx.fillText(Y.t, W / 2, 190 + d); }
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; const tg = ctx.createLinearGradient(0, 120, 0, 200); tg.addColorStop(0, '#fffbe6'); tg.addColorStop(.5, '#ffdf85'); tg.addColorStop(1, '#e2a936'); ctx.fillStyle = tg; ctx.fillText(Y.t, W / 2, 190); ctx.restore();
+  ctx.fillStyle = '#ffe7b8'; ctx.font = `600 34px ${DV}`; ctx.fillText(Y.st, W / 2, 252);
+  const n = Y.g.length, cs = 176, GW = n * cs, GX = (W - GW) / 2, GY = 310;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18; ctx.fillStyle = '#fff9ea'; ctx.beginPath(); ctx.roundRect(GX - 24, GY - 24, GW + 48, GW + 48, 20); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = '#6b1418'; ctx.lineWidth = 7; ctx.strokeRect(GX - 12, GY - 12, GW + 24, GW + 24);
+  ctx.lineWidth = 3; ctx.strokeRect(GX, GY, GW, GW);
+  for (let i = 1; i < n; i++) { ctx.beginPath(); ctx.moveTo(GX + i * cs, GY); ctx.lineTo(GX + i * cs, GY + GW); ctx.moveTo(GX, GY + i * cs); ctx.lineTo(GX + GW, GY + i * cs); ctx.stroke(); }
+  ctx.fillStyle = '#7a1a14'; ctx.font = `700 96px ${DV}`;
+  Y.g.forEach((r, i) => r.forEach((b, j) => ctx.fillText(b, GX + j * cs + cs / 2, GY + i * cs + cs / 2 + 34)));
+  const my = GY + GW + 96;
+  ctx.fillStyle = '#f3d27a'; ctx.font = `600 28px ${DV}`; ctx.fillText('मंत्र', W / 2, my);
+  ctx.fillStyle = '#fff3d6'; ctx.font = `700 46px ${DV}`; ctx.fillText(mOf(x), W / 2, my + 62);
+  ctx.fillStyle = '#ffe7b8'; ctx.font = `500 24px ${DV}`; ctx.fillText('चंदन से, अनार की कलम से, भोजपत्र या सफेद कागज़ पर लिखें', W / 2, my + 116);
+  const FY = H - 168; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8; const rg = ctx.createLinearGradient(0, FY, 0, FY + 64); rg.addColorStop(0, '#ee4b3f'); rg.addColorStop(1, '#a31d1d'); ctx.fillStyle = rg; ctx.beginPath(); ctx.roundRect(70, FY, W - 140, 64, 20); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.font = `700 32px ${DV}`; ctx.fillText('Astro Vikass  •  ☎ 7069492135', W / 2, FY + 43);
+  ctx.fillStyle = '#f3d27a'; ctx.font = `500 20px ${DV}`; ctx.fillText('साधना गुरु-मार्गदर्शन, शुद्धता और श्रद्धा से करें', W / 2, H - 70);
+  ctx.textAlign = 'left';
+}
+async function buildYantra(x) {
+  const h = document.querySelector('.yan[data-y="' + x.id + '"]'); if (!h) return;
+  const c = document.createElement('canvas'); await drawYantra(c, x);
+  h.innerHTML = '<b style="color:var(--mar);font-size:14.5px;display:block;margin-bottom:6px">🔱 साधना यंत्र (नीचे से HD इमेज सेव करें)</b>';
+  h.appendChild(c);
+  const yb = document.createElement('div'); yb.className = 'yb'; yb.innerHTML = '<button class="btn" data-a="s">⬇️ यंत्र सेव करें</button><button class="btn ok" data-a="h">💬 शेयर करें</button>'; h.appendChild(yb);
+  const name = 'AstroVikass-Hanuman-Yantra.png';
+  const getFile = () => new Promise(r => c.toBlob(b => r(new File([b], name, { type: 'image/png' })), 'image/png'));
+  const saveB = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  yb.querySelector('[data-a=s]').onclick = async () => { const f = await getFile(); if (await AVUI.appFile(f, 'save')) return; saveB(f); };
+  yb.querySelector('[data-a=h]').onclick = async () => { const f = await getFile(); if (await AVUI.appFile(f, 'share', '', 'श्री हनुमान यंत्र — Astro Vikass')) return; if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'श्री हनुमान यंत्र' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } saveB(f); };
+}
 const h = location.hash.slice(1); if (!KM && CATS.some(c => c[0] === h && h !== 'karm')) C = h;
 render();
 </script>
