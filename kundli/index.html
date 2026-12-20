@@ -5623,9 +5623,38 @@ const ANU = (() => {
     const now = new Date(), MD = k.dasha.list.find(d => d.start <= now && d.end > now);
     if (MD && PL[MD.lord]) L.push(`👑 चल रही महादशा के स्वामी ${NM[MD.lord]} ${PL[MD.lord].s >= 60 ? 'बलवान हैं — दशा अच्छा फल देगी' : PL[MD.lord].s <= 40 ? 'कमज़ोर हैं — दशा में उपाय, जप-दान का सहारा लें' : 'मध्यम बली हैं — दशा मिश्रित फल देगी'}।`);
     if (L.length) h += `<h4 class="sm-h4">📌 अनुभव-सूत्र — आपकी कुंडली पर लागू</h4>${L.map(x => `<p class="sm-note" style="font-size:13.5px;line-height:1.6">${x}</p>`).join('')}`;
+    h += deepHtml(k, u, PL);
     return h;
   }
-  return { house, html };
+
+  /* ---------- सुप्रीम (प्रीमियम) — गहन पारंपरिक सूत्र ---------- */
+  const REL = { Sun: 'पिता', Moon: 'माता', Mars: 'भाई', Mercury: 'मामा/बहन', Jupiter: 'दादा/गुरु', Venus: 'जीवनसाथी', Saturn: 'चाचा/ताऊ' };
+  const BEN = ['Jupiter', 'Venus', 'Mercury', 'Moon'];
+  function deep(k, u, PL) {
+    const q = k.planets, L = [];
+    [['Sun', 9, 'पिता'], ['Moon', 4, 'माता'], ['Mars', 3, 'भाई'], ['Mercury', 3, 'मामा']].forEach(([p, n, r]) => {
+      const sg = (q[p].sign + n - 1) % 12, oc = P9.filter(x => x !== p && q[x].sign === sg);
+      if (!oc.length) return;
+      const bad = oc.filter(x => !BEN.includes(x)), good = oc.filter(x => BEN.includes(x));
+      L.push(`🔱 ${NM[p]} से ${n}वें स्थान (${r} का कारक-स्थान) में ${oc.map(x => NM[x]).join(', ')} — ${bad.length && !good.length ? r + '-पक्ष से सहयोग में कमी या कष्ट के क्षण संभव; उस पक्ष की सेवा/सम्मान बढ़ाएँ' : good.length && !bad.length ? r + '-पक्ष से शुभ फल व सहयोग' : r + '-पक्ष का फल मिश्रित'}।`);
+    });
+    if (q.Saturn.house === 1 && q.Moon.house === 6 && q.Mars.house === 10) L.push('🔱 शनि लग्न में, चंद्र 6वें में, मंगल 10वें में — पिता के स्वास्थ्य या संघर्ष का परंपरागत संकेत; पिता की सेवा, शनिवार दान व नियमित जाँच लाभकारी।');
+    if (q.Mercury.house === 3) L.push('💳 बुध 3रे में — कमाई के बाद भी देनदारी/उधार का दबाव रह सकता है; आय का निश्चित हिस्सा पहले बचत व ऋण-चुकौती में रखें।');
+    if (q.Rahu.house === 9) L.push('🔇 राहु 9वें में — गुरु/पिता से मार्गदर्शन मौन या कम मिलता है; अपने विवेक व किसी योग्य गुरु का सहारा लें।');
+    if (u && u.g === 'F' && u.inp) {
+      const d = new Date(Date.UTC(u.inp.y, u.inp.m - 1, u.inp.d)).getUTCDay(), td = (Math.floor(((q.Moon.lon - q.Sun.lon + 360) % 360) / 12) % 15) + 1;
+      if ([0, 2, 6].includes(d) && [1, 2, 8].includes(q.Moon.nak) && [6, 8, 14].includes(td)) L.push('🔱 कन्या-जन्म का विशेष परंपरागत योग (रवि/मंगल/शनिवार + भरणी/कृत्तिका/आश्लेषा + षष्ठी/अष्टमी/चतुर्दशी) — माता या कुल-पक्ष में असहजता का संकेत माना गया है; शांति-पूजा व दान से शमन।');
+    }
+    P9.filter(p => REL[p] && PL[p] && PL[p].s <= 40).sort((a, b) => PL[a].s - PL[b].s).slice(0, 2).forEach(p => L.push(`🕯️ कमज़ोर ग्रह ${NM[p]} (${PL[p].s}%) — ${REL[p]} से जुड़े स्वास्थ्य/कष्ट का प्रसंग जीवन में आ सकता है। परंपरा के अनुसार ऐसे समय में अंतिम संस्कार या शोक-सभा से लौटकर स्नान करें, ${NM[p]} का जप-दान करें और ${REL[p]}-पक्ष की देखभाल व मेल-जोल समय रहते बढ़ाएँ।`));
+    return L;
+  }
+  function deepHtml(k, u, PL) {
+    const on = typeof avOn !== 'function' || avOn(), hd = '<h4 class="sm-h4">🔐 सुप्रीम — गहन पारंपरिक सूत्र</h4>';
+    if (!on) return hd + `<p class="sm-note">पिता-माता-भाई-मामा के कारक स्थान, पिता/माता-पक्ष के कष्ट-संकेत, कमज़ोर ग्रह के संबंधी व उपाय जैसे गहन सूत्र।</p><p>${typeof lockChip === 'function' ? lockChip('गहन पारंपरिक सूत्र') : '🔒 सुप्रीम'}</p>`;
+    const L = deep(k, u, PL);
+    return hd + (L.length ? L.map(x => `<p class="sm-note" style="font-size:13.5px;line-height:1.6">${x}</p>`).join('') : '<p class="sm-note">इस कुंडली में कोई विशेष गहन सूत्र सक्रिय नहीं है।</p>') + '<p class="sm-note" style="font-size:12px">ये परंपरागत सूत्र भय के लिए नहीं, सावधानी व उपाय के लिए हैं। फल ग्रह-बल, दशा व दृष्टि से बदलता है; किसी निर्णय या आरोप का आधार न बनाएँ।</p>';
+  }
+  return { house, html, deepHtml };
 })();
 
 /* ताजिक वर्षफल — सौर-वापसी (वर्ष-प्रवेश), मुंथा, पंचाधिकारी व वर्षेश, मुद्दा दशा, सहम */
