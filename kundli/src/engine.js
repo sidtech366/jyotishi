@@ -160,7 +160,7 @@ const Astro = (() => {
       const house = ((sign - lagnaSign + 12) % 12) + 1;
       let sep = Math.abs(((lon - sunSid + 540) % 360) - 180);
       const lim = COMBUST[p] ? (retro && (p === 'Mercury' || p === 'Venus') ? COMBUST[p] - 2 : COMBUST[p]) : 0;
-      planets[p] = { lon, sign, deg, retro, nak, pada, house, dignity: dignity(p, sign), avastha: avastha(sign, deg), combust: lim > 0 && sep < lim };
+      planets[p] = { lon, sign, deg, retro, speed, nak, pada, house, dignity: dignity(p, sign), avastha: avastha(sign, deg), combust: lim > 0 && sep < lim };
     }
     const birth = new Date(Date.UTC(inp.y, inp.m - 1, inp.d, 0, 0) + ut * 3600000);
     const ds = dashas(planets.Moon.lon, birth);

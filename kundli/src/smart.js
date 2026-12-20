@@ -168,7 +168,15 @@ const SMART = (() => {
       const L7 = H.L; if (K.SPOUSE && K.SPOUSE[L7]) X.push(`💑 जीवनसाथी: ${sent1(K.SPOUSE[L7])}`);
       const d = T(() => vivahDisha(k)); if (d) X.push(`🧭 विवाह की दिशा: <b>${d.d}</b> — ${d.dist}।`);
       const occ7 = P9.filter(p => q[p].house === 7), pr = ['Moon', 'Venus', ...occ7].filter((p, i, a) => a.indexOf(p) === i && occ7.includes(p)).concat([L7]).slice(0, 2);
-      if (typeof NAMAK !== 'undefined') X.push(`🔤 जीवनसाथी के नाम का संभावित पहला अक्षर: ${[...new Set(pr.map(p => q[p].nak))].map(n => NAMAK[n].join(', ')).join(' / ')}`);
+      if (typeof NAMAK !== 'undefined') T(() => {
+        const ak = lon => { const w = 360 / 27, n = Math.floor((lon % 360) / w), pd = Math.floor(((lon % 360) % w) / (w / 4)); return NAMAK[n][pd]; };
+        const kr = u.g === 'F' ? 'Jupiter' : 'Venus', l7 = (k.lagnaSign * 30 + k.lagnaDeg + 180) % 360;
+        const src = [['सप्तम भाव का आरंभ-बिंदु', ak(l7)], ['सप्तमेश ' + K.P[L7].hi, ak(q[L7].lon)], [(u.g === 'F' ? 'पति' : 'पत्नी') + '-कारक ' + K.P[kr].hi, ak(q[kr].lon)]];
+        occ7.slice(0, 2).forEach(p => src.push(['सप्तम में ' + K.P[p].hi, ak(q[p].lon)]));
+        const cnt = {}; src.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1);
+        const strong = Object.keys(cnt).filter(a => cnt[a] > 1), first = src.map(x => x[1]).filter((a, i, r) => r.indexOf(a) === i);
+        X.push(`🔤 जीवनसाथी के नाम का संभावित पहला अक्षर: <b>${first.slice(0, 4).join(', ')}</b> (${src.slice(0, 3).map(x => x[0] + ' → ' + x[1]).join(' • ')})${strong.length ? ` — <b>${strong.join(', ')}</b> एक से अधिक संकेतों में आया, इसलिए अधिक संभावित` : ''}। यह संकेत मात्र है, निर्णय का आधार नहीं।`);
+      });
       const lv = qaOf(Z, 'love'); if (lv) { const t = clean(sent1(txt(lv.s || lv.a))); if (t) X.push('💞 ' + t); }
       const D = Z.D; if (D) { const m = [...D.G].find(d => /मांगलिक/.test(d.n)); if (m && m.st !== 'no') X.push(`${m.st === 'mild' ? '🟠' : '🔴'} मांगलिक: ${m.st === 'mild' ? 'आंशिक / शमित' : 'हाँ'} — ${sent1(txt(m.how))}`); else X.push('🟢 मांगलिक दोष नहीं।'); }
     }
@@ -298,6 +306,7 @@ const SMART = (() => {
     if (Z.T && Z.T.ok) h += `<h4 class="sm-h4">🔢 अष्टकवर्ग — भाव-वार बिंदु (28+ शुभ)</h4><div class="sm-sav">${Array.from({ length: 12 }, (_, i) => { const v = Z.T.sav[(k.lagnaSign + i) % 12]; return `<span class="${v >= 30 ? 'g' : v >= 25 ? 'm' : 'b'}"><small>${i + 1}</small><b>${v}</b></span>`; }).join('')}</div>`;
     const KA = T(() => VEDX.karakas(k)); if (KA && KA.length) h += `<p class="sm-note">🧿 जैमिनि: आत्मकारक ${B(KA[0].p)} • अमात्यकारक (करियर) ${B(KA[1].p)} • दारकारक (जीवनसाथी) ${B(KA[KA.length - 1].p)}</p>`;
     try { const PL = NADI.places(k), g = [0, 1, 2, 3].map(d => `<span><b>${['🔥 पूर्व', '🌾 दक्षिण', '🌬️ पश्चिम', '🌊 उत्तर'][d]}</b>${P9.filter(p => PL[p].some(x => NADI.dirOf(x) === d)).map(em).join(' ') || '—'}</span>`).join(''); h += `<p class="sm-note">🧭 नाड़ी दिशा-चक्र (एक दिशा = एक त्रिकोण, साथ जुड़े ग्रह):</p><div class="sm-nd">${g}</div>`; } catch (e) { }
+    if (Z.SH) h += Z.SH;
     return h;
   }
 
@@ -324,7 +333,7 @@ const SMART = (() => {
     Z.T = T(() => VEDX.ashtak(k)); Z.D9 = T(() => NAVA.calc(k));
     Z.V10 = T(() => { const o = {}; P9.forEach(p => o[p] = VARGA.d10(q[p].lon)); return o; });
     Z.V7 = T(() => { const o = {}; P9.forEach(p => o[p] = VARGA.d7(q[p].lon)); return o; });
-    Z.SV = T(() => SARV.collect(k, u)); Z.D = T(() => doshAll(k, u.inp));
+    Z.SH = T(() => SHAD.html(k, u.inp)); Z.SV = T(() => SARV.collect(k, u)); Z.D = T(() => doshAll(k, u.inp));
     const el = ((q.Moon.lon - q.Sun.lon) % 360 + 360) % 360; Z.bright = el > 72 && el < 288;
     const PL = planets(k, Z);
     const HS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => house(k, h, Z, PL));
@@ -339,9 +348,9 @@ const SMART = (() => {
     add('sQ', '❓', 'सिद्धांत से पूछें', keep('section[data-k="sQ"]'));
     add('xP', '🪐', 'ग्रह-बल दर्पण', T(() => sec('xP', 'GRAHA BAL', 'ग्रह-बल दर्पण — कौन बलवान, कौन कमज़ोर, क्या असर', 'राशि, अंश, भाव, नवमांश, अस्त-वक्री-अवस्था, लाल किताब खाना, नाड़ी व अष्टकवर्ग — सब मिलाकर एक बल', '🪐', planetSec(k, Z, PL), 210)));
     add('xH', '🏠', 'जीवन के 12 क्षेत्र', T(() => sec('xH', 'LIFE AREAS', 'जीवन के 12 क्षेत्र — हर विषय का एक फल', 'भाव, स्वामी, ग्रह, दृष्टि, युति, वर्ग, लाल किताब, नाड़ी, शास्त्रोक्त व अनुभव-सूत्र — एक साथ', '🏠', HS.map(H => T(() => hCard(k, H, Z, PL, u)) || '').join(''), 40)));
-    add('xY', '✨', 'योग, दोष व ऋण', T(() => sec('xY', 'YOGA • DOSHA • RIN', 'योग, दोष व ऋण', 'वैदिक योग, लाल किताब ऋण, शास्त्रोक्त योग व जन्म-दोष — एक सूची', '✨', yogaSec(k, Z), 280)));
-    add('xT', '⏳', 'समय-चक्र', T(() => sec('xT', 'TIME', 'समय-चक्र — दशा, आने वाले महीने व गोचर', 'विंशोत्तरी दशा, माह-वार फल, साढ़ेसाती, गुरु गोचर और नाड़ी-सक्रियता', '⏳', timeSec(k, Z, PL, Object.assign({ g: u.g }, X)), 330)));
-    add('xU', '💎', 'उपाय', T(() => sec('xU', 'UPAY', 'उपाय एवं रत्न — एक जगह', 'रत्न-इष्ट, मुख्य उपाय, लाल किताब उपाय, दान-जप', '💎', upaySec(k, Z, PL), 160)));
+    add('xY', '✨', 'योग, दोष व ऋण', T(() => sec('xY', 'YOGA • DOSHA • RIN', 'योग, दोष व ऋण', 'वैदिक योग, लाल किताब ऋण, शास्त्रोक्त योग व जन्म-दोष — एक सूची', '✨', (yogaSec(k, Z) || '') + (T(() => LKY.html(k)) || ''), 280)));
+    add('xT', '⏳', 'समय-चक्र', T(() => sec('xT', 'TIME', 'समय-चक्र — दशा, आने वाले महीने व गोचर', 'विंशोत्तरी दशा, माह-वार फल, साढ़ेसाती, गुरु गोचर और नाड़ी-सक्रियता', '⏳', (timeSec(k, Z, PL, Object.assign({ g: u.g }, X)) || '') + (T(() => TAJ.html(k, u.inp, u)) || ''), 330)));
+    add('xU', '💎', 'उपाय', T(() => sec('xU', 'UPAY', 'उपाय एवं रत्न — एक जगह', 'रत्न-इष्ट, मुख्य उपाय, लाल किताब उपाय, दान-जप', '💎', (upaySec(k, Z, PL) || '') + (T(() => ISHD.html(k)) || ''), 160)));
     add('xD', '🔒', 'ज्योतिषी पैनल', T(() => sec('xD', 'JYOTISHI PANEL', 'ज्योतिषी पैनल — गहन व कठोर सूत्र', 'केवल सुप्रीम — विवेक से प्रयोग हेतु', '🔒', deepSec(k, Z), 350)));
     add('xA', '📊', 'वर्ग कुंडलियाँ', T(() => sec('xA', 'VARGA • ASHTAKVARGA', 'वर्ग कुंडलियाँ व तालिकाएँ', 'नवमांश, दशमांश, सप्तांश, अष्टकवर्ग, जैमिनि कारक, नाड़ी दिशा-चक्र', '📊', apxSec(k, Z), 250)));
     const toc = S.map(s => [s[0], s[1], s[2]]);

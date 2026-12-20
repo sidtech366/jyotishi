@@ -1357,7 +1357,7 @@ const Astro = (() => {
       const house = ((sign - lagnaSign + 12) % 12) + 1;
       let sep = Math.abs(((lon - sunSid + 540) % 360) - 180);
       const lim = COMBUST[p] ? (retro && (p === 'Mercury' || p === 'Venus') ? COMBUST[p] - 2 : COMBUST[p]) : 0;
-      planets[p] = { lon, sign, deg, retro, nak, pada, house, dignity: dignity(p, sign), avastha: avastha(sign, deg), combust: lim > 0 && sep < lim };
+      planets[p] = { lon, sign, deg, retro, speed, nak, pada, house, dignity: dignity(p, sign), avastha: avastha(sign, deg), combust: lim > 0 && sep < lim };
     }
     const birth = new Date(Date.UTC(inp.y, inp.m - 1, inp.d, 0, 0) + ut * 3600000);
     const ds = dashas(planets.Moon.lon, birth);
@@ -1377,6 +1377,143 @@ const Astro = (() => {
   return { kundli, transit, transitSaturnSign, tropical, ascendant, PLANETS, SIGN_LORD, DASHA, EXALT, OWN };
 })();
 if (typeof module !== 'undefined') module.exports = Astro;
+
+/* ===== 💪 षड्बल — छह शास्त्रीय बल (स्थान, दिक्, काल, चेष्टा, नैसर्गिक, दृक्) =====
+   सात ग्रहों (सूर्य…शनि) के लिए, विरूप में (60 विरूप = 1 रूप)। न्यूनतम आवश्यक रूप परंपरा के अनुसार।
+   अनुमान जहाँ हैं (ब्राउज़र में बिना सर्वर के गणना):
+   • चेष्टा बल — ग्रह की असली गति ÷ औसत गति के अनुपात से (वक्री = पूरा बल)
+   • अयन बल — ग्रह की क्रांति (अक्षांश-रहित) से; युद्ध बल शामिल नहीं
+   • वर्ष/मास बल — सौर वर्ष व सौर मास के आरंभ-दिन के स्वामी से */
+const SHAD = (() => {
+  const P7 = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+  const NAT = { Sun: 60, Moon: 51.43, Venus: 42.85, Jupiter: 34.28, Mercury: 25.71, Mars: 17.14, Saturn: 8.57 };
+  const REQ = { Sun: 6.5, Moon: 6, Mars: 5, Mercury: 7, Jupiter: 6.5, Venus: 5.5, Saturn: 5 };
+  const DEB = { Sun: 190, Moon: 213, Mars: 118, Mercury: 345, Jupiter: 275, Venus: 177, Saturn: 20 };
+  const LORD = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
+  const NF = { Sun: ['Moon', 'Mars', 'Jupiter'], Moon: ['Sun', 'Mercury'], Mars: ['Sun', 'Moon', 'Jupiter'], Mercury: ['Sun', 'Venus'], Jupiter: ['Sun', 'Moon', 'Mars'], Venus: ['Mercury', 'Saturn'], Saturn: ['Mercury', 'Venus'] };
+  const NE = { Sun: ['Venus', 'Saturn'], Moon: [], Mars: ['Mercury'], Mercury: ['Moon'], Jupiter: ['Mercury', 'Venus'], Venus: ['Sun', 'Moon'], Saturn: ['Sun', 'Moon', 'Mars'] };
+  const MT = { Sun: [4, 0, 20], Moon: [1, 3, 30], Mars: [0, 0, 12], Mercury: [5, 16, 20], Jupiter: [8, 0, 10], Venus: [6, 0, 15], Saturn: [10, 0, 20] };  /* मूलत्रिकोण: राशि, से, तक (अंश) */
+  const MEAN = { Mars: 0.524, Mercury: 0.9856, Jupiter: 0.0831, Venus: 0.9856, Saturn: 0.0335 };
+  const n360 = x => ((x % 360) + 360) % 360, adist = (a, b) => { const d = Math.abs(n360(a) - n360(b)); return d > 180 ? 360 - d : d; };
+  const sg = l => Math.floor(n360(l) / 30), odd = s => s % 2 === 0;
+  /* वर्ग-राशि (सप्तवर्ग) */
+  const V = {
+    d1: l => sg(l), d2: l => { const s = sg(l), f = (l % 30) < 15; return (odd(s) ? f : !f) ? 4 : 3; },
+    d3: l => (sg(l) + 4 * Math.floor((l % 30) / 10)) % 12,
+    d7: l => { const s = sg(l), p = Math.floor((l % 30) / (30 / 7)); return (odd(s) ? s + p : s + 6 + p) % 12; },
+    d9: l => Math.floor(n360(l) * 9 / 30) % 12,
+    d12: l => (sg(l) + Math.floor((l % 30) / 2.5)) % 12,
+    d30: l => { const s = sg(l), d = l % 30; if (odd(s)) return d < 5 ? 0 : d < 10 ? 10 : d < 18 ? 8 : d < 25 ? 2 : 6; return d < 5 ? 1 : d < 12 ? 5 : d < 20 ? 11 : d < 25 ? 9 : 7; }
+  };
+  /* एक वर्ग में ग्रह-राशि का बल (विरूप): स्वराशि/मित्र... — पंचधा मैत्री */
+  function vargaPts(p, sign, all, isD1, deg) {
+    if (isD1 && MT[p][0] === sign && deg >= MT[p][1] && deg < MT[p][2]) return 45;
+    if (LORD[sign] === p) return 30;
+    const lord = LORD[sign], nat = NF[p].includes(lord) ? 1 : NE[p].includes(lord) ? -1 : 0;
+    const tmp = [2, 3, 4, 10, 11, 12].includes(((all[lord] - all[p] + 12) % 12) + 1) ? 1 : -1;   /* तात्कालिक: ग्रह की राशि से स्वामी 2,3,4,10,11,12 में */
+    const c = nat + tmp;
+    return c === 2 ? 22.5 : c === 1 ? 15 : c === 0 ? 7.5 : c === -1 ? 3.75 : 1.875;
+  }
+  const dispLord = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];   /* रवि=0 … शनि=6 */
+  const CHAL = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];       /* होरा-क्रम */
+  /* दृष्टि-विरूप: d = दृष्टा से दृश्य की कोणीय दूरी (0–360) */
+  function dvir(d, p) {
+    let v = 0;
+    if (d >= 30 && d < 60) v = (d - 30) / 2; else if (d >= 60 && d < 90) v = d - 45; else if (d >= 90 && d < 120) v = (120 - d) / 2 + 30;
+    else if (d >= 120 && d < 150) v = 150 - d; else if (d >= 150 && d < 180) v = (d - 150) * 2; else if (d >= 180 && d < 300) v = (300 - d) / 2;
+    const peak = (c, w) => Math.abs(d - c) <= w;
+    if (p === 'Mars' && (peak(90, 15) || peak(210, 15))) v = 60;
+    if (p === 'Jupiter' && (peak(120, 15) || peak(240, 15))) v = 60;
+    if (p === 'Saturn' && (peak(60, 15) || peak(270, 15))) v = 60;
+    return v;
+  }
+  const jdLocal = (inp) => { const ut = inp.hh + inp.mm / 60 - inp.tz; return Astro_jd(inp.y, inp.m, inp.d, ut); };
+  function Astro_jd(y, m, d, h) { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5 + h / 24; }
+  const wdayOf = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();     /* रवि=0 */
+  /* सौर-संक्रांति: जब सायन सूर्य − अयनांश = target (अंश) पिछली बार (jd से पहले) */
+  function lastCross(k, jd, target, back) {
+    const sunSid = j => n360(Astro.tropical(j).Sun - k.ayanamsa);
+    let lo = jd - back, hi = jd;
+    const f = j => ((sunSid(j) - target + 540) % 360) - 180;       /* ऋण से धन = पार */
+    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (f(mid) >= 0) hi = mid; else lo = mid; }
+    return hi;
+  }
+  function calc(k, inp) {
+    const q = k.planets, jd = k.jd, lagLon = k.lagnaSign * 30 + k.lagnaDeg, all = {}; P7.forEach(p => all[p] = q[p].sign); all.Rahu = q.Rahu.sign; all.Ketu = q.Ketu.sign;
+    const res = {}, clock = inp.hh + inp.mm / 60, lmt = ((clock - inp.tz + inp.lon / 15) % 24 + 24) % 24;
+    const st = AVAstro.sunTimes(inp.y, inp.m, inp.d, inp.lat, inp.lon, inp.tz), rise = st.rise == null ? 6 : st.rise, set = st.set == null ? 18 : st.set;
+    const day = clock >= rise && clock < set;
+    const elong = adist(q.Moon.lon, q.Sun.lon), bright = n360(q.Moon.lon - q.Sun.lon) < 180;
+    const paksha = p => { const b = ['Jupiter', 'Venus', 'Mercury', 'Moon'].includes(p) ? elong / 3 : 60 - elong / 3; return p === 'Moon' ? b * 2 : b; };
+    const eps = 23.4393, decl = p => Math.asin(Math.sin(eps * Math.PI / 180) * Math.sin(n360(q[p].lon + k.ayanamsa) * Math.PI / 180)) * 180 / Math.PI;
+    const ayana = p => { const d = decl(p); let b; if (p === 'Mercury') b = (eps + Math.abs(d)) / (2 * eps) * 60; else { const sgn = (p === 'Moon' || p === 'Saturn') ? -1 : 1; b = (eps + sgn * d) / (2 * eps) * 60; } b = Math.max(0, Math.min(60, b)); return p === 'Sun' ? Math.min(120, b * 2) : b; };
+    /* वार/होरा (दिन सूर्योदय से) */
+    let wd = wdayOf(inp.y, inp.m, inp.d); if (clock < rise) wd = (wd + 6) % 7;
+    const vaarL = dispLord[wd], hrs = (clock < rise ? clock + 24 - rise : clock - rise), horaL = CHAL[(CHAL.indexOf(vaarL) + Math.floor(hrs)) % 7];
+    /* वर्ष/मास स्वामी — सौर वर्ष (मेष संक्रांति) व सौर मास (अंतिम संक्रांति) */
+    let varshaL = null, masaL = null;
+    try {
+      const sy = lastCross(k, jd, 0, 380), sm = lastCross(k, jd, q.Sun.sign * 30, 35);
+      const wdOf = j => { const t = j + inp.tz / 24 + 0.5, dn = Math.floor(t); return dispLord[((dn + 1) % 7 + 7) % 7]; };
+      varshaL = wdOf(sy); masaL = wdOf(sm);
+    } catch (e) { }
+    P7.forEach(p => {
+      const l = q[p].lon, sgn = q[p].sign;
+      /* स्थान बल */
+      const ucc = adist(l, DEB[p]) / 3;
+      const vs = [['d1', V.d1(l)], ['d2', V.d2(l)], ['d3', V.d3(l)], ['d7', V.d7(l)], ['d9', V.d9(l)], ['d12', V.d12(l)], ['d30', V.d30(l)]];
+      const allV = {}; let sapta = 0;
+      vs.forEach(([n, s]) => {
+        const map = {}; P7.forEach(x => map[x] = V[n](q[x].lon)); map.Rahu = V[n](q.Rahu.lon); map.Ketu = V[n](q.Ketu.lon);
+        sapta += vargaPts(p, s, map, n === 'd1', l % 30);
+      });
+      const femP = p === 'Moon' || p === 'Venus', ojo = (V.d1(l) % 2 === (femP ? 1 : 0) ? 15 : 0) + (V.d9(l) % 2 === (femP ? 1 : 0) ? 15 : 0);
+      const hs = q[p].house, kend = [1, 4, 7, 10].includes(hs) ? 60 : [2, 5, 8, 11].includes(hs) ? 30 : 15;
+      const dk = Math.floor((l % 30) / 10), drek = ((p === 'Sun' || p === 'Mars' || p === 'Jupiter') && dk === 0) || ((p === 'Saturn' || p === 'Mercury') && dk === 1) || ((p === 'Moon' || p === 'Venus') && dk === 2) ? 15 : 0;
+      const sthana = ucc + sapta + ojo + kend + drek;
+      /* दिक् बल */
+      const weak = { Jupiter: 180, Mercury: 180, Sun: 90, Mars: 90, Saturn: 0, Moon: 270, Venus: 270 }[p];
+      const dig = adist(l, lagLon + weak) / 3;
+      /* काल बल */
+      const m = Math.min(lmt, 24 - lmt), night = 60 * (1 - m / 12);
+      const nato = p === 'Mercury' ? 60 : ['Moon', 'Mars', 'Saturn'].includes(p) ? night : 60 - night;
+      let tri = 0; if (p === 'Jupiter') tri = 60; else if (day) { const part = Math.min(2, Math.floor((clock - rise) / ((set - rise) / 3))); tri = ['Mercury', 'Sun', 'Saturn'][part] === p ? 60 : 0; } else { const nl = (24 - set) + rise, ns = clock >= set ? clock - set : clock + 24 - set, part = Math.min(2, Math.floor(ns / (nl / 3))); tri = ['Moon', 'Venus', 'Mars'][part] === p ? 60 : 0; }
+      const kala = nato + paksha(p) + tri + (varshaL === p ? 15 : 0) + (masaL === p ? 30 : 0) + (vaarL === p ? 45 : 0) + (horaL === p ? 60 : 0) + ayana(p);
+      /* चेष्टा बल */
+      let ch; if (p === 'Sun') ch = ayana('Sun'); else if (p === 'Moon') ch = paksha('Moon');
+      else { const r = (q[p].speed != null ? q[p].speed : (q[p].retro ? -1 : 1) * MEAN[p]) / MEAN[p]; ch = q[p].retro || r < 0 ? 60 : r < 0.1 ? 15 : r < 0.5 ? 15 : r < 0.9 ? 30 : r < 1.1 ? 7.5 : r < 1.5 ? 45 : 30; }
+      res[p] = { sthana, sthanaParts: { ucc, sapta, ojo, kend, drek }, dig, kala, ch, nai: NAT[p] };
+    });
+    /* दृक् बल */
+    const BEN = p => ['Jupiter', 'Venus', 'Mercury'].includes(p) || (p === 'Moon' && bright);
+    P7.forEach(p => {
+      let s = 0; P7.forEach(x => { if (x === p) return; const v = dvir(n360(q[p].lon - q[x].lon), x); s += BEN(x) ? v : -v; });
+      res[p].drik = s / 4;
+      const r = res[p]; r.total = r.sthana + r.dig + r.kala + r.ch + r.nai + r.drik; r.rupa = r.total / 60; r.req = REQ[p]; r.ratio = r.rupa / REQ[p];
+    });
+    const order = P7.slice().sort((a, b) => res[b].ratio - res[a].ratio);
+    return { res, order, day, vaarL, horaL, varshaL, masaL, rise, set };
+  }
+  /* ---------- प्रदर्शन ---------- */
+  const NM = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि' };
+  const WD = { Sun: 'रवि', Moon: 'सोम', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि' };
+  const f0 = v => Math.round(v);
+  function html(k, inp) {
+    const R = calc(k, inp), r = R.res, em = p => (typeof K !== 'undefined' && K.P && K.P[p]) ? K.P[p].em : '', col = p => (typeof K !== 'undefined' && K.P && K.P[p]) ? K.P[p].c : '#6b1418';
+    const good = R.order.filter(p => r[p].ratio >= 1), low = R.order.filter(p => r[p].ratio < 1);
+    const rows = R.order.map(p => { const v = r[p], w = Math.max(4, Math.min(100, v.ratio / 1.6 * 100)), c = v.ratio >= 1.15 ? '#1d7d4b' : v.ratio >= 1 ? '#5a9e2f' : v.ratio >= .85 ? '#c98a12' : '#d62828';
+      return `<tr><td><b style="color:${col(p)}">${em(p)} ${NM[p]}</b></td><td>${f0(v.sthana)}</td><td>${f0(v.dig)}</td><td>${f0(v.kala)}</td><td>${f0(v.ch)}</td><td>${f0(v.nai)}</td><td>${v.drik >= 0 ? '+' : ''}${f0(v.drik)}</td><td><b>${v.rupa.toFixed(1)}</b><br><small>चाहिए ${v.req}</small></td><td style="min-width:74px"><div style="height:8px;border-radius:6px;background:#f1e3c8;overflow:hidden"><i style="display:block;height:8px;width:${w}%;background:${c}"></i></div><small style="color:${c};font-weight:700">${v.ratio.toFixed(2)}×</small></td></tr>`; }).join('');
+    let h = `<h4 class="sm-h4">💪 षड्बल — ग्रहों के छह शास्त्रीय बल</h4><p class="sm-note">स्थान, दिक्, काल, चेष्टा, नैसर्गिक और दृक् — छहों बल विरूप में जोड़कर रूप (60 विरूप = 1 रूप) बनाए गए हैं। हर ग्रह की न्यूनतम आवश्यक सीमा अलग होती है; <b>अनुपात 1× या अधिक</b> हो तो ग्रह अपना फल पूरी तरह देने में समर्थ है।</p>`;
+    h += `<div class="tlw"><table class="nv-t"><tr><th>ग्रह</th><th>स्थान</th><th>दिक्</th><th>काल</th><th>चेष्टा</th><th>नैसर्गिक</th><th>दृक्</th><th>कुल रूप</th><th>अनुपात</th></tr>${rows}</table></div>`;
+    h += `<p class="sm-note">🏆 सबसे बलवान: <b>${NM[R.order[0]]}</b> (${r[R.order[0]].ratio.toFixed(2)}×) • सबसे कमज़ोर: <b>${NM[R.order[6]]}</b> (${r[R.order[6]].ratio.toFixed(2)}×).`
+      + (good.length ? ` आवश्यक सीमा पार: ${good.map(p => NM[p]).join(', ')}.` : '')
+      + (low.length ? ` सीमा से थोड़ा नीचे: ${low.map(p => NM[p]).join(', ')} — इनके फल देर से या कम मिलते हैं; इन ग्रहों के दान-जप और अनुकूल दशा का सहारा लें।` : ' सभी सात ग्रह अपनी सीमा पार करते हैं।') + `</p>`;
+    h += `<p class="sm-note" style="font-size:12px">जन्म ${R.day ? 'दिन' : 'रात'} का • वार ${WD[R.vaarL]} • होरा ${NM[R.horaL]}. चेष्टा बल गति-अनुपात से और अयन बल क्रांति से अनुमानित है; युद्ध बल शामिल नहीं।</p>`;
+    return h;
+  }
+  return { calc, html, P7, REQ, V };
+})();
+if (typeof module !== 'undefined') module.exports = SHAD;
 
 /* ===== ज्ञान भंडार — भाग 1: राशि, ग्रह, नक्षत्र, लग्न ===== */
 const K = {};
@@ -5315,6 +5452,165 @@ const EV = (() => {
   return { kp, timeline, vivah, vivahHtml, career, careerHtml, jobHtml, rog, rogHtml, pret, dashaAt };
 })();
 
+/* लाल किताब — ग्रह-युति × भाव (एक ही खाने में बैठे ग्रहों का संयुक्त फल) — भाषा सौम्य रखी गई है */
+const LKY = (() => {
+  const NM = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
+  /* जोड़ी का स्वभाव: [प्रकृति(g शुभ/m मिश्र/c सावधानी), संक्षिप्त सार] */
+  const PAIR = {
+    'Sun-Moon': ['g', 'मन और आत्मबल एक दिशा में — मान-सम्मान व माता-पिता का साथ'],
+    'Sun-Mars': ['m', 'साहस, नेतृत्व और जोश प्रबल — क्रोध पर लगाम रखना हितकर'],
+    'Sun-Mercury': ['g', 'बुद्धि और प्रतिष्ठा का मेल — लेखन, प्रशासन व वाणी में सफलता'],
+    'Sun-Jupiter': ['g', 'धर्म, ज्ञान और मान का योग — बड़ों व गुरुजनों से लाभ'],
+    'Sun-Venus': ['m', 'कला व आकर्षण बढ़ता है — अहं और सुख-इच्छा में संतुलन ज़रूरी'],
+    'Sun-Saturn': ['c', 'पिता-पुत्र जैसा खिंचाव — परिश्रम से देर में फल, धैर्य रखें'],
+    'Sun-Rahu': ['c', 'महत्वाकांक्षा तेज़ — पिता/सरकारी मामलों में पारदर्शिता रखें'],
+    'Sun-Ketu': ['m', 'अंतर्मुखता व आध्यात्मिक रुझान — मान की चाह कम, साधना में रुचि'],
+    'Moon-Mars': ['m', 'भावना में ऊर्जा — मेहनती, पर जल्दी उत्तेजित; भूमि-संपत्ति का योग'],
+    'Moon-Mercury': ['g', 'चतुर, संवादी मन — व्यापार व शिक्षा में अच्छा'],
+    'Moon-Jupiter': ['g', 'गजकेसरी जैसा सौम्य योग — सम्मान, शांति व माता का आशीर्वाद'],
+    'Moon-Venus': ['g', 'सौंदर्य, सुख व कला — पारिवारिक व सामाजिक प्रेम'],
+    'Moon-Saturn': ['c', 'मन में गंभीरता व चिंता की प्रवृत्ति — ध्यान, नियमित दिनचर्या से लाभ'],
+    'Moon-Rahu': ['c', 'मन में उलझन व कल्पनाएँ — शांत वातावरण व स्पष्ट निर्णय रखें'],
+    'Moon-Ketu': ['m', 'संवेदनशील, एकांतप्रिय — अध्यात्म में गहराई'],
+    'Mars-Mercury': ['m', 'तेज़ दिमाग व तीखी वाणी — तर्क में निपुण, बोलते समय संयम'],
+    'Mars-Jupiter': ['g', 'साहस के साथ विवेक — कर्मठ, धर्मपरायण व सफल'],
+    'Mars-Venus': ['m', 'आकर्षण व जोश — संबंधों में मर्यादा से शुभ'],
+    'Mars-Saturn': ['c', 'ऊर्जा व अनुशासन का टकराव — धैर्य व सावधानी से बड़े काम संभव'],
+    'Mars-Rahu': ['c', 'अति साहस व जल्दबाज़ी — वाहन/आग/मशीन में सावधानी'],
+    'Mars-Ketu': ['m', 'अचानक तेज़ निर्णय — योद्धा-स्वभाव, पर दिशा सही रखें'],
+    'Mercury-Jupiter': ['m', 'ज्ञान और चतुराई का मेल — शिक्षण, सलाह व लेखन में अच्छा'],
+    'Mercury-Venus': ['g', 'वाणी में मिठास, कला व व्यापार में सफलता'],
+    'Mercury-Saturn': ['m', 'गंभीर व व्यवस्थित सोच — देर से पर पक्का फल'],
+    'Mercury-Rahu': ['c', 'चतुराई तेज़ पर भ्रम की संभावना — अनुबंध/काग़ज़ ध्यान से पढ़ें'],
+    'Mercury-Ketu': ['m', 'गहरी अंतर्दृष्टि, शोध-रुचि — बोलचाल में संकोच संभव'],
+    'Jupiter-Venus': ['m', 'ज्ञान और सुख साथ — विलास व विवेक में संतुलन रखें'],
+    'Jupiter-Saturn': ['m', 'अनुशासित व न्यायप्रिय — मेहनत से स्थायी सम्मान'],
+    'Jupiter-Rahu': ['c', 'ज्ञान के साथ अपारंपरिक सोच — गुरु का सम्मान व सही मार्गदर्शन आवश्यक'],
+    'Jupiter-Ketu': ['g', 'आध्यात्मिक ज्ञान व वैराग्य — साधना व अध्ययन में गहरी प्रगति'],
+    'Venus-Saturn': ['m', 'गंभीर व टिकाऊ संबंध — देर से पर स्थायी सुख'],
+    'Venus-Rahu': ['c', 'आकर्षण व दिखावे की चाह — संबंधों में स्पष्टता व सादगी रखें'],
+    'Venus-Ketu': ['m', 'सुख से विरक्ति या गहरा प्रेम — दोनों संभव, संतुलन रखें'],
+    'Saturn-Rahu': ['c', 'लंबी चिंताएँ व उलझनें — नियमित सेवा-कर्म व अनुशासन से राहत'],
+    'Saturn-Ketu': ['m', 'वैराग्य व कठोर साधना का योग — सादा जीवन अनुकूल'],
+    'Rahu-Ketu': ['m', 'एक ही खाने में दोनों — दुर्लभ; जीवन में बड़े मोड़ व आत्म-चिंतन']
+  };
+  const HD = ['स्वभाव, शरीर व पहचान', 'धन, परिवार व वाणी', 'साहस, भाई-बहन व प्रयास', 'माता, घर व सुख-शांति', 'संतान, विद्या व बुद्धि', 'शत्रु, कर्ज़ व सेवा', 'जीवनसाथी व साझेदारी', 'आयु, गुप्त विषय व परिवर्तन', 'भाग्य, धर्म व पिता', 'कर्म, पद व आजीविका', 'लाभ, मित्र व इच्छा-पूर्ति', 'व्यय, विदेश व मुक्ति'];
+  const ORD = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
+  function groups(k) {
+    const by = {}; ORD.forEach(p => { const h = k.planets[p].house; (by[h] = by[h] || []).push(p); });
+    return Object.keys(by).map(Number).sort((a, b) => a - b).filter(h => by[h].length >= 2).map(h => ({ h, pl: by[h] }));
+  }
+  function html(k) {
+    const G = groups(k); if (!G.length) return '';
+    let h = `<h4 class="sm-h4">🤝 लाल किताब — ग्रह-युति × भाव</h4><p class="sm-note">जब एक ही खाने में दो या अधिक ग्रह बैठते हैं तो उनका फल मिलकर आता है; वह खाना जिस विषय का है, असर उसी क्षेत्र में दिखता है।</p>`;
+    G.forEach(g => {
+      h += `<div class="sm-card" style="margin:8px 0;padding:10px 12px;border:1px solid #e8d3a6;border-radius:12px;background:#fffaf0"><b>खाना ${g.h} — ${HD[g.h - 1]}</b>: ${g.pl.map(p => NM[p]).join(' + ')}`;
+      for (let i = 0; i < g.pl.length; i++) for (let j = i + 1; j < g.pl.length; j++) {
+        const a = g.pl[i], b = g.pl[j], P = PAIR[a + '-' + b] || PAIR[b + '-' + a]; if (!P) continue;
+        const ic = P[0] === 'g' ? '🟢' : P[0] === 'c' ? '🟠' : '🟡';
+        h += `<div style="margin-top:6px;font-size:13.5px;line-height:1.55">${ic} <b>${NM[a]}-${NM[b]}</b>: ${P[1]}। इसका असर विशेषकर <b>${HD[g.h - 1]}</b> के मामलों में दिखेगा।</div>`;
+      }
+      h += `</div>`;
+    });
+    return h + `<p class="sm-note" style="font-size:12px">🟢 अनुकूल • 🟡 मिश्रित • 🟠 थोड़ी सावधानी। यह सामान्य संकेत है; ग्रह की स्थिति (उच्च/नीच), दृष्टि व दशा से फल बदलता है।</p>`;
+  }
+  return { html, groups, PAIR };
+})();
+if (typeof module !== 'undefined') module.exports = LKY;
+
+/* जैमिनि इष्ट-देवता: आत्मकारक → नवांश राशि (कारकांश) → उससे 12वाँ भाव */
+const ISHD = (() => {
+  const NM = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
+  const DV = { Sun: 'भगवान शिव / सूर्य देव (श्री राम)', Moon: 'माँ पार्वती-गौरी / श्री कृष्ण', Mars: 'हनुमान जी / कार्तिकेय / नृसिंह', Mercury: 'भगवान विष्णु', Jupiter: 'भगवान सदाशिव / विष्णु', Venus: 'माँ लक्ष्मी / माँ दुर्गा', Saturn: 'हनुमान जी / भैरव', Rahu: 'माँ दुर्गा', Ketu: 'श्री गणेश जी' };
+  const SG = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+  function calc(k) {
+    const D = NAVA.calc(k), ak = VEDX.karakas(k)[0], aks = D.pl[ak.p].sign, h12 = (aks + 11) % 12;
+    const occ = Object.keys(D.pl).filter(p => D.pl[p].sign === h12 && p !== ak.p);
+    const lord = Astro.SIGN_LORD[h12];
+    return { ak: ak.p, akd: ak.d, aks, h12, occ, lord, pick: occ.length ? occ : [lord] };
+  }
+  function html(k) {
+    const R = calc(k);
+    let h = `<h4 class="sm-h4">🙏 इष्ट देवता — जैमिनि पद्धति</h4>`;
+    h += `<p class="sm-note">आत्मकारक (सबसे अधिक अंश वाला ग्रह): <b>${NM[R.ak]}</b> (${R.akd.toFixed(1)}°) • नवांश में उसकी राशि: <b>${SG[R.aks]}</b> • उससे 12वाँ भाव: <b>${SG[R.h12]}</b>।</p>`;
+    h += R.occ.length ? `<p class="sm-note">इस 12वें भाव में ग्रह हैं: <b>${R.occ.map(p => NM[p]).join(', ')}</b> — इन्हीं से जुड़े देवता का विचार होता है।</p>` : `<p class="sm-note">12वें भाव में कोई ग्रह नहीं है, इसलिए उसके स्वामी <b>${NM[R.lord]}</b> के अनुसार देवता देखे जाते हैं।</p>`;
+    h += `<div class="sm-card" style="margin:8px 0;padding:10px 12px;border:1px solid #e8d3a6;border-radius:12px;background:#fffaf0">${R.pick.map(p => `<div style="margin:4px 0;line-height:1.55">🕉️ <b>${NM[p]}</b> → <b>${DV[p]}</b>${typeof ISHTA_MANTRA !== 'undefined' && ISHTA_MANTRA[p] ? `<br><small>मंत्र: ${ISHTA_MANTRA[p]}</small>` : ''}</div>`).join('')}</div>`;
+    h += `<p class="sm-note" style="font-size:12px">देवता-ग्रह संबंध परंपरा के अनुसार थोड़ा भिन्न हो सकता है; सटीकता के लिए जन्म-समय सही होना आवश्यक है (नवांश बदल सकता है)। राहु-केतु को आत्मकारक में नहीं गिना गया है।</p>`;
+    return h;
+  }
+  return { calc, html };
+})();
+
+/* ताजिक वर्षफल — सौर-वापसी (वर्ष-प्रवेश), मुंथा, पंचाधिकारी व वर्षेश, मुद्दा दशा, सहम */
+const TAJ = (() => {
+  const NM = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
+  const SG = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+  const LORD = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
+  /* त्रिराशिपति: तत्त्व (अग्नि, भू, वायु, जल) × [दिन, रात] */
+  const TRI = [['Sun', 'Jupiter'], ['Venus', 'Moon'], ['Saturn', 'Mercury'], ['Venus', 'Mars']];
+  const VIM = [['Ketu', 7], ['Venus', 20], ['Sun', 6], ['Moon', 10], ['Mars', 7], ['Rahu', 18], ['Jupiter', 16], ['Saturn', 19], ['Mercury', 17]];
+  const HM = ['', 'स्वास्थ्य व आत्मविश्वास', 'धन व परिवार', 'साहस व प्रयास', 'घर-माता व सुख', 'संतान व विद्या', 'कर्ज़-रोग-शत्रु', 'जीवनसाथी व साझेदारी', 'अचानक बदलाव व स्वास्थ्य', 'भाग्य व धर्म', 'करियर व मान', 'लाभ व इच्छा-पूर्ति', 'खर्च व विदेश'];
+  const n360 = x => ((x % 360) + 360) % 360;
+  const mkInp = (ms, o) => { const d = new Date(ms); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mm: d.getUTCMinutes() + d.getUTCSeconds() / 60, lat: o.lat, lon: o.lon, tz: 0 }; };
+  function solarReturn(k, inp, age) {
+    const nat = k.planets.Sun.lon, b = Date.UTC(inp.y, inp.m - 1, inp.d, 0, 0) + (inp.hh * 60 + inp.mm - inp.tz * 60) * 60000;
+    let t = b + (age + 0) * 365.2422 * 86400000;
+    for (let i = 0; i < 12; i++) {
+      const kv = Astro.kundli(mkInp(t, inp)), diff = ((kv.planets.Sun.lon - nat + 540) % 360) - 180;
+      if (Math.abs(diff) < 1e-5) break;
+      t -= diff / 0.9856 * 86400000;
+    }
+    return t;
+  }
+  const fmt = (ms, tz) => { const d = new Date(ms + tz * 3600000), p = x => String(x).padStart(2, '0'); return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
+  const fd = (ms, tz) => fmt(ms, tz).slice(0, 10);
+  function calc(k, inp, age) {
+    const t = solarReturn(k, inp, age), vi = mkInp(t, inp), kv = Astro.kundli(vi), q = kv.planets, vl = kv.lagnaSign;
+    const day = q.Sun.house >= 7;
+    const muntha = (k.lagnaSign + age) % 12, mh = ((muntha - vl + 12) % 12) + 1;
+    const el = vl % 4, tri = TRI[el][day ? 0 : 1];
+    const dina = day ? LORD[q.Sun.sign] : LORD[q.Moon.sign];
+    const five = [['मुंथेश', LORD[muntha]], ['जन्म-लग्नेश', LORD[k.lagnaSign]], ['वर्ष-लग्नेश', LORD[vl]], ['त्रिराशिपति', tri], ['दिन/रात्रि-पति', dina]];
+    const S = SHAD.calc(kv, vi).res;
+    const asp = p => { const h = q[p].house; return [1, 3, 4, 5, 7, 9, 10, 11].includes(h); };
+    const cand = five.filter(x => asp(x[1])), pool = cand.length ? cand : [five[0]];
+    const best = pool.reduce((a, b) => (S[b[1]].ratio > S[a[1]].ratio ? b : a));
+    /* मुद्दा दशा: विंशोत्तरी को 360 दिन में संकुचित (1 वर्ष = 3 दिन) */
+    const nk = Math.floor(q.Moon.lon / (360 / 27)), frac = 1 - ((q.Moon.lon % (360 / 27)) / (360 / 27)), st = nk % 9, md = [];
+    let cur = t;
+    const end = t + 360 * 86400000;
+    for (let i = 0; i < 18 && cur < end - 1000; i++) { const [p, y] = VIM[(st + i) % 9], days = y * 3 * (i === 0 ? frac : 1), to = Math.min(end, cur + days * 86400000); md.push({ p, from: cur, to }); cur = to; }
+    const asc = vl * 30 + kv.lagnaDeg, pos = (a, b, rev) => n360((rev ? q[b].lon - q[a].lon : q[a].lon - q[b].lon) + asc);
+    const mkS = (nm, v) => ({ nm, sign: Math.floor(v / 30), h: ((Math.floor(v / 30) - vl + 12) % 12) + 1 });
+    const sah = [
+      mkS('पुण्य सहम', day ? n360(q.Moon.lon - q.Sun.lon + asc) : n360(q.Sun.lon - q.Moon.lon + asc)),
+      mkS('विवाह सहम', day ? pos('Venus', 'Saturn') : pos('Venus', 'Saturn', 1)),
+      mkS('पुत्र सहम', day ? pos('Jupiter', 'Moon') : pos('Jupiter', 'Moon', 1)),
+      mkS('कर्म सहम', day ? pos('Mars', 'Mercury') : pos('Mars', 'Mercury', 1))
+    ];
+    return { t, vi, kv, vl, day, muntha, mh, five, best, S, md, sah, age };
+  }
+  function html(k, inp, u) {
+    const now = Date.now(), b = Date.UTC(inp.y, inp.m - 1, inp.d, 0, 0) + (inp.hh * 60 + inp.mm - inp.tz * 60) * 60000;
+    let age = Math.max(0, Math.floor((now - b) / (365.2422 * 86400000)));
+    let R = calc(k, inp, age + 1); const R0 = calc(k, inp, age); /* चल रहा वर्ष: आयु 'age' पूर्ण; उसका प्रवेश R0 */
+    R = (R0.t <= now && now < R.t) ? R0 : R;
+    const tz = inp.tz, good = [1, 2, 3, 5, 9, 10, 11].includes(R.mh), nxt = calc(k, inp, R.age + 1);
+    const bs = R.S[R.best[1]];
+    let h = `<h4 class="sm-h4">🗓️ ताजिक वर्षफल — आयु ${R.age} वर्ष पूर्ण (${R.age + 1}वाँ वर्ष)</h4>`;
+    h += `<p class="sm-note">वर्ष-प्रवेश (सूर्य अपनी जन्म-राशि-अंश पर लौटता है): <b>${fmt(R.t, tz)}</b> से <b>${fmt(nxt.t, tz)}</b> तक • वर्ष-लग्न: <b>${SG[R.vl]}</b> • ${R.day ? 'दिन' : 'रात्रि'} का प्रवेश।</p>`;
+    h += `<div class="sm-card" style="margin:8px 0;padding:10px 12px;border:1px solid #e8d3a6;border-radius:12px;background:#fffaf0"><b>🎯 मुंथा: ${SG[R.muntha]} — वर्ष-कुंडली के ${R.mh}वें भाव में</b><div style="font-size:13.5px;line-height:1.55;margin-top:4px">इस वर्ष ध्यान का मुख्य विषय: <b>${HM[R.mh]}</b>। ${good ? 'मुंथा शुभ भाव में है — इस क्षेत्र में प्रगति व सहयोग के अवसर।' : 'मुंथा इस भाव में परिश्रम माँगता है — इस क्षेत्र में धैर्य, योजना व सावधानी रखें; उपाय व नियम-पालन से राहत मिलती है।'}</div></div>`;
+    h += `<div class="sm-card" style="margin:8px 0;padding:10px 12px;border:1px solid #e8d3a6;border-radius:12px;background:#fffaf0"><b>👑 वर्षेश: ${NM[R.best[1]]}</b> (${R.best[0]}) — वर्ष-कुंडली के ${R.kv.planets[R.best[1]].house}वें भाव में, षड्बल ${bs.ratio.toFixed(2)}×<div style="font-size:13.5px;line-height:1.55;margin-top:4px">पाँच अधिकारी: ${R.five.map(x => x[0] + ' ' + NM[x[1]]).join(' • ')}। इनमें जो लग्न को देखता हो व बलवान हो, वही वर्षेश माना जाता है। ${bs.ratio >= 1 ? 'वर्षेश बलवान है — वर्ष के कार्यों में सफलता व स्थिरता के संकेत।' : 'वर्षेश अपेक्षाकृत कम बली है — फल मध्यम; इसके जप-दान से बल मिलता है।'}</div></div>`;
+    h += `<table class="nv-t"><tr><th>मुद्दा दशा</th><th>से</th><th>तक</th></tr>${R.md.map(d => `<tr><td><b>${NM[d.p]}</b>${d.from <= now && now < d.to ? ' ◀ अभी' : ''}</td><td>${fd(d.from, tz)}</td><td>${fd(d.to, tz)}</td></tr>`).join('')}</table>`;
+    h += `<p class="sm-note">मुद्दा दशा में वर्ष के 360 दिन विंशोत्तरी अनुपात से बँटते हैं; जिस ग्रह की दशा चल रही हो, उसके भाव-विषय सक्रिय रहते हैं।</p>`;
+    h += `<table class="nv-t"><tr><th>सहम</th><th>राशि</th><th>भाव</th></tr>${R.sah.map(s => `<tr><td><b>${s.nm}</b></td><td>${SG[s.sign]}</td><td>${s.h}वाँ (${HM[s.h]})</td></tr>`).join('')}</table>`;
+    h += `<p class="sm-note" style="font-size:12px">सहम (संवेदनशील बिंदु) में पुण्य, विवाह, पुत्र व कर्म दिए गए हैं; सूत्र ताजिक परंपरा के सामान्य रूप पर आधारित हैं, परंपरा भेद संभव है।</p>`;
+    return h;
+  }
+  return { calc, html, solarReturn };
+})();
+if (typeof module !== 'undefined') module.exports = TAJ;
+
 /* ===== 🧠 स्मार्ट कुंडली — सभी पद्धतियों का एक निष्कर्ष =====
    वैदिक (पराशरी: भावेश, दृष्टि, बल, अवस्था, अस्त, वक्री), वर्ग (D9, D10, D7), अष्टकवर्ग, लाल किताब (भाव-चलित खाने),
    नाड़ी (दिशा-त्रिकोण, पीछे का बल, गोचर), शास्त्रोक्त जातक-सूत्र और एस्ट्रो विकास अनुभव-सूत्र — सबको एक साथ तौलकर
@@ -5485,7 +5781,15 @@ const SMART = (() => {
       const L7 = H.L; if (K.SPOUSE && K.SPOUSE[L7]) X.push(`💑 जीवनसाथी: ${sent1(K.SPOUSE[L7])}`);
       const d = T(() => vivahDisha(k)); if (d) X.push(`🧭 विवाह की दिशा: <b>${d.d}</b> — ${d.dist}।`);
       const occ7 = P9.filter(p => q[p].house === 7), pr = ['Moon', 'Venus', ...occ7].filter((p, i, a) => a.indexOf(p) === i && occ7.includes(p)).concat([L7]).slice(0, 2);
-      if (typeof NAMAK !== 'undefined') X.push(`🔤 जीवनसाथी के नाम का संभावित पहला अक्षर: ${[...new Set(pr.map(p => q[p].nak))].map(n => NAMAK[n].join(', ')).join(' / ')}`);
+      if (typeof NAMAK !== 'undefined') T(() => {
+        const ak = lon => { const w = 360 / 27, n = Math.floor((lon % 360) / w), pd = Math.floor(((lon % 360) % w) / (w / 4)); return NAMAK[n][pd]; };
+        const kr = u.g === 'F' ? 'Jupiter' : 'Venus', l7 = (k.lagnaSign * 30 + k.lagnaDeg + 180) % 360;
+        const src = [['सप्तम भाव का आरंभ-बिंदु', ak(l7)], ['सप्तमेश ' + K.P[L7].hi, ak(q[L7].lon)], [(u.g === 'F' ? 'पति' : 'पत्नी') + '-कारक ' + K.P[kr].hi, ak(q[kr].lon)]];
+        occ7.slice(0, 2).forEach(p => src.push(['सप्तम में ' + K.P[p].hi, ak(q[p].lon)]));
+        const cnt = {}; src.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1);
+        const strong = Object.keys(cnt).filter(a => cnt[a] > 1), first = src.map(x => x[1]).filter((a, i, r) => r.indexOf(a) === i);
+        X.push(`🔤 जीवनसाथी के नाम का संभावित पहला अक्षर: <b>${first.slice(0, 4).join(', ')}</b> (${src.slice(0, 3).map(x => x[0] + ' → ' + x[1]).join(' • ')})${strong.length ? ` — <b>${strong.join(', ')}</b> एक से अधिक संकेतों में आया, इसलिए अधिक संभावित` : ''}। यह संकेत मात्र है, निर्णय का आधार नहीं।`);
+      });
       const lv = qaOf(Z, 'love'); if (lv) { const t = clean(sent1(txt(lv.s || lv.a))); if (t) X.push('💞 ' + t); }
       const D = Z.D; if (D) { const m = [...D.G].find(d => /मांगलिक/.test(d.n)); if (m && m.st !== 'no') X.push(`${m.st === 'mild' ? '🟠' : '🔴'} मांगलिक: ${m.st === 'mild' ? 'आंशिक / शमित' : 'हाँ'} — ${sent1(txt(m.how))}`); else X.push('🟢 मांगलिक दोष नहीं।'); }
     }
@@ -5615,6 +5919,7 @@ const SMART = (() => {
     if (Z.T && Z.T.ok) h += `<h4 class="sm-h4">🔢 अष्टकवर्ग — भाव-वार बिंदु (28+ शुभ)</h4><div class="sm-sav">${Array.from({ length: 12 }, (_, i) => { const v = Z.T.sav[(k.lagnaSign + i) % 12]; return `<span class="${v >= 30 ? 'g' : v >= 25 ? 'm' : 'b'}"><small>${i + 1}</small><b>${v}</b></span>`; }).join('')}</div>`;
     const KA = T(() => VEDX.karakas(k)); if (KA && KA.length) h += `<p class="sm-note">🧿 जैमिनि: आत्मकारक ${B(KA[0].p)} • अमात्यकारक (करियर) ${B(KA[1].p)} • दारकारक (जीवनसाथी) ${B(KA[KA.length - 1].p)}</p>`;
     try { const PL = NADI.places(k), g = [0, 1, 2, 3].map(d => `<span><b>${['🔥 पूर्व', '🌾 दक्षिण', '🌬️ पश्चिम', '🌊 उत्तर'][d]}</b>${P9.filter(p => PL[p].some(x => NADI.dirOf(x) === d)).map(em).join(' ') || '—'}</span>`).join(''); h += `<p class="sm-note">🧭 नाड़ी दिशा-चक्र (एक दिशा = एक त्रिकोण, साथ जुड़े ग्रह):</p><div class="sm-nd">${g}</div>`; } catch (e) { }
+    if (Z.SH) h += Z.SH;
     return h;
   }
 
@@ -5641,7 +5946,7 @@ const SMART = (() => {
     Z.T = T(() => VEDX.ashtak(k)); Z.D9 = T(() => NAVA.calc(k));
     Z.V10 = T(() => { const o = {}; P9.forEach(p => o[p] = VARGA.d10(q[p].lon)); return o; });
     Z.V7 = T(() => { const o = {}; P9.forEach(p => o[p] = VARGA.d7(q[p].lon)); return o; });
-    Z.SV = T(() => SARV.collect(k, u)); Z.D = T(() => doshAll(k, u.inp));
+    Z.SH = T(() => SHAD.html(k, u.inp)); Z.SV = T(() => SARV.collect(k, u)); Z.D = T(() => doshAll(k, u.inp));
     const el = ((q.Moon.lon - q.Sun.lon) % 360 + 360) % 360; Z.bright = el > 72 && el < 288;
     const PL = planets(k, Z);
     const HS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => house(k, h, Z, PL));
@@ -5656,9 +5961,9 @@ const SMART = (() => {
     add('sQ', '❓', 'सिद्धांत से पूछें', keep('section[data-k="sQ"]'));
     add('xP', '🪐', 'ग्रह-बल दर्पण', T(() => sec('xP', 'GRAHA BAL', 'ग्रह-बल दर्पण — कौन बलवान, कौन कमज़ोर, क्या असर', 'राशि, अंश, भाव, नवमांश, अस्त-वक्री-अवस्था, लाल किताब खाना, नाड़ी व अष्टकवर्ग — सब मिलाकर एक बल', '🪐', planetSec(k, Z, PL), 210)));
     add('xH', '🏠', 'जीवन के 12 क्षेत्र', T(() => sec('xH', 'LIFE AREAS', 'जीवन के 12 क्षेत्र — हर विषय का एक फल', 'भाव, स्वामी, ग्रह, दृष्टि, युति, वर्ग, लाल किताब, नाड़ी, शास्त्रोक्त व अनुभव-सूत्र — एक साथ', '🏠', HS.map(H => T(() => hCard(k, H, Z, PL, u)) || '').join(''), 40)));
-    add('xY', '✨', 'योग, दोष व ऋण', T(() => sec('xY', 'YOGA • DOSHA • RIN', 'योग, दोष व ऋण', 'वैदिक योग, लाल किताब ऋण, शास्त्रोक्त योग व जन्म-दोष — एक सूची', '✨', yogaSec(k, Z), 280)));
-    add('xT', '⏳', 'समय-चक्र', T(() => sec('xT', 'TIME', 'समय-चक्र — दशा, आने वाले महीने व गोचर', 'विंशोत्तरी दशा, माह-वार फल, साढ़ेसाती, गुरु गोचर और नाड़ी-सक्रियता', '⏳', timeSec(k, Z, PL, Object.assign({ g: u.g }, X)), 330)));
-    add('xU', '💎', 'उपाय', T(() => sec('xU', 'UPAY', 'उपाय एवं रत्न — एक जगह', 'रत्न-इष्ट, मुख्य उपाय, लाल किताब उपाय, दान-जप', '💎', upaySec(k, Z, PL), 160)));
+    add('xY', '✨', 'योग, दोष व ऋण', T(() => sec('xY', 'YOGA • DOSHA • RIN', 'योग, दोष व ऋण', 'वैदिक योग, लाल किताब ऋण, शास्त्रोक्त योग व जन्म-दोष — एक सूची', '✨', (yogaSec(k, Z) || '') + (T(() => LKY.html(k)) || ''), 280)));
+    add('xT', '⏳', 'समय-चक्र', T(() => sec('xT', 'TIME', 'समय-चक्र — दशा, आने वाले महीने व गोचर', 'विंशोत्तरी दशा, माह-वार फल, साढ़ेसाती, गुरु गोचर और नाड़ी-सक्रियता', '⏳', (timeSec(k, Z, PL, Object.assign({ g: u.g }, X)) || '') + (T(() => TAJ.html(k, u.inp, u)) || ''), 330)));
+    add('xU', '💎', 'उपाय', T(() => sec('xU', 'UPAY', 'उपाय एवं रत्न — एक जगह', 'रत्न-इष्ट, मुख्य उपाय, लाल किताब उपाय, दान-जप', '💎', (upaySec(k, Z, PL) || '') + (T(() => ISHD.html(k)) || ''), 160)));
     add('xD', '🔒', 'ज्योतिषी पैनल', T(() => sec('xD', 'JYOTISHI PANEL', 'ज्योतिषी पैनल — गहन व कठोर सूत्र', 'केवल सुप्रीम — विवेक से प्रयोग हेतु', '🔒', deepSec(k, Z), 350)));
     add('xA', '📊', 'वर्ग कुंडलियाँ', T(() => sec('xA', 'VARGA • ASHTAKVARGA', 'वर्ग कुंडलियाँ व तालिकाएँ', 'नवमांश, दशमांश, सप्तांश, अष्टकवर्ग, जैमिनि कारक, नाड़ी दिशा-चक्र', '📊', apxSec(k, Z), 250)));
     const toc = S.map(s => [s[0], s[1], s[2]]);
