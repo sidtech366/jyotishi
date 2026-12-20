@@ -266,7 +266,7 @@ const SMART = (() => {
     const forP = p => [...new Set([...PL[p].own, k.planets[p].house])].map(h => (TP[h] || {}).t).filter(Boolean).slice(0, 3).map(t => t.split(',')[0]).join(', ');
     let h = '';
     const pl = SA.pl || T(() => ratnaPlan(k));
-    if (pl && typeof ratnaCard === 'function') h += ratnaCard(pl.main, 'मुख्य रत्न', pl) + `<p class="sm-note">🙏 इष्ट: <b>${(typeof ISHTA_FULL !== 'undefined' && ISHTA_FULL[pl.main]) || ''}</b>${pl.sup && pl.sup.length ? ` • सहायक रत्न: ${pl.sup.map(p => RATNA[p] ? RATNA[p].g.split(' (')[0] : hi(p)).join(', ')}` : ''}${pl.avoid && pl.avoid.length ? ` • ❌ न पहनें: ${pl.avoid.map(p => RATNA[p] ? RATNA[p].g.split(' (')[0] : hi(p)).join(', ')}` : ''}</p>`;
+    if (pl && typeof ratnaCard === 'function') h += ratnaCard(pl.main, 'मुख्य रत्न', pl) + `<p class="sm-note">🙏 इष्ट: <b>${(typeof ISHTA_FULL !== 'undefined' && ISHTA_FULL[ISTP(k, pl.main)]) || ''}</b>${pl.sup && pl.sup.length ? ` • सहायक रत्न: ${pl.sup.map(p => RATNA[p] ? RATNA[p].g.split(' (')[0] : hi(p)).join(', ')}` : ''}${pl.avoid && pl.avoid.length ? ` • ❌ न पहनें: ${pl.avoid.map(p => RATNA[p] ? RATNA[p].g.split(' (')[0] : hi(p)).join(', ')}` : ''}</p>`;
     if (SA.pickR && SA.pickR.length) h += `<h4 class="sm-h4">🛡️ मुख्य उपाय — कम उपाय, अधिक असर</h4>` + SA.pickR.map((r, i) => `<div class="sm-u"><b>${i + 1}. ${r.t}</b><p>✔ ठीक करता है: ${(SA.covN ? SA.covN(r) : []).slice(0, 6).join(', ') || '—'}</p><p>${L(r.how)}</p></div>`).join('');
     const rin = (SA.I || []).filter(x => /ऋण/.test(x.t) && x.u);
     if (rin.length) h += `<h4 class="sm-h4">📕 लाल किताब ऋण-उपाय (एक बार, परिवार सहित)</h4>` + rin.map(x => `<div class="sm-u"><b>${x.t}</b><p>${L(txt(x.u))}</p></div>`).join('');

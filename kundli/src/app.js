@@ -299,7 +299,7 @@ function kSummary(k, inp) {
     antar: hiP(ca.lord), antarStart: iso(ca.start), antarEnd: ca.end.toLocaleDateString('hi-IN'), antarEndIso: iso(ca.end),
     praty, antars: cm.antar.map(a => ({ l: hiP(a.lord), s: iso(a.start), e: iso(a.end) })), mahaMantra: K.P[cm.lord].mantra,
     main: gem(pl.main), sup: pl.sup.map(gem), avoid: pl.avoid.map(p => RATNA[p].g + ' (' + hiP(p) + ')'),
-    ishta: ISHTA_FULL[pl.main], ishtaM: ISHTA_MANTRA[pl.main], ishta5: ISHTA_FULL[L5], ishta5M: ISHTA_MANTRA[L5], day: K.P[pl.main].day, color: K.P[pl.main].color,
+    ishta: ISHTA_FULL[ISTP(k, pl.main)], ishtaM: ISHTA_MANTRA[ISTP(k, pl.main)], ishta5: ISHTA_FULL[L5], ishta5M: ISHTA_MANTRA[L5], day: K.P[pl.main].day, color: K.P[pl.main].color,
     dosh: doshList, manglik, kalsarp, ss,
     /* सिद्धांत v3 — संपूर्ण संरचित कुंडली तथ्य */
     v: 3, owner: AVK ? AVK.key : '', ay: +k.ayanamsa.toFixed(2),
@@ -493,7 +493,7 @@ function buildReport(k, u) {
   ${cell('वर्तमान महादशा', `${K.P[curMaha.lord].hi} (${yr(curMaha.start)}–${yr(curMaha.end)})`, '#ff4fa3')}${cell('अंतर्दशा', `${K.P[curAntar.lord].hi} (${fmt(curAntar.end)} तक)`, '#ff4f78')}
   ${cell('मूलांक / भाग्यांक', `${mulank} / ${bhagyank}`, '#ffc400')}${cell('शुभ अंक', ML.lucky, '#ffb000')}
   ${cell('भाग्यशाली दिन', days, '#1fd17a')}${cell('शुभ रत्न', K.P[lagnaLord].gem, '#17c3a5')}
-  ${cell('इष्ट देव', ISHTA[lagnaLord], '#ff8a00')}${cell('पाया', paya, '#c08b5c')}
+  ${cell('इष्ट देव', ISHTA_FULL[ISTP(k, lagnaLord)], '#ff8a00')}${cell('पाया', paya, '#c08b5c')}
   ${av.end}
   </div>${av.note}</section>`;
 
@@ -599,7 +599,7 @@ function buildReport(k, u) {
   h += sec(9, 'NUMEROLOGY', 'अंक ज्योतिष', 'मूलांक, भाग्यांक, नामांक और वर्ष अंक', '🔢', s9, 50);
 
   /* SECTION 10 */
-  const dos = [`${ISHTA[lagnaLord]} की नियमित पूजा करें`, `${K.P[lagnaLord].day} को ${K.P[lagnaLord].daan} का दान करें`, `${K.P[curMaha.lord].hi} महादशा में "${K.P[curMaha.lord].mantra}" का जाप करें`, `${K.P[lagnaLord].color} रंग का अधिक प्रयोग करें`, ...weak.slice(0, 2).map(p => `${K.P[p].day} को ${K.P[p].daan} दान करें (${K.P[p].hi} को बल देने हेतु)`), 'माता-पिता और गुरुजनों का आशीर्वाद लेकर हर नया काम शुरू करें'];
+  const dos = [`${ISHTA_FULL[ISTP(k, lagnaLord)]} की नियमित पूजा करें`, `${K.P[lagnaLord].day} को ${K.P[lagnaLord].daan} का दान करें`, `${K.P[curMaha.lord].hi} महादशा में "${K.P[curMaha.lord].mantra}" का जाप करें`, `${K.P[lagnaLord].color} रंग का अधिक प्रयोग करें`, ...weak.slice(0, 2).map(p => `${K.P[p].day} को ${K.P[p].daan} दान करें (${K.P[p].hi} को बल देने हेतु)`), 'माता-पिता और गुरुजनों का आशीर्वाद लेकर हर नया काम शुरू करें'];
   const donts = [...new Set([...weak, lagnaLord === 'Sun' ? 'Sun' : null, 'Rahu'].filter(Boolean))].slice(0, 5).map(p => AVOID[p] + ' से बचें');
   const mantras = [...new Set([curMaha.lord, lagnaLord, ...weak.slice(0, 1)])];
   let s10 = `<blockquote class="quote">"${hn} की कुंडली में ${Y.length ? Y.slice(0, 3).map(y => y.n).join(' + ') : keyLine} — सही दिशा में किया गया परिश्रम आपको असाधारण ऊंचाई तक ले जाएगा।"</blockquote>

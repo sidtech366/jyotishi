@@ -9,6 +9,7 @@ const ISHD = (() => {
     const lord = Astro.SIGN_LORD[h12];
     return { ak: ak.p, akd: ak.d, aks, h12, occ, lord, pick: occ.length ? occ : [lord] };
   }
+  function main(k) { const R = calc(k), p = R.occ.length ? R.occ.slice().sort((a, b) => ((k.planets[b].lon % 30) - (k.planets[a].lon % 30)))[0] : R.lord; return { p, R }; }
   function html(k) {
     const R = calc(k);
     let h = `<h4 class="sm-h4">🙏 इष्ट देवता — जैमिनि पद्धति</h4>`;
@@ -18,5 +19,6 @@ const ISHD = (() => {
     h += `<p class="sm-note" style="font-size:12px">देवता-ग्रह संबंध परंपरा के अनुसार थोड़ा भिन्न हो सकता है; सटीकता के लिए जन्म-समय सही होना आवश्यक है (नवांश बदल सकता है)। राहु-केतु को आत्मकारक में नहीं गिना गया है।</p>`;
     return h;
   }
-  return { calc, html };
+  return { calc, html, main };
 })();
+const ISTP = (k, fb) => { try { const p = ISHD.main(k).p; return ISHTA_FULL[p] ? p : fb; } catch (e) { return fb; } };
