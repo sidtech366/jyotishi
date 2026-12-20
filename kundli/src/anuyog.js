@@ -106,10 +106,11 @@ const ANU = (() => {
     return L;
   }
   function deepHtml(k, u, PL) {
-    const on = typeof avOn !== 'function' || avOn(), hd = '<h4 class="sm-h4">🔐 सुप्रीम — गहन पारंपरिक सूत्र</h4>';
-    if (!on) return hd + `<p class="sm-note">पिता-माता-भाई-मामा के कारक स्थान, पिता/माता-पक्ष के कष्ट-संकेत, कमज़ोर ग्रह के संबंधी व उपाय जैसे गहन सूत्र।</p><p>${typeof lockChip === 'function' ? lockChip('गहन पारंपरिक सूत्र') : '🔒 सुप्रीम'}</p>`;
+    const hd = '<h4 class="sm-h4">🔐 सुप्रीम — गहन पारंपरिक सूत्र</h4>';
+    const lock = `<div class="sup-lock">${hd}<p class="sm-note">पिता-माता-भाई-मामा के कारक स्थान, पिता/माता-पक्ष के कष्ट-संकेत, कमज़ोर ग्रह के संबंधी व उपाय जैसे गहन सूत्र।</p><p>${typeof lockChip === 'function' ? lockChip('गहन पारंपरिक सूत्र') : '🔒 सुप्रीम'}</p></div>`;
     const L = deep(k, u, PL);
-    return hd + (L.length ? L.map(x => `<p class="sm-note" style="font-size:13.5px;line-height:1.6">${x}</p>`).join('') : '<p class="sm-note">इस कुंडली में कोई विशेष गहन सूत्र सक्रिय नहीं है।</p>') + '<p class="sm-note" style="font-size:12px">ये परंपरागत सूत्र भय के लिए नहीं, सावधानी व उपाय के लिए हैं। फल ग्रह-बल, दशा व दृष्टि से बदलता है; किसी निर्णय या आरोप का आधार न बनाएँ।</p>';
+    const full = `<div class="sup-only">${hd}${L.length ? L.map(x => `<p class="sm-note" style="font-size:13.5px;line-height:1.6">${x}</p>`).join('') : '<p class="sm-note">इस कुंडली में कोई विशेष गहन सूत्र सक्रिय नहीं है।</p>'}<p class="sm-note" style="font-size:12px">ये परंपरागत सूत्र भय के लिए नहीं, सावधानी व उपाय के लिए हैं। फल ग्रह-बल, दशा व दृष्टि से बदलता है; किसी निर्णय या आरोप का आधार न बनाएँ।</p></div>`;
+    return lock + full;
   }
   return { house, html, deepHtml };
 })();
