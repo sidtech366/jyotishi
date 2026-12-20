@@ -220,9 +220,13 @@ function render() {
 
 /* ===== 🤖 दैनिक AI राशिफल (data/rashifal/<तारीख>.json — रोज़ GitHub Action बनाता है) ===== */
 const AIC = {};
-async function loadAI() {
-  const ds = ymd(SEL); if (ds in AIC) return;
+async function fetchAI(ds) {
+  if (ds in AIC) return AIC[ds];
   try { const r = await fetch('../data/rashifal/' + ds + '.json', { cache: 'no-store' }); AIC[ds] = r.ok ? await r.json() : null; } catch (e) { AIC[ds] = null; }
+  return AIC[ds];
+}
+async function loadAI() {
+  const ds = ymd(SEL); if (ds in AIC) return; await fetchAI(ds);
   if (AIC[ds] && tab === 'day' && ymd(SEL) === ds) render();
 }
 /* ===================== 📸 राशिफल पोस्टर (इमेज जनरेटर) ===================== */
@@ -283,9 +287,10 @@ function paraLines(ctx, text, maxW, maxLines) {   // शब्द-आधार�
   return lines;
 }
 function shortOf(t) { t = String(t || ''); if (t.length > 54 && t.indexOf(';') > 12) t = t.split(';')[0] + '।'; return t; }
-async function drawPoster(c, now, pos) {
+async function drawPoster(c, now, pos, ai) {
   try { await Promise.all([document.fonts.load('700 40px "Noto Sans Devanagari"'), document.fonts.load('400 40px "Yatra One"')]); } catch (e) { }
-  const SC = 2, W = 1080, H = 1920, ctx = c.getContext('2d'), P = panchangOf(now, pos), SG = posterSigns(pos, now);
+  const SC = 2, W = 1080, H = 1920, ctx = c.getContext('2d'), P = panchangOf(now, pos), SG = posterSigns(pos, now), BN = ai && ai.banner, AS = ai && ai.signs;
+  if (AS && AS.length === 12) SG.forEach((g, i) => { if (AS[i].poster_career) g.career = AS[i].poster_career; if (AS[i].poster_love) g.love = AS[i].poster_love; });
   c.width = W * SC; c.height = H * SC; ctx.scale(SC, SC);
   const DV = "'Noto Sans Devanagari', sans-serif", YA = "'Yatra One', 'Noto Sans Devanagari', serif";
   const sh = (col, blur, oy) => { ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = oy; };
@@ -308,15 +313,16 @@ async function drawPoster(c, now, pos) {
   // शीर्षक (उभरा हुआ 3D)
   ctx.textAlign = 'center'; ctx.fillStyle = '#f3d27a'; ctx.font = `400 28px ${YA}`; ctx.fillText('ॐ   ASTRO VIKASS   ॐ', W / 2, 86);
   ctx.font = `400 104px ${YA}`;
-  for (let d = 9; d >= 1; d--) { ctx.fillStyle = d > 5 ? '#1a0305' : '#7a4a10'; ctx.fillText('आज का राशिफल', W / 2, 192 + d); }
-  ctx.save(); sh('rgba(0,0,0,.5)', 18, 6); ctx.fillStyle = lin(0, 110, 0, 200, [[0, '#fffbe6'], [.5, '#ffdf85'], [1, '#e2a936']]); ctx.fillText('आज का राशिफल', W / 2, 192); ctx.restore();
+  const TTL = (BN && BN.title) || 'आज का राशिफल'; for (let tsz = 104; tsz >= 56; tsz -= 4) { ctx.font = `400 ${tsz}px ${YA}`; if (ctx.measureText(TTL).width <= W - 140) break; }
+  for (let d = 9; d >= 1; d--) { ctx.fillStyle = d > 5 ? '#1a0305' : '#7a4a10'; ctx.fillText(TTL, W / 2, 192 + d); }
+  ctx.save(); sh('rgba(0,0,0,.5)', 18, 6); ctx.fillStyle = lin(0, 110, 0, 200, [[0, '#fffbe6'], [.5, '#ffdf85'], [1, '#e2a936']]); ctx.fillText(TTL, W / 2, 192); ctx.restore();
   const dtx = DEVA(P.date + ' • ' + P.vaar); ctx.font = `700 34px ${DV}`; const pw = ctx.measureText(dtx).width + 80;
   slab(W / 2 - pw / 2, 220, pw, 56, 28, '#ffe9a6', '#e0a93a', 6);
   ctx.fillStyle = '#5a1015'; ctx.fillText(dtx, W / 2, 258);
   // पंचांग पैनल
   const PX = 56, PY = 304, PW = W - 112, PH = 336;
   slab(PX, PY, PW, PH, 28, '#fffdf4', '#f1dfb6', 12);
-  ctx.fillStyle = '#6b1418'; ctx.font = `400 44px ${YA}`; ctx.fillText('पंचांग', W / 2, PY + 54);
+  ctx.fillStyle = '#6b1418'; const HD = (BN && BN.sub) || 'पंचांग'; let hz = BN && BN.sub ? 34 : 44; for (; hz > 22; hz -= 2) { ctx.font = `400 ${hz}px ${YA}`; if (ctx.measureText(HD).width <= PW - 60) break; } ctx.fillText(HD, W / 2, PY + 54);
   ctx.strokeStyle = '#d9b25a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W / 2 - 130, PY + 70); ctx.lineTo(W / 2 + 130, PY + 70); ctx.stroke();
   const cells = [['तिथि', P.tithi], ['नक्षत्र', P.nak], ['सूर्योदय', P.rise], ['सूर्यास्त', P.set], ['मास', P.maas], ['राहुकाल', P.rahu]];
   const cw = (PW - 40) / 2, ch = 62;
@@ -368,7 +374,7 @@ async function drawPoster(c, now, pos) {
 }
 async function buildPoster(now, pos) {
   const pv = $('pv'); if (!pv) return;
-  const c = document.createElement('canvas'); await drawPoster(c, now, pos);
+  const c = document.createElement('canvas'); await fetchAI(ymd(now)); await drawPoster(c, now, pos, AIC[ymd(now)]);
   pv.innerHTML = ''; c.style.cssText = 'width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 14px 30px -18px #6b1418';
   pv.appendChild(c);
   const name = 'AstroVikass-Rashifal-' + ymd(now) + '.png';

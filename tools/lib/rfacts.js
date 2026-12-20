@@ -68,6 +68,6 @@
     F.retro.filter(p => ['Mercury', 'Venus', 'Mars'].includes(p)).forEach(p => L.push({ ic: '↩️', t: `${RETRO[p]} (आपके ${F.pl[p].house}वें भाव — ${DOM[F.pl[p].house]} — में)।`, tone: -0.5 }));
     return L;
   }
-  const api = { facts, lines, NAKT, TITHI, DOM, LORD, SG, PN, GOOD };
+  const api = { facts, lines, NAKT, TITHI, DOM, LORD, SG, PN, GOOD, VAAR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RFACTS = api;
 })(typeof window !== 'undefined' ? window : globalThis);
