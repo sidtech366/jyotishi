@@ -49,6 +49,20 @@
 .rgrid .rg.on{box-shadow:0 8px 16px -10px #6b1418}
 @media(max-width:380px){.rf-sign{font-size:22px}.rgrid .rg span{font-size:21px}}
 </style>
+<style>
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pm-chips span{background:#fff3d6;border:1px solid #ecd49a;color:#6b1418;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
+.pm-sum{border-radius:18px;padding:14px 15px;margin-bottom:12px;color:#fff;background:linear-gradient(135deg,#5b0f14,#a2301c 60%,#e08a1e);box-shadow:0 8px 20px rgba(107,20,24,.25)}
+.pm-sum.s-good{background:linear-gradient(135deg,#0f4d2e,#1d7d4b 60%,#c9a227)}.pm-sum.s-bad{background:linear-gradient(135deg,#3b1a4a,#7a2a5e 60%,#c2410c)}
+.pm-v{font-size:13px;font-weight:800;letter-spacing:.3px;opacity:.95;display:flex;justify-content:space-between;align-items:center}.pm-sum h3{margin:6px 0 6px;font-size:19px;line-height:1.35;color:#fff}.pm-sum p{margin:0;font-size:15px;line-height:1.65;opacity:.97}
+.pm-st{color:#ffd24a;letter-spacing:1px}.pm-a .pm-st{color:#ea8a13}
+.pm-grid{display:grid;grid-template-columns:1fr;gap:10px}.pm-a{background:#fff;border:1px solid #efdcb0;border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;box-shadow:0 3px 10px rgba(107,20,24,.07)}
+.pm-ah{display:flex;justify-content:space-between;align-items:center;gap:8px}.pm-ah b{color:var(--c);font-size:15.5px}.pm-bar{height:6px;border-radius:6px;background:#f4e8cd;margin:7px 0;overflow:hidden}.pm-bar i{display:block;height:6px;border-radius:6px;background:var(--c)}
+.pm-a p{margin:4px 0 6px;font-size:14.5px;line-height:1.6}.pm-tag{display:inline-block;font-size:11.5px;border-radius:8px;padding:2px 8px;margin:2px 4px 0 0;font-weight:700}.pm-tag.g{background:#e6f6ec;color:#146c3b}.pm-tag.b{background:#fdecea;color:#a3271d}
+.pm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pm-mini{background:#fff8e8;border:1px solid #f0dcaa;border-radius:12px;padding:9px 10px}.pm-mini b{font-size:13.5px;color:#6b1418}.pm-mini p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+.pm-sig{margin-top:12px;background:#f7f2ff;border:1px solid #ddd0f5;border-radius:14px;padding:8px 12px}.pm-sig summary{font-weight:800;color:#4c1d95;cursor:pointer}.pm-sig ul{margin:8px 0 2px 16px;line-height:1.65;font-size:13.5px}
+.pm-lucky{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pm-lucky div{background:#fff;border:1px solid #efdcb0;border-radius:12px;padding:8px 10px}.pm-lucky small{display:block;color:#8a6a3a;font-size:11.5px}.pm-lucky b{font-size:14px;color:#6b1418}.pm-lucky .g{background:#eaf7ef;border-color:#bfe3cc}.pm-lucky .r{background:#fdeeee;border-color:#f3c5c0}
+.pm-up{margin-top:12px;background:linear-gradient(135deg,#fff6df,#ffe9b8);border:1px solid #ecc96a;border-radius:16px;padding:10px 13px}.pm-up h4{margin:0 0 4px;color:#6b1418}.pm-up p{margin:5px 0;font-size:14.5px;line-height:1.6}
+</style>
 </head>
 <body>
 <header class="av-head"><div class="ic">♈</div><h1>राशिफल</h1><p>किसी भी तारीख का दैनिक • साप्ताहिक • मासिक • वार्षिक — प्रेम, करियर, धन, स्वास्थ्य सहित विस्तृत</p><span class="brand">ASTRO VIKASS</span></header>
@@ -110,7 +124,7 @@ const KASHI = { lat: 25.3176, lon: 82.9739, tz: 5.5 };
 const RAHUK = [8, 2, 7, 5, 6, 4, 3];  // रवि..शनि — दिन के 8 भागों में राहुकाल का भाग
 const HSEQ = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
 const fmt = h => A.fmtH ? A.fmtH(h) : (Math.floor(h) + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0'));
-function richDay(now, pos, R, lord) {
+function richDay(now, pos, R, lord, ai) {
   const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
   const I = A.dayInfo(y, m, d, KASHI), mh = house(signOf(pos.Moon)), X = MX[mh], dl = DAYLORD[now.getDay()];
   const L = I.set - I.rise, part = L / 8, rk = I.rise + (RAHUK[now.getDay()] - 1) * part;
@@ -125,26 +139,25 @@ function richDay(now, pos, R, lord) {
   const vrat = [11, 26].includes(I.tithi) ? '🙏 आज एकादशी — व्रत/विष्णु पूजा से विशेष पुण्य। ' : I.tithi === 30 ? '🌑 आज अमावस्या — पितरों को जल, दीपदान करें। ' : I.tithi === 15 ? '🌕 आज पूर्णिमा — सत्यनारायण कथा/चंद्र अर्घ्य शुभ। ' : [4, 19].includes(I.tithi) ? '🐘 आज चतुर्थी — गणेश पूजा शुभ। ' : I.tithi === 13 || I.tithi === 28 ? '🔱 आज प्रदोष (त्रयोदशी) — संध्या में शिव पूजा शुभ। ' : '';
   const F = RFACTS.facts(A, now, R), FL = RFACTS.lines(F), tone = FL.reduce((a, l) => a + l.tone, 0);
   const avg = Math.max(1, Math.min(5, ['love', 'career', 'money', 'health'].reduce((a, k) => a + sc(k), 0) / 4 + Math.max(-0.8, Math.min(0.8, tone * 0.22))));
-  const live = `<div class="rsec"><div class="rh"><b>🔍 आज की असली ग्रह-स्थिति (${N.SIGN[R]} के लिए)</b></div><ul style="margin:6px 0 0 18px;line-height:1.65">${FL.map(l => `<li>${l.ic} ${l.t}</li>`).join('')}</ul></div><div id="aiBox" data-d="${F.date}"></div>`;
-  const html = `<div class="note">${A.fmtDate(y, m, d)}, ${N.VAAR[now.getDay()]} • ${tn} • ${N.NAK[I.nak]} नक्षत्र • चंद्रमा ${N.SIGN[signOf(pos.Moon)]} राशि (आपसे ${mh}वें भाव) में</div>
-    <div class="box ${avg >= 3.4 ? 'good' : avg <= 2.6 ? 'bad' : 'mid'}" style="margin-top:10px"><small>दिन का सार</small><b>${avg >= 3.4 ? 'शुभ दिन ✨' : avg <= 2.6 ? 'संभलकर चलें — धैर्य रखें' : 'मिला-जुला दिन'}</b></div>
-    ${live}
-    <p style="margin-top:10px;font-size:17px">${MOON[mh]}</p>
-    <div class="pn"><div class="pn-g"><b>👍 सकारात्मक पक्ष</b><ul>${X.pos.map(t => `<li>${t}</li>`).join('')}</ul></div><div class="pn-b"><b>👎 सावधानी (नकारात्मक)</b><ul>${X.neg.map(t => `<li>${t}</li>`).join('')}</ul></div></div>
-    <details class="more"><summary>📖 पूरा विवरण — प्रेम, करियर, धन, स्वास्थ्य, उपाय व मंत्र</summary>
-    ${sec('❤️', 'प्रेम व दांपत्य', X.love, 'love', sc('love'))}
-    ${sec('💼', 'करियर व नौकरी', X.career, 'career', sc('career'))}
-    ${sec('📈', 'व्यापार', X.career.split('।')[0] + '।', 'biz')}
-    ${sec('💰', 'धन', X.money, 'money', sc('money'))}
-    ${sec('🌿', 'स्वास्थ्य', X.health, 'health', sc('health'))}
-    ${sec('🏠', 'परिवार', X.family)}
-    ${sec('🚗', 'यात्रा', X.travel)}
-    <div class="grid2" style="margin-top:10px"><div class="box"><small>🎨 शुभ रंग</small><b>${COLOR[dl]}, ${COLOR[lord]}</b></div><div class="box"><small>🔢 शुभ अंक</small><b>${NUM[dl]}, ${NUM[lord] || ''}</b></div><div class="box"><small>🧭 शुभ दिशा</small><b>${DIR[R % 4]}</b></div><div class="box"><small>⏰ शुभ समय (अभिजित्)</small><b>${abh}</b></div></div>
-    <div class="grid2" style="margin-top:8px"><div class="box good"><small>✨ आपकी राशि-स्वामी (${N.P[lord]}) की होरा</small><b style="font-size:13.5px">${hl.join(', ') || '—'}</b></div><div class="box bad"><small>⛔ राहुकाल — नया काम न करें</small><b>${fmt(rk)}–${fmt(rk + part)}</b></div></div>
+  const aiOK = ai && ai.summary, tag = (p) => { const hh = house(signOf(pos[p])), ok = GOOD[p].includes(hh); return `<span class="pm-tag ${ok ? 'g' : 'b'}">${ok ? '✅' : '⚠️'} ${N.P[p]} ${hh}वें भाव</span>`; };
+  const SCW = { love: [['Venus', 2], ['Moon', 2], ['Jupiter', 1]], career: [['Sun', 1], ['Saturn', 1], ['Mercury', 1], ['Moon', 2]], money: [['Jupiter', 1], ['Venus', 1], ['Mercury', 1], ['Moon', 2]], health: [['Sun', 1], ['Mars', 1], ['Saturn', 1], ['Moon', 2]] };
+  const adj = Math.max(-0.6, Math.min(0.6, tone * 0.15));
+  const sco = k => Math.max(1, Math.min(5, aiOK && ai.score && ai.score[k] ? ai.score[k] : sc(k) + adj));
+  const AREA = [['love', '❤️', 'प्रेम व दांपत्य', '#be185d', X.love, ['Venus']], ['career', '💼', 'करियर व व्यापार', '#1d4ed8', X.career, ['Saturn', 'Mercury']], ['money', '💰', 'धन', '#15803d', X.money, ['Jupiter']], ['health', '🌿', 'स्वास्थ्य', '#0e7490', X.health, ['Mars']]];
+  const card = ([k, ic, t, c, txt, ps]) => { const v = sco(k); return `<div class="pm-a" style="--c:${c}"><div class="pm-ah"><b>${ic} ${t}</b><span class="pm-st">${stars(v)}</span></div><div class="pm-bar"><i style="width:${Math.round(v / 5 * 100)}%"></i></div><p>${esc(aiOK && ai[k] ? ai[k] : txt)}</p><div>${ps.map(tag).join('')}</div></div>`; };
+  const vd = avg >= 3.4 ? ['शुभ दिन', '✨', 's-good'] : avg <= 2.6 ? ['संभलकर चलें', '🛡️', 's-bad'] : ['मिला-जुला दिन', '⚖️', 's-mid'];
+  const headline = aiOK && ai.headline ? ai.headline : (FL[0].t.replace(/<[^>]+>/g, '').split('।')[0]);
+  const summary = aiOK ? ai.summary : MOON[mh];
+  const html = `<div class="pm-chips"><span>🗓️ ${tn}</span><span>⭐ ${N.NAK[I.nak]}</span><span>🌙 ${N.SIGN[signOf(pos.Moon)]} • ${mh}वाँ भाव</span><span>${N.VAAR[now.getDay()]}</span></div>
+    <div class="pm-sum ${vd[2]}"><div class="pm-v">${vd[1]} ${vd[0]} <span class="pm-st">${stars(avg)}</span></div><h3>${esc(headline)}</h3><p>${esc(summary)}</p></div>
+    <div class="pm-grid">${AREA.map(card).join('')}</div>
+    <div class="pn" style="margin-top:12px"><div class="pn-g"><b>✅ आज करें</b><ul>${X.pos.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ul></div><div class="pn-b"><b>⚠️ आज बचें</b><ul>${X.neg.slice(0, 3).map(t => `<li>${t}</li>`).join('')}</ul></div></div>
+    <div class="pm-two"><div class="pm-mini"><b>🏠 परिवार</b><p>${X.family}</p></div><div class="pm-mini"><b>🚗 यात्रा</b><p>${X.travel}</p></div></div>
+    <details class="pm-sig" open><summary>🔭 आज के ग्रह-संकेत (${N.SIGN[R]} के लिए)</summary><ul>${FL.map(l => `<li>${l.ic} ${l.t}</li>`).join('')}</ul></details>
+    <div class="pm-lucky"><div><small>🎨 शुभ रंग</small><b>${COLOR[dl]}, ${COLOR[lord]}</b></div><div><small>🔢 शुभ अंक</small><b>${NUM[dl]}, ${NUM[lord] || ''}</b></div><div><small>🧭 शुभ दिशा</small><b>${DIR[R % 4]}</b></div><div><small>⏰ अभिजित्</small><b>${abh}</b></div><div class="g"><small>✨ ${N.P[lord]} की होरा</small><b>${hl.join(', ') || '—'}</b></div><div class="r"><small>⛔ राहुकाल</small><b>${fmt(rk)}–${fmt(rk + part)}</b></div></div>
     <div class="note" style="margin-top:4px">समय काशी (वाराणसी) सूर्योदय ${fmt(I.rise)} के अनुसार।</div>
-    <h4>🙏 आज का उपाय</h4><p>${vrat}${UPAY[lord]} ${mh === 8 || mh === 12 || mh === 4 ? 'चंद्रमा कमज़ोर है — शिवलिंग पर दूध-जल चढ़ाएँ, सफेद वस्तु दान करें।' : ''}</p>
-    <h4>📿 आज का मंत्र</h4><p><b>${MANTRA[lord] || ''}</b> — 108 बार जाप करें। दिन-स्वामी ${N.P[dl]}: <b>${MANTRA[dl]}</b></p></details>`;
-  const shareTxt = `${N.SIGN_IC[R]} *${N.SIGN[R]} राशि — राशिफल* (${A.fmtDate(y, m, d)}, ${N.VAAR[now.getDay()]})\n${FL.slice(0, 3).map(l => l.ic + ' ' + l.t.replace(/<[^>]+>/g, '')).join('\n')}\n\n${MOON[mh]}\n\n👍 ${X.pos.join('; ')}\n👎 ${X.neg.join('; ')}\n❤️ प्रेम: ${X.love}\n💼 करियर: ${X.career}\n💰 धन: ${X.money}\n🌿 स्वास्थ्य: ${X.health}\n🎨 शुभ रंग: ${COLOR[dl]} • 🔢 अंक: ${NUM[dl]} • ⛔ राहुकाल: ${fmt(rk)}–${fmt(rk + part)}\n🙏 उपाय: ${UPAY[lord]}\n📿 मंत्र: ${MANTRA[lord] || ''}\n— Astro Vikass`;
+    <div class="pm-up"><h4>🙏 आज का उपाय व मंत्र</h4>${aiOK && ai.tip ? `<p>💡 ${esc(ai.tip)}</p>` : ''}<p>${vrat}${UPAY[lord]} ${mh === 8 || mh === 12 || mh === 4 ? 'चंद्रमा कमज़ोर है — शिवलिंग पर दूध-जल चढ़ाएँ, सफेद वस्तु दान करें।' : ''}</p><p>📿 <b>${MANTRA[lord] || ''}</b> — 108 बार जाप करें। दिन-स्वामी ${N.P[dl]}: <b>${MANTRA[dl]}</b></p></div>`;
+  const shareTxt = `${N.SIGN_IC[R]} *${N.SIGN[R]} राशि — राशिफल* (${A.fmtDate(y, m, d)}, ${N.VAAR[now.getDay()]})\n${vd[1]} ${vd[0]} — ${headline}\n\n${summary}\n\n❤️ प्रेम: ${aiOK && ai.love ? ai.love : X.love}\n💼 करियर: ${aiOK && ai.career ? ai.career : X.career}\n💰 धन: ${aiOK && ai.money ? ai.money : X.money}\n🌿 स्वास्थ्य: ${aiOK && ai.health ? ai.health : X.health}\n🎨 शुभ रंग: ${COLOR[dl]} • 🔢 अंक: ${NUM[dl]} • ⛔ राहुकाल: ${fmt(rk)}–${fmt(rk + part)}\n🙏 उपाय: ${aiOK && ai.tip ? ai.tip : UPAY[lord]}\n📿 मंत्र: ${MANTRA[lord] || ''}\n— Astro Vikass`;
   return { html, shareTxt };
 }
 
@@ -169,7 +182,7 @@ function render() {
   const head = `<div class="tabs" id="tabs">${[['day', isToday ? 'आज' : 'दिन'], ['week', 'साप्ताहिक'], ['month', 'मासिक'], ['year', 'वार्षिक'], ['img', '📸 इमेज']].map(([k, t]) => `<button data-k="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   let h = '';
   if (tab === 'day') {
-    const r = richDay(now, pos, R, lord);
+    const r = richDay(now, pos, R, lord, ((AIC[ymd(now)] || {}).signs || [])[R]);
     h = `<div class="av-card rf"><div class="rf-hero"><div class="rf-date">${isToday ? 'आज का राशिफल' : 'दैनिक राशिफल'} • ${A.fmtDate(now.getFullYear(), now.getMonth() + 1, now.getDate())}</div><div class="rf-sign"><i>${N.SIGN_IC[R]}</i>${N.SIGN[R]}</div></div><div class="rf-body">${r.html}<button class="btn ok share" id="sh" style="margin-top:12px;width:100%">💬 WhatsApp पर भेजें</button></div></div>`;
     window._share = r.shareTxt;
   } else if (tab === 'week') {
@@ -200,7 +213,7 @@ function render() {
   }
   $('out').innerHTML = head + h;
   if (tab === 'img') buildPoster(now, pos);
-  if (tab === 'day') loadAI();
+  if (tab === 'day' && !(ymd(SEL) in AIC)) loadAI();
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.k; render(); } };
   if ($('sh')) $('sh').onclick = () => share(window._share);
 }
@@ -208,15 +221,9 @@ function render() {
 /* ===== 🤖 दैनिक AI राशिफल (data/rashifal/<तारीख>.json — रोज़ GitHub Action बनाता है) ===== */
 const AIC = {};
 async function loadAI() {
-  const box = $('aiBox'); if (!box) return;
-  const ds = box.dataset.d, i = R;
-  try {
-    if (!(ds in AIC)) { const r = await fetch('../data/rashifal/' + ds + '.json', { cache: 'no-store' }); AIC[ds] = r.ok ? await r.json() : null; }
-  } catch (e) { AIC[ds] = null; }
-  const D = AIC[ds], x = D && D.signs && D.signs[i]; if (!x || !$('aiBox') || $('aiBox').dataset.d !== ds) return;
-  const row = (ic, t, k) => x[k] ? `<div class="note" style="margin-top:6px">${ic} <b>${t}</b>${x.score && x.score[k] ? ` <span class="stars">${stars(x.score[k])}</span>` : ''}<br>${esc(x[k])}</div>` : '';
-  $('aiBox').innerHTML = `<div class="rsec" style="border:1px solid #e8c36a;border-radius:14px;padding:10px 12px;margin:10px 0;background:#fffaf0"><div class="rh"><b>🤖 AI राशिफल — आज के असली गोचर पर आधारित</b></div><p style="font-size:16px;margin:6px 0"><b>${esc(x.headline || '')}</b></p><p>${esc(x.summary)}</p>${row('❤️', 'प्रेम', 'love')}${row('💼', 'करियर', 'career')}${row('💰', 'धन', 'money')}${row('🌿', 'स्वास्थ्य', 'health')}${x.tip ? `<div class="note" style="margin-top:6px">💡 <b>आज का सुझाव:</b> ${esc(x.tip)}</div>` : ''}<div class="note" style="font-size:11px;margin-top:6px">AI द्वारा गोचर-गणना से तैयार; मार्गदर्शन हेतु।</div></div>`;
-  if (window._share) window._share += `\n\n🤖 ${x.headline || ''}\n${x.summary}`;
+  const ds = ymd(SEL); if (ds in AIC) return;
+  try { const r = await fetch('../data/rashifal/' + ds + '.json', { cache: 'no-store' }); AIC[ds] = r.ok ? await r.json() : null; } catch (e) { AIC[ds] = null; }
+  if (AIC[ds] && tab === 'day' && ymd(SEL) === ds) render();
 }
 /* ===================== 📸 राशिफल पोस्टर (इमेज जनरेटर) ===================== */
 const YOGA27 = ['विष्कुम्भ', 'प्रीति', 'आयुष्मान', 'सौभाग्य', 'शोभन', 'अतिगण्ड', 'सुकर्मा', 'धृति', 'शूल', 'गण्ड', 'वृद्धि', 'ध्रुव', 'व्याघात', 'हर्षण', 'वज्र', 'सिद्धि', 'व्यतीपात', 'वरीयान', 'परिघ', 'शिव', 'सिद्ध', 'साध्य', 'शुभ', 'शुक्ल', 'ब्रह्म', 'इन्द्र', 'वैधृति'];
