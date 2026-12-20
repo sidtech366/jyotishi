@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* दैनिक AI राशिफल — असली गोचर-तथ्यों (tools/lib/astro.js + rfacts.js) से 12 राशियों का राशिफल लिखकर
-   data/rashifal/YYYY-MM-DD.json में रखता है। चाबी: GitHub Secret ANTHROPIC_API_KEY (कोड में कभी नहीं)।
+   data/rashifal/YYYY-MM-DD.json में रखता है। चाबी: GitHub Secret GEMINI_API_KEY (कोड में कभी नहीं)। बाद में Claude चाहिए तो RASHIFAL_PROVIDER=claude व ANTHROPIC_API_KEY।
    उपयोग: node scripts/rashifal_ai.js [YYYY-MM-DD ...]   (बिना तारीख = आज व कल, IST) */
 const fs = require('fs'), path = require('path');
 global.window = global;
@@ -8,7 +8,7 @@ global.document = { addEventListener() {}, getElementById() { return null; }, qu
 global.localStorage = { getItem() { return null; }, setItem() {} };
 require('../tools/lib/astro.js');
 const RF = require('../tools/lib/rfacts.js'), A = global.AVAstro;
-const MODEL = process.env.RASHIFAL_MODEL || 'claude-haiku-5-5', KEY = process.env.ANTHROPIC_API_KEY, OUT = path.join(__dirname, '..', 'data', 'rashifal');
+const PROV = process.env.RASHIFAL_PROVIDER || 'gemini', MODEL = process.env.RASHIFAL_MODEL || (PROV === 'claude' ? 'claude-haiku-5-5' : 'gemini-2.5-flash'), KEY = PROV === 'claude' ? process.env.ANTHROPIC_API_KEY : process.env.GEMINI_API_KEY, OUT = path.join(__dirname, '..', 'data', 'rashifal');
 const ist = off => { const d = new Date(Date.now() + 5.5 * 3600e3 + off * 864e5); return d.toISOString().slice(0, 10); };
 const dates = process.argv.slice(2).length ? process.argv.slice(2) : [ist(0), ist(1)];
 
@@ -30,9 +30,17 @@ ${JSON.stringify(factsFor(ds))}`;
 async function gen(ds) {
   const f = path.join(OUT, ds + '.json');
   if (fs.existsSync(f)) { console.log('मौजूद:', ds); return; }
-  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: MODEL, max_tokens: 8000, messages: [{ role: 'user', content: PROMPT(ds) }] }) });
-  if (!r.ok) throw new Error('API ' + r.status + ' ' + (await r.text()).slice(0, 200));
-  const j = await r.json(), txt = (j.content || []).map(c => c.text || '').join(''), a = txt.indexOf('['), b = txt.lastIndexOf(']');
+  let txt;
+  if (PROV === 'claude') {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: MODEL, max_tokens: 8000, messages: [{ role: 'user', content: PROMPT(ds) }] }) });
+    if (!r.ok) throw new Error('API ' + r.status + ' ' + (await r.text()).slice(0, 200));
+    txt = ((await r.json()).content || []).map(c => c.text || '').join('');
+  } else {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: PROMPT(ds) }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.8, maxOutputTokens: 16000 } }) });
+    if (!r.ok) throw new Error('Gemini ' + r.status + ' ' + (await r.text()).slice(0, 300));
+    txt = (((await r.json()).candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+  }
+  const a = txt.indexOf('['), b = txt.lastIndexOf(']');
   const arr = JSON.parse(txt.slice(a, b + 1));
   if (!Array.isArray(arr) || arr.length !== 12 || arr.some((x, i) => x.i !== i || !x.summary)) throw new Error('अमान्य JSON');
   fs.mkdirSync(OUT, { recursive: true });
@@ -40,7 +48,7 @@ async function gen(ds) {
   console.log('बना:', ds);
 }
 (async () => {
-  if (!KEY) { console.log('ANTHROPIC_API_KEY नहीं मिली — छोड़ा'); return; }
+  if (!KEY) { console.log('API-चाबी (GEMINI_API_KEY) नहीं मिली — छोड़ा'); return; }
   let bad = 0; for (const ds of dates) { try { await gen(ds); } catch (e) { bad++; console.error(ds, e.message); } }
   const old = Date.now() - 20 * 864e5; fs.existsSync(OUT) && fs.readdirSync(OUT).forEach(n => { const t = Date.parse(n.slice(0, 10)); if (t && t < old) fs.unlinkSync(path.join(OUT, n)); });
   if (bad) process.exit(1);

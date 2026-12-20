@@ -14,7 +14,7 @@ jobs:
         with: { node-version: 20 }
       - name: राशिफल बनाओ
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/rashifal_ai.js
       - name: सेव करो
         run: |
