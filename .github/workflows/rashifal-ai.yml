@@ -1,0 +1,24 @@
+name: दैनिक AI राशिफल
+on:
+  schedule:
+    - cron: '30 19 * * *'   # 01:00 IST
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: राशिफल बनाओ
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/rashifal_ai.js
+      - name: सेव करो
+        run: |
+          git config user.name "rashifal-bot"
+          git config user.email "rashifal-bot@users.noreply.github.com"
+          git add data/rashifal
+          git diff --cached --quiet || (git commit -m "दैनिक AI राशिफल" && git pull --rebase -q && git push)

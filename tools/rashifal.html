@@ -69,6 +69,7 @@
 <script src="lib/astro.js"></script>
 <script src="lib/ui.js"></script>
 <script src="lib/akshar.js"></script>
+<script src="lib/rfacts.js"></script>
 <script>
 const { $, esc, store, share } = AVUI, A = AVAstro, N = A.N;
 const GOOD = { Sun: [3, 6, 10, 11], Moon: [1, 3, 6, 7, 10, 11], Mars: [3, 6, 11], Mercury: [2, 4, 6, 8, 10, 11], Jupiter: [2, 5, 7, 9, 11], Venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], Saturn: [3, 6, 11], Rahu: [3, 6, 11], Ketu: [3, 6, 11] };
@@ -122,9 +123,12 @@ function richDay(now, pos, R, lord) {
   const sc = k => scoreArea(pos, { love: [['Venus', 2], ['Moon', 2], ['Jupiter', 1]], career: [['Sun', 1], ['Saturn', 1], ['Mercury', 1], ['Moon', 2]], money: [['Jupiter', 1], ['Venus', 1], ['Mercury', 1], ['Moon', 2]], health: [['Sun', 1], ['Mars', 1], ['Saturn', 1], ['Moon', 2]] }[k]);
   const tn = A.tithiName(I.tithi);
   const vrat = [11, 26].includes(I.tithi) ? '🙏 आज एकादशी — व्रत/विष्णु पूजा से विशेष पुण्य। ' : I.tithi === 30 ? '🌑 आज अमावस्या — पितरों को जल, दीपदान करें। ' : I.tithi === 15 ? '🌕 आज पूर्णिमा — सत्यनारायण कथा/चंद्र अर्घ्य शुभ। ' : [4, 19].includes(I.tithi) ? '🐘 आज चतुर्थी — गणेश पूजा शुभ। ' : I.tithi === 13 || I.tithi === 28 ? '🔱 आज प्रदोष (त्रयोदशी) — संध्या में शिव पूजा शुभ। ' : '';
-  const avg = ['love', 'career', 'money', 'health'].reduce((a, k) => a + sc(k), 0) / 4;
+  const F = RFACTS.facts(A, now, R), FL = RFACTS.lines(F), tone = FL.reduce((a, l) => a + l.tone, 0);
+  const avg = Math.max(1, Math.min(5, ['love', 'career', 'money', 'health'].reduce((a, k) => a + sc(k), 0) / 4 + Math.max(-0.8, Math.min(0.8, tone * 0.22))));
+  const live = `<div class="rsec"><div class="rh"><b>🔍 आज की असली ग्रह-स्थिति (${N.SIGN[R]} के लिए)</b></div><ul style="margin:6px 0 0 18px;line-height:1.65">${FL.map(l => `<li>${l.ic} ${l.t}</li>`).join('')}</ul></div><div id="aiBox" data-d="${F.date}"></div>`;
   const html = `<div class="note">${A.fmtDate(y, m, d)}, ${N.VAAR[now.getDay()]} • ${tn} • ${N.NAK[I.nak]} नक्षत्र • चंद्रमा ${N.SIGN[signOf(pos.Moon)]} राशि (आपसे ${mh}वें भाव) में</div>
     <div class="box ${avg >= 3.4 ? 'good' : avg <= 2.6 ? 'bad' : 'mid'}" style="margin-top:10px"><small>दिन का सार</small><b>${avg >= 3.4 ? 'शुभ दिन ✨' : avg <= 2.6 ? 'संभलकर चलें — धैर्य रखें' : 'मिला-जुला दिन'}</b></div>
+    ${live}
     <p style="margin-top:10px;font-size:17px">${MOON[mh]}</p>
     <div class="pn"><div class="pn-g"><b>👍 सकारात्मक पक्ष</b><ul>${X.pos.map(t => `<li>${t}</li>`).join('')}</ul></div><div class="pn-b"><b>👎 सावधानी (नकारात्मक)</b><ul>${X.neg.map(t => `<li>${t}</li>`).join('')}</ul></div></div>
     <details class="more"><summary>📖 पूरा विवरण — प्रेम, करियर, धन, स्वास्थ्य, उपाय व मंत्र</summary>
@@ -140,7 +144,7 @@ function richDay(now, pos, R, lord) {
     <div class="note" style="margin-top:4px">समय काशी (वाराणसी) सूर्योदय ${fmt(I.rise)} के अनुसार।</div>
     <h4>🙏 आज का उपाय</h4><p>${vrat}${UPAY[lord]} ${mh === 8 || mh === 12 || mh === 4 ? 'चंद्रमा कमज़ोर है — शिवलिंग पर दूध-जल चढ़ाएँ, सफेद वस्तु दान करें।' : ''}</p>
     <h4>📿 आज का मंत्र</h4><p><b>${MANTRA[lord] || ''}</b> — 108 बार जाप करें। दिन-स्वामी ${N.P[dl]}: <b>${MANTRA[dl]}</b></p></details>`;
-  const shareTxt = `${N.SIGN_IC[R]} *${N.SIGN[R]} राशि — राशिफल* (${A.fmtDate(y, m, d)}, ${N.VAAR[now.getDay()]})\n${MOON[mh]}\n\n👍 ${X.pos.join('; ')}\n👎 ${X.neg.join('; ')}\n❤️ प्रेम: ${X.love}\n💼 करियर: ${X.career}\n💰 धन: ${X.money}\n🌿 स्वास्थ्य: ${X.health}\n🎨 शुभ रंग: ${COLOR[dl]} • 🔢 अंक: ${NUM[dl]} • ⛔ राहुकाल: ${fmt(rk)}–${fmt(rk + part)}\n🙏 उपाय: ${UPAY[lord]}\n📿 मंत्र: ${MANTRA[lord] || ''}\n— Astro Vikass`;
+  const shareTxt = `${N.SIGN_IC[R]} *${N.SIGN[R]} राशि — राशिफल* (${A.fmtDate(y, m, d)}, ${N.VAAR[now.getDay()]})\n${FL.slice(0, 3).map(l => l.ic + ' ' + l.t.replace(/<[^>]+>/g, '')).join('\n')}\n\n${MOON[mh]}\n\n👍 ${X.pos.join('; ')}\n👎 ${X.neg.join('; ')}\n❤️ प्रेम: ${X.love}\n💼 करियर: ${X.career}\n💰 धन: ${X.money}\n🌿 स्वास्थ्य: ${X.health}\n🎨 शुभ रंग: ${COLOR[dl]} • 🔢 अंक: ${NUM[dl]} • ⛔ राहुकाल: ${fmt(rk)}–${fmt(rk + part)}\n🙏 उपाय: ${UPAY[lord]}\n📿 मंत्र: ${MANTRA[lord] || ''}\n— Astro Vikass`;
   return { html, shareTxt };
 }
 
@@ -196,8 +200,23 @@ function render() {
   }
   $('out').innerHTML = head + h;
   if (tab === 'img') buildPoster(now, pos);
+  if (tab === 'day') loadAI();
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.k; render(); } };
   if ($('sh')) $('sh').onclick = () => share(window._share);
+}
+
+/* ===== 🤖 दैनिक AI राशिफल (data/rashifal/<तारीख>.json — रोज़ GitHub Action बनाता है) ===== */
+const AIC = {};
+async function loadAI() {
+  const box = $('aiBox'); if (!box) return;
+  const ds = box.dataset.d, i = R;
+  try {
+    if (!(ds in AIC)) { const r = await fetch('../data/rashifal/' + ds + '.json', { cache: 'no-store' }); AIC[ds] = r.ok ? await r.json() : null; }
+  } catch (e) { AIC[ds] = null; }
+  const D = AIC[ds], x = D && D.signs && D.signs[i]; if (!x || !$('aiBox') || $('aiBox').dataset.d !== ds) return;
+  const row = (ic, t, k) => x[k] ? `<div class="note" style="margin-top:6px">${ic} <b>${t}</b>${x.score && x.score[k] ? ` <span class="stars">${stars(x.score[k])}</span>` : ''}<br>${esc(x[k])}</div>` : '';
+  $('aiBox').innerHTML = `<div class="rsec" style="border:1px solid #e8c36a;border-radius:14px;padding:10px 12px;margin:10px 0;background:#fffaf0"><div class="rh"><b>🤖 AI राशिफल — आज के असली गोचर पर आधारित</b></div><p style="font-size:16px;margin:6px 0"><b>${esc(x.headline || '')}</b></p><p>${esc(x.summary)}</p>${row('❤️', 'प्रेम', 'love')}${row('💼', 'करियर', 'career')}${row('💰', 'धन', 'money')}${row('🌿', 'स्वास्थ्य', 'health')}${x.tip ? `<div class="note" style="margin-top:6px">💡 <b>आज का सुझाव:</b> ${esc(x.tip)}</div>` : ''}<div class="note" style="font-size:11px;margin-top:6px">AI द्वारा गोचर-गणना से तैयार; मार्गदर्शन हेतु।</div></div>`;
+  if (window._share) window._share += `\n\n🤖 ${x.headline || ''}\n${x.summary}`;
 }
 /* ===================== 📸 राशिफल पोस्टर (इमेज जनरेटर) ===================== */
 const YOGA27 = ['विष्कुम्भ', 'प्रीति', 'आयुष्मान', 'सौभाग्य', 'शोभन', 'अतिगण्ड', 'सुकर्मा', 'धृति', 'शूल', 'गण्ड', 'वृद्धि', 'ध्रुव', 'व्याघात', 'हर्षण', 'वज्र', 'सिद्धि', 'व्यतीपात', 'वरीयान', 'परिघ', 'शिव', 'सिद्ध', 'साध्य', 'शुभ', 'शुक्ल', 'ब्रह्म', 'इन्द्र', 'वैधृति'];
