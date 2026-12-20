@@ -8,7 +8,7 @@ global.document = { addEventListener() {}, getElementById() { return null; }, qu
 global.localStorage = { getItem() { return null; }, setItem() {} };
 require('../tools/lib/astro.js');
 const RF = require('../tools/lib/rfacts.js'), A = global.AVAstro;
-const PROV = process.env.RASHIFAL_PROVIDER || 'gemini', MODEL = process.env.RASHIFAL_MODEL || (PROV === 'claude' ? 'claude-haiku-5-5' : 'gemini-2.5-flash'), KEY = PROV === 'claude' ? process.env.ANTHROPIC_API_KEY : process.env.GEMINI_API_KEY, OUT = path.join(__dirname, '..', 'data', 'rashifal');
+const PROV = process.env.RASHIFAL_PROVIDER || 'gemini', MODEL = process.env.RASHIFAL_MODEL || (PROV === 'claude' ? 'claude-haiku-5-5' : 'gemini-3.5-flash-lite'), KEY = PROV === 'claude' ? process.env.ANTHROPIC_API_KEY : process.env.GEMINI_API_KEY, OUT = path.join(__dirname, '..', 'data', 'rashifal');
 const ist = off => { const d = new Date(Date.now() + 5.5 * 3600e3 + off * 864e5); return d.toISOString().slice(0, 10); };
 const dates = process.argv.slice(2).length ? process.argv.slice(2) : [ist(0), ist(1)];
 
@@ -27,6 +27,7 @@ const PROMPT = ds => `तुम एक अनुभवी वैदिक ज्
 तथ्य:
 ${JSON.stringify(factsFor(ds))}`;
 
+let USED = MODEL;
 async function gen(ds) {
   const f = path.join(OUT, ds + '.json');
   if (fs.existsSync(f)) { console.log('मौजूद:', ds); return; }
@@ -36,15 +37,19 @@ async function gen(ds) {
     if (!r.ok) throw new Error('API ' + r.status + ' ' + (await r.text()).slice(0, 200));
     txt = ((await r.json()).content || []).map(c => c.text || '').join('');
   } else {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: PROMPT(ds) }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.8, maxOutputTokens: 16000 } }) });
-    if (!r.ok) throw new Error('Gemini ' + r.status + ' ' + (await r.text()).slice(0, 300));
-    txt = (((await r.json()).candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+    const tryM = [MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash'].filter((m, i, r) => r.indexOf(m) === i); let err = '';
+    for (const mdl of tryM) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: PROMPT(ds) }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.8, maxOutputTokens: 16000 } }) });
+      if (r.ok) { txt = (((await r.json()).candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join(''); USED = mdl; break; }
+      err = mdl + ' ' + r.status + ' ' + (await r.text()).slice(0, 200); if (r.status !== 404) break;
+    }
+    if (!txt) throw new Error('Gemini ' + err);
   }
   const a = txt.indexOf('['), b = txt.lastIndexOf(']');
   const arr = JSON.parse(txt.slice(a, b + 1));
   if (!Array.isArray(arr) || arr.length !== 12 || arr.some((x, i) => x.i !== i || !x.summary)) throw new Error('अमान्य JSON');
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(f, JSON.stringify({ date: ds, model: MODEL, signs: arr }));
+  fs.writeFileSync(f, JSON.stringify({ date: ds, model: USED, signs: arr }));
   console.log('बना:', ds);
 }
 (async () => {
