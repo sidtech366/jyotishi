@@ -258,7 +258,7 @@ function kSel(q) {
   let out = [], n = 1500; for (const p of sc) { if (n + p[1].length > 9000) break; out.push(p); n += p[1].length; }
   return head + ' … ' + out.sort((a, b) => a[0] - b[0]).map(p => p[1]).join(' … ');
 }
-/* ===== बिना AI — कुंडली की गणना से सीधा उत्तर (तेज़, कभी error नहीं) ===== */
+/* ===== बिना सिद्धांत-सर्वर — कुंडली की गणना से सीधा उत्तर (तेज़, कभी error नहीं) ===== */
 /* ===== सिद्धांत: कुंडली के सटीक तथ्य — जो पूछा, वही (जन्म तिथि, समय, लग्न, राशि, नक्षत्र, गण, नाड़ी, ग्रह स्थिति, योग, साढ़ेसाती…) ===== */
 const KF_GAN = 'देव मनुष्य राक्षस मनुष्य देव मनुष्य देव देव राक्षस राक्षस मनुष्य मनुष्य देव राक्षस देव राक्षस देव राक्षस राक्षस मनुष्य मनुष्य देव राक्षस राक्षस मनुष्य मनुष्य देव'.split(' ');
 const KF_NADI = 'आदि मध्य अंत्य अंत्य मध्य आदि आदि मध्य अंत्य अंत्य मध्य आदि आदि मध्य अंत्य अंत्य मध्य आदि आदि मध्य अंत्य अंत्य मध्य आदि आदि मध्य अंत्य'.split(' ');
@@ -633,16 +633,20 @@ async function ask0(qq, quick) {
     $('left').textContent = r.data.left >= 0 ? `आज ${r.data.left} प्रश्न और पूछ सकते हैं` : '';
   } catch (e) {
     const em = String((e && e.message) || '');
-    if (!/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) store.set('ai_off_until', Date.now() + 10 * 60000);   // AI बंद/त्रुटि ➜ 10 मिनट गणना वाले उत्तर
+    const locked = /^(PLAN|NOLOGIN)$/.test(em);   // सिद्धांत से खुले सवाल: केवल लॉगिन प्रीमियम/सुप्रीम
+    if (!locked && !/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) store.set('ai_off_until', Date.now() + 10 * 60000);   // AI बंद/त्रुटि ➜ 10 मिनट गणना वाले उत्तर
     const fb = a || fallbackA;
     if (fb) {
-      const note = /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)
-        ? '<div class="src"><small>🙏 आज के AI प्रश्न पूरे — यह उत्तर सीधे गणना से है</small></div>'
-        : '<div class="src"><small>ℹ️ AI सेवा अभी व्यस्त है — यह उत्तर सीधे सत्यापित गणना से है</small></div>';
+      const note = locked
+        ? '<div class="src"><small>🔒 सिद्धांत से खुले सवाल पूछना प्रीमियम व सुप्रीम सदस्यों के लिए है — यह उत्तर सीधे गणना से है</small></div>'
+        : /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)
+          ? '<div class="src"><small>🙏 आज के प्रश्न पूरे — यह उत्तर सीधे गणना से है</small></div>'
+          : '<div class="src"><small>ℹ️ सिद्धांत अभी व्यस्त है — यह उत्तर सीधे सत्यापित गणना से है</small></div>';
       return done(w, { h: fb.h, src: (fb.src || '') + note });
     }
     if (SB && KD && kq && SB.overview(KD)) return done(w, { h: SB.overview(KD), src: '<div class="src"><a href="../kundli/?embed=1">🪔 ' + esc(KD.n) + ' की कुंडली</a></div>' });
     w.classList.add('sys');
+    if (locked) { w.innerHTML = '🔒 सिद्धांत से खुले सवाल पूछना <b>प्रीमियम और सुप्रीम</b> सदस्यों के लिए है।\n\n<small>पंचांग, व्रत, मुहूर्त, आपकी कुंडली और ज्ञान भंडार वाले प्रश्नों के उत्तर बिना सदस्यता मिलते रहेंगे।</small><div style="margin-top:8px"><a href="../app.html" style="color:inherit;font-weight:700">👑 सदस्यता देखें</a></div>'; down(); busy = false; $('go').disabled = false; return; }
     if (/सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em)) { w.innerHTML = '🙏 ' + esc(em.replace(/^🙏\s*/, '')) + '\n\n<small>व्रत, पंचांग, आपकी कुंडली और ज्ञान भंडार वाले प्रश्नों के उत्तर बिना सीमा मिलते रहेंगे।</small><div style="margin-top:8px"><button type="button" class="btn sm" data-retry="' + esc(q).replace(/"/g, '&quot;') + '">🔄 फिर से प्रयास करें</button></div>'; down(); busy = false; $('go').disabled = false; return; }
     w.innerHTML = esc(NOINFO) + '\n\n<small>प्रश्न ऐसे पूछें: “करवा चौथ की पूजा विधि”, “अगली एकादशी का पारण कब है”, “आज राहुकाल”, “मेरी कुंडली के दोष”, “पूजा घर किस दिशा में”</small><div style="margin-top:8px"><button type="button" class="btn sm" data-retry="' + esc(q).replace(/"/g, '&quot;') + '">🔄 फिर से प्रयास करें</button></div>';
   }
