@@ -76,4 +76,5 @@ $('q').oninput=draw;$('rf').onclick=load;
 $('rows').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const c=e.target.closest('details'),r=L.find(x=>x.ID===c.dataset.id),t=c.querySelectorAll('textarea');
 if(a==='wa')return open('https://wa.me/91'+r.Mobile+'?text='+encodeURIComponent('🙏 '+r.Name+' जी\n'+t[0].value+'\n\nउपाय: '+t[1].value));
 e.target.disabled=true;try{await api({act:a,token:tk,id:r.ID,problem:t[0].value,remedy:t[1].value,status:'पूरा'});alert(a==='ld_reply'?'ईमेल भेज दिया ✅':'अपडेट हो गया');load()}catch(x){alert(x.message);e.target.disabled=false}};
-</script></body></html>
+</script><script src="lib/offline.js"></script>
+</body></html>

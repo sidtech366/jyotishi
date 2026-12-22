@@ -92,5 +92,6 @@ function draw() {
 $('sh').onclick = () => share(`🪔 *व्रत-त्योहार — ${MN[M - 1]} ${Y}*\n` + days.filter(d => d.events.length).map(d => `${d.d} ${MN[M - 1].slice(0, 3)} (${N.VAAR[d.vaar]}): ${d.events.map(e => e[1]).join(', ')}`).join('\n'));
 run();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

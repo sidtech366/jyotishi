@@ -381,5 +381,6 @@ $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.da
 let OPENV = new URLSearchParams(location.search).get('v'); if (OPENV) tab('all');
 drawList(OPENV); calc();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

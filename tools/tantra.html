@@ -452,5 +452,6 @@ const h = location.hash.slice(1); if (!KM && CATS.some(c => c[0] === h && h !== 
 if (!KM && D.some(d => d.id === h && d.cat !== 'karm')) { OP = h; C = D.find(d => d.id === h).cat; }
 render();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

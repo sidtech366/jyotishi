@@ -233,5 +233,6 @@ $('jm').innerHTML = N.MAAS.map((m, i) => `<div class="mc"><b>${m}</b><p>${JM[i]}
 $('gj').innerHTML = '<tr><th>गर्भाधान मास</th><th>संभावित जन्म मास</th><th>जन्म मास फल (संक्षेप)</th></tr>' + N.MAAS.map((m, i) => { const b = (i + 9) % 12; return `<tr><td>${m}</td><td>${N.MAAS[b]} – ${N.MAAS[(b + 1) % 12]}</td><td>${JM[b]}</td></tr>`; }).join('');
 ritu();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

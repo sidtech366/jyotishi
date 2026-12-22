@@ -794,5 +794,6 @@ window.AVMuhurat = { EV: Object.fromEntries(Object.keys(EV).map(k => [k, { t: EV
   find(k, y, m, o) { o = o || {}; return new Promise(r => { if (!EV[k]) return r({ err: 'no ev' }); E = k; Y = y; M = m; ['jr', 'jn', 'jr2', 'jn2', 'pn1', 'pn2'].forEach(id => { if ($(id)) $(id).value = o[id] != null ? o[id] : ''; }); if ($('jy')) $('jy').value = o.jy || 0; window._muL = o.L || null; window._muNoP = !!o.noP; window._muCb = x => { window._muL = null; window._muNoP = false; r(x); }; run(); }); } };
 if (/[?&]api=1/.test(location.search)) { try { parent.postMessage({ muReady: 1 }, location.origin); } catch (e) {} }
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

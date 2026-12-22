@@ -154,5 +154,6 @@ $('send').onclick = () => { let n = $('ph').value.replace(/\D/g, ''); store.set(
   window.open(AVUI.waUrl($('msg').value, n.length >= 11 ? n : ''), '_blank'); };
 setChip(); drawEv();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

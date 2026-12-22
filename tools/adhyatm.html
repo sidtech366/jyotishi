@@ -47,5 +47,6 @@ $('out').innerHTML = D.map((x, i) => `<details class="acc" data-i="${i}"><summar
 $('out').addEventListener('toggle', e => { if (e.target.open) $('out').querySelectorAll('details').forEach(d => { if (d !== e.target) d.open = false; }); }, true);
 $('out').onclick = e => { const b = e.target.closest('.cp'); if (!b) return; const x = D[+b.dataset.i], bd = document.createElement('div'); bd.innerHTML = x[2].replace(/<\/(h4|li|div)>/g, '\n'); const t = x[0] + '\n\n' + (x[3] || bd.textContent.replace(/\n\s*\n/g, '\n')); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('✓ कॉपी हो गया')).catch(() => toast('कॉपी नहीं हो सका')); };
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

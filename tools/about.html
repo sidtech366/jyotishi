@@ -142,5 +142,6 @@ fetch('../cards.json', { cache: 'no-store' }).then(r => r.json()).then(d => {
   $('tl').innerHTML = GRP.map(([g, re]) => { const l = cs.filter(c => !used.has(c.id) && re.test(c.title)); l.forEach(c => used.add(c.id)); return l.length ? `<div class="cat">${g} (${l.length})</div><div class="tools">${l.map(c => `<span>${c.icon} ${AVUI.esc(c.title)}</span>`).join('')}</div>` : ''; }).join('');
 }).catch(() => { $('tl').innerHTML = ''; });
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

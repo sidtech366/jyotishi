@@ -146,5 +146,6 @@ function run() {
 let T0; ['a', 'b'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(T0); T0 = setTimeout(run, 120); }));
 const s0 = store.get('av_prem', {}); $('a').value = s0.a || ''; $('b').value = s0.b || ''; mDraw(); who('a'); who('b'); run();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

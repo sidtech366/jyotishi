@@ -58,5 +58,6 @@ function draw() {
 $('out').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { const u = U[+b.dataset.s]; share(`📕 *लाल किताब उपाय — ${u[1]}*\n` + u[2].map((t, k) => `${k + 1}. ${t}`).join('\n')); } };
 $('q').oninput = draw; draw();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

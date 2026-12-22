@@ -65,5 +65,6 @@ $('clr').onclick = () => { D = fresh('खाली (अपना बनाएं
 $('sh').onclick = () => { const g = totals(); let t = `🧾 *${D.tp} — खर्च विवरण*\n👤 यजमान: ${D.yj || '-'}\n🔸 ${(D.dt || '').split('-').reverse().join('/')}\n`; SEC.forEach(([k, n]) => { const rs = D.rows[k].filter(r => r.n && amt(r)); if (rs.length) { t += `\n${n}\n` + rs.map(r => `• ${r.n}${+r.q !== 1 ? ' × ' + r.q : ''} = ${fmt(amt(r))}`).join('\n') + '\n'; } }); t += `\n💰 *कुल योग: ${fmt(g)}*`; share(t); };
 draw();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

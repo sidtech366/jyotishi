@@ -601,5 +601,6 @@ function vTeam() {
 window.addEventListener('beforeunload', () => { if (DIRTY && CUR) store.set('an_draft', { rec: CUR, at: new Date().toISOString() }); });
 boot();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>

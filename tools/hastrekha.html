@@ -984,5 +984,6 @@ function tone(o) { const s = Object.values(o || {}).reduce((a, b) => a + b, 0); 
 window.addEventListener('storage', e => { if (e.key !== KEY) return; Object.assign(S, store.get(KEY, {})); renderQ(); markDone(); const on = document.querySelector('.pane.on'); if (on && on.id === 'p4') report(); });
 markDone();
 </script>
+<script src="lib/offline.js"></script>
 </body>
 </html>
