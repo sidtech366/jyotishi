@@ -267,6 +267,14 @@
    "order": 5
   },
   {
+   "id": "gemini",
+   "title": "Gemini से कुंडली पूछें",
+   "icon": "✨",
+   "desc": "अपनी कुंडली चुनें, सवाल पूछें — अपने Gmail से Gemini में",
+   "path": "tools/gemini.html",
+   "order": 6
+  },
+  {
    "id": "garbh",
    "title": "गर्भ संस्कार",
    "icon": "🤰",
