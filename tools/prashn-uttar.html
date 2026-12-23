@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>प्रश्न-उत्तर शीट | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+textarea.in{min-height:92px;resize:vertical;font-family:inherit}
+.kb{background:#fff7e6;border:1.5px solid #f0d9a8;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.kb b{color:var(--mar)}
+.cs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.cs button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--mar);cursor:pointer;font-family:inherit}
+.cs button.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+.qh{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.qh .q{font-weight:700;color:var(--mar);line-height:1.45;flex:1}
+.vd{display:inline-block;border-radius:20px;padding:4px 11px;font-weight:700;font-size:13px;margin:2px 4px 2px 0}
+.vd.g{background:#e3f5e6;color:#17692a}.vd.m{background:#fff1d6;color:#8a5a00}.vd.c{background:#ffe5e0;color:#b3261e}
+.sec{margin-top:12px}.sec h4{margin:0 0 5px;font-size:14px;color:var(--mar)}
+.sec ul{margin:0;padding-left:18px;line-height:1.65;font-size:14px}
+.warn{color:#c1121f;font-weight:600}
+.win{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.5}
+.win:last-child{border:0}.win i{flex:0 0 18px;font-style:normal}
+pre.rp{white-space:pre-wrap;word-break:break-word;background:#fffdf7;border:1.5px dashed #e3c78a;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;line-height:1.6;margin:6px 0}
+.bt{display:flex;gap:8px;flex-wrap:wrap}.bt .btn{flex:1;min-width:130px}
+.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="av-head"><div class="ic">🎯</div><h1>प्रश्न-उत्तर शीट</h1><p>क्लाइंट का सवाल ➜ कुंडली के भाव, दशा व गोचर से कारण सहित जवाब</p></header>
+<main class="av-wrap">
+<div class="av-card">
+  <div id="kbx"></div>
+  <label class="l" style="margin-top:12px">क्लाइंट का सवाल (एक या कई, हर सवाल अलग पंक्ति में)</label>
+  <textarea class="in" id="q" placeholder="जैसे: सरकारी नौकरी कब तक लगेगी?&#10;दूसरी संतान का योग कब है?"></textarea>
+  <div class="cs" id="cs"></div>
+  <label class="tg"><input type="checkbox" id="tm"> जन्म-समय पक्का नहीं है (अनुमानित)</label>
+  <button class="btn blk" id="go" style="margin-top:12px">🎯 उत्तर तैयार करें</button>
+</div>
+<div id="out"></div>
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है — अंतिम निर्णय ज्योतिषी के विवेक पर</div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/offline.js"></script>
+<script src="ai/siddhant-brain.js"></script>
+<script>
+const { $, esc, share } = AVUI, SB = window.SiddhantBrain;
+let KD = SB ? SB.loadKD() : null, FORCE = '';
+
+/* ---------- सवाल की श्रेणियाँ: भाव + कारक ग्रह ---------- */
+const CATS = [
+ { id: 'govt', n: 'सरकारी नौकरी', ic: '🏛️', H: [10, 6, 9, 11], K: ['सूर्य', 'शनि', 'गुरु'], rx: /सरकारी|sarkari|govt|government|सरकारी नौकरी/i, what: 'सरकारी नौकरी' },
+ { id: 'career', n: 'नौकरी / करियर / व्यापार', ic: '💼', H: [10, 6, 2, 11], K: ['सूर्य', 'शनि', 'बुध', 'गुरु'], rx: /नौकरी|naukri|job\b|करियर|career|रोज़गार|रोजगार|rozgar|प्रमोशन|promotion|व्यापार|vyapar|business|दुकान|काम धंधा|ट्रांसफर|transfer/i, what: 'नौकरी / करियर' },
+ { id: 'money', n: 'धन / आर्थिक स्थिति', ic: '💰', H: [2, 11, 5, 9], K: ['गुरु', 'शुक्र'], rx: /पैसा|पैसे|paisa|paise|धन\b|money|आर्थिक|कर्ज|कर्जा|loan|तंगी|कमी|income|आमदनी|कमाई|savings|बचत|लाभ|नुकसान/i, what: 'धन व आर्थिक स्थिति' },
+ { id: 'marriage', n: 'विवाह / जीवनसाथी', ic: '💍', H: [7, 2, 11, 1], K: 'JS', rx: /शादी|विवाह|shadi|shaadi|marriage|vivah|जीवनसाथी|पति|पत्नी|रिश्ता|rishta|प्रेम|love|तलाक|divorce|मांगलिक/i, what: 'विवाह / जीवनसाथी' },
+ { id: 'child', n: 'संतान', ic: '👶', H: [5, 2, 9, 11], K: ['गुरु'], rx: /संतान|santan|बच्चा|बच्चे|bachcha|child|बेटा|बेटी|गर्भ|pregnan|औलाद/i, what: 'संतान' },
+ { id: 'health', n: 'स्वास्थ्य', ic: '🩺', H: [1, 6, 8], K: ['सूर्य', 'चंद्र'], rx: /स्वास्थ्य|सेहत|health|बीमार|रोग|disease|शारीरिक|दर्द|इलाज|ऑपरेशन|operation/i, what: 'स्वास्थ्य', health: 1 },
+ { id: 'edu', n: 'शिक्षा / परीक्षा', ic: '🎓', H: [4, 5, 9], K: ['बुध', 'गुरु'], rx: /पढ़ाई|पढाई|शिक्षा|education|exam|परीक्षा|study|कॉलेज|college|रिज़ल्ट|result|admission|एडमिशन/i, what: 'शिक्षा' },
+ { id: 'abroad', n: 'विदेश यात्रा / बसना', ic: '✈️', H: [12, 9, 3, 7], K: ['राहु', 'शनि'], rx: /विदेश|foreign|abroad|वीज़ा|वीजा|visa|परदेश|देश छोड़/i, what: 'विदेश' },
+ { id: 'property', n: 'घर / संपत्ति / वाहन', ic: '🏠', H: [4, 11, 2], K: ['मंगल', 'शनि'], rx: /घर\b|मकान|जमीन|ज़मीन|zameen|property|flat|प्लॉट|plot|वाहन|गाड़ी|gadi|vehicle|कार\b/i, what: 'घर / संपत्ति / वाहन' },
+ { id: 'legal', n: 'मुकदमा / शत्रु / विवाद', ic: '⚖️', H: [6, 10, 11], K: ['मंगल', 'शनि'], rx: /मुकदमा|मुकद्दमा|कोर्ट|court|case\b|शत्रु|दुश्मन|विवाद|झगड़ा|केस/i, what: 'मुकदमा / विवाद' },
+ { id: 'general', n: 'सामान्य भविष्य', ic: '🔮', H: [], K: [], rx: /भविष्य|future|कैसा रहेगा|कैसा होगा|जीवन|life|overall|सब कुछ/i, what: 'सामान्य भविष्य' }
+];
+const BLOCK = /मृत्यु|मौत|कब मरूँ|कब मरूं|आयु कितनी|उम्र कितनी|death|when will i die|कितना जिऊँगा|कितना जिऊंगा/i;
+const BEN = ['गुरु', 'शुक्र', 'बुध', 'चंद्र'], MAL = ['शनि', 'मंगल', 'राहु', 'केतु', 'सूर्य'];
+const GOODH = [1, 4, 5, 7, 9, 10, 11], DUS = [6, 8, 12];
+const DAAN = { 'सूर्य': ['रविवार', 'गुड़ या गेहूँ'], 'चंद्र': ['सोमवार', 'चावल या दूध'], 'मंगल': ['मंगलवार', 'मसूर की दाल या गुड़'], 'बुध': ['बुधवार', 'साबुत मूँग या हरी सब्ज़ी'], 'गुरु': ['गुरुवार', 'चने की दाल या हल्दी'], 'शुक्र': ['शुक्रवार', 'चावल या सफ़ेद मिठाई'], 'शनि': ['शनिवार', 'काले तिल या सरसों का तेल'], 'राहु': ['शनिवार', 'काले तिल या नारियल'], 'केतु': ['मंगलवार', 'कंबल या तिल'] };
+const MON = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+const mY = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return MON[d.getMonth()] + ' ' + d.getFullYear(); };
+
+/* ---------- कुंडली से तथ्य ---------- */
+const S = () => (KD && KD.s) || {};
+const plOf = n => (S().pl || []).find(x => x.hi === n);
+const hlOf = h => (S().hl || [])[h - 1];
+function digPts(dg) { dg = dg || ''; return /उच्च/.test(dg) ? 14 : /स्व/.test(dg) ? 10 : /मित्र/.test(dg) ? 5 : /नीच/.test(dg) ? -12 : /शत्रु/.test(dg) ? -6 : 0; }
+function planetPts(n) { const p = plOf(n); if (!p) return 0; let s = digPts(p.dg); s += GOODH.includes(p.h) ? 8 : DUS.includes(p.h) ? -10 : 2; if (p.c) s -= 6; return s; }
+function houseScore(h) {
+  const hh = hlOf(h); if (!hh) return { sc: 50, why: [] };
+  const why = []; let sc = 50; const lord = plOf(hh.l);
+  if (lord) {
+    const lp = lord.h === h ? 'स्वयं उसी भाव में' : GOODH.includes(lord.h) ? lord.h + 'वें भाव में (शुभ स्थान)' : DUS.includes(lord.h) ? lord.h + 'वें भाव में (कमज़ोर स्थान)' : lord.h + 'वें भाव में';
+    sc += lord.h === h ? 10 : GOODH.includes(lord.h) ? 12 : DUS.includes(lord.h) ? -14 : 3;
+    const dp = digPts(lord.dg); sc += dp;
+    why.push(h + 'वें भाव के स्वामी ' + hh.l + ' ' + lp + (lord.dg ? ', ' + lord.dg + ' में' : '') + (lord.c ? ', अस्त' : ''));
+    if (lord.c) sc -= 6;
+  }
+  (hh.ps || []).forEach(n => { if (BEN.includes(n)) { sc += 5; why.push(n + ' (शुभ ग्रह) इसी भाव में'); } else if (MAL.includes(n)) { sc += [3, 6, 10, 11].includes(h) ? 4 : -3; if (![3, 6, 10, 11].includes(h)) why.push(n + ' (पाप ग्रह) इसी भाव में — थोड़ी रुकावट'); } });
+  const asp = S().asp || {};
+  Object.keys(asp).forEach(n => { if (asp[n].to.includes(h) && asp[n].h !== h) { if (n === 'गुरु') { sc += 6; why.push('गुरु की दृष्टि — सहारा'); } else if (['शुक्र', 'बुध', 'चंद्र'].includes(n)) sc += 3; else if (['शनि', 'मंगल'].includes(n)) { sc -= 3; } } });
+  const sav = S().vargas && S().vargas.sav; if (sav && sav[h - 1] != null) { const v = sav[h - 1]; sc += v >= 30 ? 8 : v >= 28 ? 3 : v <= 24 ? -8 : 0; if (v >= 30) why.push('अष्टकवर्ग में इस भाव के ' + v + ' अंक (मज़बूत)'); else if (v <= 24) why.push('अष्टकवर्ग में इस भाव के ' + v + ' अंक (कमज़ोर)'); }
+  return { sc: Math.max(5, Math.min(95, sc)), why };
+}
+/* किसी ग्रह की उस विषय से "फिट": +ve सहायक, −ve रुकावट */
+function fit(name, cat, kar) {
+  let f = 0; const H = cat.H;
+  (S().hl || []).forEach(x => { if (x.l === name) { if (H.includes(x.h)) f += 2; else if (DUS.includes(x.h)) f -= 1.5; } if ((x.ps || []).includes(name) && H.includes(x.h)) f += 1; });
+  if (kar.includes(name)) f += 1.5;
+  return f;
+}
+function karakas(cat) { if (cat.K === 'JS') return (S().g === 'F' ? ['गुरु'] : ['शुक्र']).concat(['मंगल'].filter(() => false)); return cat.K; }
+
+/* ---------- मुख्य विश्लेषण ---------- */
+function analyse(cat) {
+  const s = S(), kar = karakas(cat), out = { cat, why: [], cautions: [], wins: [], rem: null };
+  if (cat.id === 'general') return general(out);
+  const hs = cat.H.map(h => Object.assign({ h }, houseScore(h)));
+  const w = hs.map((x, i) => i === 0 ? 2 : 1), tw = w.reduce((a, b) => a + b, 0);
+  let base = hs.reduce((a, x, i) => a + x.sc * w[i], 0) / tw;
+  if (cat.health) base = houseScore(1).sc * 0.6 + (100 - (houseScore(6).sc + houseScore(8).sc) / 2) * 0.4;
+  const kp = kar.map(n => ({ n, p: plOf(n), pts: planetPts(n) })).filter(x => x.p);
+  const kAvg = kp.length ? kp.reduce((a, x) => a + 50 + x.pts * 2, 0) / kp.length : base;
+  const nat = Math.round(Math.max(5, Math.min(95, base * 0.78 + kAvg * 0.22)));
+  out.nat = nat;
+  hs.slice(0, 3).forEach(x => { x.why.slice(0, 2).forEach(t => out.why.push(t)); });
+  kp.forEach(x => out.why.push('कारक ' + x.n + ' ' + x.p.h + 'वें भाव में' + (x.p.dg ? ', ' + x.p.dg : '') + (x.p.c ? ', अस्त' : '') + (x.p.r ? ', वक्री' : '')));
+  if (cat.id === 'marriage' && s.manglik && s.manglik.st && s.manglik.st !== 'no') out.cautions.push('मांगलिक स्थिति है — विवाह-मिलान में ध्यान रखें');
+  if (cat.id === 'marriage' && s.manglik && s.manglik.st === 'no') out.why.push('मांगलिक दोष नहीं दिखता');
+  if (cat.id === 'child') { const f5 = houseScore(5).sc; if (f5 < 45) out.cautions.push('5वाँ भाव कमज़ोर है — गुरु के उपाय व धैर्य ज़रूरी'); }
+  (s.dosh || []).filter(d => d.st === 'yes').slice(0, 2).forEach(d => { if (/कालसर्प|पितृ|ग्रहण|गुरु चांडाल|शापित/.test(d.n) && ['career', 'money', 'child', 'marriage'].includes(cat.id)) out.cautions.push(d.n + ' दोष मौजूद — इस विषय में देरी का कारण हो सकता है'); });
+  /* दशा */
+  const mh = s.maha, an = s.antar, fm = fit(mh, cat, kar), fa = fit(an, cat, kar);
+  out.dasha = { mh, an, fm, fa, score: fm * 0.6 + fa };
+  out.now = out.dasha.score >= 2 ? 'g' : out.dasha.score <= -1 ? 'c' : 'm';
+  /* गोचर */
+  try {
+    const T = SB && SB.liveTransits ? SB.liveTransits(KD, window.AVAstro) : null;
+    if (T && T.planets) {
+      const g = T.planets['गुरु'], sn = T.planets['शनि'];
+      if (g) { out.gj = g; if (cat.H.includes(g.fromLagna)) { out.why.push('गोचर में गुरु लग्न से ' + g.fromLagna + 'वें भाव में — इस विषय को बल'); out.tr = 1; } if ([2, 5, 7, 9, 11].includes(g.fromMoon)) { out.why.push('गोचर में गुरु चंद्र राशि से ' + g.fromMoon + 'वें भाव में (शुभ)'); out.tr = (out.tr || 0) + 1; } }
+      if (sn && [12, 1, 2].includes(sn.fromMoon)) out.cautions.push('साढ़ेसाती का प्रभाव चल रहा है — निर्णय सोच-समझकर, जल्दबाज़ी नहीं');
+      else if (sn && [4, 8].includes(sn.fromMoon)) out.cautions.push('शनि की ढैय्या का दौर है — धैर्य व नियमितता रखें');
+    }
+  } catch (e) { }
+  if (out.tr && out.now === 'm') out.now = 'g2';
+  /* समय-खिड़कियाँ */
+  const td = new Date().toISOString().slice(0, 10), W = [];
+  (s.antars || []).forEach(a => { if (a.e >= td) { const sc = fm * 0.6 + fit(a.l, cat, kar); W.push({ s: a.s < td ? td : a.s, e: a.e, sc, l: a.l, k: 'अंतर' }); } });
+  (s.dl || []).forEach(d => { if (d.s > td && d.s <= new Date(Date.now() + 6 * 365 * 864e5).toISOString().slice(0, 10)) W.push({ s: d.s, e: d.e, sc: fit(d.l, cat, kar), l: d.l, k: 'महा' }); });
+  const good = W.filter(x => x.sc >= 2).slice(0, 3), bad = W.filter(x => x.sc <= -1).slice(0, 2);
+  out.wins = { good, bad };
+  /* उपाय: सबसे कमज़ोर कारक या रुकावट वाला ग्रह */
+  const weak = kp.slice().sort((a, b) => a.pts - b.pts)[0], rp = weak ? weak.n : (kar[0] || 'गुरु');
+  out.rem = Object.assign({ p: rp }, { d: DAAN[rp] });
+  /* निर्णय */
+  const tot = nat + (out.now === 'g' ? 6 : out.now === 'g2' ? 3 : out.now === 'c' ? -8 : 0);
+  out.lvl = tot >= 66 ? 'g' : tot >= 50 ? 'm' : 'c';
+  out.tot = tot;
+  return out;
+}
+function general(o) {
+  const s = S(), sc = [];
+  for (let h = 1; h <= 12; h++) sc.push({ h, sc: houseScore(h).sc });
+  const areas = { 1: 'स्वभाव व स्वास्थ्य', 2: 'धन व परिवार', 4: 'सुख, घर व माता', 5: 'संतान व विद्या', 7: 'जीवनसाथी व साझेदारी', 9: 'भाग्य व धर्म', 10: 'कर्म व करियर', 11: 'लाभ व इच्छापूर्ति' };
+  const A = sc.filter(x => areas[x.h]).sort((a, b) => b.sc - a.sc);
+  o.strong = A.slice(0, 3).map(x => areas[x.h]); o.weak = A.slice(-2).map(x => areas[x.h]);
+  o.why.push('सबसे मज़बूत क्षेत्र: ' + o.strong.join(', '));
+  o.why.push('ध्यान माँगने वाले क्षेत्र: ' + o.weak.join(', '));
+  o.dasha = { mh: s.maha, an: s.antar, fm: 0, fa: 0, score: 0 };
+  o.nat = 60; o.lvl = 'm'; o.now = 'm'; o.tot = 60; o.rem = { p: s.maha, d: DAAN[s.maha] };
+  const td = new Date().toISOString().slice(0, 10), D = (s.dl || []).filter(d => d.e > td).slice(0, 3);
+  o.wins = { good: [], bad: [], dl: D };
+  return o;
+}
+
+/* ---------- उत्तर लिखना ---------- */
+const LV = { g: ['अनुकूल', 'g'], m: ['मिश्रित — प्रयास व धैर्य से बनेगा', 'm'], c: ['अभी चुनौतीपूर्ण — सही तैयारी व उपाय से सुधार', 'c'] };
+function winTxt(x) { return mY(x.s) + ' – ' + mY(x.e) + ' (' + x.l + (x.k === 'महा' ? ' की महादशा' : ' की अंतर्दशा') + ')'; }
+function clientMsg(q, r) {
+  const s = S(), nm = (KD && KD.n) ? KD.n : '', cat = r.cat;
+  let t = 'नमस्ते' + (nm ? ' ' + nm + ' जी' : '') + ' 🙏\nआपका प्रश्न: ' + q + '\n\n';
+  if (cat.id === 'general') {
+    t += 'आपकी कुंडली में ' + r.strong.join(', ') + ' का पक्ष मज़बूत है, और ' + r.weak.join(', ') + ' पर थोड़ा ध्यान देना अच्छा रहेगा।\n';
+    t += 'अभी ' + s.maha + ' की महादशा में ' + s.antar + ' की अंतर्दशा चल रही है।\n';
+  } else {
+    t += cat.what + ' के बारे में आपकी कुंडली का संकेत: ' + LV[r.lvl][0] + '।\n';
+    const nw = r.now === 'g' || r.now === 'g2' ? 'अभी का समय इस विषय में सहारा देने वाला है' : r.now === 'c' ? 'अभी का समय थोड़ा धीमा है, इसलिए धैर्य रखें' : 'अभी का समय सामान्य है';
+    t += nw + ' (' + s.maha + ' की महादशा, ' + s.antar + ' की अंतर्दशा)।\n';
+    if (r.wins.good.length) t += '\nअनुकूल समय: ' + r.wins.good.map(winTxt).join('; ') + '।\n';
+    if (r.cautions.length) t += '\nध्यान दें: ' + r.cautions[0] + '।\n';
+  }
+  if (r.rem && r.rem.d) t += '\nसरल उपाय: ' + r.rem.d[0] + ' को ' + r.rem.d[1] + ' का दान, और रोज़ कुछ मिनट शांत बैठकर ईश्वर का स्मरण करें।\n';
+  t += '\nयह मार्गदर्शन है — परिणाम आपके कर्म और सही निर्णयों से बनते हैं।';
+  return t;
+}
+function tmCaution() {
+  const a = [], s = S();
+  if ($('tm').checked) a.push('जन्म-समय अनुमानित है — लग्न/दशा की तारीख़ें आगे-पीछे हो सकती हैं; पहले समय की पुष्टि (या जीवन-घटनाओं से सुधार) कर लें।');
+  if (s.lagnaDeg != null && (s.lagnaDeg < 1 || s.lagnaDeg > 29)) a.push('लग्न राशि-संधि के बहुत पास (' + s.lagnaDeg + '°) है — समय में कुछ मिनट का अंतर भाव बदल सकता है।');
+  const m = plOf('चंद्र'); if (m && (m.d < 1 || m.d > 29)) a.push('चंद्रमा राशि-संधि के पास है — दशा की तारीख़ें थोड़ी खिसक सकती हैं।');
+  return a;
+}
+function card(q, r, i) {
+  const cat = r.cat, s = S();
+  let h = '<div class="av-card"><div class="qh"><div class="q">' + (i + 1) + '. ' + esc(q) + '</div></div>';
+  h += '<div class="cs" data-i="' + i + '">' + CATS.map(c => '<button data-c="' + c.id + '" class="' + (c.id === cat.id ? 'on' : '') + '">' + c.ic + ' ' + c.n + '</button>').join('') + '</div>';
+  if (cat.id === 'general') {
+    h += '<div class="sec"><h4>🔎 संक्षेप</h4><ul>' + r.why.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+    h += '<div class="sec"><h4>⏳ आगे की महादशाएँ</h4>' + r.wins.dl.map(d => '<div class="win"><i>▸</i><div>' + esc(d.l) + ' — ' + esc(mY(d.s)) + ' से ' + esc(mY(d.e)) + '</div></div>').join('') + '</div>';
+  } else {
+    h += '<div class="sec"><h4>📌 निर्णय</h4><span class="vd ' + LV[r.lvl][1] + '">कुंडली: ' + LV[r.lvl][0] + '</span><span class="vd ' + (r.now === 'c' ? 'c' : r.now === 'm' ? 'm' : 'g') + '">अभी का समय: ' + (r.now === 'c' ? 'धीमा' : r.now === 'm' ? 'सामान्य' : 'सहायक') + '</span>';
+    h += '<div class="note" style="margin-top:6px">महादशा ' + esc(r.dasha.mh) + ' • अंतर्दशा ' + esc(r.dasha.an) + ' • देखे गए भाव: ' + cat.H.join(', ') + ' • कारक: ' + karakas(cat).join(', ') + '</div></div>';
+    h += '<div class="sec"><h4>🔍 कारण (कुंडली से)</h4><ul>' + r.why.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+    if (r.cautions.length) h += '<div class="sec"><h4>⚠️ ध्यान रखें</h4><ul>' + r.cautions.map(x => '<li class="warn">' + esc(x) + '</li>').join('') + '</ul></div>';
+    h += '<div class="sec"><h4>⏳ समय-खिड़की</h4>' + (r.wins.good.map(x => '<div class="win"><i>✅</i><div>' + esc(winTxt(x)) + '</div></div>').join('') || '<div class="note">निकट समय में कोई विशेष सहायक दशा-खिड़की नहीं दिखी — प्रयास जारी रखें</div>') + r.wins.bad.map(x => '<div class="win"><i>⚠️</i><div class="warn">' + esc(winTxt(x)) + ' — धैर्य रखें</div></div>').join('') + '</div>';
+  }
+  if (r.rem && r.rem.d) h += '<div class="sec"><h4>🪔 सरल उपाय</h4><div style="font-size:14px;line-height:1.6">' + esc(r.rem.p) + ' ग्रह के लिए — ' + esc(r.rem.d[0]) + ' को ' + esc(r.rem.d[1]) + ' में से किसी एक का दान। (विधि-मंत्र कुंडली रिपोर्ट के उपाय खंड में)</div></div>';
+  const tc = tmCaution(); if (tc.length) h += '<div class="sec"><h4>🕰️ जन्म-समय की जाँच</h4><ul>' + tc.map(x => '<li class="warn">' + esc(x) + '</li>').join('') + '</ul></div>';
+  const msg = clientMsg(q, r);
+  h += '<div class="sec"><h4>💬 क्लाइंट को भेजने वाला जवाब</h4><pre class="rp" id="m' + i + '">' + esc(msg) + '</pre><div class="bt"><button class="btn" data-a="cp" data-i="' + i + '">📋 कॉपी</button><button class="btn" data-a="wa" data-i="' + i + '">📲 WhatsApp</button></div></div>';
+  return h + '</div>';
+}
+const QS = [];
+function render() {
+  const out = $('out'); if (!KD || !KD.s) return;
+  out.innerHTML = QS.map((x, i) => card(x.q, x.r, i)).join('');
+}
+function detect(q) { if (FORCE) return CATS.find(c => c.id === FORCE); return CATS.find(c => c.rx.test(q)) || CATS[CATS.length - 1]; }
+function run() {
+  if (!KD || !KD.s) return;
+  const lines = $('q').value.split(/\n+/).map(x => x.trim()).filter(x => x.length > 3).slice(0, 6);
+  if (!lines.length) { AVUI.toast('पहले सवाल लिखें'); return; }
+  QS.length = 0;
+  lines.forEach(q => {
+    if (BLOCK.test(q)) { QS.push({ q, r: null, blocked: 1 }); return; }
+    QS.push({ q, r: analyse(detect(q)) });
+  });
+  const out = $('out');
+  out.innerHTML = QS.map((x, i) => x.blocked ? '<div class="av-card"><div class="qh"><div class="q">' + (i + 1) + '. ' + esc(x.q) + '</div></div><div class="note warn" style="margin-top:6px">आयु/मृत्यु के प्रश्न का उत्तर यह शीट नहीं देती। क्लाइंट को सहानुभूति से समझाएँ कि ज्योतिष इसका निश्चित उत्तर नहीं देता; स्वास्थ्य व सुरक्षा के उपाय बताएँ।</div></div>' : card(x.q, x.r, i)).join('');
+  out.scrollIntoView({ behavior: 'smooth' });
+}
+$('go').onclick = run;
+$('cs').innerHTML = '<button data-c="">🤖 अपने-आप पहचानें</button>' + CATS.map(c => '<button data-c="' + c.id + '">' + c.ic + ' ' + c.n + '</button>').join('');
+$('cs').firstChild.classList.add('on');
+$('cs').onclick = e => { const b = e.target.closest('button'); if (!b) return; FORCE = b.dataset.c; [...$('cs').children].forEach(x => x.classList.toggle('on', x === b)); };
+$('out').onclick = e => {
+  const c = e.target.closest('.cs button'), a = e.target.closest('[data-a]');
+  if (c) { const i = +c.parentNode.dataset.i, x = QS[i]; x.r = analyse(CATS.find(z => z.id === c.dataset.c)); $('out').innerHTML = QS.map((y, j) => y.blocked ? '' : card(y.q, y.r, j)).join(''); return; }
+  if (a) { const i = +a.dataset.i, txt = document.getElementById('m' + i).textContent; if (a.dataset.a === 'wa') share(txt); else { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => AVUI.toast('कॉपी हो गया'), () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); AVUI.toast('कॉपी हो गया'); } catch (_) { } t.remove(); }); } }
+};
+function head() {
+  if (!KD || !KD.s || !KD.s.hl) {
+    $('kbx').innerHTML = '<div class="kb">🪔 पहले क्लाइंट की <b>कुंडली बनाइए</b>, फिर यहाँ लौटिए — शीट उसी कुंडली से जवाब बनाती है।<br><a class="btn blk" style="margin-top:8px;display:block;text-align:center" href="../kundli/?embed=1">कुंडली बनाएँ</a></div>';
+    $('go').disabled = true; return;
+  }
+  const s = KD.s;
+  $('kbx').innerHTML = '<div class="kb">🪔 <b>' + esc(KD.n || 'कुंडली') + '</b> • लग्न ' + esc(s.lagna) + ' • राशि ' + esc(s.rashi) + ' • अभी ' + esc(s.maha) + '/' + esc(s.antar) + ' दशा<br><span class="note">नए क्लाइंट के लिए <a href="../kundli/?embed=1" style="color:#a8361f;font-weight:700">नई कुंडली बनाएँ</a> — फिर यहाँ आएँ</span></div>';
+}
+head();
+window.addEventListener('storage', e => { if (!e.key || e.key === 'av_kundli_last') { KD = SB.loadKD(); head(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { const k = SB.loadKD(); if (k && (!KD || k.at !== KD.at)) { KD = k; head(); } } });
+</script>
+</body>
+</html>
