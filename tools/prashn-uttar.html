@@ -26,6 +26,7 @@ textarea.in{min-height:92px;resize:vertical;font-family:inherit}
 .win:last-child{border:0}.win i{flex:0 0 18px;font-style:normal}
 pre.rp{white-space:pre-wrap;word-break:break-word;background:#fffdf7;border:1.5px dashed #e3c78a;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:14px;line-height:1.6;margin:6px 0}
 .bt{display:flex;gap:8px;flex-wrap:wrap}.bt .btn{flex:1;min-width:130px}
+.aiw{font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:#fff9ee;border:1.5px solid #f0d9a8;border-radius:12px;padding:10px 12px}.aiw .note{white-space:normal}
 .tg{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px}
 </style>
 </head>
@@ -210,6 +211,8 @@ function card(q, r, i) {
   }
   if (r.rem && r.rem.d) h += '<div class="sec"><h4>🪔 सरल उपाय</h4><div style="font-size:14px;line-height:1.6">' + esc(r.rem.p) + ' ग्रह के लिए — ' + esc(r.rem.d[0]) + ' को ' + esc(r.rem.d[1]) + ' में से किसी एक का दान। (विधि-मंत्र कुंडली रिपोर्ट के उपाय खंड में)</div></div>';
   const tc = tmCaution(); if (tc.length) h += '<div class="sec"><h4>🕰️ जन्म-समय की जाँच</h4><ul>' + tc.map(x => '<li class="warn">' + esc(x) + '</li>').join('') + '</ul></div>';
+  const ax = QS[i] && QS[i].ai;
+  h += '<div class="sec"><h4>🙏 सिद्धांत (AI) से विस्तृत उत्तर</h4><div id="ai' + i + '" class="aiw">' + (ax ? ax : '<div class="note">इस प्रश्न पर कुंडली-गणना के साथ शास्त्र-आधारित विस्तृत उत्तर पाने के लिए दबाएँ।</div>') + '</div><div class="bt"><button class="btn" data-a="ai" data-i="' + i + '">🙏 AI से उत्तर लें</button></div></div>';
   const msg = clientMsg(q, r);
   h += '<div class="sec"><h4>💬 क्लाइंट को भेजने वाला जवाब</h4><pre class="rp" id="m' + i + '">' + esc(msg) + '</pre><div class="bt"><button class="btn" data-a="cp" data-i="' + i + '">📋 कॉपी</button><button class="btn" data-a="wa" data-i="' + i + '">📲 WhatsApp</button></div></div>';
   return h + '</div>';
@@ -240,8 +243,58 @@ $('cs').onclick = e => { const b = e.target.closest('button'); if (!b) return; F
 $('out').onclick = e => {
   const c = e.target.closest('.cs button'), a = e.target.closest('[data-a]');
   if (c) { const i = +c.parentNode.dataset.i, x = QS[i]; x.r = analyse(CATS.find(z => z.id === c.dataset.c)); $('out').innerHTML = QS.map((y, j) => y.blocked ? '' : card(y.q, y.r, j)).join(''); return; }
+  if (a && a.dataset.a === 'ai') { askAI(+a.dataset.i, a); return; }
   if (a) { const i = +a.dataset.i, txt = document.getElementById('m' + i).textContent; if (a.dataset.a === 'wa') share(txt); else { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => AVUI.toast('कॉपी हो गया'), () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); AVUI.toast('कॉपी हो गया'); } catch (_) { } t.remove(); }); } }
 };
+
+/* 🙏 AI — मुख्य ऐप (लॉगिन पहचान, प्रीमियम/सुप्रीम/एडमिन जाँच) के ज़रिये; न मिले तो सीधे सर्वर */
+const EXEC = 'https://script.google.com/macros/s/AKfycbwTrBGp5lijkmEOn1D81-Pz_k6ijV0Pnp06K9V8cYssdwG7EfTaBjrZcnMzexKM2cgPPQ/exec';
+function askParent(q, ctx) {
+  if (window.parent === window) return Promise.resolve(null);
+  return new Promise(res => { const id = 'a' + Date.now() + Math.random().toString(36).slice(2, 6); let done = false, ack = false;
+    const h = e => { const m = e.data; if (!m || !m.avAskR || m.id !== id) return; if (m.ack) { ack = true; return; } done = true; removeEventListener('message', h); res(m); };
+    addEventListener('message', h); try { window.parent.postMessage({ avAsk: 1, id, q, ctx }, '*'); } catch (e) { }
+    setTimeout(() => { if (!ack && !done) { removeEventListener('message', h); res(null); } }, 2500);
+    setTimeout(() => { if (!done) { removeEventListener('message', h); res(null); } }, 60000); });
+}
+function aiCtx(q, r) {
+  let c = ''; const s = S();
+  try { const intent = SB.analyzeIntent ? SB.analyzeIntent(q, KD, [], true) : null; if (SB.buildContext && intent) c = SB.buildContext(q, { KD, hist: [], a: null, panchangFn: null, R: null, intent, A: null }) || ''; } catch (e) { c = ''; }
+  const cat = r.cat; let t = '\n\n[प्रश्न-उत्तर शीट का गणित-विश्लेषण — इसी पर आधारित रहें]\nविषय: ' + cat.n + ' (' + cat.what + ')\n';
+  t += 'जातक: ' + (KD.n || '') + ' • लग्न ' + s.lagna + ' • राशि ' + s.rashi + ' • अभी ' + s.maha + ' महादशा / ' + s.antar + ' अंतर्दशा\n';
+  if (cat.id !== 'general') { t += 'कुंडली का संकेत: ' + LV[r.lvl][0] + '; अभी का समय: ' + (r.now === 'c' ? 'धीमा' : r.now === 'm' ? 'सामान्य' : 'सहायक') + '\n'; }
+  if (r.why && r.why.length) t += 'कारण:\n- ' + r.why.join('\n- ') + '\n';
+  if (r.cautions && r.cautions.length) t += 'सावधानियाँ:\n- ' + r.cautions.join('\n- ') + '\n';
+  if (r.wins && r.wins.good && r.wins.good.length) t += 'अनुकूल समय-खिड़कियाँ: ' + r.wins.good.map(winTxt).join('; ') + '\n';
+  if (r.wins && r.wins.bad && r.wins.bad.length) t += 'धीमी खिड़कियाँ: ' + r.wins.bad.map(winTxt).join('; ') + '\n';
+  t += 'निर्देश: ऊपर के गणित के अनुसार जातक के इसी प्रश्न का सीधा, स्पष्ट उत्तर हिंदी में दें — पहले सार, फिर कारण, फिर समय, फिर सरल उपाय। मृत्यु/आयु की भविष्यवाणी न करें।';
+  return (c + t).slice(0, 19000);
+}
+async function askAI(i, btn) {
+  const x = QS[i]; if (!x || !x.r || btn.disabled) return;
+  const box = document.getElementById('ai' + i); btn.disabled = true;
+  box.innerHTML = '<div class="note">🙏 सिद्धांत कुंडली व शास्त्रों का विश्लेषण कर रहे हैं… (आधा मिनट तक लग सकता है)</div>';
+  const q = x.q.slice(0, 480), ctx = aiCtx(x.q, x.r);
+  try {
+    let r = await askParent(q, ctx);
+    if (!r || r.error === 'NOLOGIN') {
+      let dev = ''; try { dev = localStorage.getItem('av_ai_dev') || ''; if (!dev) { dev = 'd' + Math.random().toString(36).slice(2, 12); localStorage.setItem('av_ai_dev', dev); } } catch (e) { }
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 45000);
+      r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'ask', q, ctx, dev }), signal: ac.signal }).then(y => y.json()); clearTimeout(tm);
+    }
+    if (!r.ok) throw new Error(r.error || 'त्रुटि');
+    const txt = String(r.data.a || '').trim(); if (!txt) throw new Error('खाली उत्तर');
+    x.ai = esc(txt).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[\*\-] /gm, '• ');
+    box.innerHTML = x.ai;
+  } catch (e) {
+    const em = String((e && e.message) || '');
+    box.innerHTML = /^(PLAN)$/.test(em) ? '🔒 यह सुविधा प्रीमियम / सुप्रीम सदस्यों के लिए है।'
+      : /^NOLOGIN$/.test(em) ? '🔑 AI के लिए मुख्य ऐप में लॉगिन करके यह शीट खोलें।'
+      : /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em) ? '🙏 ' + esc(em)
+      : '⚠️ AI अभी जुड़ नहीं पाया (' + esc(em || 'नेटवर्क') + '). ऊपर का गणित-उत्तर सही है; थोड़ी देर बाद फिर दबाएँ।';
+  }
+  btn.disabled = false;
+}
 function head() {
   if (!KD || !KD.s || !KD.s.hl) {
     $('kbx').innerHTML = '<div class="kb">🪔 पहले क्लाइंट की <b>कुंडली बनाइए</b>, फिर यहाँ लौटिए — शीट उसी कुंडली से जवाब बनाती है।<br><a class="btn blk" style="margin-top:8px;display:block;text-align:center" href="../kundli/?embed=1">कुंडली बनाएँ</a></div>';
