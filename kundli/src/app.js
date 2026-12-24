@@ -140,7 +140,7 @@ async function onSubmit(e) {
     const html = buildReport(k, uu);
     $('#report').innerHTML = html; try { KPZ.apply($('#report')); } catch (e) { console.error(e); } $('#report').classList.add('show'); kFull(false);
     $('#loader').classList.remove('show');
-    hideForm(name, dob, tob, $('#place').value);
+    hideForm(name, dob, tob, $('#place').value); try { UPAY.mount(); } catch (e) { console.error(e); }
     try {   // "पूछें" (AI सहायक) के लिए — इसी ब्राउज़र में आख़िरी कुंडली
       const rp = $('#report').cloneNode(true); rp.querySelectorAll('.ktoc,.kpager,.actions,.r-foot,.r-consult,button,script').forEach(e => e.remove());
       localStorage.setItem('av_kundli_last', JSON.stringify({ n: name, d: dob.split('-').reverse().join('/'), t: tob, p: $('#place').value, x: rp.textContent.replace(/\s+/g, ' ').trim().slice(0, 30000), s: kSummary(k, inp), at: Date.now() }));

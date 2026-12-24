@@ -592,9 +592,10 @@ async function deliverPdf(f) {
   if (v) { const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
   else { try { if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'कुंडली रिपोर्ट' }); } catch (e) { } }
 }
-async function avPdf() {
+async function avPdf(only) {
   const r = document.getElementById('report'); if (!r || !AVK) return;
-  if (!AVS.sup) { kModal({ ic: '👑', t: 'PDF केवल सुप्रीम में', html: 'कुंडली की PDF डाउनलोड व शेयर सुविधा सुप्रीम पैक में मिलती है।', okTxt: 'ठीक है', cancel: false }); return; }
+  const UO = only === 'U'; if (UO && !(typeof UPG !== 'undefined' && UPG.ok && r.querySelector('section[data-k="sU"]'))) { kModal({ ic: '🪔', t: 'उपाय-योजना उपलब्ध नहीं', html: 'यह योजना एडमिन से एक्सेस मिलने पर खुलती है।', okTxt: 'ठीक है', cancel: false }); return; }
+  if (!UO && !AVS.sup) { kModal({ ic: '👑', t: 'PDF केवल सुप्रीम में', html: 'कुंडली की PDF डाउनलोड व शेयर सुविधा सुप्रीम पैक में मिलती है।', okTxt: 'ठीक है', cancel: false }); return; }
   const prog = document.createElement('div'); prog.className = 'avm on'; prog.innerHTML = '<div class="avm-b"><div class="avm-ic spinr">✦</div><h3>PDF बन रही है…</h3><div class="avm-t" id="pdfP">तैयारी</div></div>'; document.body.appendChild(prog);
   const set = t => { const e = document.getElementById('pdfP'); if (e) e.textContent = t; };
   try {
@@ -604,7 +605,7 @@ async function avPdf() {
     try { await document.fonts.ready; } catch (e) { }
     const tabbed = r.classList.contains('tabbed'), cur = (r.querySelector('#ktoc button.on') || {}).dataset;
     r.classList.remove('tabbed'); r.classList.add('pdfmode'); const ow = r.style.width; r.style.width = '860px';
-    const els = [r.querySelector('.r-hero'), ...r.querySelectorAll('.sec')].filter(e => e && e.dataset.k !== 'sQ'),   /* सिद्धांत (प्रश्न-उत्तर) PDF में नहीं */ cv = [];
+    const els = UO ? [r.querySelector('section[data-k="sU"]')] : [r.querySelector('.r-hero'), ...r.querySelectorAll('.sec')].filter(e => e && e.dataset.k !== 'sQ' && e.dataset.k !== 'sU'),   /* सिद्धांत (प्रश्न-उत्तर) PDF में नहीं */ cv = [];
     /* SVG (चार्ट/मीटर) को पक्का आकार — वरना PDF में चार्ट कटकर बाहर निकलता है */
     const svgs = [...r.querySelectorAll('svg')].filter(s => parseFloat(getComputedStyle(s).marginLeft) > 0.5); svgs.forEach(s => { s.style.margin = '0'; s.style.maxWidth = 'none'; if (s.classList.contains('chart')) { s.style.width = '100%'; s.style.height = 'auto'; } });   /* html2canvas margin:auto वाले SVG को खिसका कर काट देता है — margin हटाएँ */
     try { for (let i = 0; i < els.length; i++) { set(`खंड ${i + 1} / ${els.length}`); const c = await html2canvas(els[i], { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 860, width: els[i].offsetWidth }); c._br = brkOf(els[i], c.height / els[i].getBoundingClientRect().height); cv.push(c); } }
@@ -636,7 +637,7 @@ async function avPdf() {
     const tries = window.CompressionStream ? [[64, 1], [40, 1], [24, 1], [16, 1], [16, 0.88], [16, 0.78], [12, 0.7]] : [];
     for (const [nc, sc] of tries) { set('PDF छोटी की जा रही है…'); const pg2 = sc < 1 ? pages.map(p => shrink(p, sc)) : pages; blob = await pdfOf(await Promise.all(pg2.map(p => palEnc(p, nc)))); if (blob.size <= LIM) break; }
     if (!blob || blob.size > LIM) for (const [q, sc] of [[0.7, 0.8], [0.6, 0.7], [0.5, 0.6]]) { const pg2 = pages.map(p => shrink(p, sc)); blob = await pdfOf(await Promise.all(pg2.map(p => jpgEnc(p, q)))); if (blob.size <= LIM) break; }
-    const f = new File([blob], ('कुंडली-' + (u.name || '')).replace(/[\\/:*?"<>|\s]+/g, '-') + '.pdf', { type: 'application/pdf' });
+    const f = new File([blob], ((UO ? 'उपाय-योजना-' : 'कुंडली-') + (u.name || '')).replace(/[\\/:*?"<>|\s]+/g, '-') + '.pdf', { type: 'application/pdf' });
     prog.remove();
     if (appDirect() || APPTOP) { const v = await kModal({ ic: '📄', t: 'PDF तैयार — ' + N + ' पृष्ठ', html: `<b>${esc(f.name)}</b> • ${Math.round(f.size / 1024)} KB`, okTxt: '📤 शेयर', cancel: '⬇️ फ़ोन में सेव' }); await appFile(f, v ? 'share' : 'save'); return; }
     await deliverPdf(f);
@@ -722,5 +723,5 @@ async function avAfter(save) {
 }
 function avRerender() {
   if (!AVK || !AVK.args) return; const r = document.getElementById('report'), cur = (r.querySelector('#ktoc button.on') || {}).dataset, sy = window.scrollY;
-  r.innerHTML = buildReport(...AVK.args); try { KPZ.apply(r); } catch (e) { console.error(e); } if (r.classList.contains('tabbed')) kTab(cur && cur.k ? cur.k : 'info', false); else kFull(false); avBar(); window.scrollTo(0, sy);
+  r.innerHTML = buildReport(...AVK.args); try { KPZ.apply(r); } catch (e) { console.error(e); } if (r.classList.contains('tabbed')) kTab(cur && cur.k ? cur.k : 'info', false); else kFull(false); avBar(); try { UPAY.mount(); } catch (e) { console.error(e); } window.scrollTo(0, sy);
 }
