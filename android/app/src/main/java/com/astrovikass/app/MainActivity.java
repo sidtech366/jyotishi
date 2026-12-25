@@ -81,9 +81,8 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         splash = new ImageView(this);
         splash.setBackgroundColor(NAVY);
-        splash.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        splash.setImageResource(R.drawable.splash);
-        splash.setPadding(80, 80, 80, 80);
+        splash.setScaleType(ImageView.ScaleType.CENTER_CROP);   // पूरी स्क्रीन की सुंदर स्प्लैश इमेज (ज्योतिष-चक्र, ग्रह-चिह्न, तारे)
+        splash.setImageResource(R.drawable.splash_full);
         root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         lock = new AppLock(this, root);
