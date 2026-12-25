@@ -648,6 +648,7 @@ details.pz[open]>summary{border-bottom:1px dashed rgba(245,185,66,.3)}details.pz
 .up-q{width:100%;box-sizing:border-box;border:1.5px solid #efdcb6;border-radius:10px;padding:10px;font:inherit;font-size:16px;margin:4px 0 8px}
 .up-ul{max-height:46vh;overflow:auto}.up-u1{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px dashed #e8d3a6}.up-u1 small{display:block;color:#86664f}
 .up-u1 .btn.on{background:#e3f5e6;color:#17692a;border-color:#9ccfa6}
+.up-o{background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:8px 10px;margin:6px 0}.up-o small{color:#86664f}.up-g{border-top:1px dashed #e8d3a6;padding:6px 0}.up-g .up-l{margin:2px 0 0}
 #report.pdfmode .up-act{display:none!important}
 </style>
 </head>
@@ -5585,6 +5586,20 @@ const UPAY = (() => {
     [/शकट/, 'Jupiter', 'गुरुवार को विष्णु पूजन'],
     [/दरिद्र/, 'Venus', 'शुक्रवार को लक्ष्मी पूजन'],
   ];
+  /* उपाय-विकल्प — केवल नाम व विधि (मंत्र-पाठ नहीं; पाठ अपनी परंपरा/गुरु से)। परंपरागत सूची — हर विकल्प का ग्रंथ-वार प्रमाण यहाँ दावा नहीं किया गया */
+  const OPT = {
+    Sun: ['आदित्य हृदय स्तोत्र (रविवार / रोज़ सूर्योदय पर)', 'सूर्य को जल-अर्घ्य', 'गायत्री जप'],
+    Moon: ['शिव जी का जलाभिषेक (सोमवार)', 'महामृत्युंजय जप', 'नवग्रह स्तोत्र'],
+    Mars: ['हनुमान चालीसा / सुंदरकांड (मंगलवार)', 'हनुमान जी को सिंदूर-चोला व दर्शन', 'मंगल स्तोत्र'],
+    Mercury: ['विष्णु सहस्रनाम', 'गणेश उपासना (बुधवार)', 'गाय को हरा चारा'],
+    Jupiter: ['शिव सहस्रनाम / विष्णु सहस्रनाम', 'गुरुवार को विष्णु पूजन', 'गुरु / विद्वान का सम्मान व पीले दान'],
+    Venus: ['महामृत्युंजय जप', 'दुर्गा / लक्ष्मी उपासना (शुक्रवार)', 'वृद्ध स्त्रियों का आदर, सफ़ेद दान'],
+    Saturn: ['हनुमान जी की उपासना (शनिवार)', 'शिवलिंग पर जलाभिषेक व तिल-तेल का दीपक', 'शनि स्तोत्र / नवग्रह स्तोत्र', 'सेवा-कार्य, श्रमिकों का सम्मान'],
+    Rahu: ['महामृत्युंजय जप', 'दुर्गा उपासना', 'शिव अभिषेक'],
+    Ketu: ['गणेश उपासना', 'शिव आराधना', 'नवग्रह स्तोत्र'],
+  };
+  const UNIV = ['विष्णु सहस्रनाम', 'महामृत्युंजय जप', 'आदित्य हृदय स्तोत्र', 'नवग्रह स्तोत्र / पीडाहर स्तोत्र'];
+  const optHtml = p => (OPT[p] || []).map(x => `<li>${E(x)}</li>`).join('');
   const lvl = st => st === 'yes' ? ['प्रबल', 'नियमित साधना व शान्ति से असर में अच्छी कमी की आशा'] : ['आंशिक / शमित', 'साधना से शमन सहज संभव'];
   function planetOfName(n) { for (const p of PK) { const h = K.P[p] && K.P[p].hi; if (h && n.indexOf(h) >= 0) return p; } return null; }
   function gOf(d) { for (const [rx, g, x] of MAP) if (rx.test(d.n)) return { g, x }; const p = planetOfName(d.n); return p ? { g: p, x: '' } : null; }
@@ -5604,6 +5619,7 @@ const UPAY = (() => {
       const mt = mantraOf(m.g), dv = dvOf(m.g), P = K.P[m.g];
       h += `<div class="up-s"><b>🪔 साधना-उपासना</b><br>देवता: <b>${E(dv)}</b>${P && P.day ? ` • दिन: <b>${E(P.day)}</b>` : ''}${mt ? `<br>मंत्र: <b class="up-m">${E(mt)}</b>` : ''}${m.x ? `<br>साथ में: ${E(m.x)}` : ''}</div>`;
     } else if (d.t === 'J') h += `<div class="up-s"><b>🪔 साधना-उपासना</b><br>जनन-शान्ति योग्य आचार्य द्वारा विधि से कराई जाती है; साथ में नीचे की इष्ट-देवता साधना नियमित रखें।</div>`;
+    if (m && OPT[m.g]) h += `<div class="up-o"><b>🧭 उपाय-विकल्प</b> <small>(श्रद्धा व सामर्थ्य से कोई एक या क्रम से)</small><ul class="up-l">${optHtml(m.g)}</ul></div>`;
     if (d.sh) h += `<p class="dim">🔸 ${E(d.sh)}</p>`;
     h += `<p class="up-w">${E(L[1])} — परिणाम की गारंटी नहीं।</p>`;
     if (d.pr && d.pr.length) h += `<p class="ds-pr">📜 ${d.pr.map(E).join(' • ')}</p>`;
@@ -5620,6 +5636,9 @@ const UPAY = (() => {
     }
     h += `<h4 class="up-h4">⚠️ आपकी कुंडली के दोष और उनकी साधना (${L.length})</h4>`;
     h += L.length ? L.map(card).join('') : '<div class="up-in">कुंडली में कोई प्रबल या आंशिक दोष नहीं दिखा — इष्ट-देवता की नियमित उपासना से ही शुभता और बढ़ती है।</div>';
+    h += `<div class="up-main"><h4>🌿 सबके लिए आधार-साधना</h4><p>परंपरा में ये ग्रह-पीड़ा और दोषों में सबसे व्यापक माने गए हैं — इनमें से कोई एक नियम से अपनाएँ (पाठ अपनी परंपरा या गुरु से लें):</p><ul class="up-l">${UNIV.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>`;
+    const ord = []; [ds.m, ds.a].concat(L.map(d => (gOf(d) || {}).g)).forEach(p => { if (p && ord.indexOf(p) < 0) ord.push(p); }); PK.forEach(p => { if (ord.indexOf(p) < 0) ord.push(p); });
+    h += `<div class="up-main"><h4>🧭 ग्रह / समस्या के अनुसार उपाय-विकल्प</h4><p class="dim">पहले वे ग्रह जो आपकी दशा या दोषों से जुड़े हैं (★), फिर बाकी।</p>${ord.map((p, i) => `<div class="up-g"><b>${i < 4 && (p === ds.m || p === ds.a || L.some(d => (gOf(d) || {}).g === p)) ? '★ ' : ''}${E(K.P[p].hi)}</b><ul class="up-l">${optHtml(p)}</ul></div>`).join('')}</div>`;
     h += `<div class="up-main"><h4>⏳ चालू दशा की साधना</h4><p>महादशा <b>${E(nm(ds.m))}</b>${ds.a ? ` • अंतर्दशा <b>${E(nm(ds.a))}</b>` : ''} — इन ग्रहों को शांत व बलवान रखने के लिए:</p><ul class="up-l">`;
     [ds.m, ds.a].filter((p, i, a) => p && a.indexOf(p) === i).forEach(p => { const P = K.P[p]; h += `<li><b>${E(P.hi)}:</b> ${P.day ? 'दिन ' + E(P.day) + ' • ' : ''}${mantraOf(p) ? 'मंत्र ' + E(mantraOf(p)) + ' • ' : ''}${P.daan ? 'दान: ' + E(P.daan) : ''}</li>`; });
     h += `</ul></div><div class="up-main"><h4>📿 साधना के सामान्य नियम</h4><ul class="up-l"><li>साधना से पहले स्नान, स्वच्छ वस्त्र, इष्ट का स्मरण; गुरु/कुल-परंपरा हो तो उसकी आज्ञा सर्वोपरि</li><li>सात्त्विक आहार; क्रोध, निंदा और नशे से दूरी</li><li>ग्रहण, सूतक या बीमारी में नियम में ढील लेकर मन से स्मरण करें</li><li>कठिन या उग्र साधनाएँ केवल गुरु-निर्देश में; मानसिक कष्ट बढ़े तो रुककर योग्य जानकार/चिकित्सक से मिलें</li></ul></div>
