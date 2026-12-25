@@ -8,9 +8,9 @@
 
 ## Code.gs में 4 छोटे बदलाव (पेस्ट करें)
 1. `canOpen` की पहली पंक्ति के बाद (`function canOpen(acc, u, cat, modId) {` के ठीक नीचे) जोड़ें:
-   `if (acc === 'admin') return !!u && u.Role === 'Admin';`
+   `if (acc === 'admin') return !!u && (u.Role === 'Admin' || (typeof upGranted_ === 'function' && upGranted_(u, 'pq')));`
 2. `modList(u)` में `.filter(m => m.Active !== 'FALSE' && m.Title)` को बदलें:
-   `.filter(m => m.Active !== 'FALSE' && m.Title && (m.Access !== 'admin' || (u && u.Role === 'Admin')))`
+   `.filter(m => m.Active !== 'FALSE' && m.Title && (m.Access !== 'admin' || (u && (u.Role === 'Admin' || (typeof upGranted_ === 'function' && upGranted_(u, 'pq'))))))`
 3. `adm_saveTiers` में `ok = ['public', 'login', 'sub', 'sup', 'cat']` को बदलें:
    `ok = ['public', 'login', 'sub', 'sup', 'cat', 'admin']`
 4. `adm_saveModule` में `['public', 'login', 'sub', 'sup', 'cat'].indexOf(p.Access)` को बदलें:
@@ -27,3 +27,11 @@
 
 ## सदस्यों के लिए खोलना
 एडमिन पैनल ➜ 🎚️ पैक में कौन-से कार्ड ➜ प्रीमियम (या सुप्रीम / फ्री) दबाएँ ➜ "प्रश्न-उत्तर शीट" ✓ ➜ सेव।
+
+## 🆕 चुने हुए क्लाइंट को ही कार्ड दिखे (एडमिन-अनुमति)
+कार्ड की पहुँच **🔒 केवल एडमिन** रखें — अब इसका मतलब है: *एडमिन + जिन क्लाइंट को एडमिन ने चालू किया*, बाकी किसी को कार्ड दिखता ही नहीं।
+1. Apps Script में **`Upay.gs`** (`appscript/Upay.gs.txt`) जोड़ें/अपडेट करें — यह अब दोनों सुविधाओं (उपाय-योजना + प्रश्न-उत्तर) के लिए है; पुरानी `UpayAccess` शीट में `Feat` कॉलम अपने-आप जुड़ जाएगा।
+2. ऊपर के बदलाव 1 व 2 में `upGranted_` वाली नई पंक्तियाँ लगाएँ (यही चुने क्लाइंट को कार्ड दिखाती हैं)।
+3. `Index.html` भी नई paste करें, फिर Deploy → New version।
+4. **क्लाइंट चालू करने के लिए:** ऐप में एडमिन के रूप में प्रश्न-उत्तर कार्ड खोलें → ऊपर **👥 क्लाइंट एक्सेस** → नाम/मोबाइल खोजें → **चालू करें** (फिर से दबाने पर बंद)।
+5. कार्ड खुलने पर टूल अपने-आप जाँचता है — एक्सेस न हो तो 🔒 संदेश दिखता है, सीधे लिंक से भी नहीं खुलता।

@@ -1,27 +1,33 @@
 /* =====================================================================
    🪔 उपाय-साधना योजना — सर्वर (Apps Script में अलग फ़ाइल "Upay.gs")
    कुंडली-निर्माण (GitHub kundli/) ⇄ Index.html का ब्रिज (avUP) ⇄ यहाँ के up_* ACT
-   • शीट "UpayAccess": जिस क्लाइंट को एडमिन ने यह योजना खोली (Granted = TRUE)
+   • शीट "UpayAccess": जिस क्लाइंट को एडमिन ने कोई सुविधा खोली (Granted = TRUE; Feat = upay | pq)
    • खुलता है केवल: एडमिन, या वह क्लाइंट जिसे एडमिन ने एक्सेस दिया
    • कोई मंत्र / गोपनीय डेटा यहाँ नहीं — केवल "किसे दिखे" का रिकॉर्ड
    फ़ाइलों का क्रम कुछ भी हो — सब कुछ upApi() कॉल के समय (upInit_) जुड़ता है
    ===================================================================== */
-const UP_H = { UpayAccess: ['UserID', 'Name', 'Mobile', 'Granted', 'By', 'At'] };
+const UP_H = { UpayAccess: ['UserID', 'Name', 'Mobile', 'Granted', 'By', 'At', 'Feat'] };
+const UP_FEAT = ['upay', 'pq'];   // upay = उपाय-साधना योजना, pq = प्रश्न-उत्तर शीट कार्ड
+function upF_(f) { f = String(f || 'upay'); return UP_FEAT.indexOf(f) >= 0 ? f : 'upay'; }
 function upSheet() {
-  const ss = db(); if (ss.getSheetByName('UpayAccess')) return;
-  const sh = ss.insertSheet('UpayAccess'); sh.getRange(1, 1, 1, UP_H.UpayAccess.length).setValues([UP_H.UpayAccess]);
-  sh.getRange(1, 1, sh.getMaxRows(), UP_H.UpayAccess.length).setNumberFormat('@');
-  sh.getRange(1, 1, 1, UP_H.UpayAccess.length).setFontWeight('bold').setBackground('#6b1418').setFontColor('#ffe6a8'); sh.setFrozenRows(1);
-  delete _C['hUpayAccess']; delete _C['rUpayAccess'];
+  const ss = db(), H0 = UP_H.UpayAccess; let sh = ss.getSheetByName('UpayAccess');
+  if (!sh) {
+    sh = ss.insertSheet('UpayAccess'); sh.getRange(1, 1, 1, H0.length).setValues([H0]);
+    sh.getRange(1, 1, sh.getMaxRows(), H0.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, H0.length).setFontWeight('bold').setBackground('#6b1418').setFontColor('#ffe6a8'); sh.setFrozenRows(1);
+    delete _C['hUpayAccess']; delete _C['rUpayAccess']; return;
+  }
+  const hd = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);   // पुरानी शीट में "Feat" कॉलम जोड़ें
+  if (hd.indexOf('Feat') < 0) { sh.getRange(1, hd.length + 1).setValue('Feat').setFontWeight('bold').setBackground('#6b1418').setFontColor('#ffe6a8'); delete _C['hUpayAccess']; delete _C['rUpayAccess']; }
 }
-function upGranted_(u) { upSheet(); return rows('UpayAccess').some(x => x.UserID === u.UserID && x.Granted === 'TRUE'); }
+function upGranted_(u, f) { upSheet(); f = upF_(f); return rows('UpayAccess').some(x => x.UserID === u.UserID && x.Granted === 'TRUE' && (String(x.Feat || '') || 'upay') === f); }
 function upActs_() { return {
-  up_state(p, u) { const ad = u.Role === 'Admin'; return { ok: ad || upGranted_(u), admin: ad }; },
+  up_state(p, u) { const ad = u.Role === 'Admin'; return { ok: ad || upGranted_(u, p.f), admin: ad }; },
   up_users(p, u) {           // केवल एडमिन — नाम/मोबाइल से खोज (अधिकतम 30)
     if (u.Role !== 'Admin') throw new Error('केवल एडमिन');
-    upSheet();
+    upSheet(); const f = upF_(p.f);
     const q = String(p.q || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40), have = {};
-    rows('UpayAccess').forEach(x => { if (x.Granted === 'TRUE') have[x.UserID] = 1; });
+    rows('UpayAccess').forEach(x => { if (x.Granted === 'TRUE' && (String(x.Feat || '') || 'upay') === f) have[x.UserID] = 1; });
     let L = rows('Users').filter(x => x.UserID && x.Role !== 'Admin');
     if (q) L = L.filter(x => (String(x.Name || '') + ' ' + String(x.Mobile || '') + ' ' + String(x.WhatsApp || '')).toLowerCase().indexOf(q) >= 0);
     else L = L.filter(x => have[x.UserID]).concat(L.filter(x => !have[x.UserID]));
@@ -29,11 +35,11 @@ function upActs_() { return {
   },
   up_grant(p, u) {           // केवल एडमिन — क्लाइंट को चालू/बंद
     if (u.Role !== 'Admin') throw new Error('केवल एडमिन');
-    upSheet();
+    upSheet(); const f = upF_(p.f);
     const id = str(p.id, 40); if (!id) throw new Error('क्लाइंट चुनें');
     const t = rows('Users').find(x => x.UserID === id); if (!t) throw new Error('क्लाइंट नहीं मिला');
-    const on = p.on ? 'TRUE' : 'FALSE', x = rows('UpayAccess').find(z => z.UserID === id);
-    const o = { UserID: id, Name: t.Name || '', Mobile: String(t.Mobile || t.WhatsApp || ''), Granted: on, By: u.UserID, At: now() };
+    const on = p.on ? 'TRUE' : 'FALSE', x = rows('UpayAccess').find(z => z.UserID === id && (String(z.Feat || '') || 'upay') === f);
+    const o = { UserID: id, Name: t.Name || '', Mobile: String(t.Mobile || t.WhatsApp || ''), Granted: on, By: u.UserID, At: now(), Feat: f };
     if (x) upd('UpayAccess', x._r, o); else add('UpayAccess', o);
     return { id: id, on: on === 'TRUE' };
   }
