@@ -20,7 +20,7 @@ function upSheet() {
   const hd = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);   // पुरानी शीट में "Feat" कॉलम जोड़ें
   if (hd.indexOf('Feat') < 0) { sh.getRange(1, hd.length + 1).setValue('Feat').setFontWeight('bold').setBackground('#6b1418').setFontColor('#ffe6a8'); delete _C['hUpayAccess']; delete _C['rUpayAccess']; }
 }
-function upGranted_(u, f) { upSheet(); f = upF_(f); return rows('UpayAccess').some(x => x.UserID === u.UserID && x.Granted === 'TRUE' && (String(x.Feat || '') || 'upay') === f); }
+function upGranted_(u, f) { upInit_(); upSheet(); f = upF_(f); return rows('UpayAccess').some(x => x.UserID === u.UserID && x.Granted === 'TRUE' && (String(x.Feat || '') || 'upay') === f); }
 function upActs_() { return {
   up_state(p, u) { const ad = u.Role === 'Admin'; return { ok: ad || upGranted_(u, p.f), admin: ad }; },
   up_users(p, u) {           // केवल एडमिन — नाम/मोबाइल से खोज (अधिकतम 30)
