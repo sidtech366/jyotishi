@@ -26,7 +26,7 @@ details.av-card summary:after{content:'▾';float:right}details[open].av-card su
 <body>
 <header class="av-head"><div class="ic">🙏</div><h1>संकल्प</h1><p>लघु • दीर्घ • वृहद • तिलक — आज के स्थान, तिथि, नक्षत्र, योग के अनुसार अपने आप</p><span class="brand">ASTRO VIKASS</span></header>
 <main class="av-wrap">
-<div class="sktg" id="tg"><button data-k="laghu" class="on">लघु</button><button data-k="dirgh">दीर्घ</button><button data-k="vrihad">वृहद</button><button data-k="vastu">वास्तु</button><button data-k="tilak">तिलक</button></div>
+<div class="sktg" id="tg"><button data-k="laghu" class="on">लघु</button><button data-k="dirgh">दीर्घ</button><button data-k="vrihad">वृहद</button><button data-k="vastu">वास्तु</button><button data-k="tilak">तिलक</button><button data-k="sadhana">साधना</button></div>
 <div class="tg2 hide" id="tg3"><button data-v="shanti" class="on">🏠 वास्तु शांति</button><button data-v="pravesh">🚪 गृह प्रवेश</button><button data-v="bhumi">⛏️ भूमि पूजन</button></div>
 <div class="tg2 hide" id="tg2"><button data-t="bhai" class="on">👦 भाई द्वारा</button><button data-t="var">🤵 वर द्वारा</button></div>
 <div class="av-card"><div id="pl"></div>
@@ -40,6 +40,27 @@ details.av-card summary:after{content:'▾';float:right}details[open].av-card su
   <div class="two"><div><label class="l">गोत्र</label><input class="in" id="f_gotra" placeholder="अमुक (जैसे कश्यप)"></div><div><label class="l">प्रवर</label><select class="in" id="f_pravar"><option>एकप्रवर</option><option>द्विप्रवर</option><option selected>त्रिप्रवर</option><option>पञ्चप्रवर</option></select></div></div>
   <div class="two"><div><label class="l">वेद</label><select class="in" id="f_veda"><option>ऋग्वेद</option><option selected>यजुर्वेद</option><option>सामवेद</option><option>अथर्ववेद</option></select></div><div id="bhg"><label class="l">बहन का नाम (तिलक)</label><input class="in" id="f_bhag" placeholder="अमुकी"></div></div>
   <label class="l">अनुष्ठान / पूजा का नाम (वृहद में)</label><input class="in" id="f_kar" placeholder="जैसे श्रीसत्यनारायण पूजन">
+</details>
+<details class="av-card hide" id="sd" open><summary>🪔 साधना का विवरण (देवता, मंत्र, उद्देश्य…)</summary>
+  <div class="two"><div><label class="l">देवता / इष्ट</label><select class="in" id="s_dev"><option>दुर्गा</option><option>शिव</option><option>हनुमान</option><option>गणेश</option><option>विष्णु / नारायण</option><option>राम</option><option>कृष्ण</option><option>लक्ष्मी</option><option>सरस्वती</option><option>गायत्री</option><option>सूर्य</option><option>शनि</option><option>काली</option><option>भैरव</option><option>पंचांगुली</option><option>बगलामुखी</option><option value="x">अन्य (नीचे लिखें)</option></select></div>
+  <div><label class="l">अन्य देवता का नाम</label><input class="in" id="s_devx" placeholder="जैसे: श्रीदुर्गा सप्तशती"></div></div>
+  <label class="l">मंत्र (जैसा लिखेंगे, ज्यों का त्यों आएगा)</label><textarea class="in" id="s_mantra" rows="3" placeholder="मंत्र यहाँ लिखें / चिपकाएँ"></textarea>
+  <div class="note">मंत्र को टूल बदलता नहीं। अशुद्धि न रहे, इसलिए गुरु या अपने ग्रंथ से मिलाकर ही डालें।</div>
+  <div class="two"><div><label class="l">जप संख्या</label><input class="in" id="s_cnt" placeholder="जैसे: सवा लाख / 21 माला"></div><div><label class="l">कितने दिन</label><input class="in" id="s_days" placeholder="जैसे: 21"></div></div>
+  <div class="two"><div><label class="l">कर्म का प्रकार</label><select class="in" id="s_kind"><option value="jap">जप</option><option value="path">पाठ</option><option value="jh">जप + दशांश हवन</option><option value="anu">अनुष्ठान (पुरश्चरण)</option></select></div>
+  <div><label class="l">उद्देश्य</label><select class="in" id="s_pur"></select></div></div>
+  <label class="l hide" id="s_purxl">उद्देश्य अपने शब्दों में</label><input class="in hide" id="s_purx" placeholder="जैसे: अमुक कार्य की सिद्धि हेतु">
+  <div class="two"><div><label class="l">साधना कौन करेगा</label><select class="in" id="s_by"><option value="self">स्वयं (यजमान खुद)</option><option value="ach">आचार्य / साधक, यजमान की ओर से</option></select></div>
+  <div class="hide" id="s_achw"><label class="l">आचार्य / साधक का नाम</label><input class="in" id="s_ach" placeholder="नाम"></div></div>
+  <label class="chk"><input type="checkbox" id="s_tx"> जिसके लिए उद्देश्य है उसका विवरण जोड़ें (नाम, माता-पिता, स्थान)</label>
+  <div id="s_tw" class="hide">
+    <div class="two"><div><label class="l">नाम</label><input class="in" id="s_tn" placeholder="अमुक"></div><div><label class="l">यजमान से संबंध</label><select class="in" id="s_trel"><option>पत्नी</option><option>पति</option><option>पुत्र</option><option>पुत्री</option><option>माता</option><option>पिता</option><option>अन्य</option></select></div></div>
+    <div class="two"><div><label class="l">पिता का नाम</label><input class="in" id="s_tf" placeholder="श्री अमुक"></div><div><label class="l">माता का नाम</label><input class="in" id="s_tm" placeholder="श्रीमती अमुकी"></div></div>
+    <div class="two"><div><label class="l">गोत्र (पता हो तो)</label><input class="in" id="s_tg" placeholder="वैकल्पिक"></div><div><label class="l">निवास स्थान</label><input class="in" id="s_tp" placeholder="ग्राम / नगर, जिला"></div></div>
+    <div class="two"><div><label class="l">लिंग (वाक्य-रूप हेतु)</label><select class="in" id="s_tsx"><option value="f">स्त्री</option><option value="m">पुरुष</option></select></div></div>
+  </div>
+  <div class="note warn hide" id="s_warn" style="color:#c1121f;font-weight:600">अनुकूलता / वशीकरण साधना का उद्देश्य आपसी सद्भाव और गृहस्थ-शांति है। किसी की इच्छा के विरुद्ध दबाव या किसी को हानि पहुँचाने के लिए इसका प्रयोग न करें। साथ में आपस की बातचीत और ज़रूरत हो तो परामर्श भी रखें।</div>
+  <div class="note">साधना आरंभ का मुहूर्त: <a href="muhurat.html?ev=sad_shuddh" style="color:#a8321e;font-weight:700">मुहूर्त कार्ड ➜ 🪔 साधना / मंत्र जप</a></div>
 </details>
 <details class="av-card" id="dsh"><summary>📍 देश-स्थान (संकल्प में बोला जाएगा)</summary>
   <div class="two"><div><label class="l">देश</label><input class="in" id="f_desh"></div><div><label class="l">राज्य</label><input class="in" id="f_rajya"></div></div>
@@ -130,6 +151,55 @@ const TPL = {
     return '<span class="ttl">॥ तिलक संकल्प — भाई द्वारा ॥</span>' + dk + fv('gotra', 'अमुक') + ' गोत्रोत्पन्नः ' + fv('name', 'अमुक') + ' नामाऽहं सपरिवारोऽहं स्वभगिन्याः ' + fv('bhag', 'अमुकी') + ' नाम्न्याः विवाहाङ्गभूत-वरवरणकर्मणि शुभतासिद्ध्यर्थं गणपति-गौरी-वरुणपूजनं, षोडशमातृका-सप्तघृतमातृका-नवग्रहाणां ब्रह्मा-विष्णु-महेशादि पूजनं, तत्रादौ वरपूजनं च करिष्ये॥';
   }
 };
+
+/* 🪔 साधना संकल्प */
+const PUR = { vivah: ['💍 विवाह (शीघ्र / बाधा-निवृत्ति)', 'शीघ्रं योग्य-अनुकूल-जीवनसाथी-प्राप्त्यर्थं, विवाह-बाधा-निवृत्त्यर्थं, शुभविवाह-सिद्ध्यर्थं'],
+  dampatya: ['💞 दाम्पत्य सौहार्द (पति-पत्नी में अनबन)', 'पति-पत्न्योः परस्पर-प्रीति-सौहार्द-अनुकूलता-सिद्ध्यर्थं, दाम्पत्य-कलह-निवृत्त्यर्थं, गृहस्थ-शान्ति-सुख-प्राप्त्यर्थं'],
+  vash: ['🌸 वशीकरण / अनुकूलता (आपसी सद्भाव)', 'परस्पर-अनुकूलता-प्रेम-सद्भाव-वृद्ध्यर्थं, मनोऽनुकूल-व्यवहार-सिद्ध्यर्थं (वशीकरणकर्मणि)'],
+  santan: ['👶 संतान प्राप्ति / सुख', 'सुसन्तान-प्राप्त्यर्थं, सन्तान-सुख-वृद्ध्यर्थं'],
+  dhan: ['💰 धन / लक्ष्मी / समृद्धि', 'दारिद्र्य-निवृत्तिपूर्वकं धन-धान्य-समृद्धि-लक्ष्मी-प्राप्त्यर्थं'],
+  rin: ['🪙 ऋण-मुक्ति', 'ऋण-मुक्ति-सिद्ध्यर्थं, आर्थिक-बाधा-निवृत्त्यर्थं'],
+  naukri: ['💼 नौकरी / व्यापार', 'उत्तम-आजीविका-रोजगार-पदोन्नति-व्यापारवृद्धि-सिद्ध्यर्थं'],
+  rog: ['🩺 रोग-शांति / आरोग्य', 'आधि-व्याधि-रोग-निवृत्तिपूर्वकं आयुरारोग्य-प्राप्त्यर्थं'],
+  vidya: ['📚 विद्या / परीक्षा', 'विद्या-बुद्धि-स्मरणशक्ति-परीक्षासफलता-सिद्ध्यर्थं'],
+  graha: ['🪐 ग्रह / कुंडली-दोष शांति', 'ग्रहपीड़ा-निवृत्ति-जन्मकुण्डलीस्थ-अरिष्ट-दोष-शान्त्यर्थं'],
+  shatru: ['🛡️ शत्रु-बाधा शांति (रक्षा)', 'शत्रु-बाधा-भय-नकारात्मक-प्रभाव-निवृत्तिपूर्वकं आत्मरक्षा-सिद्ध्यर्थं'],
+  vivad: ['⚖️ मुकदमा / विवाद', 'न्यायालयीन-विवाद-निवृत्ति-विजय-सिद्ध्यर्थं'],
+  raksha: ['🔱 भय-नाश / रक्षा', 'भय-नाश-सर्वविध-रक्षा-सिद्ध्यर्थं'],
+  mangal: ['🌼 सर्वमंगल / मनोकामना', 'सर्वमङ्गल-सिद्ध्यर्थं, मनोवाञ्छित-फल-प्राप्त्यर्थं'],
+  bhakti: ['🙏 भक्ति / आत्म-कल्याण', 'भगवत्-भक्ति-चित्तशुद्धि-आत्मकल्याण-प्राप्त्यर्थं'],
+  x: ['✍️ अन्य (अपने शब्दों में)', ''] };
+const KIND = { jap: 'जपम्', path: 'पाठम्', jh: 'जपं तद्दशांशहोमं च', anu: 'अनुष्ठानं (पुरश्चरणम्)' };
+$('s_pur').innerHTML = Object.keys(PUR).map(k => '<option value="' + k + '">' + PUR[k][0] + '</option>').join('');
+const SD = ['dev', 'devx', 'mantra', 'cnt', 'days', 'kind', 'pur', 'purx', 'by', 'ach', 'tn', 'trel', 'tf', 'tm', 'tg', 'tp', 'tsx'];
+S.sd = S.sd || {};
+SD.forEach(k => { const el = $('s_' + k); if (S.sd[k] != null) el.value = S.sd[k]; const f = () => { S.sd[k] = el.value; save(); draw(); }; el.addEventListener('input', f); el.addEventListener('change', f); });
+if (S.sd.tx != null) $('s_tx').checked = !!S.sd.tx; $('s_tx').onchange = () => { S.sd.tx = $('s_tx').checked ? 1 : 0; S.sd.txu = 1; save(); draw(); };
+function sdSync() {
+  const pu = $('s_pur').value; const need = pu === 'dampatya' || pu === 'vash';
+  if (need && !S.sd.txu) $('s_tx').checked = true;
+  $('s_purx').classList.toggle('hide', pu !== 'x'); $('s_purxl').classList.toggle('hide', pu !== 'x');
+  $('s_achw').classList.toggle('hide', $('s_by').value !== 'ach');
+  $('s_tw').classList.toggle('hide', !$('s_tx').checked);
+  $('s_warn').classList.toggle('hide', !(pu === 'vash' || pu === 'dampatya'));
+}
+TPL.sadhana = K => {
+  const g = id => $('s_' + id).value.trim(), pu = g('pur'), tx = $('s_tx').checked, ach = g('by') === 'ach';
+  const dev = g('dev') === 'x' ? (g('devx') || 'अमुक देवता') : g('dev'), mantra = g('mantra');
+  const gotra = fv('gotra', 'अमुक') + ' गोत्रः, ' + fv('pravar', 'त्रिप्रवर') + ' प्रवरान्वितः, ' + fv('veda', 'यजुर्वेद') + ' वेदाध्यायी, ';
+  let t = '<span class="ttl">॥ साधना संकल्प ॥</span>' + laghuHead(K) + ',\n\n';
+  if (ach) t += gotra + 'अहं ' + H(g('ach') || 'अमुक') + ' नामा आचार्यः (साधकः), ' + fv('gotra', 'अमुक') + ' गोत्रोत्पन्नस्य ' + fv('name', 'अमुक') + ' नामधारिणः यजमानस्य, सपरिवारस्य, तस्य कृते प्रतिनिधित्वेन,\n\n';
+  else t += gotra + me() + ', मम सकुटुम्बस्य सपरिवारस्य,\n\n';
+  const purTxt = pu === 'x' ? (g('purx') || 'अमुक-कार्य-सिद्ध्यर्थं') : PUR[pu][1];
+  t += 'श्री' + H(dev) + '-प्रीत्यर्थं, ' + H(purTxt) + ', ';
+  if (tx) {
+    const f = g('tsx') === 'f', rel = g('trel'), tv = (id, d) => H(g(id) || d);
+    const RG = { 'पत्नी': 'पत्न्याः', 'पति': 'पत्युः', 'पुत्र': 'पुत्रस्य', 'पुत्री': 'पुत्र्याः', 'माता': 'मातुः', 'पिता': 'पितुः' };
+    t += '\n\nविशेषतः ' + tv('tp', 'अमुक-स्थान') + ' निवासिनः, ' + (g('tg') ? H(g('tg')) + (f ? ' गोत्रोत्पन्नायाः, ' : ' गोत्रोत्पन्नस्य, ') : '') + tv('tf', 'अमुक') + ' - ' + tv('tm', 'अमुकी') + ' नाम्नोः ' + (f ? 'पुत्र्याः' : 'पुत्रस्य') + ', ' + (RG[rel] ? (ach ? fv('name', 'अमुक') + ' यजमानस्य ' : 'मम ') + H(RG[rel]) + ' ' : '') + tv('tn', 'अमुक') + (f ? ' नाम्न्याः' : ' नाम्नः') + ' विषये,\n\n';
+  }
+  t += (mantra ? '“' + H(mantra) + '” इति मन्त्रस्य ' : H(dev) + ' मन्त्रस्य ') + (g('cnt') ? H(g('cnt')) + ' संख्यया ' : '') + (g('days') ? 'अद्य आरभ्य ' + H(g('days')) + ' दिनपर्यन्तं ' : 'अद्य आरभ्य ') + KIND[g('kind')] + ' अहं करिष्ये' + (ach ? ' (यजमानस्य कृते)' : '') + '। तदङ्गत्वेन आदौ निर्विघ्नतासिद्ध्यर्थं गणपतिपूजनं, गुरुस्मरणं, आसनशुद्धिं, भूतशुद्धिं च करिष्ये।';
+  return t;
+};
 let TXT = '';
 function draw() {
   document.querySelectorAll('#tg button').forEach(b => b.classList.toggle('on', b.dataset.k === S.k));
@@ -137,6 +207,7 @@ function draw() {
   document.querySelectorAll('#tg3 button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.v || 'shanti')));
   $('tg3').classList.toggle('hide', S.k !== 'vastu');
   $('tg2').classList.toggle('hide', S.k !== 'tilak'); $('dkw').classList.toggle('hide', S.k !== 'tilak');
+  $('sd').classList.toggle('hide', S.k !== 'sadhana'); if (S.k === 'sadhana') sdSync();
   $('sk').style.setProperty('--fs', S.fs + 'px');
   const K = kaal();
   if (!K) { $('pan').innerHTML = '<div style="grid-column:1/-1">ऊपर स्थान चुनें</div>'; $('sk').innerHTML = '<div class="empty">📍 ऊपर स्थान चुनें — संकल्प अपने आप बन जाएगा</div>'; return; }
