@@ -277,12 +277,11 @@ async function askAI(i, btn) {
   box.innerHTML = '<div class="note">🙏 सिद्धांत कुंडली व शास्त्रों का विश्लेषण कर रहे हैं… (आधा मिनट तक लग सकता है)</div>';
   const q = x.q.slice(0, 480), ctx = aiCtx(x.q, x.r);
   try {
-    let r = await askParent(q, ctx);
-    if (!r || r.error === 'NOLOGIN') {
-      let dev = ''; try { dev = localStorage.getItem('av_ai_dev') || ''; if (!dev) { dev = 'd' + Math.random().toString(36).slice(2, 12); localStorage.setItem('av_ai_dev', dev); } } catch (e) { }
-      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 45000);
-      r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'ask', q, ctx, dev }), signal: ac.signal }).then(y => y.json()); clearTimeout(tm);
+    let r = await askParent(q, ctx), code = r ? 'B' : 'A';          // A = ऐप से जवाब ही नहीं आया • B = ऐप ने कहा लॉगिन नहीं
+    if (!r || r.error === 'NOLOGIN') {                              // दूसरा रास्ता: वही पुल जिससे पहुँच-जाँच चलती है
+      try { const d = await upCall('ask', { q, ctx }); r = { ok: true, data: d }; } catch (e2) { if (!r) { r = { ok: false, error: /NOLOGIN/.test(e2.message) ? 'NOLOGIN' : e2.message }; code = /NOLOGIN/.test(e2.message) ? 'B' : 'A'; } }
     }
+    x.code = code;
     if (!r.ok) throw new Error(r.error || 'त्रुटि');
     const txt = String(r.data.a || '').trim(); if (!txt) throw new Error('खाली उत्तर');
     x.ai = esc(txt).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[\*\-] /gm, '• ');
@@ -290,7 +289,7 @@ async function askAI(i, btn) {
   } catch (e) {
     const em = String((e && e.message) || '');
     box.innerHTML = /^(PLAN)$/.test(em) ? '🔒 यह सुविधा प्रीमियम / सुप्रीम सदस्यों के लिए है।'
-      : /^NOLOGIN$/.test(em) ? '🔑 AI के लिए मुख्य ऐप में लॉगिन करके यह शीट खोलें।'
+      : /^NOLOGIN$/.test(em) ? ((x.code === 'A' ? '⚠️ ऐप से संपर्क नहीं हो पाया — ऐप पूरा बंद करके दोबारा खोलें (नया वर्शन लोड होने दें)।' : '🔑 ऐप को आपका लॉगिन नहीं मिला — एक बार लॉगआउट करके फिर लॉगिन करें, फिर यह शीट खोलें।') + ' <small>[कोड ' + (x.code || '?') + ']</small>')
       : /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em) ? '🙏 ' + esc(em)
       : '⚠️ AI अभी जुड़ नहीं पाया (' + esc(em || 'नेटवर्क') + '). ऊपर का गणित-उत्तर सही है; थोड़ी देर बाद फिर दबाएँ।';
   }
