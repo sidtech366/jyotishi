@@ -277,8 +277,15 @@ async function askAI(i, btn) {
   box.innerHTML = '<div class="note">🙏 सिद्धांत कुंडली व शास्त्रों का विश्लेषण कर रहे हैं… (आधा मिनट तक लग सकता है)</div>';
   const q = x.q.slice(0, 480), ctx = aiCtx(x.q, x.r);
   try {
-    let r = await askParent(q, ctx), code = r ? 'B' : 'A';          // A = ऐप से जवाब ही नहीं आया • B = ऐप ने कहा लॉगिन नहीं
-    if (!r || r.error === 'NOLOGIN') {                              // दूसरा रास्ता: वही पुल जिससे पहुँच-जाँच चलती है
+    let r = null, code = 'A';
+    try { let dv = ''; try { dv = localStorage.getItem('av_pqdev') || ''; if (!dv) { dv = Math.random().toString(36).slice(2, 12); localStorage.setItem('av_pqdev', dv); } } catch (e) { dv = 'x'; }
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
+      const y = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'askpq', q, ctx, dev: dv }), signal: ac.signal }).then(z => z.json()); clearTimeout(tm);
+      if (y && (y.ok || /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर|नहीं दे पा/.test(String(y.error || '')))) r = y;           // सीधा खुला रास्ता
+      else if (y && y.error && !/unknown/.test(y.error)) r = y;
+    } catch (e0) { r = null; }
+    if (!r) { r = await askParent(q, ctx); code = r ? 'B' : 'A'; }          // A = ऐप से जवाब ही नहीं आया • B = ऐप ने कहा लॉगिन नहीं
+    if (!r || r.error === 'NOLOGIN' || r.error === 'unknown') {     // दूसरा रास्ता: वही पुल जिससे पहुँच-जाँच चलती है
       try { const d = await upCall('ask', { q, ctx }); r = { ok: true, data: d }; } catch (e2) { if (!r) { r = { ok: false, error: /NOLOGIN/.test(e2.message) ? 'NOLOGIN' : e2.message }; code = /NOLOGIN/.test(e2.message) ? 'B' : 'A'; } }
     }
     x.code = code;
