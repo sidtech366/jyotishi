@@ -32,8 +32,7 @@ pre.rp{white-space:pre-wrap;word-break:break-word;background:#fffdf7;border:1.5p
 </head>
 <body>
 <header class="av-head"><div class="ic">🎯</div><h1>प्रश्न-उत्तर शीट</h1><p>क्लाइंट का सवाल ➜ कुंडली के भाव, दशा व गोचर से कारण सहित जवाब</p></header>
-<div id="lk" class="av-wrap"><div class="av-card" id="lkb">🔒 पहुँच की जाँच हो रही है…</div></div>
-<main class="av-wrap" id="mn" style="display:none">
+<main class="av-wrap">
 <div class="av-card">
   <div id="kbx"></div>
   <label class="l" style="margin-top:12px">क्लाइंट का सवाल (एक या कई, हर सवाल अलग पंक्ति में)</label>
@@ -277,18 +276,12 @@ async function askAI(i, btn) {
   box.innerHTML = '<div class="note">🙏 सिद्धांत कुंडली व शास्त्रों का विश्लेषण कर रहे हैं… (आधा मिनट तक लग सकता है)</div>';
   const q = x.q.slice(0, 480), ctx = aiCtx(x.q, x.r);
   try {
-    let r = null, code = 'A';
-    try { let dv = ''; try { dv = localStorage.getItem('av_pqdev') || ''; if (!dv) { dv = Math.random().toString(36).slice(2, 12); localStorage.setItem('av_pqdev', dv); } } catch (e) { dv = 'x'; }
-      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000);
-      const y = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'askpq', q, ctx, dev: dv }), signal: ac.signal }).then(z => z.json()); clearTimeout(tm);
-      if (y && (y.ok || /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर|नहीं दे पा/.test(String(y.error || '')))) r = y;           // सीधा खुला रास्ता
-      else if (y && y.error && !/unknown/.test(y.error)) r = y;
-    } catch (e0) { r = null; }
-    if (!r) { r = await askParent(q, ctx); code = r ? 'B' : 'A'; }          // A = ऐप से जवाब ही नहीं आया • B = ऐप ने कहा लॉगिन नहीं
-    if (!r || r.error === 'NOLOGIN' || r.error === 'unknown') {     // दूसरा रास्ता: वही पुल जिससे पहुँच-जाँच चलती है
-      try { const d = await upCall('ask', { q, ctx }); r = { ok: true, data: d }; } catch (e2) { if (!r) { r = { ok: false, error: /NOLOGIN/.test(e2.message) ? 'NOLOGIN' : e2.message }; code = /NOLOGIN/.test(e2.message) ? 'B' : 'A'; } }
+    let r = await askParent(q, ctx);
+    if (!r || r.error === 'NOLOGIN') {
+      let dev = ''; try { dev = localStorage.getItem('av_ai_dev') || ''; if (!dev) { dev = 'd' + Math.random().toString(36).slice(2, 12); localStorage.setItem('av_ai_dev', dev); } } catch (e) { }
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 45000);
+      r = await fetch(EXEC, { method: 'POST', body: JSON.stringify({ act: 'ask', q, ctx, dev }), signal: ac.signal }).then(y => y.json()); clearTimeout(tm);
     }
-    x.code = code;
     if (!r.ok) throw new Error(r.error || 'त्रुटि');
     const txt = String(r.data.a || '').trim(); if (!txt) throw new Error('खाली उत्तर');
     x.ai = esc(txt).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[\*\-] /gm, '• ');
@@ -296,7 +289,7 @@ async function askAI(i, btn) {
   } catch (e) {
     const em = String((e && e.message) || '');
     box.innerHTML = /^(PLAN)$/.test(em) ? '🔒 यह सुविधा प्रीमियम / सुप्रीम सदस्यों के लिए है।'
-      : /^NOLOGIN$/.test(em) ? ((x.code === 'A' ? '⚠️ ऐप से संपर्क नहीं हो पाया — ऐप पूरा बंद करके दोबारा खोलें (नया वर्शन लोड होने दें)।' : '🔑 ऐप को आपका लॉगिन नहीं मिला — एक बार लॉगआउट करके फिर लॉगिन करें, फिर यह शीट खोलें।') + ' <small>[कोड ' + (x.code || '?') + ']</small>')
+      : /^NOLOGIN$/.test(em) ? '🔑 AI के लिए मुख्य ऐप में लॉगिन करके यह शीट खोलें।'
       : /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em) ? '🙏 ' + esc(em)
       : '⚠️ AI अभी जुड़ नहीं पाया (' + esc(em || 'नेटवर्क') + '). ऊपर का गणित-उत्तर सही है; थोड़ी देर बाद फिर दबाएँ।';
   }
@@ -310,31 +303,6 @@ function head() {
   const s = KD.s;
   $('kbx').innerHTML = '<div class="kb">🪔 <b>' + esc(KD.n || 'कुंडली') + '</b> • लग्न ' + esc(s.lagna) + ' • राशि ' + esc(s.rashi) + ' • अभी ' + esc(s.maha) + '/' + esc(s.antar) + ' दशा<br><span class="note">नए क्लाइंट के लिए <a href="../kundli/?embed=1" style="color:#a8361f;font-weight:700">नई कुंडली बनाएँ</a> — फिर यहाँ आएँ</span></div>';
 }
-/* 🔒 पहुँच — एडमिन, या वह क्लाइंट जिसे एडमिन ने चालू किया (Upay.gs · Feat=pq); मुख्य ऐप के avUP पुल से */
-const UQ = { ok: false, admin: false }, UPEND = {};
-function upCall(q, p) { return new Promise((res, rej) => { if (window.parent === window) { rej(new Error('यह सुविधा मुख्य ऐप में खुलती है')); return; } (UPEND[q] = UPEND[q] || []).push({ res, rej }); try { window.parent.postMessage({ avUP: { q, p } }, '*'); } catch (e) { rej(e); }
-  setTimeout(() => { const L = UPEND[q] || [], i = L.findIndex(x => x.res === res); if (i >= 0) { L.splice(i, 1); rej(new Error('सर्वर से जवाब नहीं मिला')); } }, 25000); }); }
-addEventListener('message', e => { const r = e.data && e.data.avUPR; if (!r) return; const w = (UPEND[r.q] || []).shift(); if (w) (r.ok ? w.res(r.data) : w.rej(new Error(r.error || 'त्रुटि'))); });
-function unlock(st) {
-  UQ.ok = !!st.ok; UQ.admin = !!st.admin;
-  if (!UQ.ok) { $('lkb').innerHTML = '🔒 <b>प्रश्न-उत्तर शीट</b> एडमिन द्वारा चुने गए क्लाइंट के लिए है।<br><span class="note">एक्सेस चाहिए तो एडमिन से संपर्क करें: ☎ 7069492135</span>'; return; }
-  $('lk').style.display = 'none'; $('mn').style.display = '';
-  if (UQ.admin) { const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'margin:10px 0 0;width:100%'; b.textContent = '👥 क्लाइंट एक्सेस (किसे दिखे)'; b.onclick = manageUQ; $('mn').insertBefore(b, $('mn').firstChild); }
-}
-function manageUQ() {
-  const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:#0007;z-index:99;display:flex;align-items:flex-end;justify-content:center';
-  d.innerHTML = '<div class="av-card" style="width:100%;max-width:520px;margin:0;border-radius:18px 18px 0 0;max-height:80vh;overflow:auto"><b style="font-size:17px">👥 प्रश्न-उत्तर शीट — क्लाइंट एक्सेस</b><input id="uqQ" class="in" placeholder="नाम या मोबाइल से खोजें" style="margin:10px 0" autocomplete="off"><div id="uqL"><span class="note">लोड हो रहा है…</span></div><div class="note" style="margin:8px 0">चालू किए गए क्लाइंट को यह कार्ड ऐप में दिखेगा और खुलेगा।</div><button class="btn blk" id="uqX">बंद करें</button></div>';
-  d.addEventListener('click', e => { if (e.target === d || e.target.id === 'uqX') d.remove(); }); document.body.appendChild(d);
-  const L = d.querySelector('#uqL'), Q = d.querySelector('#uqQ'); let tm = 0, seq = 0;
-  const draw = a => { L.innerHTML = a.length ? a.map(x => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e8d3a6"><div><b>' + esc(x.n || 'बिना नाम') + '</b><br><span class="note">' + esc(x.m) + '</span></div><button class="btn" data-id="' + esc(x.id) + '" data-on="' + (x.on ? 1 : 0) + '">' + (x.on ? '✅ चालू' : 'चालू करें') + '</button></div>').join('') : '<span class="note">कोई क्लाइंट नहीं मिला</span>'; };
-  const load = () => { const my = ++seq; upCall('users', { q: Q.value, f: 'pq' }).then(a => { if (my === seq) draw(a); }, er => { L.textContent = er.message; }); };
-  Q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(load, 350); });
-  L.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b || b.disabled) return; const on = b.dataset.on !== '1'; b.disabled = true;
-    upCall('grant', { id: b.dataset.id, on, f: 'pq' }).then(() => { b.dataset.on = on ? '1' : '0'; b.textContent = on ? '✅ चालू' : 'चालू करें'; b.disabled = false; }, er => { b.disabled = false; alert(er.message); }); });
-  load();
-}
-upCall('state', { f: 'pq' }).then(unlock, er => { $('lkb').innerHTML = /NOLOGIN/.test(er.message) ? '🔑 पहले ऐप में लॉगिन करें, फिर यह कार्ड खोलें।' : '🔒 पहुँच जाँची नहीं जा सकी — ' + esc(er.message); });
-
 head();
 window.addEventListener('storage', e => { if (!e.key || e.key === 'av_kundli_last') { KD = SB.loadKD(); head(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const k = SB.loadKD(); if (k && (!KD || k.at !== KD.at)) { KD = k; head(); } } });
