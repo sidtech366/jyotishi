@@ -292,6 +292,7 @@ async function askAI(i, btn) {
       : /^NOLOGIN$/.test(em) ? '🔑 AI के लिए मुख्य ऐप में लॉगिन करके यह शीट खोलें।'
       : /सीमा|प्रश्न पूरे|बहुत प्रश्न|कल फिर/.test(em) ? '🙏 ' + esc(em)
       : '⚠️ AI अभी जुड़ नहीं पाया (' + esc(em || 'नेटवर्क') + '). ऊपर का गणित-उत्तर सही है; थोड़ी देर बाद फिर दबाएँ।';
+    box.innerHTML += '<div style="margin-top:8px;font-size:11.5px;color:#8a6d5a;white-space:normal;word-break:break-all">🔎 कारण-कोड: ' + esc((x.code || '-') + ' • ' + em.slice(0, 220)) + '</div>';
   }
   btn.disabled = false;
 }
