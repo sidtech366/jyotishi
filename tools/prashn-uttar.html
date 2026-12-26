@@ -29,8 +29,10 @@ pre.rp{white-space:pre-wrap;word-break:break-word;background:#fffdf7;border:1.5p
 .aiw{font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:#fff9ee;border:1.5px solid #f0d9a8;border-radius:12px;padding:10px 12px}.aiw .note{white-space:normal}
 .tg{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px}
 </style>
+<style>body.pwl header,body.pwl main,body.pwl .foot{display:none!important}#pwb{position:fixed;inset:0;z-index:99999;background:#fff9ee;display:flex;align-items:center;justify-content:center;padding:24px}#pwb .bx{width:100%;max-width:320px;text-align:center}#pwb input{width:100%;box-sizing:border-box;font:700 24px 'Noto Sans Devanagari',sans-serif;letter-spacing:6px;text-align:center;padding:14px;border:2px solid #e7c98d;border-radius:14px;background:#fff;color:#6b1418;outline:none}#pwb button{margin-top:12px;width:100%;border:0;border-radius:14px;padding:14px;font:700 16px 'Noto Sans Devanagari',sans-serif;color:#fff;background:linear-gradient(135deg,#ff9f2e,#ee6c1a)}#pwb .er{color:#c1121f;font-weight:600;margin-top:10px;min-height:20px}</style>
 </head>
-<body>
+<body class="pwl">
+<div id="pwb"><div class="bx"><input id="pwi" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="पासवर्ड"><button id="pwg">खोलें</button><div class="er" id="pwe"></div></div></div>
 <header class="av-head"><div class="ic">🎯</div><h1>प्रश्न-उत्तर शीट</h1><p>क्लाइंट का सवाल ➜ कुंडली के भाव, दशा व गोचर से कारण सहित जवाब</p></header>
 <main class="av-wrap">
 <div class="av-card">
@@ -307,6 +309,15 @@ function head() {
 head();
 window.addEventListener('storage', e => { if (!e.key || e.key === 'av_kundli_last') { KD = SB.loadKD(); head(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { const k = SB.loadKD(); if (k && (!KD || k.at !== KD.at)) { KD = k; head(); } } });
+</script>
+<script>
+(function () {
+  const p2 = n => String(n).padStart(2, '0');
+  const ok = v => { const d = new Date(), a = p2(d.getHours()) + p2(d.getMinutes()), d0 = new Date(d.getTime() - 60000), b = p2(d0.getHours()) + p2(d0.getMinutes()); return v === a || v === b; };
+  const go = () => { const i = document.getElementById('pwi'); if (ok(i.value.trim())) { document.body.classList.remove('pwl'); document.getElementById('pwb').remove(); } else { document.getElementById('pwe').textContent = 'गलत पासवर्ड'; i.value = ''; i.focus(); } };
+  document.getElementById('pwg').onclick = go;
+  document.getElementById('pwi').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+})();
 </script>
 </body>
 </html>
