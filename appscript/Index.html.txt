@@ -1860,6 +1860,7 @@ async function aTab(t){
     if(t==='r'){A.req=await api('adm_requests');aResets();}
     if(t==='i'){const it=await api('items');S.items=it.items;S.cats=it.cats;vItems();}
     if(t==='m'){A.mods=await api('adm_modules');aMods();}
+    if(t==='x')aAccess();
     if(t==='p'){A.pay=await api('adm_payments');aPay();}
     if(t==='s'){aSettings(await api('adm_getSettings'));sSecApply();}
     if(t==='o'){A.on=await api('adm_online');onDot(A.on.online.length);aOnline();}
@@ -1910,8 +1911,23 @@ function aDash(d){rDot(d.req+d.unb);onDot(d.on.now);aMenuMark(d);
    +'<div class="note" style="text-align:center;margin:14px 0 4px">📜 कुल सूचियाँ: <b>'+d.lists+'</b> • सप्ताह में सक्रिय यूज़र: <b>'+d.act.users+'</b></div>';
   $('aview').innerHTML=h;}
 /* ===== ☰ साइड बार ===== */
+/* ===== 🔓 एक्सेस-प्रबंधन — किस क्लाइंट को कौन-सी विशेष सुविधा दिखे (Upay.gs · शीट UpayAccess) ===== */
+const XF=[['upay','🪔','उपाय-साधना योजना','कुंडली-निर्माण में खुलती है; क्लाइंट उसकी PDF बना व भेज सकता है'],['pq','❓','प्रश्न-उत्तर शीट','कार्ड की पहुँच "🔒 एडमिन + चुने क्लाइंट" रखें, तब केवल चुने क्लाइंट को कार्ड दिखेगा']];
+let X={f:'upay',q:'',seq:0,tm:0};
+function upApiA(a,p){return new Promise((res,rej)=>{google.script.run.withSuccessHandler(raw=>{let r=null;try{r=JSON.parse(raw)}catch(e){}if(r&&r.ok)res(r.data);else rej(new Error(r?(r.error||'त्रुटि'):'सर्वर से जवाब नहीं मिला — Upay.gs डालकर Deploy ➜ New version करें'));}).withFailureHandler(e=>rej(new Error(e&&e.message||'नेटवर्क त्रुटि'))).upApi('up_'+a,S.token,p||{});});}
+function aAccess(){const f=XF.find(x=>x[0]===X.f);
+  $('aview').innerHTML='<div class="ph-t"><h3>🔓 एक्सेस-प्रबंधन</h3></div><div class="chips scroll">'+XF.map(x=>'<button class="chip'+(x[0]===X.f?' on':'')+'"'+act('xFeat',x[0])+'>'+x[1]+' '+x[2]+'</button>').join('')+'</div>'
+   +'<div class="note" style="margin:8px 2px">'+esc(f[3])+'</div><div class="search"><input id="xq" placeholder="क्लाइंट का नाम / मोबाइल खोजें" value="'+esc(X.q)+'" oninput="xSearch()"></div><div id="xL"><div class="note">⏳ लोड हो रहा है…</div></div>';
+  xLoad();}
+function xFeat(f){X.f=f;X.q='';aAccess();}
+function xSearch(){X.q=$('xq').value;clearTimeout(X.tm);X.tm=setTimeout(xLoad,350);}
+function xLoad(){const my=++X.seq,L=$('xL');if(!L)return;
+  upApiA('users',{q:X.q,f:X.f}).then(a=>{if(my!==X.seq||!$('xL'))return;
+    $('xL').innerHTML=(!X.q&&a.some(x=>x.on)?'<div class="note" style="margin:4px 2px">✅ चालू क्लाइंट सबसे ऊपर</div>':'')+(a.length?a.map(x=>'<div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0;padding:10px 12px"><div><b>'+esc(x.n||'बिना नाम')+'</b><br><small>'+esc(x.m)+'</small></div><button class="btn sm'+(x.on?'':' ghost')+'"'+act('xTog',x.id,x.on?'0':'1')+'>'+(x.on?'✅ चालू':'चालू करें')+'</button></div>').join(''):'<div class="note">कोई क्लाइंट नहीं मिला</div>');
+  }).catch(e=>{if(my===X.seq&&$('xL'))$('xL').innerHTML='<div class="note" style="color:#b3261e">'+esc(e.message)+'</div>';});}
+async function xTog(id,on){await run(async()=>{await upApiA('grant',{id:id,on:on==='1',f:X.f});toast(on==='1'?'✅ एक्सेस चालू':'एक्सेस बंद');xLoad();});}
 const AMENU=[['📊 सामान्य',[['h','🏠','डैशबोर्ड'],['o','🟢','ऑनलाइन','on'],['act','📈','गतिविधि']]],
- ['👥 क्लाइंट',[['c','👥','सभी क्लाइंट'],['n','➕','नया क्लाइंट'],['r','🔐','रिक्वेस्ट','req'],['p','💳','भुगतान','upi']]],
+ ['👥 क्लाइंट',[['c','👥','सभी क्लाइंट'],['n','➕','नया क्लाइंट'],['r','🔐','रिक्वेस्ट','req'],['p','💳','भुगतान','upi'],['x','🔓','एक्सेस-प्रबंधन']]],
  ['🧩 सेवाएँ',[['m','🧩','कार्ड (मॉड्यूल)'],['s:cat','🗂️','कार्ड की कैटेगरी'],['l','📜','सूचियाँ'],['i','🧺','मास्टर आइटम'],['T','⭐','एजेंसी टेम्पलेट']]],
  ['💰 कमाई',[['s:pack','👑','तीन पैक व कीमत'],['s:tier','🎚️','पैक में कार्ड'],['s:spc','💎','विशेष चार्ज'],['s:coupon','🎟️','कूपन'],['s:pay','💳','पेमेंट — UPI / Razorpay']]],
  ['📲 ऐप्स',[['apps','📲','ऐप स्टोर']]],
