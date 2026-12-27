@@ -168,6 +168,7 @@ const PUR = { vivah: ['💍 विवाह (शीघ्र / बाधा-न�
   raksha: ['🔱 भय-नाश / रक्षा', 'भय-नाश-सर्वविध-रक्षा-सिद्ध्यर्थं'],
   mangal: ['🌼 सर्वमंगल / मनोकामना', 'सर्वमङ्गल-सिद्ध्यर्थं, मनोवाञ्छित-फल-प्राप्त्यर्थं'],
   bhakti: ['🙏 भक्ति / आत्म-कल्याण', 'भगवत्-भक्ति-चित्तशुद्धि-आत्मकल्याण-प्राप्त्यर्थं'],
+  abhisht: ['✨ सर्वाभीष्ट सिद्धि', 'सर्वाभीष्ट-सिद्ध्यर्थं'],
   x: ['✍️ अन्य (अपने शब्दों में)', ''] };
 const KIND = { jap: 'जपम्', path: 'पाठम्', jh: 'जपं तद्दशांशहोमं च', anu: 'अनुष्ठानं (पुरश्चरणम्)' };
 $('s_pur').innerHTML = Object.keys(PUR).map(k => '<option value="' + k + '">' + PUR[k][0] + '</option>').join('');
@@ -182,6 +183,12 @@ function sdSync() {
   $('s_achw').classList.toggle('hide', $('s_by').value !== 'ach');
   $('s_tw').classList.toggle('hide', !$('s_tx').checked);
   $('s_warn').classList.toggle('hide', !(pu === 'vash' || pu === 'dampatya'));
+}
+/* तंत्र साधना कार्ड से: ?sd=uch — उच्छिष्ट गणपति का विवरण पहले से भरा */
+if (new URLSearchParams(location.search).get('sd') === 'uch') {
+  Object.assign(S.sd, { dev: 'x', devx: 'उच्छिष्ट गणपति', mantra: 'ॐ हस्ति पिशाचि लिखे स्वाहा ।', pur: 'abhisht', kind: 'jap' });
+  ['dev', 'devx', 'mantra', 'pur', 'kind'].forEach(k => { $('s_' + k).value = S.sd[k]; });
+  S.k = 'sadhana'; save();
 }
 TPL.sadhana = K => {
   const g = id => $('s_' + id).value.trim(), pu = g('pur'), tx = $('s_tx').checked, ach = g('by') === 'ach';
