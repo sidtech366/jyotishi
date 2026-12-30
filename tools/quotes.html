@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>कोट्स | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+.lock{text-align:center;padding:26px 16px}
+.lock .li{font-size:46px}
+.lock h3{margin:6px 0 4px;color:var(--mar)}
+.pin{display:block;width:170px;margin:14px auto 4px;text-align:center;font-family:'Poppins',sans-serif;font-size:30px;letter-spacing:10px;padding:10px 6px}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.q{white-space:pre-line;font-family:'Yatra One','Noto Sans Devanagari',serif;font-size:19px;line-height:1.75;color:var(--mar3);background:linear-gradient(160deg,#fffaf1,#fbe9ca);border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:center}
+.qa{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.emp{text-align:center;color:var(--mut);padding:22px 8px}
+.top{display:flex;justify-content:flex-end;margin-bottom:8px}
+</style>
+<script src="lib/popup.js"></script>
+</head>
+<body>
+<header class="av-head"><div class="ic">💬</div><h1>कोट्स</h1><p>गम • रोमांटिक • हास्य — चुनिंदा शायरी व विचार</p></header>
+<main class="av-wrap">
+<div class="av-card lock" id="lock">
+  <div class="li">🔒</div>
+  <h3>पासवर्ड डालें</h3>
+  <input class="in pin" id="pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+  <button class="btn blk" id="go">खोलें</button>
+</div>
+<div id="body" style="display:none">
+  <div class="top"><button class="btn sm ln" id="relock">🔒 बंद करें</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</div>
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135</div>
+<script src="lib/ui.js"></script>
+<script>
+(function () {
+  const { $, esc, toast, waUrl } = AVUI;
+  /* ===== नए कोट्स यहीं जोड़ें: हर कोट एक पाठ (पंक्तियाँ \n से) ===== */
+  const TABS = [['gam', '😢 गम'], ['rom', '💕 रोमांटिक'], ['has', '😄 हास्य']];
+  const Q = {
+    gam: [
+      'माना मुझे अपना हाल बयां करना नहीं आता,\nतुझे भी तो उसे एहसास करना नहीं आता।\nवो दिन गए जब मोहब्बत हुआ करती थी जान की बाजी,\nअब कोई बिछड़ जाए तो कोई मर नहीं जाता।'
+    ],
+    rom: [],
+    has: []
+  };
+  let tab = 'gam';
+  const p2 = n => String(n).padStart(2, '0');
+  /* पासवर्ड = अभी का समय HHMM (24 घंटे; 12 घंटे वाला रूप भी चलेगा; ±1 मिनट की छूट) */
+  function okPin(v) {
+    const now = new Date(), s = new Set();
+    for (let d = -1; d <= 1; d++) { const t = new Date(now.getTime() + d * 60000); s.add(p2(t.getHours()) + p2(t.getMinutes())); s.add(p2(t.getHours() % 12 || 12) + p2(t.getMinutes())); }
+    return s.has(v);
+  }
+  function show() {
+    $('tabs').innerHTML = TABS.map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}${Q[t[0]].length ? ' (' + Q[t[0]].length + ')' : ''}</button>`).join('');
+    const L = Q[tab];
+    $('list').innerHTML = L.length ? L.map((q, i) => `<div class="av-card"><div class="q">${esc(q)}</div><div class="qa"><button class="btn sm ln" data-c="${i}">📋 कॉपी</button><a class="btn sm ok" data-w="${i}" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>`).join('') : '<div class="av-card emp">यहाँ जल्द ही कोट्स जुड़ेंगे 🙏</div>';
+    $('list').querySelectorAll('[data-w]').forEach(a => { a.href = waUrl(Q[tab][+a.dataset.w]); });
+  }
+  function open_() { $('lock').style.display = 'none'; $('body').style.display = 'block'; $('pin').value = ''; show(); }
+  function close_() { $('body').style.display = 'none'; $('list').innerHTML = ''; $('lock').style.display = 'block'; $('pin').value = ''; }
+  function tryPin() {
+    const v = $('pin').value.trim();
+    if (okPin(v)) { open_(); return; }
+    const p = $('pin'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); p.value = ''; toast('पासवर्ड सही नहीं है');
+  }
+  $('go').onclick = tryPin;
+  $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') tryPin(); });
+  $('pin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+  $('relock').onclick = close_;
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; show(); });
+  $('list').addEventListener('click', async e => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    const t = Q[tab][+b.dataset.c];
+    try { await navigator.clipboard.writeText(t); toast('कॉपी हो गया'); } catch (x) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('कॉपी हो गया'); } catch (y) { toast('कॉपी नहीं हो पाया'); } a.remove(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) close_(); });   // ऐप से बाहर जाने पर फिर बंद
+})();
+</script>
+</body>
+</html>
