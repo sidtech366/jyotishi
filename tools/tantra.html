@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/ui.css">
-<style>.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.mode button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;font-weight:700;font-size:15px;color:var(--mar);cursor:pointer}
+<style>.mode{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.mode button,.mode a{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;font-weight:700;font-size:14px;line-height:1.3;color:var(--mar);cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .mode button.on{background:linear-gradient(135deg,var(--mar3),var(--mar));color:#fff;border-color:var(--mar)}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .cats .chip{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:14px;padding:10px 11px;font-size:14px;line-height:1.3;box-shadow:0 6px 14px -12px #6b1418}
@@ -55,7 +55,7 @@
 <header class="av-head"><div class="ic">🔱</div><h1>तंत्र साधना</h1><p>मंत्र एवं साधना विधि — विभाग अनुसार</p><span class="brand">ASTRO VIKASS</span></header>
 <main class="av-wrap">
 <div id="avModeBar" hidden></div>
-<div class="mode" id="md"><button data-m="m">📿 केवल मंत्र</button><button data-m="v" class="on">📜 मंत्र + साधना विधि</button></div>
+<div class="mode" id="md"><button data-m="m">📿 केवल मंत्र</button><button data-m="v" class="on">📜 मंत्र + साधना विधि</button><a href="sadhana-muhurat.html">🪔 साधना मुहूर्त</a></div>
 <div class="search"><span>🔍</span><input id="q" placeholder="खोजें — बगलामुखी, सर्प, संतान, vashikaran…"></div>
 <div class="chips cats" id="ct"></div>
 <div class="fs"><button id="fm">अ−</button><button id="fp">अ+</button></div>
