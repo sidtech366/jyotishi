@@ -250,6 +250,14 @@
    "order": 205
   },
   {
+   "id": "sadhana_muhurat",
+   "title": "साधना मुहूर्त",
+   "icon": "🪔",
+   "desc": "जन्म विवरण से साधना के शुभ दिन — चंद्र बल, तारा बल, भद्रा-पंचक और साधक की कुंडली की पात्रता",
+   "path": "tools/sadhana-muhurat.html",
+   "order": 206
+  },
+  {
    "id": "vratnirnay",
    "title": "व्रत निर्णय",
    "icon": "📜",

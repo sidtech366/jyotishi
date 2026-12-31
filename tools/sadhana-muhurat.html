@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>साधना मुहूर्त | Astro Vikass</title>
+<meta name="theme-color" content="#6b1418">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/ui.css">
+<style>
+.sm-ok{color:#14572a;font-weight:700}
+.sm-warn{color:#b42318;font-weight:700}
+.sm-mid{color:#7a4a10;font-weight:600}
+.sm-red{color:#b42318;font-weight:600;line-height:1.8;font-size:13.5px}
+.sm-note{font-size:13.5px;line-height:1.8;color:#3a2418;margin:8px 0}
+.sm-ttl{font-weight:700;color:#6b1418;margin:12px 0 4px}
+.sm-kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #ecd9b4;padding:6px 0;font-size:14px}
+.sm-kv span{color:#8a6d5a}
+.sm-kv b{color:#6b1418;text-align:right}
+.sm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm-two>div{min-width:0}
+.sm-chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0;line-height:1.7}
+.sm-wrapt{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sm-tb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+.sm-tb th,.sm-tb td{border-bottom:1px solid #ecd9b4;padding:6px 5px;text-align:left;vertical-align:top}
+.sm-tb th{color:#6b1418;font-weight:700;background:#fff8e6;white-space:nowrap}
+.sm-tb small{color:#8a6d5a}
+.sm-tb tr.good td{background:#eefbf0}
+.sm-tb tr.warn td{background:#fff1f0}
+.sm-sum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;font-size:14px}
+.sm-sum span{background:#fff8e6;border:1px solid #ecd9b4;border-radius:12px;padding:6px 10px}
+</style>
+</head>
+<body>
+<header class="av-head"><div class="ic">🪔</div><h1>साधना मुहूर्त</h1><p>जन्म विवरण से साधना के लिए शुभ दिन: चंद्र बल, तारा बल, भद्रा-पंचक और साधक की कुंडली की पात्रता</p></header>
+<main class="av-wrap">
+
+<div class="av-card" id="bf"></div>
+
+<div class="av-card">
+  <div class="sm-two">
+    <div><label class="l">खोज शुरू तिथि</label><input class="in" type="date" id="sd"></div>
+    <div><label class="l">कितने दिन देखें</label><select class="in" id="nd"><option value="30">30 दिन</option><option value="60" selected>60 दिन</option><option value="90">90 दिन</option></select></div>
+  </div>
+  <div class="sm-two" style="margin-top:8px">
+    <div><label class="l">तिथि (लेख के उदाहरण)</label><select class="in" id="ft"><option value="">सभी तिथियाँ</option><option value="ashtami">अष्टमी</option><option value="chaturdashi">चतुर्दशी</option><option value="purnima">पूर्णिमा</option><option value="amavasya">अमावस्या</option></select></div>
+    <div><label class="l">वार</label><select class="in" id="fv"><option value="">सभी वार</option><option value="0">रविवार</option><option value="1">सोमवार</option><option value="2">मंगलवार</option><option value="3">बुधवार</option><option value="4">गुरुवार</option><option value="5">शुक्रवार</option><option value="6">शनिवार</option></select></div>
+  </div>
+  <label class="sm-chk"><input type="checkbox" id="tt"><span>गुप्त/तांत्रिक साधना: अष्टम चंद्र को विशेष मानें (लेख के अनुसार)</span></label>
+  <button class="btn" id="go" style="margin-top:6px">🪔 साधना मुहूर्त खोजें</button>
+  <p class="sm-note">गणना सूर्योदय की स्थिति से होती है। तिथि, वार और विधि का अंतिम चयन आचार्य या पंचांग से करें।</p>
+</div>
+
+<div id="out"></div>
+
+<div class="av-card">
+  <h4>🕉️ गुरु और मंत्र (आचार्य से जाँचें)</h4>
+  <label class="sm-chk"><input type="checkbox" id="dk"><span>साधक ने योग्य गुरु से दीक्षा ली है</span></label>
+  <div id="dkw"></div>
+  <p class="sm-note">अकडम-चकडम चक्र: साधक के नाम के पहले अक्षर और मंत्र के पहले अक्षर का कुल-अकुल व मित्र-शत्रु मिलान। यह तालिका ऐप में स्वचालित नहीं है, इसे आचार्य से मिलाएँ।</p>
+  <div class="sm-ttl">दिशा, आसन और माला के विकल्प</div>
+  <p class="sm-note">साधना के प्रकार के अनुसार इनमें से कौन सा चुनना है, यह आचार्य तय करें।</p>
+  <div class="sm-kv"><span>मुख की दिशा</span><b>पूर्व · उत्तर · दक्षिण</b></div>
+  <div class="sm-kv"><span>आसन</span><b>कुश · ऊन · मृगचर्म</b></div>
+  <div class="sm-kv"><span>माला</span><b>रुद्राक्ष · तुलसी · स्फटिक · हल्दी</b></div>
+  <p class="sm-note">नित्य पूजा या सामान्य नाम जप के लिए ये जटिल नियम देखने की आवश्यकता नहीं होती। ये मुख्य रूप से विशेष संकल्पित अनुष्ठानों के लिए देखे जाते हैं।</p>
+</div>
+
+<div class="av-card">
+  <p class="sm-red">⚠️ यह गणना लेख में दिए नियमों पर आधारित मार्गदर्शन है। सकाम या तांत्रिक साधना योग्य गुरु की देखरेख में ही करें।</p>
+</div>
+
+</main>
+<div class="foot"><b>Astro Vikass</b> • ☎ 7069492135<br>ज्योतिषीय गणना मार्गदर्शन हेतु है</div>
+<script src="lib/places.js"></script>
+<script src="lib/astro.js"></script>
+<script src="lib/ui.js"></script>
+<script>
+const {$, esc, toast} = AVUI;
+const A = AVAstro, N = A.N;
+const BF = AVUI.birthForm($('bf'), 'av_sm_b', '👶 जन्म विवरण');
+
+const MO = ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+const TARA = ['','जन्म','संपत','विपत्','क्षेम','प्रत्यरि','साधक','नैधन','मित्र','अति-मित्र'];
+const YOGA = ['विष्कुम्भ','प्रीति','आयुष्मान','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा','धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि','व्यतीपात','वरीयान','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','ऐन्द्र','वैधृति'];
+const SAT_PL = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+const KEND = [1,4,7,10], TRI = [1,5,9], DUS = [6,8,12];
+const CH_OK = [1,3,6,7,10,11], CH_WARN = [4,8,12];
+const TARA_OK = [2,4,6,8,9], TARA_NO = [1,3,5,7];
+const TF = {
+  ashtami: t => t === 8 || t === 23,
+  chaturdashi: t => t === 14 || t === 29,
+  purnima: t => t === 15,
+  amavasya: t => t === 30
+};
+
+const jdL = (y, m, d, h, L) => A.jdOf(y, m, d, h - (L.tz || 5.5));
+const isVishti = k => k >= 2 && k <= 57 && (k - 2) % 7 === 6;
+const karName = k => k === 1 ? 'किंस्तुघ्न' : k >= 58 ? ['शकुनि','चतुष्पद','नाग'][k - 58] : ['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि'][(k - 2) % 7];
+const navSign = lon => { const s = Math.floor(lon / 30), pada = Math.floor((lon % 30) / (10 / 3)), st = [0, 9, 6, 3][s % 4]; return (st + pada) % 12; };
+const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+function spans(hs) {
+  const out = []; let s = null, p = null;
+  hs.forEach(h => {
+    if (s === null) { s = p = h; }
+    else if (Math.abs(h - p - 0.5) < 1e-6) { p = h; }
+    else { out.push([s, p + 0.5]); s = p = h; }
+  });
+  if (s !== null) out.push([s, p + 0.5]);
+  return out;
+}
+
+function natal(b) {
+  const jd = b.jd, L = b.L, pl = A.planets(jd);
+  const moon = pl.Moon, asc = A.ascendant(jd, L.lat, L.lon);
+  const ls = Math.floor(asc / 30), jr = Math.floor(moon / 30);
+  const H = lon => ((Math.floor(lon / 30) - ls + 12) % 12) + 1;
+  const S = lon => Math.floor(lon / 30);
+  const sign5 = (ls + 4) % 12, sign9 = (ls + 8) % 12;
+  const nkDeg = 360 / 27, nk = Math.floor(A.sunMoon(jd).moon / nkDeg);
+  const inH = h => Object.keys(pl).filter(p => H(pl[p]) === h).map(p => N.P[p]).join(', ') || 'कोई नहीं';
+  const lordRow = (sg, label) => {
+    const lp = N.LORD[sg], h = H(pl[lp]);
+    const good = KEND.includes(h) || TRI.includes(h), bad = DUS.includes(h);
+    const txt = good ? 'मजबूत (केंद्र/त्रिकोण)' : bad ? 'कठिन (6/8/12 भाव)' : 'सामान्य';
+    return `<div class="sm-kv"><span>${label}: ${N.SIGN[sg]} (स्वामी ${N.P[lp]})</span><b class="${good ? 'sm-ok' : bad ? 'sm-warn' : 'sm-mid'}">${h} वाँ भाव · ${txt}</b></div>`;
+  };
+  const second = (jr + 1) % 12, twelfth = (jr + 11) % 12;
+  const near = ['Mars','Mercury','Jupiter','Venus','Saturn'].filter(p => [second, twelfth].includes(S(pl[p])));
+  const kem = near.length === 0;
+  const satSameSign = S(pl.Saturn) === jr;
+  const satSameNak = Math.floor(pl.Saturn / nkDeg) === Math.floor(moon / nkDeg);
+  let ak = 'Sun', best = -1;
+  SAT_PL.forEach(p => { const dg = pl[p] % 30; if (dg > best) { best = dg; ak = p; } });
+  const ks = navSign(pl[ak]);
+  const mind = kem || satSameSign;
+  return `
+  <div class="av-card">
+    <h4>🧘 साधक की पात्रता (जन्म कुंडली)</h4>
+    <div class="sm-kv"><span>जन्म राशि (चंद्र)</span><b>${N.SIGN[jr]}</b></div>
+    <div class="sm-kv"><span>जन्म नक्षत्र</span><b>${N.NAK[nk]}</b></div>
+    <div class="sm-kv"><span>लग्न</span><b>${N.SIGN[ls]}</b></div>
+    <div class="sm-kv"><span>चंद्रमा का भाव</span><b>${H(moon)} वाँ भाव</b></div>
+    <div class="sm-kv"><span>बुध का भाव (एकाग्रता व वाणी)</span><b>${H(pl.Mercury)} वाँ भाव</b></div>
+    ${lordRow(sign5, 'पंचम भाव (मंत्र सिद्धि, बुद्धि)')}
+    ${lordRow(sign9, 'नवम भाव (धर्म, गुरु कृपा)')}
+    <div class="sm-kv"><span>अष्टम भाव में ग्रह (गुप्त/तांत्रिक)</span><b>${inH(8)}</b></div>
+    <div class="sm-kv"><span>द्वादश भाव में ग्रह (एकांत/मोक्ष)</span><b>${inH(12)}</b></div>
+    <div class="sm-kv"><span>केमद्रुम (सरल जाँच: चंद्र से 2/12 में कोई ग्रह नहीं)</span><b class="${kem ? 'sm-warn' : 'sm-ok'}">${kem ? 'हाँ' : 'नहीं'}</b></div>
+    <div class="sm-kv"><span>चंद्र-शनि (एक ही राशि में / एक ही नक्षत्र में)</span><b>${satSameSign ? 'हाँ' : 'नहीं'} / ${satSameNak ? 'हाँ' : 'नहीं'}</b></div>
+    <div class="sm-kv"><span>आत्मकारक और कारकांश</span><b>${N.P[ak]} · ${N.SIGN[ks]}</b></div>
+    <div class="sm-kv"><span>इष्ट देव के संकेत (पंचम, नवम, कारकांश)</span><b>${N.SIGN[sign5]}, ${N.SIGN[sign9]}, ${N.SIGN[ks]}</b></div>
+    <p class="sm-note">इष्ट देव का अंतिम निर्णय उपरोक्त राशियों और उनके स्वामियों को देखकर आचार्य करें।</p>
+    ${mind ? '<p class="sm-mid">🟡 मन के भटकने की संभावना दिख रही है। पहले मन को स्थिर करने वाली सरल साधना (जैसे नाम जप) से शुरू करें, फिर विशेष साधना करें।</p>' : '<p class="sm-ok">✓ चंद्रमा की स्थिति में मन को भटकाने वाला कोई स्पष्ट संकेत नहीं दिखा।</p>'}
+    <p class="sm-note">पंचम और नवम भाव के स्वामी कमजोर हों तो साधना धीरे फलित होती है। ऐसे में नियम व संयम पर अधिक ध्यान दें।</p>
+  </div>`;
+}
+
+function scanDays(b, start, n) {
+  const L = b.L, janmaNak = A.nakNo(b.jd), janmaR = Math.floor(A.sunMoon(b.jd).moon / 30);
+  const rows = [];
+  for (let i = 0; i < n; i++) {
+    const t = new Date(Date.UTC(start.y, start.m - 1, start.d + i));
+    const y = t.getUTCFullYear(), m = t.getUTCMonth() + 1, d = t.getUTCDate();
+    const di = A.dayInfo(y, m, d, L);
+    const gR = Math.floor(di.moon / 30), ch = ((gR - janmaR + 12) % 12) + 1;
+    const cnt = ((di.nak - janmaNak + 27) % 27) + 1, tg = ((cnt - 1) % 9) + 1;
+    const bh = [];
+    let pc = false;
+    for (let h = 0; h < 24; h += 0.5) {
+      const jd = di.jdRise + h / 24;
+      if (isVishti(A.karanaNo(jd))) bh.push(di.rise + h);
+      if (A.nakNo(jd) >= 22) pc = true;
+    }
+    rows.push({ y, m, d, vaar: di.vaar, tithi: di.tithi, nak: di.nak, rise: di.rise, yoga: di.yoga, gR, ch, tg, bh: spans(bh), pc });
+  }
+  return rows;
+}
+
+function verdict(r, tant) {
+  const warn = [], good = [];
+  if (CH_WARN.includes(r.ch) && !(tant && r.ch === 8)) warn.push('घात चंद्र');
+  if (tant && r.ch === 8) good.push('अष्टम चंद्र (तांत्रिक में विशेष)');
+  else if (CH_OK.includes(r.ch)) good.push('चंद्र शुभ');
+  if (TARA_NO.includes(r.tg)) warn.push('तारा: ' + TARA[r.tg]);
+  if (TARA_OK.includes(r.tg)) good.push('तारा: ' + TARA[r.tg]);
+  if (r.bh.length) warn.push('भद्रा');
+  if (r.pc) warn.push('पंचक');
+  if (warn.length) return { cls: 'warn', txt: '⚠️ सावधानी', warn, good };
+  if (good.length >= 2) return { cls: 'good', txt: '✅ अनुकूल', warn, good };
+  return { cls: '', txt: '🟡 सामान्य', warn, good };
+}
+
+function run() {
+  const b = BF.get();
+  if (!b) return;
+  const out = $('out');
+  out.innerHTML = '<div class="av-card">⏳ गणना हो रही है…</div>';
+  setTimeout(() => {
+    const sv = $('sd').value || todayIST();
+    const [y, m, d] = sv.split('-').map(Number);
+    const n = +$('nd').value, tant = $('tt').checked, tf = $('ft').value, vf = $('fv').value;
+    const all = scanDays(b, { y, m, d }, n).map(r => Object.assign(r, { v: verdict(r, tant) }));
+    const rows = all.filter(r => (!tf || TF[tf](r.tithi)) && (vf === '' || r.vaar === +vf));
+    const nGood = rows.filter(r => r.v.cls === 'good').length, nWarn = rows.filter(r => r.v.cls === 'warn').length, nMid = rows.length - nGood - nWarn;
+    const goodDates = rows.filter(r => r.v.cls === 'good').slice(0, 8).map(r => r.d + ' ' + MO[r.m - 1]).join(', ');
+    let body = '';
+    if (!rows.length) body = '<div class="av-card">इन फ़िल्टर से कोई दिन नहीं मिला। तिथि या वार का फ़िल्टर बदलें।</div>';
+    else {
+      const trs = rows.map(r => {
+        const tm = s => (s >= 24 ? 'अगले दिन ' : '') + A.fmtH(s);
+        const bhTxt = r.bh.length ? r.bh.map(s => tm(s[0]) + '–' + tm(s[1])).join(', ') : '—';
+        return `<tr class="${r.v.cls}">
+          <td>${r.d} ${MO[r.m - 1]}<br><small>${N.VAAR[r.vaar]}</small></td>
+          <td>${esc(A.tithiName(r.tithi))}</td>
+          <td>${esc(N.NAK[r.nak])}<br><small>सूर्योदय ${A.fmtH(r.rise)}</small></td>
+          <td>${r.ch} वाँ भाव<br><small>गोचर ${N.SIGN[r.gR]}</small></td>
+          <td>${TARA[r.tg]}</td>
+          <td>भद्रा: ${bhTxt}<br>पंचक: ${r.pc ? '<span class="sm-warn">हाँ</span>' : 'नहीं'}</td>
+          <td><b class="${r.v.cls === 'good' ? 'sm-ok' : r.v.cls === 'warn' ? 'sm-warn' : 'sm-mid'}">${r.v.txt}</b>${r.v.warn.length ? '<br><small class="sm-warn">' + r.v.warn.join(', ') + '</small>' : ''}</td>
+        </tr>`;
+      }).join('');
+      body = `
+        <div class="av-card">
+          <div class="sm-sum"><span>✅ अनुकूल: ${nGood}</span><span>⚠️ सावधानी: ${nWarn}</span><span>🟡 सामान्य: ${nMid}</span></div>
+          ${goodDates ? `<div class="sm-note"><b>अगले अनुकूल दिन:</b> ${goodDates}</div>` : '<div class="sm-note">इस अवधि में पूर्ण रूप से अनुकूल दिन नहीं मिला। अवधि बढ़ाकर देखें।</div>'}
+          <p class="sm-note">नियम: चंद्र बल (गोचर चंद्र 1, 3, 6, 7, 10, 11 वें भाव में शुभ; 4, 8, 12 वें भाव वर्जित) और तारा बल (संपत, क्षेम, साधक, मित्र, अति-मित्र शुभ; जन्म, विपत्, प्रत्यरि, नैधन वर्जित)। भद्रा और पंचक वाले दिन सावधानी के रूप में दिखाए गए हैं।</p>
+        </div>
+        <div class="av-card">
+          <div class="sm-wrapt"><table class="sm-tb">
+            <thead><tr><th>दिन</th><th>तिथि</th><th>नक्षत्र</th><th>चंद्र बल</th><th>तारा</th><th>भद्रा / पंचक</th><th>परिणाम</th></tr></thead>
+            <tbody>${trs}</tbody>
+          </table></div>
+        </div>`;
+    }
+    out.innerHTML = natal(b) + body;
+  }, 30);
+}
+
+function dkWarn() {
+  $('dkw').innerHTML = $('dk').checked ? '' : '<p class="sm-red">⚠️ दीक्षा न हो तो उच्च कोटि या तांत्रिक साधना से पहले योग्य गुरु से दीक्षा लेना उचित है।</p>';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  $('sd').value = todayIST();
+  $('go').onclick = run;
+  $('dk').onchange = dkWarn;
+  dkWarn();
+});
+</script>
+<script src="lib/offline.js"></script>
+</body>
+</html>
